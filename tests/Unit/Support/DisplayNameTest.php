@@ -53,8 +53,11 @@ class DisplayNameTest extends TestCase
             'class label P.4'                => ['P.4',                  'P.4'],
             'primary four label'             => ['PRIMARY FOUR',         'Primary Four'],
 
-            // Apostrophes — capitalise after apostrophe
+            // Apostrophes — capitalise only when apostrophe follows a single leading letter
             "apostrophe in name"             => ["O'BRIEN",              "O'Brien"],
+            "d-apostrophe prefix"            => ["D'ARCY",               "D'Arcy"],
+            "possessive stays lowercase"     => ["TEACHER'S GUIDE",      "Teacher's Guide"],
+            "possessive in proper name"      => ["ST. MARY'S",           "St. Mary's"],
 
             // Roman numerals preserved after conversion
             'roman numeral II in subject'    => ['MATHEMATICS PAPER II',  'Mathematics Paper II'],
