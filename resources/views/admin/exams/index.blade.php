@@ -18,8 +18,10 @@
     <tr>
         <td data-label="No">{{ ($exams->currentPage() - 1) * $exams->perPage() + $loop->iteration }}</td>
         <td data-label="Exam">
-            <span class="font-medium">{{ $exam->subjects_list->isNotEmpty() ? $exam->subjects_list->implode(', ') : '—' }}</span>
-            <span class="block text-xs text-gray-500 mt-0.5">{{ $exam->examType->name }} &middot; {{ $exam->academicTerm->name }}</span>
+            <div>
+                <span class="font-medium">{{ $exam->subjects_list->isNotEmpty() ? $exam->subjects_list->implode(', ') : '—' }}</span>
+                <span class="block text-xs text-gray-500 mt-0.5">{{ $exam->examType->name }} &middot; {{ $exam->academicTerm->name }}</span>
+            </div>
         </td>
         <td data-label="Class">{{ $exam->section->name ?? '—' }}</td>
         <td data-label="Status">

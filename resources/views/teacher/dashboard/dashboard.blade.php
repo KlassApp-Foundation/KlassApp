@@ -50,7 +50,6 @@
             </div>
             <section class="family-table-card" data-testid="teacher-marks-entry">
                 <h2>Marks &amp; corrections</h2>
-                <p>Returned work that needs fixing.</p>
                 @forelse($board['corrections'] as $row)
                     <article class="teacher-row" data-testid="teacher-correction">
                         <h3>{{ $row['title'] }}</h3>
@@ -115,14 +114,22 @@
             @if($board['streams'] !== [])
                 <section class="family-table-card">
                     <h2>Girls and boys</h2>
+                    @php
+                        $allNoGender = collect($board['streams'])->every(fn ($s) => $s['total'] > 0 && $s['girls'] === 0 && $s['boys'] === 0);
+                    @endphp
                     @foreach($board['streams'] as $stream)
                         <p class="family-fee-line"><span>{{ $stream['name'] }}</span><strong>{{ $stream['total'] }}</strong></p>
-                        @if($stream['total'] > 0 && $stream['girls'] === 0 && $stream['boys'] === 0)
-                            <p class="family-fee-line--muted">Gender not recorded</p>
-                        @else
-                            <p>Girls {{ $stream['girls'] }} · Boys {{ $stream['boys'] }}</p>
+                        @if(!$allNoGender)
+                            @if($stream['total'] > 0 && $stream['girls'] === 0 && $stream['boys'] === 0)
+                                <p class="family-fee-line--muted">Gender not recorded</p>
+                            @else
+                                <p>Girls {{ $stream['girls'] }} · Boys {{ $stream['boys'] }}</p>
+                            @endif
                         @endif
                     @endforeach
+                    @if($allNoGender)
+                        <p class="family-fee-line--muted">Gender not recorded</p>
+                    @endif
                 </section>
             @endif
         @endif

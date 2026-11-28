@@ -2408,9 +2408,11 @@ body.sidebar-collapsed #admin-sidebar .account-card__menu.user-dtl {
         border: none !important;
         text-align: left !important;
         display: flex;
-        align-items: center;
+        align-items: flex-start;
         gap: 8px;
         font-size: 0.85rem;
+        word-break: break-word;
+        overflow-wrap: break-word;
     }
     .ds-table-card-mobile td::before {
         content: attr(data-label);
@@ -2420,8 +2422,9 @@ body.sidebar-collapsed #admin-sidebar .account-card__menu.user-dtl {
         letter-spacing: 0.03em;
         text-transform: uppercase;
         color: var(--d-muted);
-        min-width: 90px;
+        min-width: 100px;
         flex-shrink: 0;
+        padding-top: 2px;
     }
     .ds-table-card-mobile td:last-child {
         padding-top: 10px !important;
