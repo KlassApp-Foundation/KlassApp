@@ -189,8 +189,13 @@ final class TeacherHomeBoard
                 ->whereNotNull('marks')
                 ->distinct()
                 ->count('student_id');
-            $link = $links->first(fn (StandardLink $item) => (int) $item->section_id === (int) $exam->section_id);
-            $expected = $link ? count($this->studentIds($schoolId, (int) $exam->academic_year_id, [(int) $link->id])) : 0;
+            // Collect all of the teacher's links that belong to this exam's section so
+            // that the expected count covers every stream, not just the first one found.
+            $sectionLinks = $links->filter(fn (StandardLink $item) => (int) $item->section_id === (int) $exam->section_id);
+            $link = $sectionLinks->first();
+            $expected = $sectionLinks->isNotEmpty()
+                ? count($this->studentIds($schoolId, (int) $exam->academic_year_id, $sectionLinks->pluck('id')->map(fn ($id) => (int) $id)->all()))
+                : 0;
             $subjectLabel = DisplayName::proper($exam->subject?->name ?? '');
             $title = trim(($link ? $this->className($link) : (string) ($exam->section?->name ?? 'Class')).' '.$subjectLabel.' · '.($exam->examType?->name ?? 'Exam'));
 
@@ -324,8 +329,11 @@ final class TeacherHomeBoard
                 ->get();
             $girls = $profiles->filter(fn (User $user) => $this->isGirl($user))->count();
             $boys = $profiles->filter(fn (User $user) => $this->isBoy($user))->count();
+            $streamLetter = trim((string) ($link->stream ?? ''));
+            $className = $this->className($link);
+            $displayName = $streamLetter !== '' ? $className.' · '.$streamLetter : $className;
             $rows[] = [
-                'name' => $this->className($link),
+                'name' => $displayName,
                 'total' => count($ids),
                 'girls' => $girls,
                 'boys' => $boys,

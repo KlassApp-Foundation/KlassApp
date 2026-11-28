@@ -8,11 +8,13 @@ use App\Models\AcademicYear;
 use App\Models\Academics\Exam;
 use App\Models\Academics\ExamMarksSubmission;
 use App\Models\Academics\ExamType;
+use App\Models\Academics\Marks;
 use App\Models\School;
 use App\Models\SchoolDetail;
 use App\Models\Section;
 use App\Models\Standard;
 use App\Models\StandardLink;
+use App\Models\StudentAcademic;
 use App\Models\Subject;
 use App\Models\Teacherlink;
 use App\Models\User;
@@ -292,6 +294,87 @@ class TeacherHomeMarksTilesTest extends TestCase
         $this->assertStringContainsString('.teacher-kpis { grid-template-columns: 1fr 1fr; }', $css);
         $this->assertStringContainsString('.teacher-actions > a { flex: 1 1 100%; min-height: 48px; }', $css);
         $this->assertStringContainsString('.teacher-row a { min-height: 44px; }', $css);
+    }
+
+    public function test_expected_count_spans_all_streams_of_a_section_not_only_the_first_link(): void
+    {
+        // Create a second stream link (B) for the same section.
+        $linkB = StandardLink::create([
+            'school_id' => $this->school->id,
+            'academic_year_id' => $this->year->id,
+            'standard_id' => $this->standard->id,
+            'section_id' => $this->section->id,
+            'stream' => 'B',
+            'status' => 1,
+        ]);
+
+        // Allocate the maths teacher to both streams so the board can see both.
+        Teacherlink::create([
+            'school_id' => $this->school->id,
+            'academic_year_id' => $this->year->id,
+            'standardLink_id' => $linkB->id,
+            'subject_id' => $this->maths->id,
+            'teacher_id' => $this->mathsTeacher->id,
+        ]);
+
+        // 5 students in stream A, 5 in stream B — 10 total.
+        $studentsA = [];
+        $studentsB = [];
+        foreach (range(1, 5) as $i) {
+            $studentsA[] = $this->student("Student A{$i}", "student.a{$i}@tiles.test", $this->link);
+            $studentsB[] = $this->student("Student B{$i}", "student.b{$i}@tiles.test", $linkB);
+        }
+
+        $exam = $this->exam($this->maths, $this->mathsTeacher, 'done', now()->subDay());
+
+        // Enter marks for all 10 students.
+        foreach (array_merge($studentsA, $studentsB) as $student) {
+            Marks::create([
+                'school_id' => $this->school->id,
+                'exam_id' => $exam->id,
+                'student_id' => $student->id,
+                'subject_id' => $this->maths->id,
+                'teacher_id' => $this->mathsTeacher->id,
+                'section_id' => $this->section->id,
+                'marks' => 75,
+                'grade' => 'B',
+            ]);
+        }
+
+        $html = $this->page($this->mathsTeacher);
+
+        // Before the fix: detail would show "10 of 5 entered" (only stream A counted).
+        // After the fix: both streams are summed → "10 of 10 entered".
+        $this->assertStringContainsString('10 of 10 entered', $html);
+        $this->assertStringNotContainsString('10 of 5 entered', $html);
+    }
+
+    private function student(string $name, string $email, StandardLink $link): User
+    {
+        $user = User::create([
+            'school_id' => $this->school->id,
+            'usergroup_id' => 6,
+            'name' => $name,
+            'email' => $email,
+            'password' => bcrypt('secret'),
+            'status' => 'active',
+            'email_verified' => 1,
+        ]);
+        Userprofile::create([
+            'user_id' => $user->id,
+            'school_id' => $this->school->id,
+            'usergroup_id' => 6,
+            'firstname' => explode(' ', $name)[0],
+            'lastname' => explode(' ', $name, 2)[1] ?? '',
+        ]);
+        StudentAcademic::create([
+            'school_id' => $this->school->id,
+            'academic_year_id' => $this->year->id,
+            'user_id' => $user->id,
+            'standardLink_id' => $link->id,
+        ]);
+
+        return $user;
     }
 
     private function page(User $teacher): string
