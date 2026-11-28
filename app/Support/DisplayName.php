@@ -15,17 +15,41 @@ final class DisplayName
     private const ACRONYMS = ['SST', 'ICT', 'PE', 'RE', 'CRE', 'IRE', 'PTC', 'MTC', 'HSC', 'IST'];
 
     /**
+     * Roman numerals (I–X) that must stay uppercase after title-casing.
+     *
+     * @var list<string>
+     */
+    private const ROMAN_NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+
+    /**
      * Convert a name or label to proper display case.
      *
-     * Unlike title(), this method additionally:
-     * - restores Mc/Mac prefixes (McDonald → McDonald)
+     * Only converts values that are entirely uppercase or entirely lowercase.
+     * Mixed-case values (e.g. DeShawn, van der Berg, d'Souza) are returned as stored.
+     *
+     * When converting, additionally:
+     * - restores Mc/Mac prefixes (McDONALD → McDonald)
+     * - capitalises after apostrophe (O'BRIEN → O'Brien)
      * - preserves known acronyms (SST, ICT, PE …)
+     * - preserves roman numerals I–X
+     * - preserves parenthesised abbreviations such as (EL), (III)
      */
     public static function proper(?string $value): string
     {
         $value = trim((string) $value);
         if ($value === '') {
             return '';
+        }
+
+        // Strip non-letter characters to check the case of letter characters only.
+        $letterChars = (string) preg_replace('/[^\pL]/u', '', $value);
+        if ($letterChars !== '') {
+            $hasUpper = $letterChars !== mb_strtolower($letterChars, 'UTF-8');
+            $hasLower = $letterChars !== mb_strtoupper($letterChars, 'UTF-8');
+            if ($hasUpper && $hasLower) {
+                // Mixed-case: leave the value exactly as stored.
+                return $value;
+            }
         }
 
         $titled = mb_convert_case(mb_strtolower($value, 'UTF-8'), MB_CASE_TITLE, 'UTF-8');
@@ -37,13 +61,35 @@ final class DisplayName
             $titled
         );
 
+        // Capitalise the letter immediately after an apostrophe: "O'brien" → "O'Brien"
+        $titled = (string) preg_replace_callback(
+            "/'([a-z])/u",
+            static fn (array $m): string => "'" . mb_strtoupper($m[1], 'UTF-8'),
+            $titled
+        );
+
         // Split on whitespace, preserving delimiter tokens so we can rejoin.
         $parts = preg_split('/(\s+)/u', $titled, -1, PREG_SPLIT_DELIM_CAPTURE) ?: [$titled];
 
         return implode('', array_map(static function (string $part): string {
-            return in_array(mb_strtoupper($part, 'UTF-8'), self::ACRONYMS, true)
-                ? mb_strtoupper($part, 'UTF-8')
-                : $part;
+            $upper = mb_strtoupper($part, 'UTF-8');
+
+            // Preserve parenthesised abbreviations and roman numerals: (EL), (III), (IV) …
+            if (preg_match('/^\(([A-Z]+)\)$/u', $upper, $m)) {
+                return in_array($m[1], self::ROMAN_NUMERALS, true) || mb_strlen($m[1]) <= 5
+                    ? '(' . $m[1] . ')'
+                    : $part;
+            }
+
+            if (in_array($upper, self::ACRONYMS, true)) {
+                return $upper;
+            }
+
+            if (in_array($upper, self::ROMAN_NUMERALS, true)) {
+                return $upper;
+            }
+
+            return $part;
         }, $parts));
     }
 

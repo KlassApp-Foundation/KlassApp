@@ -23,7 +23,7 @@ class DisplayNameTest extends TestCase
         return [
             'basic all-caps name'            => ['AMARA OPIO',          'Amara Opio'],
             'lowercase name'                 => ['beatrice atim',        'Beatrice Atim'],
-            'mixed input'                    => ['comFORT NALULE',       'Comfort Nalule'],
+            'mixed input left as stored'     => ['comFORT NALULE',       'comFORT NALULE'],
             'single word'                    => ['HILLCREST',            'Hillcrest'],
             'empty string'                   => ['',                     ''],
             'null-like blank'                => ['   ',                  ''],
@@ -53,8 +53,23 @@ class DisplayNameTest extends TestCase
             'class label P.4'                => ['P.4',                  'P.4'],
             'primary four label'             => ['PRIMARY FOUR',         'Primary Four'],
 
-            // Apostrophes — MB_CASE_TITLE does not title-case after apostrophes
-            "apostrophe in name"             => ["O'BRIEN",              "O'brien"],
+            // Apostrophes — capitalise after apostrophe
+            "apostrophe in name"             => ["O'BRIEN",              "O'Brien"],
+
+            // Roman numerals preserved after conversion
+            'roman numeral II in subject'    => ['MATHEMATICS PAPER II',  'Mathematics Paper II'],
+            'roman numeral in parentheses'   => ['PRIMARY 4 (III)',        'Primary 4 (III)'],
+
+            // Parenthesised abbreviation preserved
+            'abbreviation in parentheses'    => ['ENGLISH LANGUAGE (EL)', 'English Language (EL)'],
+
+            // Mixed-case values left as stored
+            'mixed case left as stored'          => ['DeShawn Brown',      'DeShawn Brown'],
+            'lowercase mixed left as stored'     => ['van der Berg',       'van der Berg'],
+            'apostrophe mixed left as stored'    => ["d'Souza",            "d'Souza"],
+
+            // Hyphen handled by MB_CASE_TITLE
+            'hyphen all caps'                => ['NAKATO-KISAKYE',         'Nakato-Kisakye'],
         ];
     }
 
