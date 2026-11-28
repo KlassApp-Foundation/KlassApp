@@ -143,7 +143,7 @@ class TeacherHomeMarksTilesTest extends TestCase
         $this->assertMatchesRegularExpression('/data-testid="marks-needing-you-count">\s*2\s*</', $classHead);
         $this->assertMatchesRegularExpression('/data-testid="upcoming-exams-count">\s*1\s*</', $classHead);
         $this->assertStringContainsString('data-testid="release-marks-button"', $classHead);
-        $this->assertStringContainsString('Marks Release', $classHead);
+        $this->assertStringContainsString('Release marks', $classHead);
         $this->assertStringContainsString(route('teacher.attendance.register'), $classHead);
         $this->assertStringContainsString('Mathematics', $classHead);
         $this->assertStringContainsString('English', $classHead);

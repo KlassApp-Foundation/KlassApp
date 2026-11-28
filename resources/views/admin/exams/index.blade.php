@@ -66,7 +66,7 @@
     @endforelse
 </x-table>
 @if($exams->hasPages())
-    <div class="dt-pagination mt-4">{{ $exams->links() }}</div>
+    <div class="dt-pagination mt-4">{{ $exams->links('vendor.pagination.ds-table') }}</div>
 @endif
 
 </div>
