@@ -54,10 +54,15 @@ class DisplayNameTest extends TestCase
             'primary four label'             => ['PRIMARY FOUR',         'Primary Four'],
 
             // Apostrophes — capitalise only when apostrophe follows a single leading letter
+            // AND the word after the apostrophe has more than one letter.
             "apostrophe in name"             => ["O'BRIEN",              "O'Brien"],
             "d-apostrophe prefix"            => ["D'ARCY",               "D'Arcy"],
             "possessive stays lowercase"     => ["TEACHER'S GUIDE",      "Teacher's Guide"],
             "possessive in proper name"      => ["ST. MARY'S",           "St. Mary's"],
+
+            // Single-letter word possessives — 'S must NOT be capitalised to 'S
+            "stream label possessive"        => ["CLASS A'S REGISTER",   "Class A's Register"],
+            "stream B possessive"            => ["STREAM B'S MARKS",     "Stream B's Marks"],
 
             // Roman numerals preserved after conversion
             'roman numeral II in subject'    => ['MATHEMATICS PAPER II',  'Mathematics Paper II'],
