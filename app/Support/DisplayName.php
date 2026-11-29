@@ -62,11 +62,12 @@ final class DisplayName
         );
 
         // Capitalise after apostrophe only when a single letter precedes it at a word
-        // boundary: O'brien → O'Brien, D'arcy → D'Arcy.
-        // This leaves possessives and contractions untouched:
-        //   Teacher's → Teacher's   Mary's → Mary's   It's → It's
+        // boundary AND at least one more letter follows the matched character.
+        // O'brien → O'Brien, D'arcy → D'Arcy, N'golo → N'Golo.
+        // Single-letter possessives/contractions are left untouched:
+        //   A's → A's   B's → B's   Teacher's → Teacher's   Mary's → Mary's
         $titled = (string) preg_replace_callback(
-            '/\b([A-Z])\'([a-z])/u',
+            '/\b([A-Z])\'([a-z])(?=[a-z])/u',
             static fn (array $m): string => $m[1] . "'" . mb_strtoupper($m[2], 'UTF-8'),
             $titled
         );
