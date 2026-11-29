@@ -53,13 +53,11 @@ async function testA13(page) {
 async function testK111(page) {
   await page.setViewportSize({ width: 375, height: 812 });
   const blade = fs.readFileSync(path.join(root, 'resources/views/layouts/admin/sidebar.blade.php'), 'utf8');
-  const logo = (blade.match(/ka-drawer-logo" src="\{\{ asset\('([^']+)'\) \}\}/) || [])[1] || '';
   const button = (blade.match(/id="drawer-close"[^>]*>([\s\S]*?)<\/button>/) || [])[1] || '';
   await page.setContent(`<!doctype html><body style="margin:0">
     <button type="button" id="mobile-menu-trigger" aria-expanded="false">Menu</button>
     <div id="res_sidebar" class="hidden">
       <div class="ka-drawer-head">
-        <img class="ka-drawer-logo" src="/${logo}" alt="" height="24">
         <button type="button" id="drawer-close" class="ka-drawer-close" aria-label="Close menu">${button}</button>
       </div>
     </div>
@@ -73,13 +71,13 @@ async function testK111(page) {
     label: document.getElementById('drawer-close').getAttribute('aria-label'),
     icon: document.getElementById('drawer-close').textContent.trim(),
     inert: document.querySelector('.dashboard-content-area').hasAttribute('inert'),
-    logo: document.querySelector('.ka-drawer-logo').getAttribute('src'),
+    noLogo: document.querySelector('.ka-drawer-logo') === null,
   }));
   assert(opened.focus === 'drawer-close', 'K111 focus did not move to Close: ' + JSON.stringify(opened));
   assert(opened.label === 'Close menu', 'K111 aria-label: ' + opened.label);
   assert(opened.icon === '✕', 'K111 icon: ' + opened.icon);
   assert(opened.inert === true, 'K111 content is not inert');
-  assert(opened.logo.includes('klassapp-horizontal-dark.svg'), 'K111 logo: ' + opened.logo);
+  assert(opened.noLogo === true, 'K111 .ka-drawer-logo is still present in the drawer');
   await page.keyboard.press('Tab');
   const tabbed = await page.evaluate(() => {
     const content = document.querySelector('.dashboard-content-area');

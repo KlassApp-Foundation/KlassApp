@@ -4961,10 +4961,9 @@ body.sidebar-collapsed #admin-sidebar .account-card__trigger img { width: 32px !
     .person-header-photo { width: 64px !important; height: 64px !important; font-size: 22px !important; }
 }
 .ka-drawer-head {
-    display: flex; align-items: center; justify-content: space-between;
+    display: flex; align-items: center; justify-content: flex-end;
     height: 56px; min-height: 56px; padding: 0 8px 0 16px; box-sizing: border-box;
 }
-.ka-drawer-logo { height: 24px; width: auto; display: block; }
 .ka-drawer-close {
     width: 44px; height: 44px; min-width: 44px; min-height: 44px;
     border: 0; border-radius: 8px; background: transparent; color: #0F172A;

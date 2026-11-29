@@ -24,7 +24,6 @@
 {{-- Mobile drawer, toggled by the hamburger. Same footer at the bottom of the menu. --}}
 <div id="res_sidebar" class="block md:hidden admin-sidebar dashboard-themed-sidebar {{ $roleClass }} hidden" role="dialog" aria-modal="true" aria-label="Main menu" style="background-color: #FFFCF5;">
   <div class="ka-drawer-head">
-    <img class="ka-drawer-logo" src="{{ asset('images/klassapp-horizontal-dark.svg') }}" alt="" height="24">
     <button type="button" id="drawer-close" class="ka-drawer-close" aria-label="Close menu"><span aria-hidden="true">✕</span></button>
   </div>
   <div class="header-wrapper-b drawer-nav">
