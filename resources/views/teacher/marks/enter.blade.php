@@ -20,6 +20,7 @@
         }
         $subjectLabel = $exam->subject ? (string) ($exam->subject->getRawOriginal('name') ?: $exam->subject->name) : '';
         $entryTitle = trim($classLabel.' '.$subjectLabel);
+        $h2Subject = \App\Support\DisplayName::proper($exam->subject?->name ?? '');
         if ($entryTitle === '') {
             $entryTitle = $isNursery ? 'Enter assessments' : 'Enter marks';
         }
@@ -131,7 +132,7 @@
                     @if($isNursery)
                         Nursery Domain Assessments
                     @else
-                        Exam Marks for {{ $exam->subject->name }}
+                        Exam Marks for {{ $h2Subject }}
                     @endif
                 </h2>
                 <p>{{ $total }} students</p>
@@ -198,9 +199,11 @@
                     $isBlank = trim($enteredMark) === '';
                     $isAbs = in_array(strtoupper(trim($enteredMark)), ['AB', 'ABS'], true);
                     $savedMatch = trim($storedMark) !== '' && strcasecmp(trim($enteredMark), trim($storedMark)) === 0;
-                    $learnerName = trim(($student->userprofile->firstname ?? '').' '.($student->userprofile->lastname ?? ''));
+                    $learnerName = \App\Support\DisplayName::proper(
+                        trim(($student->userprofile->firstname ?? '').' '.($student->userprofile->lastname ?? ''))
+                    );
                     if ($learnerName === '') {
-                        $learnerName = (string) $student->name;
+                        $learnerName = \App\Support\DisplayName::proper((string) $student->name);
                     }
                     $streamLabel = (string) ($student->stream_label ?? '');
                     $registrationNumber = trim((string) ($student->registration_number ?? ''));

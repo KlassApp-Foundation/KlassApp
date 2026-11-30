@@ -269,7 +269,7 @@ final class TeacherHomeBoard
                 $wholes[] = ResultsPolicy::roundTo((float) $mark->marks);
             }
             $rows[] = [
-                'name' => (string) $name,
+                'name' => DisplayName::proper((string) $name),
                 'average' => $wholes === []
                     ? null
                     : (int) ResultsPolicy::printWhole(ResultsPolicy::roundTo(array_sum($wholes) / count($wholes))),

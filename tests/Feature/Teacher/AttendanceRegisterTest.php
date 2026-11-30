@@ -131,9 +131,9 @@ class AttendanceRegisterTest extends TestCase
 
         $response->assertOk()
             ->assertSee('data-testid="teacher-attendance-register"', false)
-            ->assertSee('AMINA NAKATO')
-            ->assertSee('BRIAN OKELLO')
-            ->assertSee('CAROL NANSUBUGA')
+            ->assertSee('Amina Nakato')
+            ->assertSee('Brian Okello')
+            ->assertSee('Carol Nansubuga')
             ->assertSee('class head: every stream');
 
         $html = $response->getContent();
@@ -222,9 +222,9 @@ class AttendanceRegisterTest extends TestCase
         $this->actingAs($this->streamTeacher)
             ->get(route('teacher.attendance.register', ['section_id' => $this->section->id]))
             ->assertOk()
-            ->assertSee('CAROL NANSUBUGA')
-            ->assertDontSee('AMINA NAKATO')
-            ->assertDontSee('BRIAN OKELLO');
+            ->assertSee('Carol Nansubuga')
+            ->assertDontSee('Amina Nakato')
+            ->assertDontSee('Brian Okello');
 
         $this->actingAs($this->streamTeacher)->post(route('teacher.attendance.register.save'), [
             'section_id' => $this->section->id,
@@ -351,6 +351,23 @@ class AttendanceRegisterTest extends TestCase
             ->where('user_id', $this->students['amina']->id)->value('standardLink_id'));
         $this->assertSame($this->streamB->id, (int) Attendance::query()
             ->where('user_id', $this->students['carol']->id)->value('standardLink_id'));
+    }
+
+    public function test_student_names_on_the_register_are_shown_in_proper_case_not_all_caps(): void
+    {
+        // Userprofile firstname/lastname accessors return strtoupper(). DisplayName::proper()
+        // must convert the all-caps result to title case before displaying.
+        $html = $this->actingAs($this->classHead)
+            ->get(route('teacher.attendance.register', ['section_id' => $this->section->id]))
+            ->assertOk()
+            ->getContent();
+
+        $this->assertStringContainsString('Amina Nakato', $html);
+        $this->assertStringContainsString('Brian Okello', $html);
+        $this->assertStringContainsString('Carol Nansubuga', $html);
+        $this->assertStringNotContainsString('AMINA NAKATO', $html);
+        $this->assertStringNotContainsString('BRIAN OKELLO', $html);
+        $this->assertStringNotContainsString('CAROL NANSUBUGA', $html);
     }
 
     private function teacher(string $name): User

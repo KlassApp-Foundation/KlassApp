@@ -349,6 +349,30 @@ class TeacherHomeMarksTilesTest extends TestCase
         $this->assertStringNotContainsString('10 of 5 entered', $html);
     }
 
+    public function test_subject_averages_tile_shows_proper_case_names_not_all_caps(): void
+    {
+        // Subject::getNameAttribute() always uppercases the stored value. The board's
+        // subjectAverages() must apply DisplayName::proper() so the tile shows "Mathematics"
+        // not "MATHEMATICS".
+        $student = $this->student('Tile Student', 'tile.student@marks-tiles.test', $this->link);
+        $exam = $this->exam($this->maths, $this->mathsTeacher, 'done', now()->subDay());
+        Marks::create([
+            'school_id' => $this->school->id,
+            'exam_id' => $exam->id,
+            'student_id' => $student->id,
+            'subject_id' => $this->maths->id,
+            'teacher_id' => $this->mathsTeacher->id,
+            'section_id' => $this->section->id,
+            'marks' => 80,
+            'grade' => 'A',
+        ]);
+
+        $html = $this->page($this->mathsTeacher);
+
+        $this->assertStringContainsString('Mathematics', $html);
+        $this->assertStringNotContainsString('MATHEMATICS', $html);
+    }
+
     private function student(string $name, string $email, StandardLink $link): User
     {
         $user = User::create([
