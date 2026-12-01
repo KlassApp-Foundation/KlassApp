@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Services\DemoSchoolCommsGuard;
 use App\Services\MarksRelease\MarksReleaseService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Tests\Feature\Marks\Concerns\ReleaseRulesFixtures;
@@ -52,6 +53,13 @@ class MarksPhase6WhoMayReleaseTest extends TestCase
         $this->buildSchools();
         $this->approveFollowAlongSittings();
         DemoSchoolCommsGuard::flushCache();
+        Carbon::setTestNow('2026-11-30 06:00:00');
+    }
+
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+        parent::tearDown();
     }
 
     public function test_a_school_that_never_set_the_switch_keeps_letting_its_class_teacher_release(): void

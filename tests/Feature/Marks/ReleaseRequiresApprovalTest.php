@@ -13,6 +13,7 @@ use App\Models\Subject;
 use App\Models\User;
 use App\Models\Userprofile;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\Feature\Demo\Concerns\BuildsFollowAlongSchools;
@@ -35,6 +36,13 @@ class ReleaseRequiresApprovalTest extends TestCase
             ['id' => 7, 'name' => 'parent', 'created_at' => now(), 'updated_at' => now()],
         ], 'id');
         $this->buildSchools();
+        Carbon::setTestNow('2026-11-30 06:00:00');
+    }
+
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+        parent::tearDown();
     }
 
     public function test_release_is_refused_until_every_subject_is_approved(): void

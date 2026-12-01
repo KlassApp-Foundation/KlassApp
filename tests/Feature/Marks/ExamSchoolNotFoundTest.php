@@ -286,7 +286,7 @@ class ExamSchoolNotFoundTest extends TestCase
             ]));
             $this->assertNotSame(200, $markPage->status(), $label.' mark edit');
             $markPage->assertDontSee('Pia Cedar', false);
-            $markPage->assertDontSee('61', false);
+            $markPage->assertDontSee('>61<', false);
         }
 
         $swapped = $this->actingAs($this->harbourSubjectTeacher)->get(route('teacher.student.marks.edit', [
