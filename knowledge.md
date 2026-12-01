@@ -95,6 +95,60 @@ The 6 failures were the date-dependent marks-release tests fixed by #1424 (now m
 caused by the framework upgrade. After rebasing onto `be0a8bef` (which includes #1424), those 6 failures no longer appear on `chore/stack-upgrade`. `AgentToshiSlackApprovalTest` and `MarksImportViewsTest`
 both pass. Rebased branch force-pushed to remote 2026-12-02.
 
+## Session note — 2026-12-01 — merged PR catch-up (Nov 19 – Dec 1)
+
+Twelve PRs merged to `main` between the last knowledge.md update (cbcb450f, 2026-11-19) and
+this session. Brief entry per PR; none were logged before.
+
+**#1369** `fix/report-card-released-sets` — A released report card lists only exam sets whose
+`contributes_to_report_total` flag is on and that have been released. Sets that are submitted or
+approved but not yet released are hidden on the student portal; the total and position use only
+the released sets.
+
+**#1371** `fix/student-marks-phone` — The student marks detail page renders without horizontal
+overflow at 375 px. Columns reflow to a stacked layout and the grade badge does not break out of
+the card.
+
+**#1372** `fix/student-marks-agree` — Marks on the student portal, the grid, and the report card
+now agree end-to-end. Root cause: the portal was reading `marks.marks` directly while the grid
+read the rounded display value. The portal now uses the same rounding path.
+
+**#1373** `fix/overview-core-aggregate` — The marks-overview aggregate (the number shown in the
+class tile) counts only the four core subjects, matching how the report-card total is computed.
+Non-core (elective) subjects no longer inflate the class average.
+
+**#1374** `fix/report-cards-class-picker` — The report-cards admin screen shows a class picker
+unconditionally, even for a school with one class. Previously the picker was hidden when there
+was exactly one class, which broke keyboard navigation and confused mobile users.
+
+**#1375** `fix/whole-printed-marks` — Printed mark-sheet cells show whole integers (not decimals).
+The column total is the Excel SUM of those integer cells so it agrees with what the teacher sees on
+screen.
+
+**#1384** `fix/nav-active-and-release-agg` — Sidebar active-state uses the most-specific URL match
+(avoids lighting up a parent item when a child route is open). The marks-release sheet now includes
+the class aggregate and division columns.
+
+**#1386** `fix/parent-school-name-and-single-highlight` — The parent-portal child selector shows
+the school name under each child's name (important for multi-school families). The sidebar shows
+exactly one highlighted item at a time.
+
+**#1395** `feat/onboarding-canonical-steps` — The Toshi scripted-onboarding step list and the
+onboarding registry are derived from a single canonical step definition rather than being
+maintained separately. Adding or removing a step changes only one place; the scripted flow, the
+wizard, and the progress tracker stay in sync.
+
+**#1396** `feat/onboarding-write-layer` — Onboarding save calls go through one explicit write
+layer with typed confirmations and a DPA (Data Processing Agreement) gate. Schools cannot advance
+past the DPA screen without accepting it; the acceptance is recorded in `school_details`.
+
+**#1397** `feat/parents-guardian-link` — Importing a CSV of parents links each guardian to the
+named learner instead of creating a standalone parent account with no children. The import
+validates that the learner exists in the school before creating the link.
+
+**#1401** `fix/fresh-db-cache-bootstrap` — On a fresh database install with `CACHE_STORE=database`
+the app now creates the `cache` and `cache_locks` tables via a startup check instead of crashing.
+Affects local dev and Cloud preview environments where the schema is empty on first boot.
 ## Session: 2026-11-19 — Marks-to-report script: real-browser findings on #1325
 
 A local, fresh-checkout, real-browser walkthrough (`npm run build`, demo seed, `artisan serve`, Chrome, real clicks — not staging) of the full marks → report flow on `169c092c`, written up step-by-step so a presenter or a new user can follow it without guessing. Full script with routes, exact on-screen text, and screenshots: `evidence/marks-to-report-script.md` (local to that run, not in this repo).
@@ -150,6 +204,9 @@ This is the bulk of the gap: roughly 85 commits, several themselves tracked as d
 
 ### Still genuinely open (confirmed via GitHub API, 2026-11-18 — no correction needed, these really are open)
 [#1244](https://github.com/KlassApp-Foundation/KlassApp/pull/1244) (Marks Phase 6, likely superseded — see above), [#1246](https://github.com/KlassApp-Foundation/KlassApp/pull/1246) (default onboarding country to Uganda), [#1255](https://github.com/KlassApp-Foundation/KlassApp/pull/1255) (level reports, stacked on #1244), [#1275](https://github.com/KlassApp-Foundation/KlassApp/pull/1275) (T-094 — code already on `main`, see correction above), [#1279](https://github.com/KlassApp-Foundation/KlassApp/pull/1279) (T-082 — code already on `main`, see correction above), [#1280](https://github.com/KlassApp-Foundation/KlassApp/pull/1280) and [#1281](https://github.com/KlassApp-Foundation/KlassApp/pull/1281) (both — code reached `main` via the rehearsal branch, see §3).
+## Session note — 2026-11-17 — stack upgrade draft
+
+Branch `chore/stack-upgrade` from `169c092c`. Draft only. Not merged and not deployed. PHP constraint is `^8.4`, which accepts 8.4 and 8.5 and does not require 8.5. Laravel framework 13.38.0 to 13.42.0. Laravel AI 0.10.2 to 1.4.0 and Laravel MCP 0.8.2 to 1.2.0, with Boost already at 2.10.4. The conversation migration adds `steps` and `status` and does not drop `tool_calls`, `tool_results`, or `approval_state`. Excel stays on 3.1.70. PhpSpreadsheet 1.30.8 still requires PHP below 8.5, so a clean install on 8.5 fails and production should stay on 8.4. Majors that came along and still need the owner's acceptance: Symfony 8.1 components, phpseclib 4, brick/math 1.0, and PHPUnit 13. Livewire 4, Filament 5, and Excel 4 were not moved. One pilot-path test assertion was tightened so a random Livewire id cannot fail the class-overview grade check.
 
 ## Session note — 2026-11-05 — parent and student portals (page 9, draft)
 
