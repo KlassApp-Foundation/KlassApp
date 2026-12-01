@@ -115,7 +115,7 @@
         "kreait/laravel-firebase": "^7.0",
         "laracasts/presenter": "^0.2.9",
         "laravel/ai": "1.4.0",
-        "laravel/framework": "^13.42",
+        "laravel/framework": "^13.44",
         "laravel/mcp": "1.2.0",
         "laravel/nightwatch": "^1.30.6",
         "laravel/sanctum": "^4.4",
