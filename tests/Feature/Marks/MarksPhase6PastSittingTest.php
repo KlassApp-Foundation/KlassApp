@@ -5,6 +5,7 @@ namespace Tests\Feature\Marks;
 use App\Models\MarksRelease;
 use App\Services\DemoSchoolCommsGuard;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Tests\Feature\Marks\Concerns\ReleaseRulesFixtures;
@@ -42,6 +43,13 @@ class MarksPhase6PastSittingTest extends TestCase
         $this->buildSchools();
         $this->approveFollowAlongSittings();
         DemoSchoolCommsGuard::flushCache();
+        Carbon::setTestNow('2026-11-30 06:00:00');
+    }
+
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+        parent::tearDown();
     }
 
     public function test_a_sitting_from_an_earlier_term_is_refused_without_confirmation(): void
