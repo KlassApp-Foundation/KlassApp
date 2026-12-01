@@ -197,7 +197,7 @@ trait ReleaseRulesFixtures
     {
         return array_merge($this->payload($which, $linkId, $examId), [
             'when' => 'schedule',
-            'scheduled_for' => '2026-12-01T09:00',
+            'scheduled_for' => now('Africa/Kampala')->addHours(2)->format('Y-m-d\TH:i'),
         ]);
     }
 
