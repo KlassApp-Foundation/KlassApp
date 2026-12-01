@@ -1,6 +1,82 @@
 # KlassApp Project Knowledge
 
 > **Canonical location**: `/Users/mac/projects/KlassApp/knowledge.md` (workspace root). Worktrees (e.g. `KlassApp-main-checkout`) should sync to that path when copies diverge — keep one body of truth; do not maintain parallel divergent session logs.
+> **Last changed**: 2026-12-02 — PR catch-up (Nov 19 – Dec 1, #1369–#1421) + stack upgrade note (#1368 open)
+
+## Session note — 2026-12-02 — merged PR catch-up (Nov 19 – Dec 1)
+
+Twelve PRs plus three display-polish fixes merged to `main` between the last knowledge.md update
+(`cbcb450f`, 2026-11-19) and this entry. Brief note per PR; none were logged before.
+
+**#1369** `fix/report-card-released-sets` — Released report cards list only exam sets whose
+`contributes_to_report_total` flag is on and that have been released. Sets that are submitted or
+approved but not released are hidden on the student portal; the total and position use only
+released sets.
+
+**#1371** `fix/student-marks-phone` — The student marks detail page renders without horizontal
+overflow at 375 px. Columns reflow to a stacked layout and the grade badge does not break out of
+the card.
+
+**#1372** `fix/student-marks-agree` — Marks on the student portal, the grid, and the report card
+now agree end-to-end. Root cause: the portal was reading `marks.marks` directly while the grid
+read the rounded display value. The portal now uses the same rounding path.
+
+**#1373** `fix/overview-core-aggregate` — The marks-overview aggregate counts only the four core
+subjects, matching how the report-card total is computed. Non-core (elective) subjects no longer
+inflate the class average.
+
+**#1374** `fix/report-cards-class-picker` — The report-cards admin screen shows a class picker
+unconditionally, even for a school with one class. Previously the picker was hidden when there
+was exactly one class, which broke keyboard navigation and confused mobile users.
+
+**#1375** `fix/whole-printed-marks` — Printed mark-sheet cells show whole integers (not decimals).
+The column total is the Excel SUM of those integer cells so it agrees with what the teacher sees
+on screen.
+
+**#1384** `fix/nav-active-and-release-agg` — Sidebar active-state uses the most-specific URL match
+(avoids lighting up a parent item when a child route is open). The marks-release sheet includes
+the class aggregate and division columns.
+
+**#1386** `fix/parent-school-name-and-single-highlight` — The parent-portal child selector shows
+the school name under each child's name (important for multi-school families). The sidebar shows
+exactly one highlighted item at a time.
+
+**#1390** `fix/dashboard-release-counting` — Three release-counting bugs in the dashboard tile
+(over-counting across schools, double-counting streams, off-by-one on partially released exams).
+
+**#1395** `feat/onboarding-canonical-steps` — The Toshi scripted-onboarding step list and the
+onboarding registry are derived from a single canonical step definition. Adding or removing a step
+changes only one place; the scripted flow, the wizard, and the progress tracker stay in sync.
+
+**#1396** `feat/onboarding-write-layer` — Onboarding save calls go through one explicit write layer
+with typed confirmations and a DPA (Data Processing Agreement) gate. Schools cannot advance past
+the DPA screen without accepting it; the acceptance is recorded in `school_details`.
+
+**#1397** `feat/parents-guardian-link` — Importing a CSV of parents links each guardian to the
+named learner instead of creating a standalone parent account with no children. The import
+validates that the learner exists in the school before creating the link.
+
+**#1401** `fix/fresh-db-cache-bootstrap` — On a fresh database install with `CACHE_STORE=database`
+the app now creates the `cache` and `cache_locks` tables via a startup check instead of crashing.
+Affects local dev and Cloud preview environments where the schema is empty on first boot.
+
+**#1418** `fix/display-name-nav-exams` — Sentence case applied to sidebar labels; exam list
+pagination fixed; `DisplayName::proper()` introduced for consistent name capitalisation across
+the app.
+
+**#1420** `fix/worst-screens` — School-admin exams table layout and teacher dashboard layout
+improvements on the worst-performing screens identified by the design audit.
+
+**#1421** `fix/display-name` — `DisplayName::proper()` guards single-letter possessives against
+apostrophe capitalisation (e.g. "O's" instead of "O'S").
+
+**#1368 (open — not yet merged)** `chore/stack-upgrade` — Bumps `laravel/framework` 13.42 →
+13.44.1. The upgrade required no application code changes — the one incompatibility found in
+testing (AuditsMcpToolCalls signature mismatch with the new MCP `Client::callTool`) was already
+resolved on `main` by `584cb5f2` (Update Laravel AI 1.4.0 + Laravel MCP 1.2.0) before the
+upgrade branch was rebased. Full suite on the rebased branch is running; results pending review.
+Scheduled-release test flakiness (six tests that hardcode a future date) addressed by PR #1424
+(`fix/marks-release-scheduled-date`): `Carbon::setTestNow` freeze in setUp.
 
 ## Session: 2026-11-19 — Marks-to-report script: real-browser findings on #1325
 
