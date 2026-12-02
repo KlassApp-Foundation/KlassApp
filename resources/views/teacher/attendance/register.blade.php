@@ -130,13 +130,14 @@
                         @php
                             $status = (string) old('rows.'.$student['user_id'].'.status', (string) $student['status']);
                             $comment = old('rows.'.$student['user_id'].'.comment', $student['comment']);
+                            $displayName = \App\Support\DisplayName::proper($student['name']);
                         @endphp
                         <div data-attendance-row data-status="{{ $status }}" data-user-id="{{ $student['user_id'] }}" data-testid="attendance-row">
                             <div class="min-w-0">
-                                <p class="truncate text-sm font-semibold" data-testid="attendance-student-name">{{ $student['name'] }}</p>
+                                <p class="truncate text-sm font-semibold" data-testid="attendance-student-name">{{ $displayName }}</p>
                                 <p class="truncate text-xs" style="color: var(--d-muted);" data-testid="attendance-stream-label">Stream {{ $student['stream'] }}</p>
                             </div>
-                            <div class="flex gap-2" role="radiogroup" aria-label="{{ $student['name'] }} was">
+                            <div class="flex gap-2" role="radiogroup" aria-label="{{ $displayName }} was">
                                 <label class="attendance-choice" data-choice="present">
                                     <input type="radio" name="rows[{{ $student['user_id'] }}][status]" value="1" @checked($status === '1') data-testid="status-present">
                                     <span>Present</span>
@@ -147,7 +148,7 @@
                                 </label>
                             </div>
                             <label class="attendance-comment">
-                                <span class="sr-only">Comment for {{ $student['name'] }}</span>
+                                <span class="sr-only">Comment for {{ $displayName }}</span>
                                 <input type="text" name="rows[{{ $student['user_id'] }}][comment]" value="{{ $comment }}" maxlength="500" placeholder="Optional comment (the parent sees this with the absence)" data-testid="attendance-comment">
                             </label>
                         </div>

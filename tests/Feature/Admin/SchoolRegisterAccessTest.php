@@ -103,7 +103,7 @@ class SchoolRegisterAccessTest extends TestCase
         $this->actingAs($this->admin)
             ->get(route('admin.attendance.register', ['standardLink_id' => $this->otherStream->id]))
             ->assertOk()
-            ->assertSee('OTHER PUPIL')
+            ->assertSee('Other Pupil')
             ->assertSee('data-testid="teacher-attendance-register"', false);
 
         $saved = $this->actingAs($this->admin)->post(route('admin.attendance.register.save'), [

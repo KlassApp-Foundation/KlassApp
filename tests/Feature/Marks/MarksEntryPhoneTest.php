@@ -148,6 +148,26 @@ class MarksEntryPhoneTest extends TestCase
         $this->assertMatchesRegularExpression('/data-testid="marks-submit-button"[^>]*disabled/', $html);
     }
 
+    public function test_marks_entry_h2_and_student_names_are_shown_in_proper_case(): void
+    {
+        // Subject::getNameAttribute() always returns strtoupper(). The view must apply
+        // DisplayName::proper() so the h2 reads "Exam Marks for Mathematics" not "MATHEMATICS".
+        // Userprofile accessors also return strtoupper(), so student names need the same fix.
+        $html = $this->actingAs($this->subjectTeacher)
+            ->get(route('teacher.exam.marks.enter', $this->exam))
+            ->assertOk()
+            ->getContent();
+
+        $this->assertStringContainsString('Exam Marks for Mathematics', $html);
+        $this->assertStringNotContainsString('Exam Marks for MATHEMATICS', $html);
+
+        // Student names (firstname/lastname via Userprofile accessor are uppercased)
+        $this->assertStringContainsString('Nia Cole', $html);
+        $this->assertStringContainsString('Owen Blake', $html);
+        $this->assertStringNotContainsString('NIA COLE', $html);
+        $this->assertStringNotContainsString('OWEN BLAKE', $html);
+    }
+
     public function test_abs_typed_in_any_case_stores_the_absent_flag_and_grade_ab(): void
     {
         $this->actingAs($this->subjectTeacher)
