@@ -1,7 +1,7 @@
 # KlassApp Project Knowledge
 
 > **Canonical location**: `/Users/mac/projects/KlassApp/knowledge.md` (workspace root). Worktrees (e.g. `KlassApp-main-checkout`) should sync to that path when copies diverge — keep one body of truth; do not maintain parallel divergent session logs.
-> **Last changed**: 2026-12-02 — #1424 merged 2026-12-01, #1368 merged 2026-12-02 (squash title says "13.42", real version is 13.44.1); #1422, #1423 open
+> **Last changed**: 2026-12-02 — #1424, #1368, #1426, #1422, #1423 all merged 2026-12-02 (main fully caught up)
 
 ## Session note — 2026-12-02 — merged PR catch-up (Nov 19 – Dec 1)
 
@@ -70,11 +70,11 @@ improvements on the worst-performing screens identified by the design audit.
 **#1421** `fix/display-name` — `DisplayName::proper()` guards single-letter possessives against
 apostrophe capitalisation (e.g. "O's" instead of "O'S").
 
-**#1422 (open)** `fix/drawer-no-logo` — Removes the dark horizontal logo from the hamburger
+**#1422 (merged 2026-12-02)** `fix/drawer-no-logo` — Removes the dark horizontal logo from the hamburger
 drawer on all roles. The `klassapp-horizontal-dark.svg` has a baked-in dark background that
 clashes with the cream drawer. The drawer head now shows only the ✕ close button, right-aligned.
 
-**#1423 (open)** `fix/display-name-tap-targets` — Proper-case names and subject labels in
+**#1423 (merged 2026-12-02)** `fix/display-name-tap-targets` — Proper-case names and subject labels in
 teacher views (marks entry h2, attendance register, subject-averages tile) via `DisplayName::proper()`.
 Tap targets widened to 44 px on mobile: hamburger trigger, command-palette button, notification
 bell, sidebar collapse button.
@@ -259,9 +259,9 @@ Stacked on `cursor/parent-student-portal-0657` (#1266, not merged at the time). 
 | **PHP** | 8.4.23 | production runtime (see the private repo KlassApp-Foundation/internal or the Cloud dashboard) |
 | **Laravel** | 12.63.0 | `php artisan --version` on production |
 | **Livewire** | 3.x | `composer.json` require `^3.4` |
-| **Vue** | **3.5.40** at runtime via **`@vue/compat` MODE 2** (`Vue.version` in browser; `package.json` `vue` + `@vue/compat` 3.5.40). Merged to `main` **`50f5c4d`**. |
-| **Tailwind CSS** | 4.3.3 | `package.json` — v4, CSS-first config, no `tailwind.config.js` |
-| **Bundler** | **Vite 8** (sole) | Phase 3 **CLOSED on `main`** — merge `9bdf185` (from `migration/vite` / `3bc5c70`). Scripts: `npm run dev` / `npm run build`. Blade `@vite([...])`. |
+| **Vue** | **3.5.46** at runtime via **`@vue/compat` MODE 2** (`Vue.version` in browser; `package.json` `vue` + `@vue/compat` 3.5.46). Bumped from 3.5.40 in #1426 (`4969b395`). |
+| **Tailwind CSS** | 4.3.5 | `package.json` — v4, CSS-first config, no `tailwind.config.js`. Bumped from 4.3.3 in #1426. |
+| **Bundler** | **Vite 8.4.0** (sole) | Phase 3 **CLOSED on `main`** — merge `9bdf185`. Bumped from 8.1.5 in #1426. Scripts: `npm run dev` / `npm run build`. Blade `@vite([...])`. |
 | **MySQL** | 8.0 | `docker-compose.yml` |
 | **Redis** | 7.x | `docker-compose.yml` |
 | **Production host** | **Laravel Cloud** (`klassapp.xyz`, eu-central-1, via Composer Build + Valkey). The DigitalOcean droplet is **retired** — do not SSH it. | MCP (read) · Commands API · **Deploy POST** (see below) |
