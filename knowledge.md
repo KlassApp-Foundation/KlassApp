@@ -1,7 +1,7 @@
 # KlassApp Project Knowledge
 
 > **Canonical location**: `/Users/mac/projects/KlassApp/knowledge.md` (workspace root). Worktrees (e.g. `KlassApp-main-checkout`) should sync to that path when copies diverge — keep one body of truth; do not maintain parallel divergent session logs.
-> **Last changed**: 2026-12-02 — #1424 merged; #1368, #1422, #1423 open; #1368 rebased onto new main (HEAD be0a8bef)
+> **Last changed**: 2026-12-02 — #1424 merged 2026-12-01, #1368 merged 2026-12-02 (squash title says "13.42", real version is 13.44.1); #1422, #1423 open
 
 ## Session note — 2026-12-02 — merged PR catch-up (Nov 19 – Dec 1)
 
@@ -85,7 +85,7 @@ in setUp and matching tearDown to three marks-release test files
 Fixes six tests that hardcode `scheduled_for = '2026-12-01T09:00'`; without the freeze those
 tests fail on any date after 2026-12-01.
 
-**#1368 (open)**  `chore/stack-upgrade` — Bumps `laravel/framework` 13.42 →
+**#1368 (merged 2026-12-02)** `chore/stack-upgrade` — Bumps `laravel/framework` 13.42 →
 13.44.1. The upgrade required no application code changes — the one incompatibility found in
 testing (AuditsMcpToolCalls signature mismatch with the new MCP `Client::callTool`) was already
 resolved on `main` by `584cb5f2` (Update Laravel AI 1.4.0 + Laravel MCP 1.2.0) before the
@@ -93,7 +93,7 @@ upgrade branch was rebased. Full suite on the rebased branch (HEAD `a7181400` on
 3970 passed, 6 failed, 2 risky, 5 incomplete, 5 skipped — 42 454 assertions, 2350 s.
 The 6 failures were the date-dependent marks-release tests fixed by #1424 (now merged); none were
 caused by the framework upgrade. After rebasing onto `be0a8bef` (which includes #1424), those 6 failures no longer appear on `chore/stack-upgrade`. `AgentToshiSlackApprovalTest` and `MarksImportViewsTest`
-both pass. Rebased branch force-pushed to remote 2026-12-02.
+both pass. Rebased branch force-pushed to remote 2026-12-02. Merged 2026-12-02T23:56:45Z. Note: the squash commit title on main reads "Draft: PHP 8.4, Laravel 13.42, and Laravel AI 1.4" — the actual framework version shipped is 13.44.1.
 
 ## Session note — 2026-12-01 — merged PR catch-up (Nov 19 – Dec 1)
 
