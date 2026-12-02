@@ -52,13 +52,17 @@ class PolishRegisterContractTest extends TestCase
         $this->assertStringContainsString('.people-search input.ds-form-input { width: 100%; height: 44px; min-height: 44px;', $css);
     }
 
-    public function test_K111_drawer_header_uses_the_horizontal_logo_and_a_close_icon(): void
+    public function test_K111_drawer_header_has_close_icon_and_no_logo(): void
     {
-        $blade = file_get_contents(resource_path('views/layouts/admin/sidebar.blade.php'));
+        $admin = file_get_contents(resource_path('views/layouts/admin/sidebar.blade.php'));
+        $this->assertStringNotContainsString('images/klassapp-horizontal-dark.svg', $admin);
+        $this->assertStringContainsString('aria-label="Close menu"', $admin);
+        $this->assertStringContainsString('✕', $admin);
+        $this->assertStringNotContainsString('>Close</button>', $admin);
 
-        $this->assertStringContainsString('images/klassapp-horizontal-dark.svg', $blade);
-        $this->assertStringContainsString('aria-label="Close menu"', $blade);
-        $this->assertStringContainsString('✕', $blade);
-        $this->assertStringNotContainsString('>Close</button>', $blade);
+        $role = file_get_contents(resource_path('views/layouts/partials/role-sidebar.blade.php'));
+        $this->assertStringNotContainsString('images/klassapp-horizontal-dark.svg', $role);
+        $this->assertStringContainsString('aria-label="Close menu"', $role);
+        $this->assertStringContainsString('✕', $role);
     }
 }
