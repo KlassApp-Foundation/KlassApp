@@ -170,8 +170,8 @@ class BaseLinkHeadRegisterTest extends TestCase
         $page->assertSee('>Primary Four<', false);
         $page->assertSee('Stream E', false);
         $page->assertSee('Stream W', false);
-        $page->assertSee('EAST 1');
-        $page->assertSee('WEST 1');
+        $page->assertSee('East 1');
+        $page->assertSee('West 1');
         $page->assertSee('class head: every stream');
         $page->assertDontSee('· one stream');
         $this->assertSame(['Whole class', 'E', 'W'], $this->streamOptionLabels($html));
@@ -187,7 +187,7 @@ class BaseLinkHeadRegisterTest extends TestCase
 
         $westOnly = $this->actingAs($this->westTeacher)->get(route('teacher.attendance.register'))->assertOk();
         $this->assertSame(58, substr_count($westOnly->getContent(), 'data-testid="attendance-row"'));
-        $westOnly->assertSee('WEST 1');
+        $westOnly->assertSee('West 1');
         $westOnly->assertDontSee('EAST 1');
         $westOnly->assertDontSee('class head: every stream');
 
@@ -324,13 +324,13 @@ class BaseLinkHeadRegisterTest extends TestCase
             ->get(route('admin.attendance.register', ['section_id' => $this->base->id]))
             ->assertOk();
         $this->assertSame(118, substr_count($admin->getContent(), 'data-testid="attendance-row"'));
-        $admin->assertSee('WEST 1');
+        $admin->assertSee('West 1');
         $admin->assertDontSee('SEVEN');
 
         $this->actingAs($this->admin)
             ->get(route('admin.attendance.register', ['standardLink_id' => $sevenLink->id]))
             ->assertOk()
-            ->assertSee('SEVEN');
+            ->assertSee('Seven');
 
         $this->actingAs($this->head)
             ->get(route('teacher.attendance.register', ['standardLink_id' => $sevenLink->id]))
@@ -371,8 +371,8 @@ class BaseLinkHeadRegisterTest extends TestCase
 
         $page = $this->actingAs($sectionHead)->get(route('teacher.attendance.register'))->assertOk();
         $this->assertSame(4, substr_count($page->getContent(), 'data-testid="attendance-row"'));
-        $page->assertSee('SEVENE 1');
-        $page->assertSee('SEVENW 1');
+        $page->assertSee('Sevene 1');
+        $page->assertSee('Sevenw 1');
         $page->assertDontSee('EAST 1');
         $page->assertDontSee('WEST 1');
         $this->assertSame(['Whole class', 'E', 'W'], $this->streamOptionLabels($page->getContent()));
