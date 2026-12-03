@@ -39,13 +39,10 @@ class NavigationController extends Controller
     public function index(Request $request)
     {
         $academic_year_id=$request->academic_year_id;
+        $school_id = Auth::user()->school_id;
 
-        Cache::forget('academic_year');
-        Cache::forget("academic_year_for_school_".Auth::user()->school_id);
-
-        Cache::remember("academic_year", env('CACHE_TIME'), function () use ($academic_year_id) {
-           return $academic_year_id;
-        });
+        Cache::forget("academic_year_for_school_".$school_id);
+        Cache::put(SiteHelper::academicYearOverrideKey($school_id), $academic_year_id, env('CACHE_TIME'));
         
         $current_year = SiteHelper::getAcademicYear(Auth::user()->school_id);    
     }

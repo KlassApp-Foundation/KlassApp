@@ -30,20 +30,31 @@ use App\Models\User;
 
 class SiteHelper
 {   
+    /**
+     * Cache key for an admin's "view another academic year" choice. Per school:
+     * a shared key let one school's choice change every other school's year.
+     */
+    public static function academicYearOverrideKey($school_id): string
+    {
+        return 'academic_year_override_'.$school_id;
+    }
+
     public static function getAcademicYear($school_id)
     {
         $schoolCacheKey = "academic_year_for_school_".$school_id;
+        $overrideKey = self::academicYearOverrideKey($school_id);
 
         // Cache the year's ID, never the model. A cached model carries its own columns and
         // outlives the school it came from, so a newly created school that reused a deleted
         // school's id was served the old school's academic year (observed on staging: a fresh
         // school with zero academic_years rows received a year created days earlier).
         // An id is one cheap re-fetch away and cannot carry stale data with it.
-        $yearId = Cache::remember($schoolCacheKey, env('CACHE_TIME'), function () use ($school_id) {
+        $yearId = Cache::remember($schoolCacheKey, env('CACHE_TIME'), function () use ($school_id, $overrideKey) {
             // Temporary viewing override (NavigationController) — specific year by id.
-            if (Cache::has('academic_year') && Cache::get('academic_year') != '') {
+            $override = Cache::get($overrideKey);
+            if ($override !== null && $override !== '') {
                 return AcademicYear::where('school_id', $school_id)
-                    ->where('id', Cache::get('academic_year'))
+                    ->where('id', $override)
                     ->value('id');
             }
 
@@ -529,7 +540,7 @@ class SiteHelper
 
     public static function getClassStudentCount($school_id,$academic_year_id,$standardLink_id)
     {
-        $key = "class_student_count".$standardLink_id;
+        $key = 'class_student_count_'.$school_id.'_'.$academic_year_id.'_'.$standardLink_id;
         return Cache::remember( $key, env('CACHE_TIME'), function () use ($school_id,$academic_year_id,$standardLink_id) {
             return User::where([['status','active']])->ByRole(6)->whereHas('studentAcademic',function($query) use ($school_id,$academic_year_id,$standardLink_id)
             {
@@ -655,7 +666,7 @@ class SiteHelper
     {
         //dd($standardLink_id);
 
-        $key = "class_students_".$standardLink_id;
+        $key = 'class_students_'.$school_id.'_'.$academic_year_id.'_'.$standardLink_id;
         return Cache::remember( $key, env('CACHE_TIME'), function () use ($school_id,$academic_year_id,$standardLink_id) {
             return User::ByRole(6)->where('status','active')->whereHas('studentAcademic',function($query) use ($school_id,$academic_year_id,$standardLink_id)
             {
