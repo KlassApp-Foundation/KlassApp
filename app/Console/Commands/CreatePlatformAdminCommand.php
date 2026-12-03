@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
+use Symfony\Component\Console\Formatter\OutputFormatter;
 use Throwable;
 
 /**
@@ -53,7 +54,7 @@ class CreatePlatformAdminCommand extends Command
             return self::FAILURE;
         }
 
-        $plain = Str::password(20);
+        $plain = $this->generatePassword();
 
         try {
             DB::transaction(function () use ($email, $name, $plain): void {
@@ -101,10 +102,17 @@ class CreatePlatformAdminCommand extends Command
 
         $this->info('Platform admin created.');
         $this->line("Email: {$email}");
-        $this->line("One-time password: {$plain}");
+        // Str::password() can contain "<" and ">", which the console formatter reads as
+        // style tags and strips, so the printed value would differ from the stored hash.
+        $this->line('One-time password: '.OutputFormatter::escape($plain));
         $this->warn('This password is shown once. The admin must change it at first login.');
 
         return self::SUCCESS;
+    }
+
+    protected function generatePassword(): string
+    {
+        return Str::password(20);
     }
 
     /**
