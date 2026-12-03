@@ -4,9 +4,18 @@
      source of truth). Included OUTSIDE #app, like Toshi: Vue owns #app and replaces
      server-rendered nodes, which would break Alpine/Livewire markup inside it. --}}
 @auth
+    {{-- Ledger shell: kept under @persist so a wire:navigate swap does not re-create the palette.
+         Re-created, Alpine initialised it before its Livewire component and factory were ready
+         ("Cannot read properties of undefined (reading 'entangle')", "isOpen is not defined"). --}}
+    @if($ledgerShell ?? false)
+    @persist('command-palette')
+    @endif
     <div id="ds-command-palette">
         <livewire:livewire-ui-spotlight />
     </div>
+    @if($ledgerShell ?? false)
+    @endpersist
+    @endif
 
     {{-- Guard for a real bug in wire-elements/spotlight 2.0.4: go() does
          `filteredItems()[selected][0].item.id` even when the list is empty, which

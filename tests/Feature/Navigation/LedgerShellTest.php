@@ -91,22 +91,31 @@ class LedgerShellTest extends TestCase
         }
     }
 
-    public function test_nav_links_swap_pages_without_a_reload_unless_the_switch_is_off(): void
+    public function test_nav_links_swap_pages_without_a_reload(): void
     {
-        config(['ledger.wire_navigate' => true]);
-        $on = $this->actingAs($this->teacher)->get('/teacher/dashboard')->assertOk()->getContent();
+        $html = $this->actingAs($this->teacher)->get('/teacher/dashboard')->assertOk()->getContent();
         // Livewire's own scripts mention wire:navigate, so look for the attribute on a link.
-        $this->assertMatchesRegularExpression('/<a [^>]*\swire:navigate[\s>]/', $on);
+        $this->assertMatchesRegularExpression('/<a [^>]*\swire:navigate[\s>]/', $html);
         // jQuery and custom.js sit in <head> so a swap never re-runs them (a second jQuery orphans the handlers).
-        $this->assertLessThan(strpos($on, '</head>'), strpos($on, 'js/jquery.min.js'));
-        $this->assertSame(1, substr_count($on, 'js/jquery.min.js'));
-        $this->assertStringContainsString('data-ledger-navigate="1"', $on);
+        $this->assertLessThan(strpos($html, '</head>'), strpos($html, 'js/jquery.min.js'));
+        $this->assertSame(1, substr_count($html, 'js/jquery.min.js'));
+        $this->assertStringNotContainsString('data-ledger-navigate', $html);
+    }
 
-        config(['ledger.wire_navigate' => false]);
-        $off = $this->actingAs($this->teacher)->get('/teacher/dashboard')->assertOk()->getContent();
-        $this->assertDoesNotMatchRegularExpression('/<a [^>]*\swire:navigate[\s>]/', $off);
-        $this->assertGreaterThan(strpos($off, '</head>'), strpos($off, 'js/jquery.min.js'));
-        $this->assertStringContainsString('data-ledger-navigate="0"', $off);
+    public function test_the_chrome_scripts_are_swap_safe(): void
+    {
+        // A swap replaces <body> and runs the inline scripts again: each block binds its document
+        // listeners once and only re-applies state (collapsed class, tooltip element) on a swap.
+        $html = $this->actingAs($this->teacher)->get('/teacher/dashboard')->assertOk()->getContent();
+
+        foreach (['__kaCollapseBound', '__kaRailTipAttach', '__kaFlyoutsBound', '__kaLinkRequestBound'] as $guard) {
+            $this->assertStringContainsString('window.'.$guard, $html, $guard.' guard is missing');
+        }
+        $this->assertGreaterThanOrEqual(3, substr_count($html, "addEventListener('livewire:navigated'"));
+        // The Ctrl K label runs at once (DOMContentLoaded never fires after a swap).
+        $this->assertMatchesRegularExpression("/\\(function \\(\\) \\{\\s*var k = document\\.getElementById\\('command-palette-kbd'\\)/", $html);
+        // The command palette is kept resident like Toshi; re-created, Alpine booted it before Livewire.
+        $this->assertStringContainsString(' x-persist="command-palette"', $html);
     }
 
     public function test_the_toshi_panel_is_kept_resident_under_persist(): void
@@ -118,12 +127,25 @@ class LedgerShellTest extends TestCase
         $this->assertStringContainsString("style.setProperty('--toshi-w', '400px')", $html, 'opens at 400px every time');
     }
 
+    public function test_the_teacher_page_backdrop_has_the_dot_background(): void
+    {
+        $html = $this->actingAs($this->teacher)->get('/teacher/dashboard')->assertOk()->getContent();
+
+        $this->assertMatchesRegularExpression('/<div class="[^"]*\bdashboard-content-area\b[^"]*\bledger-page\b/', $html);
+
+        // dashboard-refresh.css clears the image with a `background` shorthand marked !important, so the
+        // shell must restate the dots on the backdrop with the same weight.
+        $shell = (string) file_get_contents(public_path('css/ledger-shell.css'));
+        $this->assertMatchesRegularExpression('/\.dashboard-content-area\.ledger-page\s*\{[^}]*background-image:\s*var\(--ledger-dot-image\)\s*!important/', $shell);
+    }
+
     public function test_other_layouts_do_not_load_the_ledger_shell_or_persist_toshi(): void
     {
         // A role layout that does not set the section renders exactly as before.
         $html = view('layouts.app')->render();
 
         $this->assertStringNotContainsString('ledger-shell', $html);
+        $this->assertStringNotContainsString('ledger-page', $html);
         $this->assertDoesNotMatchRegularExpression('/<a [^>]*\swire:navigate[\s>]/', $html);
 
         // The shared Toshi partials still work when no layout passes the flag (superadmin shell).

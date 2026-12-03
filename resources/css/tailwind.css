@@ -100,9 +100,12 @@
  * `ledger-page` on the page backdrop. Text never sits on dots: headings and content go on
  * paper (`ledger-paper`) or a card, so the dots show only in the gutters and empty space.
  */
+:root {
+  --ledger-dot-image: radial-gradient(circle, var(--ledger-dot-fine) var(--ledger-dot-fine-size), transparent calc(var(--ledger-dot-fine-size) + 0.7px));
+}
 .ledger-page {
   background-color: var(--d-canvas);
-  background-image: radial-gradient(circle, var(--ledger-dot-fine) var(--ledger-dot-fine-size), transparent calc(var(--ledger-dot-fine-size) + 0.7px));
+  background-image: var(--ledger-dot-image);
   background-size: var(--ledger-dot-fine-step) var(--ledger-dot-fine-step);
 }
 .ledger-paper {

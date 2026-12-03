@@ -7,12 +7,12 @@ use Tests\TestCase;
 
 /**
  * Design adoption does not use feature flags (owner decision, 2026-12-03; AGENTS rule 51).
- * Neither the retired DASHBOARD_V2_ENABLED nor the short-lived DASHBOARD_LEDGER_ENABLED may come back,
- * in code or in the deploy checklist.
+ * The retired DASHBOARD_V2_ENABLED and the short-lived DASHBOARD_LEDGER_ENABLED and LEDGER_WIRE_NAVIGATE
+ * may not come back, in code or in the deploy checklist.
  */
 class NoDesignFlagTest extends TestCase
 {
-    private const RETIRED = ['DASHBOARD_V2_ENABLED', 'DASHBOARD_LEDGER_ENABLED'];
+    private const RETIRED = ['DASHBOARD_V2_ENABLED', 'DASHBOARD_LEDGER_ENABLED', 'LEDGER_WIRE_NAVIGATE'];
 
     #[Test]
     public function no_code_reads_a_design_flag(): void

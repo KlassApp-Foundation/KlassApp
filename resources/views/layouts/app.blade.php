@@ -2,8 +2,8 @@
 @php
     // A role layout opts into the Ledger shell with @section('shell-class', 'ledger-shell').
     // Everything Ledger-specific hangs off this one switch, so layouts that do not set it render as before.
+    // The shell links pages with wire:navigate (the body is swapped, Toshi stays under @persist).
     $ledgerShell = trim($__env->yieldContent('shell-class')) === 'ledger-shell';
-    $ledgerNavigate = $ledgerShell && (bool) config('ledger.wire_navigate', false);
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
@@ -57,8 +57,8 @@
 
        };
     </script>
-        <script src="{{ asset('js/sweetalert.min.js') }}"@if($ledgerNavigate) data-navigate-once @endif></script>
-        @if($ledgerNavigate)
+        <script src="{{ asset('js/sweetalert.min.js') }}"@if($ledgerShell) data-navigate-once @endif></script>
+        @if($ledgerShell)
         {{-- With wire:navigate, body scripts can be re-run on a swap (a second jQuery would orphan every delegated
              handler). Head scripts are merged by Livewire and never re-run, so jQuery and custom.js live here. --}}
         <script src="{{ asset('js/jquery.min.js') }}"></script>
@@ -75,7 +75,7 @@
         $manualWizardActive = request()->routeIs('admin.onboarding.wizard');
     @endphp
     </head>
-    <body class="font-primary antialiased min-h-screen overflow-x-hidden{{ $manualWizardActive ? ' toshi-manual-wizard-active' : '' }}{{ $ledgerShell ? ' ledger-shell' : '' }}"@if($ledgerShell) data-ledger-shell data-ledger-navigate="{{ $ledgerNavigate ? '1' : '0' }}" @endif>
+    <body class="font-primary antialiased min-h-screen overflow-x-hidden{{ $manualWizardActive ? ' toshi-manual-wizard-active' : '' }}{{ $ledgerShell ? ' ledger-shell' : '' }}"@if($ledgerShell) data-ledger-shell @endif>
         <div id="sidebar-scrim" class="sidebar-scrim" hidden data-testid="sidebar-scrim"></div>
         <div id="app">
             @yield('base-navigation')
@@ -83,7 +83,7 @@
                 <div class="sidebar self-stretch" id="app-sidebar-wrap">
                     @yield('base-sidebar')
                 </div>
-                <div class="bg-gray-200 dashboard-content-area flex-1 min-w-0 px-4">
+                <div class="bg-gray-200 dashboard-content-area flex-1 min-w-0 px-4{{ $ledgerShell ? ' ledger-page' : '' }}">
                     @yield('base-content')
                 </div>
             </main>
@@ -98,7 +98,7 @@
 
         <!-- Scripts -->
 
-        @unless($ledgerNavigate)
+        @unless($ledgerShell)
         <script src="{{ asset('js/jquery.min.js') }}"></script>
         <script src="{{ asset('js/custom.js') }}?v={{ filemtime(public_path('js/custom.js')) }}" defer></script>
         @endunless

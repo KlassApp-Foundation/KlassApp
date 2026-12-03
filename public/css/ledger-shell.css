@@ -44,6 +44,31 @@ body.ledger-shell .navbar {
 body.ledger-shell #admin-sidebar .dashboard-menu-item {
     min-height: 40px;
 }
+/* Dot background on the page backdrop (handoff section 1). dashboard-refresh.css sets
+   `.dashboard-content-area { background: var(--d-canvas) !important }`, a shorthand that clears the
+   image, so the shell restates the dots from the tailwind.css token with the same weight. */
+body.ledger-shell .dashboard-content-area.ledger-page {
+    background-image: var(--ledger-dot-image) !important;
+    background-size: var(--ledger-dot-fine-step, 12px) var(--ledger-dot-fine-step, 12px) !important;
+}
+/* The link fills its row, so every point of the row that highlights on hover is a click target. */
+body.ledger-shell #admin-sidebar .dashboard-menu-item > a,
+body.ledger-shell #res_sidebar .dashboard-menu-item > a {
+    flex: 1 1 auto;
+    align-self: stretch;
+    min-width: 0;
+}
+/* The hover tint sits on the link, not the row, so the highlight is exactly the click target
+   (the shared `.admin-sidebar li:hover` rule in adminstyle.scss tints the whole row with !important,
+   including the 8px link margin that is not clickable). */
+body.ledger-shell .admin-sidebar ul li.dashboard-menu-item:hover {
+    background: transparent !important;
+}
+@media (hover: hover) and (pointer: fine) {
+    body.ledger-shell #admin-sidebar .dashboard-menu-item > a:not([aria-current="page"]):hover {
+        background-color: rgba(34, 197, 94, 0.08);
+    }
+}
 body.ledger-shell #admin-sidebar .dashboard-menu-item > a {
     min-height: 40px;
     padding: 0 12px;
