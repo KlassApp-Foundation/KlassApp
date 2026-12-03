@@ -44,6 +44,9 @@ Keep the spike (teacher layout only) with the full-reload fallback.
 
 One short dated entry per merged PR: what changed, why, and what the next agent must know (rule 50). Entries older than ~30 days move to `docs/archive/knowledge/YYYY-MM.md` at the start of the next month.
 
+### 2026-12-03 — Root CLAUDE.md imports AGENTS.md
+Added a tracked two-line `CLAUDE.md` (`@AGENTS.md` plus a pointer to the live `knowledge.md` headings) so Claude Code loads the rules automatically; AGENTS.md stays the only rules file. `CLAUDE.md` is no longer in `.gitignore` and the AGENTS.md root-audit table says so. Next agent: do not put rules in `CLAUDE.md`, and do not commit a Boost-generated block into it. Found while checking the tool folders: `.cursor/rules/knowledge-session-log.mdc` still describes the old "Session Log + PR/merge logging" wording and points at "Session workflow" rather than rule 50 (reported, not changed).
+
 ### 2026-12-03 — knowledge.md reset into a live file plus monthly archives
 The 2 MB, 14,900-line file is now a live file. Everything older than ~30 days (and every earlier "Current Status" block) moved unedited to `docs/archive/knowledge/2026-06.md` through `2026-11.md`. `DocsController` refuses to serve `docs/archive/` (covered by a test), so the archive is not published on the docs site. The superadmin audit and the test-credentials table were removed from this public file and kept privately. `.gitignore` no longer lists `/knowledge.md`. Next agent: keep every heading cited by AGENTS.md, docs, code comments and CI (listed in the PR that made this change); add one entry per merged PR, as above. A separate commit in the same PR adds a PR-template checkbox and a CI check (`.github/workflows/knowledge-check.yml`, `scripts/check-knowledge-update.sh`) that fails a PR touching `app/` or `resources/` with neither a `knowledge.md` change nor a description line starting with "No knowledge change".
 

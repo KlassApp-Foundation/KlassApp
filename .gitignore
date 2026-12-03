@@ -33,7 +33,8 @@ public/uploads/*
 .history/
 boost.json
 opencode.json
-CLAUDE.md
+# CLAUDE.md is tracked on purpose: a two-line file that imports AGENTS.md (the single rules file).
+# Do not commit a Boost-generated block into it.
 GEMINI.md
 # Boost-generated (run `php artisan boost:install` / `boost:update` locally).
 # Keep .cursor/rules/*.mdc tracked — those are KlassApp-specific.

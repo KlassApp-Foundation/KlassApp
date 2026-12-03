@@ -216,7 +216,8 @@ This repo previously had three parallel, overlapping rule systems: `.ai/rules/*.
 | `.devin/skills/phpstorm-mcp/` | **Keep** | Devin-only skill for native PhpStorm MCP over HTTP (platform lacks `phpstorm` server type). Mirrors the PhpStorm section above; not a rules fork. |
 | `.claude/settings.json`, `.claude/hooks/session-start.sh` | **Keep (tracked, 2026-09-27)** | SessionStart hook for Claude Code on the web: installs Composer (git-source, proxy-safe) + npm deps and a test `.env`. No-op outside cloud sessions. Everything else under `.claude/` stays gitignored. |
 | `.agents/`, `.claude/*` (rest), `.opencode/`, `.playwright-mcp/`, `.gemini/`, `.junie/`, `.sisyphus/`, `.history/` | **Local clutter (gitignored)** | Tool caches / generated skill copies. Do not commit. Do not treat as canonical rules. |
-| `CLAUDE.md`, `opencode.json`, `.mcp.json`, `boost.json` | **Local / generated (mostly gitignored)** | Boost guidelines may exist for local install; standing KlassApp rules still live here. |
+| `CLAUDE.md` | **Keep (tracked, 2026-12-03)** | Two lines: imports `AGENTS.md` and points at the live headings in `knowledge.md`, so Claude Code loads the rules automatically. No rules live in it. If `boost:update` appends a generated block, do not commit that block. |
+| `opencode.json`, `.mcp.json`, `boost.json`, `GEMINI.md` | **Local / generated (gitignored)** | Boost guidelines may exist for local install; standing KlassApp rules still live here. |
 
 Legitimate app structure at repo root (keep): `app/`, `bootstrap/`, `config/`, `database/`, `docs/`, `e2e/`, `lang/`, `packages/`, `public/`, `resources/`, `routes/`, `scripts/`, `storage/`, `tests/`, plus committed project docs (`AGENTS.md`, `TOOLING.md`, `README.md`, community health files) and build manifests. Scratch/`tmp/` and `node_modules`/`vendor` are expected local noise.
 
