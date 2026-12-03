@@ -65,6 +65,20 @@ body.ledger-shell #admin-sidebar .dashboard-menu-item.dashboard-active > a {
     color: var(--d-icon-active, #14532D);
     font-weight: 700;
 }
+/* One highlight for the current page: the pill on the link only. The shared .admin-sidebar rule tints the
+   whole row and adds a 3px left bar (with !important); the Ledger shell clears both on the row. This
+   replaces the deleted .teacher-sidebar rules in dashboard-refresh.css and adminstyle.scss. */
+body.ledger-shell .admin-sidebar ul li.dashboard-menu-item.active,
+body.ledger-shell .admin-sidebar ul li.dashboard-menu-item.active:hover,
+body.ledger-shell .admin-sidebar ul li.dashboard-menu-item.dashboard-active {
+    background: transparent !important;
+    border-left: 0 !important;
+    border-radius: 0 !important;
+}
+body.ledger-shell .admin-sidebar .dashboard-menu-item.active > a,
+body.ledger-shell .admin-sidebar .dashboard-menu-item.dashboard-active > a {
+    border-radius: 10px;
+}
 body.ledger-shell #admin-sidebar .dashboard-menu-item > a:focus-visible,
 body.ledger-shell #res_sidebar .dashboard-menu-item > a:focus-visible {
     outline: 2px solid var(--ledger-focus, #1E6FD9);
