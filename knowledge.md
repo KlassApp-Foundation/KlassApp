@@ -17,6 +17,9 @@
 
 Newest first. One dated entry per decision: what was decided, by whom (role, not name), and what it unblocks. Do not rewrite an old entry; add a new one that supersedes it.
 
+### 2026-12-03 — No feature flags for design adoption; supersedes the two dashboard-flag entries below (owner)
+Design adoption does not use feature flags and there are no diverging versions. The production deploy decision is the gate, and each PR deletes the old version it replaces (AGENTS rule 51, rewritten). `DASHBOARD_LEDGER_ENABLED` and `config('dashboard.ledger_enabled')` are removed; the Ledger shell is the teacher shell. `LEDGER_WIRE_NAVIGATE` (a behaviour switch, default off) stays only until the swap-safe PR, which removes it. Unblocks: PR 0a, then PR 0b.
+
 ### 2026-12-03 — Standing merge authorisation, and "Rasta" is now "Mucu" (owner)
 The owner (Mucu, the repo owner and admin) replaced AGENTS.md rule 32: an agent may merge, with squash and `--admin` where branch protection requires it, any PR that the agent or the owner opened, once CI is green, the full guarded test suite passes with counts reported, the gitleaks scan is clean and the PR body has an evidence summary. Not covered: external contributor PRs (rule 25), any deploy (rule 24), credentials, Cloud settings, Doppler or env vars (rule 38), and any decision still marked PROPOSED. Until the rule merged, the owner authorised an admin merge of the knowledge-reset PR once CI was green and the scan clean. "Rasta" in AGENTS.md and the public docs means Mucu; the docs are being updated in housekeeping PRs (archive files stay as written).
 
@@ -26,10 +29,10 @@ The CSVs under `docs/demo-data/` (about 380 phone-like values) are confirmed syn
 ### 2026-12-03 — Tracked files in `public/uploads` (27) and `public/images` (46) may be removed (owner)
 They hold nothing important, so they may be removed from the tracked tree and ignored. Only after grepping the code, views, CSS, JS, emails, docs and CI for references, and keeping anything that is referenced (logos, landing and email images). Not done yet.
 
-### 2026-12-03 — Dashboard flag (owner)
+### 2026-12-03 — Dashboard flag (owner) — superseded, see "No feature flags for design adoption"
 A new dashboard flag replaces the removed `DASHBOARD_V2_ENABLED`. Default off in production, on in the demo environment. The old production variable stays unset. A first PR fixes the stale `DASHBOARD_V2_ENABLED` rows in `docs/ops/production-deploy-checklist.md` and in this file. The owner sets variable values; agents only report the exact name and value (rule 38). The flag name is still to be chosen (placeholder: `DASHBOARD_LEDGER_ENABLED`).
 
-### 2026-12-03 — Dashboard flag name chosen: `DASHBOARD_LEDGER_ENABLED` (PR 0, #1429)
+### 2026-12-03 — Dashboard flag name chosen: `DASHBOARD_LEDGER_ENABLED` (PR 0, #1429) — superseded, flag removed
 Config key `dashboard.ledger_enabled`, default off. Replaces the placeholder in the entry above. The owner sets the values (rule 38).
 
 ### 2026-12-03 — Toshi docking and icon rail replace the October launcher (owner)
@@ -50,7 +53,10 @@ One short dated entry per merged PR: what changed, why, and what the next agent 
 ### 2026-12-03 — Fix: platform:create-admin printed a password that could differ from the stored hash
 `Str::password(20)` can contain `<` and `>`; the Symfony console read `<...>` in the printed line as a style tag and stripped it (about 1 in 200 runs), so the shown one-time password did not match the hash. `CreatePlatformAdminCommand` now prints `OutputFormatter::escape($plain)`, and the password comes from a protected `generatePassword()` so a test can fix it. New test `test_the_printed_password_matches_the_stored_hash_when_it_contains_console_style_tags` uses `pW9<info>Zk<fg=red>3q\` and fails without the escape. This was the cause of the flaky `CreatePlatformAdminCommandTest`. Any other command that prints generated or user-supplied text with `line()`/`info()` should escape it the same way.
 
-### 2026-12-03 — PR 0 design foundation: Ledger tokens, teacher shell, Toshi dock (#1429, draft)
+### 2026-12-03 — PR 0a: no design flag; old teacher sidebar CSS deleted
+`DASHBOARD_LEDGER_ENABLED` and `dashboard.ledger_enabled` removed; `config/dashboard.php` is `[]` again and the deploy checklist row is gone. The teacher layout always renders the Ledger shell (`TeacherLayoutRendersLedgerShellTest`); `NoDesignFlagTest` keeps both retired flags out. The `.teacher-sidebar` rules in `adminstyle.scss`, `dashboard-refresh.css` and legacy `public/css/app.css` are deleted and the teacher sidebar no longer has that class; the one rule still needed (clear the shared admin row tint) lives in `ledger-shell.css`. Computed sidebar styles unchanged at 1440, 1024 and 390. AGENTS rule 51 rewritten: no design flags. `LEDGER_WIRE_NAVIGATE` stays (default off) until PR 0b.
+
+### 2026-12-03 — PR 0 design foundation: Ledger tokens, teacher shell, Toshi dock (#1429, merged as e8990a84)
 Tokens in `resources/css/tailwind.css` (`@theme inline`, `--ledger-*`). The teacher layout opts into the shell with `@section('shell-class','ledger-shell')`, but only while `DASHBOARD_LEDGER_ENABLED` is on (default off); off, every role's HTML matches main (`LedgerGatingTest`). `public/css/ledger-shell.css` loads only in the shell; phone breakpoint is 768px. Toshi is resident under Livewire `@persist` and docks beside the page. `wire:navigate` is a teacher-only spike, off by default (`LEDGER_WIRE_NAVIGATE=false`); see the next entry. `DisplayName::proper()` keeps ordinals lowercase; class codes never go through it. `public/build` is tracked: after a rebase take main's copy and rebuild.
 
 ### 2026-12-03 — wire:navigate spike result and the `data-navigate-once` open question (#1429)
