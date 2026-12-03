@@ -97,7 +97,7 @@ class LedgerGatingTest extends TestCase
         $this->assertDoesNotMatchRegularExpression('/<body[^>]*\bledger-shell\b/', $html);
         $this->assertStringNotContainsString('ledger-shell.css', $html);
         $this->assertStringNotContainsString('data-ledger', $html);
-        $this->assertDoesNotMatchRegularExpression('/<div[^>]*\\sx-persist/', $html);
+        $this->assertStringNotContainsString(' x-persist="', $html); // a plain search: a regex backtracks out on the long inline snapshots
         $this->assertDoesNotMatchRegularExpression('/<a [^>]*\swire:navigate[\s>]/', $html);
         // Livewire tags its own script with data-navigate-once; nothing of ours may carry it.
         $this->assertDoesNotMatchRegularExpression('/<script(?![^>]*livewire\.min\.js)[^>]*data-navigate-once/', $html);
