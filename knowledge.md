@@ -17,6 +17,9 @@
 
 Newest first. One dated entry per decision: what was decided, by whom (role, not name), and what it unblocks. Do not rewrite an old entry; add a new one that supersedes it.
 
+### 2026-12-03 — Standing merge authorisation, and "Rasta" is now "Mucu" (owner)
+The owner (Mucu, the repo owner and admin) replaced AGENTS.md rule 32: an agent may merge, with squash and `--admin` where branch protection requires it, any PR that the agent or the owner opened, once CI is green, the full guarded test suite passes with counts reported, the gitleaks scan is clean and the PR body has an evidence summary. Not covered: external contributor PRs (rule 25), any deploy (rule 24), credentials, Cloud settings, Doppler or env vars (rule 38), and any decision still marked PROPOSED. Until the rule merged, the owner authorised an admin merge of the knowledge-reset PR once CI was green and the scan clean. "Rasta" in AGENTS.md and the public docs means Mucu; the docs are being updated in housekeeping PRs (archive files stay as written).
+
 ### 2026-12-03 — Demo-data CSVs are synthetic (owner)
 The CSVs under `docs/demo-data/` (about 380 phone-like values) are confirmed synthetic. No action.
 
