@@ -87,7 +87,7 @@
 
             // Ledger shell (design handoff section 16, notes 2 and 3): the panel always opens at 400px and
             // the width is not remembered. It resizes 360 to 560 (360 to 440 below 1440), and the edge stops
-            // where the page would drop below 520px of content. Below 760px the panel is a bottom split.
+            // where the page would drop below 520px of content. Below 768px the panel is a bottom split.
             var LEDGER = document.body.hasAttribute('data-ledger-shell');
             var PHONE = window.matchMedia('(max-width: 767px)');
             if (LEDGER) { MIN_W = 360; MAX_W = 560; DEFAULT_W = 400; }
@@ -196,7 +196,7 @@
                 });
             }
 
-            // Phone split view (Ledger, below 760px): the page keeps its 56px top bar plus 120px; Toshi takes the rest.
+            // Phone split view (Ledger, below 768px): the page keeps its 56px top bar plus 120px; Toshi takes the rest.
             function handleHeight() {
                 var panel = document.querySelector('[data-toshi-root]');
                 return panel ? panel.getBoundingClientRect().height : window.innerHeight / 2;
