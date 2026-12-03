@@ -28,7 +28,7 @@
     <env name="FILESYSTEM_DISK" value="local" force="true"/>
     <env name="BCRYPT_ROUNDS" value="4" force="true"/>
     <env name="CACHE_DRIVER" value="array" force="true"/>
-    <env name="CACHE_STORE" value="file" force="true"/>
+    <env name="CACHE_STORE" value="array" force="true"/>
     <env name="SESSION_DRIVER" value="array" force="true"/>
     <env name="QUEUE_DRIVER" value="sync" force="true"/>
     <env name="QUEUE_CONNECTION" value="database" force="true"/>
@@ -61,7 +61,7 @@
     <server name="FILESYSTEM_DISK" value="local" force="true"/>
     <server name="BCRYPT_ROUNDS" value="4" force="true"/>
     <server name="CACHE_DRIVER" value="array" force="true"/>
-    <server name="CACHE_STORE" value="file" force="true"/>
+    <server name="CACHE_STORE" value="array" force="true"/>
     <server name="SESSION_DRIVER" value="array" force="true"/>
     <server name="QUEUE_DRIVER" value="sync" force="true"/>
     <server name="QUEUE_CONNECTION" value="database" force="true"/>
