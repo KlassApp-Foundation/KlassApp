@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { createRequire } = require('module');
-const requireFromApp = createRequire('/Users/mac/projects/KlassApp/package.json');
+const requireFromApp = createRequire(require('path').resolve(__dirname, '../../package.json'));
 const { chromium, webkit } = requireFromApp('playwright');
 
 const root = path.resolve(__dirname, '../..');
