@@ -61,7 +61,7 @@ class LedgerGatingTest extends TestCase
     public function test_the_flag_and_the_switch_default_to_off_in_config(): void
     {
         $this->assertFalse(config('dashboard.ledger_enabled'));
-        $this->assertTrue(config('ledger.wire_navigate')); // only effective inside the shell, which the flag gates
+        $this->assertFalse(config('ledger.wire_navigate')); // the spike is opt-in
     }
 
     public function test_teacher_page_has_no_ledger_markup_while_the_flag_is_off(): void
