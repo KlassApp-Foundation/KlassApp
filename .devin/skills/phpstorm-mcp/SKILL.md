@@ -40,7 +40,7 @@ curl -s -i -X POST http://127.0.0.1:64342/stream \
     "params": {
       "name": "get_file_text_by_path",
       "arguments": {
-        "projectPath": "/Users/mac/projects/KlassApp",
+        "projectPath": "<repo>",
         "pathInProject": "app/Models/User.php",
         "maxLinesCount": 200
       }

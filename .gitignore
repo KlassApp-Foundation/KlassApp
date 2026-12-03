@@ -12,6 +12,7 @@ yarn-error.log
 .env
 .env.dusk.local
 .env.*
+!.env.example
 .secrets.local
 .phpunit.result.cache
 .phpunit.cache/
@@ -62,7 +63,6 @@ test_marker.txt
 /todo.md
 /notes.md
 /audit.md
-/landing-page-content.md
 
 # === Accidental junk files ===
 /1,
