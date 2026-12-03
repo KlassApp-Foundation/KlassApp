@@ -16,6 +16,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Tests\Support\FixedSchoolDate;
 use Tests\TestCase;
 
 /**
@@ -25,6 +26,7 @@ use Tests\TestCase;
  */
 class AccountantFeeBalanceTest extends TestCase
 {
+    use FixedSchoolDate;
     use RefreshDatabase;
 
     private School $school;
@@ -35,6 +37,7 @@ class AccountantFeeBalanceTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->pinSchoolDate();
 
         Cache::flush();
 
