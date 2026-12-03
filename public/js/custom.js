@@ -320,6 +320,26 @@ $(document).ready(function(){
     }
   });
 
+  // The drawer is the phone nav (below 768px, where dashboard-refresh.css styles it). If the window
+  // widens past that while it is open, close it, or the scrim and ka-drawer-open stay over the page.
+  function closeDrawerOnWide(mq) {
+    if (!mq.matches) return;
+    var resSidebar = document.getElementById('res_sidebar');
+    if (!document.body.classList.contains('ka-drawer-open') && !(resSidebar && resSidebar.classList.contains('block'))) return;
+    if (resSidebar) {
+      resSidebar.classList.add('hidden');
+      resSidebar.classList.remove('block');
+    }
+    var trigger = document.getElementById('mobile-menu-trigger');
+    if (trigger) trigger.setAttribute('aria-expanded', 'false');
+    setDrawerChrome(false);
+  }
+  if (window.matchMedia) {
+    var wideQuery = window.matchMedia('(min-width: 768px)');
+    if (wideQuery.addEventListener) wideQuery.addEventListener('change', closeDrawerOnWide);
+    else if (wideQuery.addListener) wideQuery.addListener(closeDrawerOnWide);
+  }
+
   $(document).on('change', '#academic_year_drawer', function() {
     var token = document.querySelector('meta[name="csrf-token"]');
     var body = new FormData();

@@ -63,6 +63,8 @@
              handler). Head scripts are merged by Livewire and never re-run, so jQuery and custom.js live here. --}}
         <script src="{{ asset('js/jquery.min.js') }}"></script>
         <script src="{{ asset('js/custom.js') }}?v={{ filemtime(public_path('js/custom.js')) }}" defer></script>
+        {{-- Every internal link in the shell swaps in place, with an explicit exclusion list (see the file). --}}
+        <script src="{{ asset('js/ledger-content-navigate.js') }}?v={{ filemtime(public_path('js/ledger-content-navigate.js')) }}" defer></script>
         @endif
 
     <!-- end -->

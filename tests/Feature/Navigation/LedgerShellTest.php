@@ -139,6 +139,25 @@ class LedgerShellTest extends TestCase
         $this->assertMatchesRegularExpression('/\.dashboard-content-area\.ledger-page\s*\{[^}]*background-image:\s*var\(--ledger-dot-image\)\s*!important/', $shell);
     }
 
+    public function test_in_content_links_swap_through_one_central_script_in_the_head(): void
+    {
+        $html = $this->actingAs($this->teacher)->get('/teacher/dashboard')->assertOk()->getContent();
+
+        // In <head>, where Livewire merges scripts and never re-runs them on a swap.
+        $head = strstr($html, '</head>', true);
+        $this->assertNotFalse($head);
+        $this->assertStringContainsString('js/ledger-content-navigate.js', $head);
+        $this->assertSame(1, substr_count($html, 'js/ledger-content-navigate.js'));
+
+        // Every exclusion carries a reason, and the file-response rule covers each teacher file route.
+        $js = (string) file_get_contents(public_path('js/ledger-content-navigate.js'));
+        $this->assertSame(substr_count($js, '{ reason: '), substr_count($js, 'test: function'));
+        $this->assertStringContainsString('window.__kaContentNavigateBound', $js);
+        foreach (['download', 'pdf', 'export', 'print', 'template', 'preview'] as $segment) {
+            $this->assertStringContainsString($segment, $js);
+        }
+    }
+
     public function test_other_layouts_do_not_load_the_ledger_shell_or_persist_toshi(): void
     {
         // A role layout that does not set the section renders exactly as before.
@@ -146,6 +165,7 @@ class LedgerShellTest extends TestCase
 
         $this->assertStringNotContainsString('ledger-shell', $html);
         $this->assertStringNotContainsString('ledger-page', $html);
+        $this->assertStringNotContainsString('ledger-content-navigate', $html);
         $this->assertDoesNotMatchRegularExpression('/<a [^>]*\swire:navigate[\s>]/', $html);
 
         // The shared Toshi partials still work when no layout passes the flag (superadmin shell).
