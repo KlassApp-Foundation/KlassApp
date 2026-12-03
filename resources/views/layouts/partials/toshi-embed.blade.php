@@ -22,6 +22,12 @@
 @auth
     @toshiUi
     @if(in_array(auth()->user()->usergroup_id, [1, 3, 4, 5, 11, 8, 10, 6, 7, 9]))
+        @if($ledgerShell ?? false)
+        {{-- Ledger shell: the panel (and its launcher) live in the shell under @persist, so a wire:navigate
+             page swap keeps the same DOM node and with it the conversation, scroll position, a waiting
+             approval card and the composer draft. A full reload rebuilds it from the server. --}}
+        @persist('toshi')
+        @endif
         @livewire('agent-toshi')
         @php
             $toshiMode = app(\App\Services\Toshi\ToshiUiSwitch::class)->mode()->value;
@@ -68,15 +74,34 @@
             @endtoshiAssistant
         </div>
         @endif
-        <script src="{{ asset('js/toshi-entry-pill.js') }}?v={{ filemtime(public_path('js/toshi-entry-pill.js')) }}"></script>
-        <script>
+        @if($ledgerShell ?? false)
+        @endpersist
+        @endif
+        <script src="{{ asset('js/toshi-entry-pill.js') }}?v={{ filemtime(public_path('js/toshi-entry-pill.js')) }}"@if($ledgerShell ?? false) data-navigate-once @endif></script>
+        <script @if($ledgerShell ?? false) data-navigate-once @endif>
         (function () {
             var W_KEY = 'toshi_split_w';
             var C_KEY = 'toshi_split_collapsed';
             var MIN_W = 300, MAX_W = 640, DEFAULT_W = 380;
             var root, toggle;
 
-            function clampW(w) { w = parseInt(w, 10); if (!w || isNaN(w)) return DEFAULT_W; return Math.min(MAX_W, Math.max(MIN_W, w)); }
+            // Ledger shell (design handoff section 16, notes 2 and 3): the panel always opens at 400px and
+            // the width is not remembered. It resizes 360 to 560 (360 to 440 below 1440), and the edge stops
+            // where the page would drop below 520px of content. Below 760px the panel is a bottom split.
+            var LEDGER = document.body.hasAttribute('data-ledger-shell');
+            var PHONE = window.matchMedia('(max-width: 767px)');
+            if (LEDGER) { MIN_W = 360; MAX_W = 560; DEFAULT_W = 400; }
+
+            function ledgerMaxW() {
+                var cap = window.innerWidth >= 1440 ? 560 : 440;
+                var sidebar = document.documentElement.classList.contains('ka-toshi-docked') && window.innerWidth < 1280 ? 64 : 248;
+                return Math.max(MIN_W, Math.min(cap, window.innerWidth - sidebar - 520));
+            }
+            function clampW(w) {
+                w = parseInt(w, 10);
+                if (!w || isNaN(w)) return DEFAULT_W;
+                return Math.min(LEDGER ? ledgerMaxW() : MAX_W, Math.max(MIN_W, w));
+            }
 
             // ── Persisted state was applied pre-paint by
             //    layouts/partials/toshi-prepaint.blade.php in <head> (html-level
@@ -96,6 +121,12 @@
             function setCollapsed(collapsed) {
                 document.body.classList.toggle('toshi-collapsed', collapsed);
                 document.documentElement.classList.toggle('toshi-collapsed', collapsed);
+                if (LEDGER) {
+                    // The one hook the icon rail and the docked layout read (see css/ledger-shell.css).
+                    document.documentElement.classList.toggle('ka-toshi-docked', !collapsed);
+                    document.documentElement.style.setProperty('--toshi-w', DEFAULT_W + 'px'); // opens at 400 every time
+                    document.documentElement.style.removeProperty('--ka-split-h');
+                }
                 syncToggleGlyph();
                 persist();
                 if (window.toshiSyncLauncher) window.toshiSyncLauncher();
@@ -122,6 +153,9 @@
                     document.body.classList.add('toshi-collapsed');
                 } else {
                     document.body.classList.remove('toshi-collapsed');
+                }
+                if (LEDGER) {
+                    document.documentElement.classList.toggle('ka-toshi-docked', !document.documentElement.classList.contains('toshi-collapsed'));
                 }
                 syncToggleGlyph();
                 if (toggle && !toggle.dataset.splitBound) {
@@ -162,11 +196,45 @@
                 });
             }
 
+            // Phone split view (Ledger, below 760px): the page keeps its 56px top bar plus 120px; Toshi takes the rest.
+            function handleHeight() {
+                var panel = document.querySelector('[data-toshi-root]');
+                return panel ? panel.getBoundingClientRect().height : window.innerHeight / 2;
+            }
+            function setSplit(h) {
+                var max = window.innerHeight - (56 + 120);
+                h = Math.max(160, Math.min(max, Math.round(h)));
+                document.documentElement.style.setProperty('--ka-split-h', h + 'px');
+                var handle = document.querySelector('[data-toshi-resize-handle]');
+                if (handle) {
+                    handle.setAttribute('aria-valuemin', '160');
+                    handle.setAttribute('aria-valuemax', String(max));
+                    handle.setAttribute('aria-valuenow', String(h));
+                }
+            }
+            function syncHandleOrientation() {
+                var handle = document.querySelector('[data-toshi-resize-handle]');
+                if (!handle || !LEDGER) return;
+                handle.setAttribute('aria-orientation', PHONE.matches ? 'horizontal' : 'vertical');
+                handle.setAttribute('aria-label', PHONE.matches ? 'Resize Toshi (drag, or Up and Down arrow keys)' : 'Resize Toshi panel (drag or arrow keys)');
+                handle.setAttribute('aria-valuemin', PHONE.matches ? '160' : String(MIN_W));
+                handle.setAttribute('aria-valuemax', PHONE.matches ? String(window.innerHeight - 176) : String(ledgerMaxW()));
+                handle.setAttribute('aria-valuenow', PHONE.matches ? String(Math.round(handleHeight())) : String(DEFAULT_W));
+            }
+            if (LEDGER) {
+                PHONE.addEventListener('change', function () { document.documentElement.style.removeProperty('--ka-split-h'); syncHandleOrientation(); });
+                window.addEventListener('resize', syncHandleOrientation);
+            }
+
             function bindResize() {
                 var handle = document.querySelector('[data-toshi-resize-handle]');
                 if (!handle || handle.dataset.splitBound) return;
                 handle.dataset.splitBound = '1';
                 var dragging = false;
+                // Livewire re-renders the panel after first paint and resets the separator's aria values,
+                // so they are brought up to date again whenever the separator is about to be used.
+                handle.addEventListener('focus', syncHandleOrientation);
+                handle.addEventListener('pointerenter', syncHandleOrientation);
 
                 handle.addEventListener('pointerdown', function (e) {
                     if (document.body.classList.contains('toshi-collapsed')) return;
@@ -177,6 +245,7 @@
                 });
                 handle.addEventListener('pointermove', function (e) {
                     if (!dragging) return;
+                    if (LEDGER && PHONE.matches) { setSplit(window.innerHeight - e.clientY); return; }
                     var w = clampW(window.innerWidth - e.clientX);
                     document.documentElement.style.setProperty('--toshi-w', w + 'px');
                     handle.setAttribute('aria-valuenow', String(w));
@@ -185,6 +254,7 @@
                     if (!dragging) return;
                     dragging = false;
                     document.body.classList.remove('toshi-resizing');
+                    if (LEDGER) return; // Ledger: the width is not remembered
                     try {
                         localStorage.setItem(W_KEY, (parseInt(getComputedStyle(document.documentElement).getPropertyValue('--toshi-w'), 10) || DEFAULT_W) + '');
                     } catch (err) {}
@@ -194,11 +264,19 @@
                 // Double-click resets the width to the default
                 handle.addEventListener('dblclick', function () {
                     document.documentElement.style.setProperty('--toshi-w', DEFAULT_W + 'px');
+                    if (LEDGER) { document.documentElement.style.removeProperty('--ka-split-h'); return; }
                     try { localStorage.setItem(W_KEY, String(DEFAULT_W)); } catch (err) {}
                 });
                 // Keyboard resize: arrows ±10px (shift ±40), Home resets to default
                 handle.addEventListener('keydown', function (e) {
                     if (document.body.classList.contains('toshi-collapsed')) return;
+                    if (LEDGER && PHONE.matches) {
+                        // Phone split: Up and Down move the separator 10%, Home and End go to the limits.
+                        var total = window.innerHeight, h = handleHeight();
+                        var keys = { ArrowUp: h + total * 0.1, ArrowDown: h - total * 0.1, Home: total, End: 0 };
+                        if (e.key in keys) { e.preventDefault(); setSplit(keys[e.key]); }
+                        return;
+                    }
                     var cur = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--toshi-w'), 10) || DEFAULT_W;
                     var step = e.shiftKey ? 40 : 10;
                     var next = null;
@@ -209,6 +287,7 @@
                         e.preventDefault();
                         next = clampW(next);
                         document.documentElement.style.setProperty('--toshi-w', next + 'px');
+                        if (LEDGER) { handle.setAttribute('aria-valuenow', String(next)); return; }
                         try { localStorage.setItem(W_KEY, next + ''); } catch (err) {}
                     }
                 });
@@ -217,7 +296,8 @@
             // Livewire morphs can re-create the root; delegate-observe binding.
             document.addEventListener('DOMContentLoaded', function () { bindToggle(); bindResize(); });
             if (document.readyState !== 'loading') { bindToggle(); bindResize(); }
-            window.addEventListener('livewire:navigated', function () { bindToggle(); bindResize(); });
+            window.addEventListener('livewire:navigated', function () { bindToggle(); bindResize(); syncHandleOrientation(); });
+            if (LEDGER) { document.addEventListener('DOMContentLoaded', syncHandleOrientation); if (document.readyState !== 'loading') syncHandleOrientation(); }
         })();
         </script>
     @endif

@@ -1,0 +1,352 @@
+/*
+ * Ledger shell (design handoff 2026-12-02, sections 2 and 16).
+ *
+ * Loaded only by layouts that opt in with @section('shell-class', 'ledger-shell')
+ * (layouts/app.blade.php). In PR 0 that is the teacher layout; every other role keeps
+ * dashboard-refresh.css and toshi-ui.css exactly as before. Every rule here is scoped to
+ * body.ledger-shell, and the file loads AFTER dashboard-refresh.css and toshi-ui.css.
+ *
+ * Geometry (tokens live in resources/css/tailwind.css :root):
+ *   sidebar 248, icon rail 64, top bar 58 (56 on phone), Toshi 400 (360 to 560, 440 at 1024).
+ *   Toshi docks beside the page and never covers it: row = sidebar, page, panel.
+ *   While the panel is open at 768 to 1279 the sidebar folds to the 64px icon rail.
+ *   Below 768 the panel is a bottom split: the page keeps its top bar plus 120px.
+ *
+ * Hooks set by layouts/partials/toshi-prepaint.blade.php and toshi-embed.blade.php:
+ *   html.ka-toshi-docked   the panel exists and is open (absent when closed or for roles without Toshi)
+ *   --toshi-w              current panel width (400px each time it opens)
+ *   --ka-split-h           phone split: panel height, set by the separator
+ */
+
+body.ledger-shell {
+    --ka-topbar-h: var(--ledger-topbar-h, 58px);
+}
+
+/* ── Top bar: 58px, paper, 1px bottom line ─────────────────────────────── */
+body.ledger-shell .navbar {
+    min-height: var(--ledger-topbar-h, 58px);
+    padding-top: 0;
+    padding-bottom: 0;
+}
+@media (max-width: 767px) {
+    body.ledger-shell .navbar {
+        min-height: 56px;
+        height: 56px;
+    }
+}
+
+/* ── Sidebar: 248px, items 40px, 10px radius, current page on #DCFCE7 / #14532D ── */
+@media (min-width: 768px) {
+    body.ledger-shell #admin-sidebar {
+        width: var(--ledger-sidebar-w, 248px);
+    }
+}
+body.ledger-shell #admin-sidebar .dashboard-menu-item {
+    min-height: 40px;
+}
+body.ledger-shell #admin-sidebar .dashboard-menu-item > a {
+    min-height: 40px;
+    padding: 0 12px;
+    border-radius: 10px;
+    font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--d-text, #1E293B);
+}
+body.ledger-shell #admin-sidebar .dashboard-menu-item > a svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+}
+body.ledger-shell #admin-sidebar .dashboard-menu-item > a[aria-current="page"],
+body.ledger-shell #admin-sidebar .dashboard-menu-item.active > a,
+body.ledger-shell #admin-sidebar .dashboard-menu-item.dashboard-active > a {
+    background: var(--ledger-nav-fill, #DCFCE7);
+    color: var(--d-icon-active, #14532D);
+    font-weight: 700;
+}
+body.ledger-shell #admin-sidebar .dashboard-menu-item > a:focus-visible,
+body.ledger-shell #res_sidebar .dashboard-menu-item > a:focus-visible {
+    outline: 2px solid var(--ledger-focus, #1E6FD9);
+    outline-offset: 2px;
+}
+
+/* Phone drawer: 300px from the left, overlay shadow, 44px items minimum */
+@media (max-width: 767px) {
+    /* dashboard-refresh.css reserves 64px on the right for the old edge handle. The Ledger shell has no
+       handle (the launcher strip arrives in a later PR), so the page keeps its 16px margin on both sides. */
+    body.ledger-shell.toshi-collapsed .dashboard-content-area,
+    html.toshi-collapsed body.ledger-shell .dashboard-content-area {
+        padding-right: 16px;
+    }
+    body.ledger-shell #res_sidebar.admin-sidebar {
+        width: 300px;
+        max-width: calc(100vw - 40px);
+    }
+    body.ledger-shell #res_sidebar.admin-sidebar li > a {
+        min-height: 44px;
+    }
+    body.ledger-shell #res_sidebar.admin-sidebar li > a[aria-current="page"] {
+        background: var(--ledger-nav-fill, #DCFCE7);
+        color: var(--d-icon-active, #14532D);
+        font-weight: 700;
+    }
+}
+
+/* ── Docked layout, 768 and up ──────────────────────────────────────────
+   toshi-ui.css builds the row layout only from 1280. The Ledger shell docks the panel from 768,
+   so the same mechanics are restated here, scoped to body.ledger-shell. */
+@media (min-width: 768px) {
+    body.ledger-shell {
+        overflow: hidden !important;
+        height: 100vh;
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: stretch;
+    }
+    body.ledger-shell #app {
+        height: 100vh;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+    body.ledger-shell .navbar {
+        position: sticky;
+        top: 0;
+        z-index: 31;
+        flex-shrink: 0;
+    }
+    body.ledger-shell main {
+        flex: 1 !important;
+        min-height: 0 !important;
+        overflow: hidden;
+        height: auto !important;
+    }
+    body.ledger-shell .sidebar {
+        position: static !important;
+        height: 100%;
+        overflow-y: auto;
+        align-self: stretch;
+        flex-shrink: 0;
+    }
+    body.ledger-shell .dashboard-content-area {
+        overflow-y: auto;
+        height: 100%;
+        flex: 1;
+        min-width: 0;
+        margin-right: 0 !important;
+        width: auto !important;
+    }
+
+    /* The panel: a fixed column under the top bar. The page gives up exactly its width, so the
+       page always shrinks and nothing is positioned over it. */
+    body.ledger-shell [data-toshi-root] {
+        position: fixed !important;
+        top: var(--ledger-topbar-h, 58px) !important;
+        right: 0 !important;
+        bottom: 0 !important;
+        left: auto !important;
+        width: var(--toshi-w, 400px) !important;
+        height: auto !important;
+        margin: 0 !important;
+        z-index: 32 !important;
+        display: flex !important;
+        align-self: auto !important;
+    }
+    html.toshi-collapsed body.ledger-shell [data-toshi-root],
+    body.ledger-shell.toshi-collapsed [data-toshi-root] {
+        width: 0 !important;
+    }
+    html.ka-toshi-docked body.ledger-shell main {
+        margin-right: var(--toshi-w, 400px);
+        width: auto !important;
+    }
+    html.toshi-collapsed body.ledger-shell main,
+    body.ledger-shell.toshi-collapsed main {
+        margin-right: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+    body.ledger-shell [data-toshi-root] .toshi-panel {
+        position: relative !important;
+        top: auto !important;
+        right: auto !important;
+        bottom: auto !important;
+        left: auto !important;
+        width: 100% !important;
+        height: 100% !important;
+        max-height: none !important;
+        display: flex !important;
+        flex-direction: column;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        border-left: 1px solid var(--d-border, #E2E8F0) !important;
+        z-index: auto !important;
+        transition: none !important;
+        animation: none !important;
+        background: #FFFFFF;
+    }
+    html.toshi-collapsed body.ledger-shell [data-toshi-root] .toshi-panel,
+    body.ledger-shell.toshi-collapsed [data-toshi-root] .toshi-panel {
+        display: none !important;
+    }
+    body.ledger-shell [data-toshi-root] .toshi-messages-area {
+        flex: 1;
+        overflow-y: auto;
+        min-height: 0;
+    }
+    /* Resize handle on the left edge of the panel (it is hidden below 1280 by toshi-ui.css) */
+    body.ledger-shell [data-toshi-resize-handle] {
+        display: block !important;
+        position: absolute;
+        left: -5px;
+        top: 0;
+        bottom: 0;
+        width: 9px;
+        cursor: col-resize;
+        z-index: 40;
+        touch-action: none;
+    }
+    html.toshi-collapsed body.ledger-shell [data-toshi-resize-handle] {
+        display: none !important;
+    }
+}
+
+/* ── Icon rail: panel open at 768 to 1279 ──────────────────────────────────
+   The sidebar folds to 64px: icons only. The labels stay in the accessibility tree (visually hidden,
+   not display:none) and each link carries a title tooltip and aria-label (sidebar-menu-item). */
+@media (min-width: 768px) and (max-width: 1279px) {
+    html.ka-toshi-docked body.ledger-shell #admin-sidebar {
+        width: var(--ledger-rail-w, 64px);
+    }
+    html.ka-toshi-docked body.ledger-shell #admin-sidebar .dashboard-menu-item > a {
+        justify-content: center;
+        padding: 0;
+    }
+    html.ka-toshi-docked body.ledger-shell #admin-sidebar .dashboard-menu-item > a > span,
+    html.ka-toshi-docked body.ledger-shell #admin-sidebar .sidebar-group-label,
+    html.ka-toshi-docked body.ledger-shell #admin-sidebar .account-card__identity,
+    html.ka-toshi-docked body.ledger-shell #admin-sidebar .account-card__chevron,
+    html.ka-toshi-docked body.ledger-shell #admin-sidebar .nav-school-name {
+        position: absolute !important;
+        width: 1px !important;
+        height: 1px !important;
+        margin: -1px !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+        clip: rect(0, 0, 0, 0) !important;
+        white-space: nowrap !important;
+        border: 0 !important;
+    }
+    html.ka-toshi-docked body.ledger-shell #admin-sidebar .dashboard-sidebar-footer {
+        justify-content: center;
+        padding-left: 0.25rem;
+        padding-right: 0.25rem;
+    }
+    /* Bell above the avatar, both whole and 44px wide, so neither is clipped at 64px */
+    html.ka-toshi-docked body.ledger-shell #admin-sidebar .sidebar-account-row {
+        flex-direction: column;
+        align-items: center;
+        height: auto;
+        gap: 4px;
+        padding: 8px 0;
+    }
+    html.ka-toshi-docked body.ledger-shell #admin-sidebar .sidebar-account-row .profile-click {
+        flex: 0 0 auto;
+        width: 44px;
+        height: 44px;
+    }
+    html.ka-toshi-docked body.ledger-shell #admin-sidebar .account-card__trigger {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+    }
+}
+
+/* ── Phone, below 768: the panel is a split view under the page ─────────── */
+@media (max-width: 767px) {
+    html.ka-toshi-docked body.ledger-shell {
+        display: flex !important;
+        flex-direction: column !important;
+        height: 100dvh;
+        overflow: hidden !important;
+    }
+    html.ka-toshi-docked body.ledger-shell #app {
+        flex: 1 1 0;
+        min-height: calc(56px + 120px);
+        overflow: auto;
+    }
+    html.ka-toshi-docked body.ledger-shell [data-toshi-root] {
+        position: relative !important;
+        top: auto !important;
+        right: auto !important;
+        bottom: auto !important;
+        left: auto !important;
+        width: 100% !important;
+        height: var(--ka-split-h, 50dvh) !important;
+        max-height: calc(100dvh - 56px - 120px) !important;
+        flex: 0 0 auto;
+        display: flex !important;
+        z-index: 32 !important;
+        border-top: 1px solid var(--d-border, #E2E8F0);
+        background: #FFFFFF;
+    }
+    html.ka-toshi-docked body.ledger-shell [data-toshi-root] .toshi-panel {
+        position: relative !important;
+        top: auto !important;
+        right: auto !important;
+        bottom: auto !important;
+        left: auto !important;
+        width: 100% !important;
+        height: 100% !important;
+        max-height: none !important;
+        display: flex !important;
+        flex-direction: column;
+        border: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        animation: none !important;
+        z-index: auto !important;
+    }
+    /* The separator: a 44px-tall target across the top edge of the panel */
+    html.ka-toshi-docked body.ledger-shell [data-toshi-resize-handle] {
+        display: block !important;
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: -22px;
+        bottom: auto;
+        width: auto;
+        height: 44px;
+        cursor: row-resize;
+        z-index: 40;
+        touch-action: none;
+    }
+    html.ka-toshi-docked body.ledger-shell [data-toshi-resize-handle]::after {
+        width: 44px;
+        height: 4px;
+    }
+    html.toshi-collapsed body.ledger-shell [data-toshi-root] {
+        height: 0 !important;
+        border: 0;
+    }
+}
+
+/* ── Resize-handle focus ring and reduced motion ───────────────────────── */
+body.ledger-shell [data-toshi-resize-handle]:focus-visible {
+    outline: 2px solid var(--ledger-focus, #1E6FD9);
+    outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+    body.ledger-shell *,
+    body.ledger-shell *::before,
+    body.ledger-shell *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+}
