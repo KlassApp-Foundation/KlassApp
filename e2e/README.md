@@ -17,6 +17,8 @@ e2e/
     report-generation.js — downloads report card PDF
 ```
 
+`archive/` holds one-off verification scripts from shipped PRs (see `archive/README.md`); they are not part of the suite.
+
 ## Running
 
 All against production:
