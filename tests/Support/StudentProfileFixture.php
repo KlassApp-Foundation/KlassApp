@@ -26,6 +26,8 @@ use Illuminate\Support\Facades\DB;
  */
 trait StudentProfileFixture
 {
+    use FixedSchoolDate;
+
     protected School $school;
 
     protected School $otherSchool;
@@ -57,6 +59,8 @@ trait StudentProfileFixture
 
     protected function buildStudentProfileFixture(): void
     {
+        // The fixture's calendar is 2026 (Term 3 ends 18 December), so the clock is pinned inside it.
+        $this->pinSchoolDate();
         $now = now();
         DB::table('usergroups')->upsert([
             ['id' => 3, 'name' => 'schooladmin', 'created_at' => $now, 'updated_at' => $now],
