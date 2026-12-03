@@ -17,6 +17,18 @@
 
 Newest first. One dated entry per decision: what was decided, by whom (role, not name), and what it unblocks. Do not rewrite an old entry; add a new one that supersedes it.
 
+### 2026-12-04 — Corrections after release (owner)
+Released marks stay locked. To change one, an admin opens a correction request, which is written to the audit line. Toshi never releases marks without an explicit "Yes, release" from a person. Unblocks PR 3 (release) and PR 4 (parent report).
+
+### 2026-12-04 — No partial release (owner)
+Parents see nothing until every counted subject is approved and released. "Pending" appears only in the teacher preview. The parent report state that showed a pending subject is dropped. Unblocks PR 3 and PR 4.
+
+### 2026-12-04 — One password rule everywhere (owner)
+At least 8 characters plus `Password::uncompromised()`; no forced symbols, mixed case or numbers. It applies everywhere, including `ForceChangePasswordController`. If the breach-check service is unreachable, sign-up and password change still work and the failure is logged. Tests fake the HTTP client and never call the service. Unblocks PR 7 (account screens).
+
+### 2026-12-04 — Exam sets wait for a Ledger redraw (owner)
+PR 10 (Exam sets) is not built until the designer redraws the boards in Ledger; the current canvas is in the old style. The expected behaviour is recorded in the owner's Exam sets spec, kept outside this repo (`_inbox/exam-sets-spec.md`).
+
 ### 2026-12-03 — No feature flags for design adoption; supersedes the two dashboard-flag entries below (owner)
 Design adoption does not use feature flags and there are no diverging versions. The production deploy decision is the gate, and each PR deletes the old version it replaces (AGENTS rule 51, rewritten). `DASHBOARD_LEDGER_ENABLED` and `config('dashboard.ledger_enabled')` are removed; the Ledger shell is the teacher shell. `LEDGER_WIRE_NAVIGATE` (a behaviour switch, default off) stays only until the swap-safe PR, which removes it. Unblocks: PR 0a, then PR 0b.
 
