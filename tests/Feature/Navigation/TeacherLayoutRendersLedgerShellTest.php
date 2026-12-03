@@ -12,10 +12,10 @@ use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 /**
- * Ledger shell gating (PR 0): with DASHBOARD_LEDGER_ENABLED off (the default) and LEDGER_WIRE_NAVIGATE off,
- * no role renders any Ledger markup, and the shell is only reachable through the teacher layout.
+ * The teacher layout renders the Ledger shell, with no flag (owner decision 2026-12-03: design adoption uses no
+ * feature flags). Other roles' layouts do not opt in and carry no Ledger markup.
  */
-class LedgerGatingTest extends TestCase
+class TeacherLayoutRendersLedgerShellTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -58,27 +58,28 @@ class LedgerGatingTest extends TestCase
         ]);
     }
 
-    public function test_the_flag_and_the_switch_default_to_off_in_config(): void
+    public function test_the_teacher_layout_renders_the_ledger_shell_with_no_flag(): void
     {
-        $this->assertFalse(config('dashboard.ledger_enabled'));
-        $this->assertFalse(config('ledger.wire_navigate')); // the spike is opt-in
+        // No configuration is set here: the Ledger shell is simply the teacher shell.
+        $html = $this->actingAs($this->teacher)->get('/teacher/dashboard')->assertOk()->getContent();
+
+        $this->assertMatchesRegularExpression('/<body[^>]*class="[^"]*\bledger-shell\b/', $html);
+        $this->assertStringContainsString('css/ledger-shell.css', $html);
+        $this->assertStringContainsString('data-ledger-shell', $html);
+        $this->assertStringContainsString(' x-persist="toshi"', $html);
     }
 
-    public function test_teacher_page_has_no_ledger_markup_while_the_flag_is_off(): void
+    public function test_wire_navigate_stays_off_until_the_swap_safe_follow_up(): void
     {
-        config(['dashboard.ledger_enabled' => false, 'ledger.wire_navigate' => false]);
-        $this->assertNoLedgerMarkup($this->actingAs($this->teacher)->get('/teacher/dashboard')->assertOk()->getContent());
-        // The flag alone gates the shell: wire:navigate stays off too even with its switch on.
-        config(['ledger.wire_navigate' => true]);
-        $this->assertNoLedgerMarkup($this->actingAs($this->teacher)->get('/teacher/dashboard')->assertOk()->getContent());
+        // PR 0b makes the chrome scripts swap-safe, turns wire:navigate on and removes this switch.
+        $this->assertFalse(config('ledger.wire_navigate'));
+        $html = $this->actingAs($this->teacher)->get('/teacher/dashboard')->assertOk()->getContent();
+        $this->assertDoesNotMatchRegularExpression('/<a [^>]*\swire:navigate[\s>]/', $html);
     }
 
-    public function test_admin_page_has_no_ledger_markup_with_the_flag_on_or_off(): void
+    public function test_the_admin_layout_has_no_ledger_markup(): void
     {
-        foreach ([false, true] as $flag) {
-            config(['dashboard.ledger_enabled' => $flag]);
-            $this->assertNoLedgerMarkup($this->actingAs($this->admin)->get('/admin/dashboard')->assertOk()->getContent());
-        }
+        $this->assertNoLedgerMarkup($this->actingAs($this->admin)->get('/admin/dashboard')->assertOk()->getContent());
     }
 
     public function test_only_the_teacher_layout_opts_into_the_shell(): void

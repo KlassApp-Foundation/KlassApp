@@ -953,7 +953,7 @@ body.sidebar-collapsed #admin-sidebar .account-card__menu.user-dtl {
 
 /* ── Layout Override ──
    Override Tailwind bg-gray-200 in the main content area with warm parchment.
-   The sidebar bg is handled by .admin-sidebar, .teacher-sidebar, etc. in app.css. */
+   The sidebar bg is handled by .admin-sidebar, .student-sidebar, etc. in app.css. */
 
 .dashboard-content-area {
     background: var(--d-canvas) !important;
@@ -4030,9 +4030,6 @@ body.sidebar-collapsed #admin-sidebar .sidebar-group-header > div { justify-cont
    The legacy app.css rules tint the whole row and add a left bar, and the rules
    here add a pill behind the link, so teacher, parent and student sidebars showed
    two greens at once. Keep only the pill, as the admin sidebar already does. */
-.teacher-sidebar ul li.dashboard-menu-item.active,
-.teacher-sidebar ul li.dashboard-menu-item.active:hover,
-.teacher-sidebar ul li.dashboard-menu-item.dashboard-active,
 .parent-sidebar ul li.dashboard-menu-item.active,
 .parent-sidebar ul li.dashboard-menu-item.active:hover,
 .parent-sidebar ul li.dashboard-menu-item.dashboard-active,
@@ -4042,13 +4039,6 @@ body.sidebar-collapsed #admin-sidebar .sidebar-group-header > div { justify-cont
     background: transparent !important;
     border-left: 0 !important;
     border-radius: 0 !important;
-}
-.teacher-sidebar .dashboard-menu-item.active > a,
-.teacher-sidebar .dashboard-menu-item.dashboard-active > a {
-    background: rgba(34, 197, 94, 0.14);
-    color: #14532D;
-    font-weight: 600;
-    border-radius: 10px;
 }
 .parent-sidebar .dashboard-menu-item.active > a,
 .parent-sidebar .dashboard-menu-item.dashboard-active > a,
@@ -5241,9 +5231,6 @@ td a.btn-danger:hover {
     .family-filters-sheet.is-open { display: flex; flex-direction: column; align-items: stretch; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: #fff; padding: 16px; border-radius: 16px 16px 0 0; }
 }
 
-@media (min-width: 1024px) {
-    #admin-sidebar.teacher-sidebar { width: 248px; }
-}
 .family-page { width: 100%; box-sizing: border-box; padding: 12px 16px 24px; }
 .family-main { width: 100%; box-sizing: border-box; background: #fff; border: 1px solid #E2E8F0; border-radius: 20px; padding: 28px 32px 32px; display: flex; flex-direction: column; gap: 16px; color: #1E293B; }
 .family-page-head, .teacher-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: flex-end; }
