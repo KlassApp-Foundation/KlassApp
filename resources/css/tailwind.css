@@ -10,3 +10,101 @@
   --font-exo: "Exo 2", sans-serif;
   --font-plex: "IBM Plex Sans", sans-serif;
 }
+
+/*
+ * Ledger tokens (design handoff, 2026-12-02, section 1 and 17).
+ *
+ * Source of truth for colour is the design system's CSS variables (--d-*, --kd-*) in
+ * public/css/dashboard-refresh.css. The names below only POINT at them, so no value is typed
+ * twice. They reference other variables, so the block must be `@theme inline`: without
+ * `inline`, the var() resolves where Tailwind defines the theme variable and an override on
+ * a parent element (a scoped theme, a later dark mode) would not reach the utility.
+ *
+ * Names are prefixed `ledger-` on purpose: they sit beside the default Tailwind palette
+ * (bg-gray-200 and friends, used all over the existing views) and never replace it, so this
+ * block changes no existing page.
+ */
+@theme inline {
+  /* Colour, in the design system */
+  --color-ledger-ink: var(--d-text);
+  --color-ledger-ink-2: var(--kd-text-2, #475569);
+  --color-ledger-ink-3: var(--d-text-secondary);
+  --color-ledger-paper: var(--d-canvas);
+  --color-ledger-card: var(--d-white);
+  --color-ledger-ring: var(--d-border);
+  --color-ledger-rule: var(--d-border-strong);
+  --color-ledger-chip: var(--d-disabled-bg);
+  --color-ledger-accent: var(--d-accent);
+  --color-ledger-accent-dk: var(--d-accent-dk);
+  --color-ledger-nav-text: var(--d-icon-active);
+  --color-ledger-blue: var(--d-blue);
+  --color-ledger-warn: var(--d-warning);
+  --color-ledger-warn-dk: var(--d-warning-dk);
+  --color-ledger-danger: var(--d-icon-danger);
+
+  /* Colour, in the additions pack (not yet published into the design system) */
+  --color-ledger-field-border: var(--ledger-field-border);
+  --color-ledger-help: var(--ledger-help-text);
+  --color-ledger-locked: var(--ledger-locked-fill);
+  --color-ledger-nav-fill: var(--ledger-nav-fill);
+  --color-ledger-dot: var(--ledger-dot-fine);
+
+  /* Fonts: Sora for display, DM Sans for body (both already loaded by layouts/app) */
+  --font-ledger-display: var(--ledger-font-display);
+  --font-ledger-body: var(--ledger-font-body);
+
+  /* Sizes with no design-system token: shell geometry */
+  --spacing-ledger-sidebar: var(--ledger-sidebar-w);
+  --spacing-ledger-rail: var(--ledger-rail-w);
+  --spacing-ledger-topbar: var(--ledger-topbar-h);
+  --spacing-ledger-toshi: var(--ledger-toshi-w);
+
+  /* Motion (pack) */
+  --ease-ledger: var(--ledger-ease);
+}
+
+/*
+ * Plain custom properties for values the design system has no token for yet. They are
+ * "proposed" in the handoff (section 17, "Pack" and "None"), so they live here and nowhere
+ * else until the product owner approves publishing them. Nothing reads them unless a page
+ * opts in with a ledger-* class or utility.
+ */
+:root {
+  --ledger-field-border: #64748B;   /* pack color.field.border, 4.8:1 */
+  --ledger-help-text: #475569;      /* pack color.help-text */
+  --ledger-locked-fill: #F1F5F9;    /* pack color.locked.fill */
+  --ledger-nav-fill: #DCFCE7;       /* no token yet: active nav fill */
+  --ledger-dot-fine: #CDD1CF;       /* pack color.dot.paper-fine */
+  --ledger-dot-mid: #D6D9D7;        /* pack color.dot.paper-mid */
+  --ledger-dot-fine-size: 2px;      /* pack dot.fine: 2px every 12px */
+  --ledger-dot-fine-step: 12px;
+  --ledger-dot-mid-size: 3px;       /* pack dot.mid: 3px every 24px */
+  --ledger-dot-mid-step: 24px;
+  --ledger-focus: #1E6FD9;          /* pack focus.ring: 2px, offset 2px */
+  --ledger-ease: cubic-bezier(.22, .61, .36, 1);
+  --ledger-fast: 150ms;
+  --ledger-base: 300ms;
+  --ledger-slow: 600ms;
+
+  --ledger-font-display: "Sora", ui-sans-serif, system-ui, sans-serif;
+  --ledger-font-body: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+
+  --ledger-sidebar-w: 248px;
+  --ledger-rail-w: 64px;
+  --ledger-topbar-h: 58px;          /* 56px on phone */
+  --ledger-toshi-w: 400px;          /* panel; resizable 360 to 560 (440 at 1024) */
+}
+
+/*
+ * Dot background. Page paper is --d-canvas (#FAFAF5) with 2px dots every 12px. Opt in with
+ * `ledger-page` on the page backdrop. Text never sits on dots: headings and content go on
+ * paper (`ledger-paper`) or a card, so the dots show only in the gutters and empty space.
+ */
+.ledger-page {
+  background-color: var(--d-canvas);
+  background-image: radial-gradient(circle, var(--ledger-dot-fine) var(--ledger-dot-fine-size), transparent calc(var(--ledger-dot-fine-size) + 0.7px));
+  background-size: var(--ledger-dot-fine-step) var(--ledger-dot-fine-step);
+}
+.ledger-paper {
+  background-color: var(--d-canvas);
+}
