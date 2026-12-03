@@ -83,7 +83,7 @@
                 <div class="sidebar self-stretch" id="app-sidebar-wrap">
                     @yield('base-sidebar')
                 </div>
-                <div class="bg-gray-200 dashboard-content-area flex-1 min-w-0 px-4">
+                <div class="bg-gray-200 dashboard-content-area flex-1 min-w-0 px-4{{ $ledgerShell ? ' ledger-page' : '' }}">
                     @yield('base-content')
                 </div>
             </main>
