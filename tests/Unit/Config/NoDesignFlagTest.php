@@ -19,15 +19,17 @@ class NoDesignFlagTest extends TestCase
     {
         $this->assertNull(config('dashboard.v2_enabled'));
         $this->assertNull(config('dashboard.ledger_enabled'));
+        $this->assertSame([], config('dashboard'));
 
         foreach (['app', 'config', 'resources/views', 'routes'] as $dir) {
             $finder = (new \Symfony\Component\Finder\Finder())->files()->in(base_path($dir))->name('*.php');
             foreach ($finder as $file) {
                 foreach (self::RETIRED as $name) {
-                    $this->assertStringNotContainsString(
-                        $name,
+                    // A comment may say the flag is gone; only reading it is forbidden.
+                    $this->assertDoesNotMatchRegularExpression(
+                        '/env\(\s*[\'"]'.$name.'[\'"]/',
                         $file->getContents(),
-                        $file->getRelativePathname().' mentions the retired '.$name.' flag.'
+                        $file->getRelativePathname().' reads the retired '.$name.' flag.'
                     );
                 }
             }
