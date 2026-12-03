@@ -7,7 +7,7 @@
 
 ## Current Status (2026-12-03)
 
-- **`main`**: #1428 to #1434 merged on 2026-12-03 (knowledge reset, CLAUDE.md and rule 51, hygiene 1 and 2, PR 0 design foundation, PR 0a no design flag, the platform:create-admin fix); `537ac8e0` is #1433. Earlier: #1368 (Laravel 13.44.1), #1422, #1423, #1424 and #1426 (Tailwind 4.3.5, Vite 8.4.0, Vue 3.5.46; see Verified Stack).
+- **`main`**: #1428 to #1434 merged on 2026-12-03 (knowledge reset, CLAUDE.md and rule 51, hygiene 1 and 2, PR 0 design foundation, PR 0a no design flag, the platform:create-admin fix), then #1435 (repo PR 3, `906075ef`). Earlier: #1368 (Laravel 13.44.1), #1422, #1423, #1424 and #1426 (Tailwind 4.3.5, Vite 8.4.0, Vue 3.5.46; see Verified Stack).
 - **Open PRs**: 92 on 2026-12-03 (81 from the maintainer account, 11 from one external contributor, which need genuine human review before merge under rule 25). Run the rule 28 scan at the start of each session rather than trusting this count.
 - **Stack**: PHP constraint `^8.4`; run on 8.4, not 8.5 (PhpSpreadsheet 1.30.8 still requires PHP below 8.5). Laravel 13.44.1. Details in Verified Stack below.
 - **Tests**: run the full suite with `bash scripts/test-guard.sh` (rule 31). A PHP CLI with the default 128 MB `memory_limit` crashes the suite part-way and the guard then reports "phpunit did not produce" a junit file. Set `memory_limit=1G` for the CLI before running it.
