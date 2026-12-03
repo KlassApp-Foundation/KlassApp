@@ -24,7 +24,6 @@ class LedgerShellTest extends TestCase
     {
         parent::setUp();
         Cache::flush();
-        config(['dashboard.ledger_enabled' => true]); // the shell is behind the dashboard flag
 
         DB::table('usergroups')->insert([
             ['id' => 3, 'name' => 'schooladmin', 'created_at' => now(), 'updated_at' => now()],
