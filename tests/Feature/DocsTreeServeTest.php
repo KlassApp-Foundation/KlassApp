@@ -66,6 +66,23 @@ class DocsTreeServeTest extends TestCase
         $this->get('/docs/od-mocks/klassapp-landing-v3-hero-role-rotate.html')->assertNotFound();
     }
 
+    public function test_archived_knowledge_files_are_not_public(): void
+    {
+        $files = glob(base_path('docs/archive/knowledge/*.md')) ?: [];
+        $this->assertNotEmpty($files, 'docs/archive/knowledge/ should hold the archived knowledge.md months');
+
+        foreach ($files as $file) {
+            $name = basename($file);
+            $this->get('/docs/archive/knowledge/'.$name)->assertNotFound();
+            $this->get('/docs/Archive/knowledge/'.$name)->assertNotFound();
+            $this->get('/docs/dev/../archive/knowledge/'.$name)->assertNotFound();
+        }
+
+        // The folder URL is not served either, and never leaks archive content.
+        $this->get('/docs/archive/knowledge/')->assertNotFound();
+        $this->get('/docs/archive/')->assertNotFound();
+    }
+
     public function test_path_traversal_is_rejected(): void
     {
         $this->get('/docs/community/../../.env')->assertNotFound();

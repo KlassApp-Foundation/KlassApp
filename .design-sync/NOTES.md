@@ -97,9 +97,9 @@ fixed by the sync — the port reproduces current behaviour faithfully.
 
   Documentation drift only — the CSS is the truth and renders correctly. Not
   logged as a production bug, unlike the two `TRACKED ISSUE` entries in
-  `knowledge.md`.
+  `docs/archive/knowledge/2026-09.md`.
 - **`.ds-btn-secondary` and `.ds-table-striped` / `.ds-table-hover`** — see the
-  two `2026-09-13: TRACKED ISSUE` entries in `knowledge.md`. Short version:
+  two `2026-09-13: TRACKED ISSUE` entries in `docs/archive/knowledge/2026-09.md`. Short version:
   the striped/hover CSS exists and works for raw-markup tables but `<x-table>`
   never emits it; `.ds-btn-secondary` is applied in three views but has no
   colour rule at all.

@@ -131,7 +131,7 @@ these are presumably already live; verify, don't assume):
   not a code change. To request additional tools later (e.g. user lookup → `users:read`),
   add the scope in Slack's app config **first**, then extend `SLACK_MCP_SCOPES`. The old
   hardcoded `mcp:read mcp:write` was never a valid Slack scope pair and caused
-  "Invalid permissions requested" at authorize (see knowledge.md 2026-09-20 diagnosis).
+  "Invalid permissions requested" at authorize (see docs/archive/knowledge/2026-09.md, 2026-09-20 diagnosis).
 - **MCP feature toggle REQUIRED**: the app must have
   **Features → Agents & AI Apps → Model Context Protocol toggled ON**. Without this
   toggle the app cannot use Slack's hosted MCP server at all.
