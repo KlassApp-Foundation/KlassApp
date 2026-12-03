@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Platform;
 
+use App\Console\Commands\CreatePlatformAdminCommand;
 use App\Models\User;
 use Database\Seeders\UsersSiteAdminTableSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -46,6 +47,41 @@ class CreatePlatformAdminCommandTest extends TestCase
             'user_id' => $user->id,
             'usergroup_id' => 1,
         ]);
+    }
+
+    public function test_the_printed_password_matches_the_stored_hash_when_it_contains_console_style_tags(): void
+    {
+        Mail::fake();
+
+        // Str::password(20) can produce "<" and ">"; the console formatter would read
+        // "<info>" or "<fg=red>" as style tags and drop them from the printed value.
+        $password = 'pW9<info>Zk<fg=red>3q\\';
+
+        Artisan::registerCommand(new class($password) extends CreatePlatformAdminCommand
+        {
+            public function __construct(private string $fixedPassword)
+            {
+                parent::__construct();
+            }
+
+            protected function generatePassword(): string
+            {
+                return $this->fixedPassword;
+            }
+        });
+
+        $exit = Artisan::call('platform:create-admin', [
+            'email' => 'tagged.password@klassapp.test',
+            'name' => 'Tagged Password',
+        ]);
+
+        $output = Artisan::output();
+
+        $this->assertSame(0, $exit);
+        $this->assertStringContainsString('One-time password: '.$password, $output);
+
+        $user = User::where('email', 'tagged.password@klassapp.test')->firstOrFail();
+        $this->assertTrue(Hash::check($password, $user->password));
     }
 
     public function test_it_refuses_an_email_that_already_exists(): void

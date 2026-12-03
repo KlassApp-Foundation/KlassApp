@@ -47,6 +47,9 @@ Keep the spike (teacher layout only) with the full-reload fallback.
 
 One short dated entry per merged PR: what changed, why, and what the next agent must know (rule 50). Entries older than ~30 days move to `docs/archive/knowledge/YYYY-MM.md` at the start of the next month.
 
+### 2026-12-03 — Fix: platform:create-admin printed a password that could differ from the stored hash
+`Str::password(20)` can contain `<` and `>`; the Symfony console read `<...>` in the printed line as a style tag and stripped it (about 1 in 200 runs), so the shown one-time password did not match the hash. `CreatePlatformAdminCommand` now prints `OutputFormatter::escape($plain)`, and the password comes from a protected `generatePassword()` so a test can fix it. New test `test_the_printed_password_matches_the_stored_hash_when_it_contains_console_style_tags` uses `pW9<info>Zk<fg=red>3q\` and fails without the escape. This was the cause of the flaky `CreatePlatformAdminCommandTest`. Any other command that prints generated or user-supplied text with `line()`/`info()` should escape it the same way.
+
 ### 2026-12-03 — PR 0 design foundation: Ledger tokens, teacher shell, Toshi dock (#1429, draft)
 Tokens in `resources/css/tailwind.css` (`@theme inline`, `--ledger-*`). The teacher layout opts into the shell with `@section('shell-class','ledger-shell')`, but only while `DASHBOARD_LEDGER_ENABLED` is on (default off); off, every role's HTML matches main (`LedgerGatingTest`). `public/css/ledger-shell.css` loads only in the shell; phone breakpoint is 768px. Toshi is resident under Livewire `@persist` and docks beside the page. `wire:navigate` is a teacher-only spike, off by default (`LEDGER_WIRE_NAVIGATE=false`); see the next entry. `DisplayName::proper()` keeps ordinals lowercase; class codes never go through it. `public/build` is tracked: after a rebase take main's copy and rebuild.
 
