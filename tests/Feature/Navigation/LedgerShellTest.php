@@ -97,13 +97,15 @@ class LedgerShellTest extends TestCase
         $on = $this->actingAs($this->teacher)->get('/teacher/dashboard')->assertOk()->getContent();
         // Livewire's own scripts mention wire:navigate, so look for the attribute on a link.
         $this->assertMatchesRegularExpression('/<a [^>]*\swire:navigate[\s>]/', $on);
-        $this->assertMatchesRegularExpression('/<script src="[^"]*jquery\.min\.js"[^>]*data-navigate-once/', $on);
+        // jQuery and custom.js sit in <head> so a swap never re-runs them (a second jQuery orphans the handlers).
+        $this->assertLessThan(strpos($on, '</head>'), strpos($on, 'js/jquery.min.js'));
+        $this->assertSame(1, substr_count($on, 'js/jquery.min.js'));
         $this->assertStringContainsString('data-ledger-navigate="1"', $on);
 
         config(['ledger.wire_navigate' => false]);
         $off = $this->actingAs($this->teacher)->get('/teacher/dashboard')->assertOk()->getContent();
         $this->assertDoesNotMatchRegularExpression('/<a [^>]*\swire:navigate[\s>]/', $off);
-        $this->assertDoesNotMatchRegularExpression('/<script src="[^"]*jquery\.min\.js"[^>]*data-navigate-once/', $off);
+        $this->assertGreaterThan(strpos($off, '</head>'), strpos($off, 'js/jquery.min.js'));
         $this->assertStringContainsString('data-ledger-navigate="0"', $off);
     }
 
