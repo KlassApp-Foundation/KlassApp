@@ -15,6 +15,24 @@
 @auth
     @toshiUi
     @if(in_array(auth()->user()->usergroup_id, [1, 3, 4, 5, 11, 8, 10, 6, 7, 9]))
+        @if($ledgerShell ?? false)
+        {{-- Ledger shell: the panel always opens at 400px (width is not remembered) and the open or
+             closed state is mirrored on <html> as ka-toshi-docked, the one hook the icon rail and the
+             docked layout read. The class exists ONLY when the panel exists and is open, so a role
+             without Toshi never gets the rail. --}}
+        <script>
+        (function () {
+            try {
+                document.documentElement.style.setProperty('--toshi-w', '400px');
+                if (localStorage.getItem('toshi_split_collapsed') !== '0') {
+                    document.documentElement.classList.add('toshi-collapsed');
+                } else {
+                    document.documentElement.classList.add('ka-toshi-docked');
+                }
+            } catch (e) {}
+        })();
+        </script>
+        @else
         <script>
         (function () {
             try {
@@ -28,6 +46,7 @@
             } catch (e) {}
         })();
         </script>
+        @endif
     @endif
     @endtoshiUi
 @endauth

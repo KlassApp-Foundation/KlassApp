@@ -29,6 +29,9 @@ They hold nothing important, so they may be removed from the tracked tree and ig
 ### 2026-12-03 — Dashboard flag (owner)
 A new dashboard flag replaces the removed `DASHBOARD_V2_ENABLED`. Default off in production, on in the demo environment. The old production variable stays unset. A first PR fixes the stale `DASHBOARD_V2_ENABLED` rows in `docs/ops/production-deploy-checklist.md` and in this file. The owner sets variable values; agents only report the exact name and value (rule 38). The flag name is still to be chosen (placeholder: `DASHBOARD_LEDGER_ENABLED`).
 
+### 2026-12-03 — Dashboard flag name chosen: `DASHBOARD_LEDGER_ENABLED` (PR 0, #1429)
+Config key `dashboard.ledger_enabled`, default off. Replaces the placeholder in the entry above. The owner sets the values (rule 38).
+
 ### 2026-12-03 — Toshi docking and icon rail replace the October launcher (owner)
 The handoff's docking plus icon rail replaces the October launcher design (36x96 handle plus pill) described in `docs/ops/BUILDER-BRIEF.md`.
 
@@ -43,6 +46,13 @@ Keep the spike (teacher layout only) with the full-reload fallback.
 ## Session Log (last ~30 days)
 
 One short dated entry per merged PR: what changed, why, and what the next agent must know (rule 50). Entries older than ~30 days move to `docs/archive/knowledge/YYYY-MM.md` at the start of the next month.
+
+### 2026-12-03 — PR 0 design foundation: Ledger tokens, teacher shell, Toshi dock (#1429, draft)
+Tokens in `resources/css/tailwind.css` (`@theme inline`, `--ledger-*`). The teacher layout opts into the shell with `@section('shell-class','ledger-shell')`, but only while `DASHBOARD_LEDGER_ENABLED` is on (default off); off, every role's HTML matches main (`LedgerGatingTest`). `public/css/ledger-shell.css` loads only in the shell; phone breakpoint is 768px. Toshi is resident under Livewire `@persist` and docks beside the page. `wire:navigate` is a teacher-only spike, off by default (`LEDGER_WIRE_NAVIGATE=false`); see the next entry. `DisplayName::proper()` keeps ordinals lowercase; class codes never go through it. `public/build` is tracked: after a rebase take main's copy and rebuild.
+
+### 2026-12-03 — wire:navigate spike result and the `data-navigate-once` open question (#1429)
+With the shell on and `LEDGER_WIRE_NAVIGATE=true`, checked in a real browser at 1440 and 390: Toshi persists, jQuery and the Vue root survive, the phone drawer and the account menu work after a swap, and a page with its own inline script (Homework) works. Broken after a swap: (1) the sidebar collapse toggle, because the inline `@push('scripts')` block in `layouts/partials/navigation.blade.php` runs again on every swap and adds another `document` click listener, so each click toggles twice; (2) the command palette (Livewire UI Spotlight, Alpine) logs `entangle`/`isOpen` errors on the phone after a swap. `sidebar-footer` and `command-palette` partials add `document` listeners the same way. So the default stays off, and making those chrome scripts swap-safe (listen once, re-apply state on `livewire:navigated`) is the work before turning it on.
+Open question: an earlier test seemed to show `data-navigate-once` scripts (jQuery, `custom.js`) re-running on a swap. A clean re-test did not reproduce it: with jQuery and `custom.js` in `<body>` marked `data-navigate-once`, no script was re-fetched on a swap (request log), and Livewire's own check (hash of the old body's script tags) is correct. The earlier result was probably a full page load (links inside page content are not `wire:navigate`) read as a swap; not proven. jQuery and `custom.js` stay in `<head>` under navigate as a precaution, not as a proven fix.
 
 ### 2026-12-03 — Repo hygiene 1: ignore rules, local paths, dead design views
 Part 3 PR 1 of `_inbox/repo-structure-proposal.md`. `.gitignore`: `!.env.example` added (`.env.*` was hiding it) and the stale `/landing-page-content.md` line removed (`/knowledge.md` was already gone). Replaced `/Users/mac/...` paths in live files (`.devin` phpstorm skill, the three `e2e/polish` specs now resolve Playwright from the repo, `docs/dev/report-cards-handoff.md`); archives and one-off scripts keep theirs until they move. Deleted four views with no references (`<x-dv2-kpi>`, `teacher/marks/view2`, `admin/marks/results-table`, `layouts/partials/main-navigation`) and the two tests that only rendered `<x-dv2-kpi>`. The inventory's "`.ds-btn` redefinitions" turned out to be parent-scoped touch-target sizing (`.ka-sheet-actions .ds-btn`, `.sp-actions .ds-btn`), not redefinitions of the base class, so nothing changed there. `report-templates/mark-text` is NOT dead (`SchoolExamSetReportScreenTest` renders it) and stays for the design session.

@@ -33,6 +33,11 @@ final class DisplayName
      * - preserves known acronyms (SST, ICT, PE …)
      * - preserves roman numerals I–X
      * - preserves parenthesised abbreviations such as (EL), (III)
+     * - keeps ordinal suffixes lowercase (3RD → 3rd, 1ST TERM → 1st Term)
+     *
+     * Never pass class or stream codes ("P.3 CT", "KLS") through this method: an
+     * all-caps code is indistinguishable from an all-caps name, so it would be
+     * title-cased. Show those exactly as stored (see DisplayNameTest).
      */
     public static function proper(?string $value): string
     {
@@ -69,6 +74,14 @@ final class DisplayName
         $titled = (string) preg_replace_callback(
             '/\b([A-Z])\'([a-z])(?=[a-z])/u',
             static fn (array $m): string => $m[1] . "'" . mb_strtoupper($m[2], 'UTF-8'),
+            $titled
+        );
+
+        // Ordinals: title-casing turns "3rd" into "3Rd". Digits followed by st/nd/rd/th
+        // keep a lowercase suffix.
+        $titled = (string) preg_replace_callback(
+            '/(?<![\pL\pN])(\d+)(St|Nd|Rd|Th)(?![\pL\pN])/u',
+            static fn (array $m): string => $m[1] . mb_strtolower($m[2], 'UTF-8'),
             $titled
         );
 
