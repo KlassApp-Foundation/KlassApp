@@ -138,7 +138,7 @@ matches, do not start the production deploy.
 
 | Variable | Production value | Why |
 |---|---|---|
-| `DASHBOARD_V2_ENABLED` | unset today (code default `false`). Set to `true` when shipping the v2 dashboard | Staging is `true` (checked 2026-10-13: `config('dashboard.v2_enabled')` is true). Unset production keeps the old dashboard. |
+| `DASHBOARD_LEDGER_ENABLED` | unset (code default `false`) | Gates the redesigned (Ledger) dashboards; PR 0 only adds the flag, nothing reads it yet. Off in production. The demo environment sets it to `true` in its own environment, never by changing the code default. The old `DASHBOARD_V2_ENABLED` flag no longer exists in code (the v2 dashboard is always on): leave it unset everywhere. Regression test: `tests/Unit/Config/DashboardLedgerFlagTest.php`. |
 | `TOSHI_DEFAULT_MODE` | unset today, which is the code default `preview`. Leave it `preview` | New schools start with the Coming-soon panel. `assistant` is not a valid default and falls back to `preview` (AGENTS rule #33). Staging is also unset and resolves to `preview`. Regression test: `NoSchoolGetsAiByDefaultTest`. |
 | `TOSHI_ONBOARDING_V2` | unset / `false` | Toshi v2 onboarding chat is a staging-only feature until soft-launch sign-off. |
 | `ROBOTS_NOINDEX` | unset / `false` | Only staging should noindex. `true` in production would de-index the live site. |

@@ -1,4 +1,10 @@
 {{-- SPDX-License-Identifier: MIT --}}
+@php
+    // A role layout opts into the Ledger shell with @section('shell-class', 'ledger-shell').
+    // Everything Ledger-specific hangs off this one switch, so layouts that do not set it render as before.
+    $ledgerShell = trim($__env->yieldContent('shell-class')) === 'ledger-shell';
+    $ledgerNavigate = $ledgerShell && (bool) config('ledger.wire_navigate', false);
+@endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
@@ -21,6 +27,11 @@
         <link href="{{ asset('css/dashboard-refresh.css') }}?v={{ filemtime(public_path('css/dashboard-refresh.css')) }}" rel="stylesheet">
         <link href="{{ asset('css/ka-screen.css') }}?v={{ filemtime(public_path('css/ka-screen.css')) }}" rel="stylesheet">
         <link href="{{ asset('vendor/toshi-ui/toshi-ui.css') }}?v={{ filemtime(public_path('vendor/toshi-ui/toshi-ui.css')) }}" rel="stylesheet">
+        @if($ledgerShell)
+        {{-- Ledger shell (design handoff 2026-12-02). Opt-in per layout through @section('shell-class'); loads after
+             dashboard-refresh.css and toshi-ui.css so its body.ledger-shell rules win. No other role loads it. --}}
+        <link href="{{ asset('css/ledger-shell.css') }}?v={{ filemtime(public_path('css/ledger-shell.css')) }}" rel="stylesheet">
+        @endif
         <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700&display=swap" rel="stylesheet">
         {{-- Font Awesome removed — all icons migrated to inline SVGs (Jul 22, 2026) --}}
          <script>
@@ -46,19 +57,25 @@
 
        };
     </script>
-        <script src="{{ asset('js/sweetalert.min.js') }}"></script>
+        <script src="{{ asset('js/sweetalert.min.js') }}"@if($ledgerNavigate) data-navigate-once @endif></script>
+        @if($ledgerNavigate)
+        {{-- With wire:navigate, body scripts can be re-run on a swap (a second jQuery would orphan every delegated
+             handler). Head scripts are merged by Livewire and never re-run, so jQuery and custom.js live here. --}}
+        <script src="{{ asset('js/jquery.min.js') }}"></script>
+        <script src="{{ asset('js/custom.js') }}?v={{ filemtime(public_path('js/custom.js')) }}" defer></script>
+        @endif
 
     <!-- end -->
 
  <livewire:styles>
-    @include('layouts.partials.toshi-prepaint')
+    @include('layouts.partials.toshi-prepaint', ['ledgerShell' => $ledgerShell])
     @php
         // The manual onboarding wizard hides Toshi entirely (see dashboard-refresh.css)
         // so its checklist cannot compete with the wizard.
         $manualWizardActive = request()->routeIs('admin.onboarding.wizard');
     @endphp
     </head>
-    <body class="font-primary antialiased min-h-screen overflow-x-hidden{{ $manualWizardActive ? ' toshi-manual-wizard-active' : '' }}">
+    <body class="font-primary antialiased min-h-screen overflow-x-hidden{{ $manualWizardActive ? ' toshi-manual-wizard-active' : '' }}{{ $ledgerShell ? ' ledger-shell' : '' }}"@if($ledgerShell) data-ledger-shell data-ledger-navigate="{{ $ledgerNavigate ? '1' : '0' }}" @endif>
         <div id="sidebar-scrim" class="sidebar-scrim" hidden data-testid="sidebar-scrim"></div>
         <div id="app">
             @yield('base-navigation')
@@ -73,7 +90,7 @@
             @yield('base-footer')
         </div>
 
-        @include('layouts.partials.toshi-embed')
+        @include('layouts.partials.toshi-embed', ['ledgerShell' => $ledgerShell])
 
         @include('layouts.partials.command-palette')
 
@@ -81,8 +98,10 @@
 
         <!-- Scripts -->
 
+        @unless($ledgerNavigate)
         <script src="{{ asset('js/jquery.min.js') }}"></script>
         <script src="{{ asset('js/custom.js') }}?v={{ filemtime(public_path('js/custom.js')) }}" defer></script>
+        @endunless
         @stack('scripts')
 
         <livewire:scripts>
