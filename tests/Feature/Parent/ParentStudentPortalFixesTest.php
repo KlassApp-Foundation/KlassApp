@@ -23,10 +23,12 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\ReleasedExam;
+use Tests\Support\FixedSchoolDate;
 use Tests\TestCase;
 
 class ParentStudentPortalFixesTest extends TestCase
 {
+    use FixedSchoolDate;
     use RefreshDatabase;
 
     protected School $school;
@@ -50,6 +52,7 @@ class ParentStudentPortalFixesTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->pinSchoolDate();
         Cache::flush();
 
         DB::table('usergroups')->insert([
