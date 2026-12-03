@@ -11,6 +11,8 @@
 - [ ] Playwright / UI check if this is a visible surface (note viewports if used)
 - [ ] Staging verified when this is product UI (not only "works on my machine")
 - [ ] Production deliberately **not** assumed live after merge (Cloud prod is not auto-deploy)
+- [ ] knowledge.md updated, or no change needed
+<!-- No knowledge.md change? Add a line to this description that starts with "No knowledge change" and the reason (CI checks this when app/ or resources/ changed). -->
 
 ## Evidence
 

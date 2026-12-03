@@ -1,0 +1,31 @@
+name: Knowledge Check
+
+# Fails a PR that changes app/ or resources/ with neither a knowledge.md change
+# nor a "No knowledge change" line in the PR description (AGENTS.md rule #50).
+# Re-runs when the description is edited. Drop this file and
+# scripts/check-knowledge-update.sh to remove the gate.
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fetch the base branch
+        run: git fetch origin "${{ github.base_ref || 'main' }}"
+
+      - name: Require a knowledge.md update or an explicit note
+        env:
+          BASE_REF: origin/${{ github.base_ref || 'main' }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: bash scripts/check-knowledge-update.sh
