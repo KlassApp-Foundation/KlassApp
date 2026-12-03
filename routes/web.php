@@ -353,11 +353,6 @@ Route::group(['middleware' => ['siteadmin'], 'namespace' => 'Admin'], function (
 //    Route::get('/superadmin/dashboard', 'DashboardController@index')->name('dashboard');
 // });
 //test pages hidden
-  /*video chat room*/
-  /*Route::view('/video-chat-grid', 'pages.video.grid');
-  Route::view('/video-chat-collaboration', 'pages.video.collaboration');
-  Route::view('/video-chat-tile', 'pages.video.tile');
-  Route::view('/video-chat-presentation', 'pages.video.presentation');*/
   /*Route::view('/admission-form', 'pages.admission.admission');*/
 //test pages hidden
 

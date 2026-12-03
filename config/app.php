@@ -192,7 +192,6 @@ return [
         App\Providers\AuthServiceProvider::class,
         App\Providers\BroadcastServiceProvider::class,
         App\Providers\EventServiceProvider::class,
-       // App\Providers\NovaServiceProvider::class,
         App\Providers\RouteServiceProvider::class,
         App\Providers\AccountRoutesServiceProvider::class,
 
@@ -205,8 +204,6 @@ return [
 
         ///
         App\Schoolplus\StudentServiceProvider::class,
-        // Nova Theme
-        //Gegosoft\NovaGego\ThemeServiceProvider::class,
         App\Conference\ConferenceServiceProvider::class,
         App\Calendar\CalendarServiceProvider::class,
        // Gegok12\Inventory\InventoryServiceProvider::class

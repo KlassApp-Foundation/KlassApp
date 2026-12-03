@@ -7,7 +7,7 @@
 
 ## Current Status (2026-12-03)
 
-- **`main`** is at `a2af6c4e` (#1423). Merged on 2026-12-02 and now on `main`: #1368 (Laravel 13.44.1), #1422, #1423, #1424 and #1426 (Tailwind 4.3.5, Vite 8.4.0, Vue 3.5.46; see Verified Stack).
+- **`main`**: #1428 to #1434 merged on 2026-12-03 (knowledge reset, CLAUDE.md and rule 51, hygiene 1 and 2, PR 0 design foundation, PR 0a no design flag, the platform:create-admin fix); `537ac8e0` is #1433. Earlier: #1368 (Laravel 13.44.1), #1422, #1423, #1424 and #1426 (Tailwind 4.3.5, Vite 8.4.0, Vue 3.5.46; see Verified Stack).
 - **Open PRs**: 92 on 2026-12-03 (81 from the maintainer account, 11 from one external contributor, which need genuine human review before merge under rule 25). Run the rule 28 scan at the start of each session rather than trusting this count.
 - **Stack**: PHP constraint `^8.4`; run on 8.4, not 8.5 (PhpSpreadsheet 1.30.8 still requires PHP below 8.5). Laravel 13.44.1. Details in Verified Stack below.
 - **Tests**: run the full suite with `bash scripts/test-guard.sh` (rule 31). A PHP CLI with the default 128 MB `memory_limit` crashes the suite part-way and the guard then reports "phpunit did not produce" a junit file. Set `memory_limit=1G` for the CLI before running it.
@@ -49,6 +49,9 @@ Keep the spike (teacher layout only) with the full-reload fallback.
 ## Session Log (last ~30 days)
 
 One short dated entry per merged PR: what changed, why, and what the next agent must know (rule 50). Entries older than ~30 days move to `docs/archive/knowledge/YYYY-MM.md` at the start of the next month.
+
+### 2026-12-03 — Repo PR 3: Nova, Mix output, dead landing and video pages deleted
+Deleted the unused Nova admin (`app/Nova`, `NovaServiceProvider`, `config/nova*.php`, `resources/views/vendor/nova*` including `nova-impersonate/reverse.blade.php`, `public/vendor/nova`, the `nova-components` npm scripts): the package is not installed and the provider was commented out. Deleted Mix output that nothing loads (`public/mix-manifest.json`, `public/js/app.js`, `601.js`, `public/css/tailwind.css`, `public/css/landing.css` and maps), the unrouted video pages (`pages/video/*`, `layouts/video.blade.php`, commented routes) and the unrouted landing pages (`landing`, `landing2`, `welcome`, `pricing` and `PricingController`; `/landing`, `/landing2` and `/pricing` still redirect). Kept: `public/css/app.css`, which `layouts/admission.blade.php` still loads (the live admission form); moving that page to the Vite `app.scss` entry needs a browser check and is a follow-up. Impersonation itself is unaffected (it uses `ImpersonateController`, not Nova).
 
 ### 2026-12-03 — Repo hygiene 2: one-off scripts archived
 Part 3 PR 2. Created `docs/archive/scripts/` (34 files: the 19 droplet-era `scripts/_*` diagnostics, `provision-evolution.sh`, `check-133-students.php`, `deploy-manual.sh`, the 10 `live-verify-*.mjs`, the two `generate-pitch-*`) and `e2e/archive/` (72 one-off `*-verify.cjs`, `task1-smoke*`, `landing-*`, `wizard-*`, `mobile-audit-*`, `role-crawl.mjs`, `ui-polish-capture.js`). Moved with `git mv`, content untouched, each folder has a README; nothing deleted. Nothing outside the moved files referenced them except AGENTS.md (the "do not run deploy-manual.sh" line now points at the new path). Playwright still lists the same 31 tests (no moved file is a spec). `docs/archive/` is already denied by `DocsController`. `scripts/` now holds only live tooling plus a few WhatsApp/verify PHP helpers not covered by the proposal (left for a later decision).
