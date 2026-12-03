@@ -226,7 +226,7 @@ class WholeClassReportCardPdfTest extends TestCase
         $this->streamStudent = $this->enrol($this->stream, 'Amina Stream', 70);
         $this->otherStreamStudent = $this->enrol($this->otherStream, 'Brian Stream', 61);
 
-        Cache::forget('academic_year');
+        Cache::forget('academic_year_override_'.$this->school->id);
         Cache::forget('academic_year_for_school_'.$this->school->id);
     }
 

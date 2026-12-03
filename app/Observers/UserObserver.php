@@ -67,9 +67,10 @@ class UserObserver
     {
         Cache::forget('parent_list'.$user->school_id);
         Cache::forget('standardLink'.$user->school_id);
-        if ($user->studentAcademicLatest) {
-            Cache::forget('class_students_'.$user->studentAcademicLatest->standardLink_id);
-            Cache::forget('class_student_count'.$user->studentAcademicLatest->standardLink_id);
+        if ($latest = $user->studentAcademicLatest) {
+            $suffix = $latest->school_id.'_'.$latest->academic_year_id.'_'.$latest->standardLink_id;
+            Cache::forget('class_students_'.$suffix);
+            Cache::forget('class_student_count_'.$suffix);
         }
 
         // Roster KPI cards (students/teachers/parents) — never leave stale forever.

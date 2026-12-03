@@ -78,7 +78,7 @@ class SoftlaunchFormPolishContractTest extends TestCase
             'updated_at' => now(),
         ]);
 
-        Cache::forget('academic_year');
+        Cache::forget('academic_year_override_'.$this->schoolId);
         Cache::forget('academic_year_for_school_'.$this->schoolId);
 
         $this->admin = User::factory()->create([
