@@ -50,6 +50,9 @@ Keep the spike (teacher layout only) with the full-reload fallback.
 
 One short dated entry per merged PR: what changed, why, and what the next agent must know (rule 50). Entries older than ~30 days move to `docs/archive/knowledge/YYYY-MM.md` at the start of the next month.
 
+### 2026-12-03 — Tests use the array cache; fixed school phone in ReportCardReleasedSetsTest
+`phpunit.xml` now forces `CACHE_STORE=array`, so every test starts with an empty cache; the file store kept entries between tests on the same process. `ReportCardReleasedSetsTest` creates its school with a fixed phone instead of a random one, so a run cannot collide with another fixture. `tests/CreatesApplication.php` still points the file store at a per-worker directory for any code that asks for it by name.
+
 ### 2026-12-03 — Cached class lists and the year-view choice are keyed by school
 Every `Cache::` call in `app/` and `resources/` was checked for a key without the school. Two held one school's data under a key another school could hit: the admin "view another academic year" choice (`academic_year`, one key for all schools; now `SiteHelper::academicYearOverrideKey($schoolId)`), and the class student list and count (`class_students_`, `class_student_count`, keyed by class id only; now school, year and class). `UserObserver` forgets the new keys. `tests/Feature/Cache/SchoolScopedCacheKeysTest` (two schools) fails without the change. Keys left global on purpose: reference lists (countries, cities, qualifications, designations, blood groups and similar fixed lists), the superadmin platform totals, the scheduler heartbeat, and tokens or nonces that are random or checked against the user. Not fixed here (stale, not a leak): `StandardLinkObserver` and `UserObserver` still forget the old `standardLink{school}` key, while the list is cached as `standardLinkList{school}_{year}`.
 ### 2026-12-03 — Repo PR 3: Nova, Mix output, dead landing and video pages deleted

@@ -44,7 +44,7 @@ class ReportCardReleasedSetsTest extends TestCase
             'name' => 'Released Sets School',
             'slug' => 'released-sets-'.uniqid(),
             'email' => uniqid().'@released-sets.test',
-            'phone' => '077'.random_int(1000000, 9999999),
+            'phone' => '0770000401',
             'status' => 1,
             'registration_country' => 'Uganda',
             'toshi_mode' => 'preview',
