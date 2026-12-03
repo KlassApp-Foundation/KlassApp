@@ -16,7 +16,7 @@
 @endphp
 <li class="{{ $liClasses }}">
     <a href="{{ $href }}" class="{{ $aClass }}"
-       @if($active) aria-current="page" @endif
+       @if($active && $ledger) aria-current="page" @endif
        @if($ledger) aria-label="{{ $item['label'] }}" @unless(isset($item['title'])) title="{{ $item['label'] }}" @endunless @endif
        @if($ledgerNavigate) wire:navigate @endif
        @if(!empty($item['external'])) target="_blank" rel="noopener noreferrer" @endif

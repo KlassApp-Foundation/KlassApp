@@ -75,7 +75,7 @@
         $manualWizardActive = request()->routeIs('admin.onboarding.wizard');
     @endphp
     </head>
-    <body class="font-primary antialiased min-h-screen overflow-x-hidden{{ $manualWizardActive ? ' toshi-manual-wizard-active' : '' }}{{ $ledgerShell ? ' ledger-shell' : '' }}" @if($ledgerShell) data-ledger-shell data-ledger-navigate="{{ $ledgerNavigate ? '1' : '0' }}" @endif>
+    <body class="font-primary antialiased min-h-screen overflow-x-hidden{{ $manualWizardActive ? ' toshi-manual-wizard-active' : '' }}{{ $ledgerShell ? ' ledger-shell' : '' }}"@if($ledgerShell) data-ledger-shell data-ledger-navigate="{{ $ledgerNavigate ? '1' : '0' }}" @endif>
         <div id="sidebar-scrim" class="sidebar-scrim" hidden data-testid="sidebar-scrim"></div>
         <div id="app">
             @yield('base-navigation')
