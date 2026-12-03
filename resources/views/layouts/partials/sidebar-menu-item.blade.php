@@ -12,7 +12,7 @@
     // Ledger shell (teacher in PR 0): the label stays in the accessibility tree when the sidebar folds
     // to the icon rail, and in-app links swap the page without a full reload (Toshi keeps its place).
     $ledger = trim($__env->yieldContent('shell-class')) === 'ledger-shell';
-    $ledgerNavigate = $ledger && (bool) config('ledger.wire_navigate', false) && empty($item['external']);
+    $ledgerNavigate = $ledger && empty($item['external']);
 @endphp
 <li class="{{ $liClasses }}">
     <a href="{{ $href }}" class="{{ $aClass }}"

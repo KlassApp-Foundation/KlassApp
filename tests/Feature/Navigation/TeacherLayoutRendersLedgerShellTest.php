@@ -69,12 +69,13 @@ class TeacherLayoutRendersLedgerShellTest extends TestCase
         $this->assertStringContainsString(' x-persist="toshi"', $html);
     }
 
-    public function test_wire_navigate_stays_off_until_the_swap_safe_follow_up(): void
+    public function test_the_teacher_shell_links_pages_with_wire_navigate_and_no_switch(): void
     {
-        // PR 0b makes the chrome scripts swap-safe, turns wire:navigate on and removes this switch.
-        $this->assertFalse(config('ledger.wire_navigate'));
+        // PR 0b made the chrome scripts swap-safe and removed LEDGER_WIRE_NAVIGATE: no switch is left.
+        $this->assertNull(config('ledger'));
+        $this->assertFileDoesNotExist(config_path('ledger.php'));
         $html = $this->actingAs($this->teacher)->get('/teacher/dashboard')->assertOk()->getContent();
-        $this->assertDoesNotMatchRegularExpression('/<a [^>]*\swire:navigate[\s>]/', $html);
+        $this->assertMatchesRegularExpression('/<a [^>]*\swire:navigate[\s>]/', $html);
     }
 
     public function test_the_admin_layout_has_no_ledger_markup(): void

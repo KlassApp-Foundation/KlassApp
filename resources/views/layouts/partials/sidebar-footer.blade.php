@@ -60,6 +60,9 @@
     </div>
 </div>
 <script>
+// Swap-safe: bind once per document (a wire:navigate swap runs this script again).
+if (! window.__kaLinkRequestBound) {
+window.__kaLinkRequestBound = true;
 document.addEventListener('link-request-count', function (event) {
     var detail = event.detail || {};
     var count = parseInt(detail.count != null ? detail.count : detail[0], 10) || 0;
@@ -74,5 +77,6 @@ document.addEventListener('link-request-count', function (event) {
         badge.hidden = count < 1;
     });
 });
+}
 </script>
 @endif

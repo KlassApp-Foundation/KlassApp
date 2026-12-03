@@ -140,10 +140,10 @@
                     <kbd class="hidden sm:inline" id="command-palette-kbd" style="font-family: 'DM Sans', sans-serif; font-size: 0.68rem; padding: 1px 5px; border: 1px solid var(--d-border); border-radius: 4px; color: #64748B;">⌘K</kbd>
                 </button>
                 <script>
-                    document.addEventListener('DOMContentLoaded', function () {
+                    (function () {
                         var k = document.getElementById('command-palette-kbd');
                         if (k && ! /Mac|iPhone|iPad/.test(navigator.platform || '')) k.textContent = 'Ctrl K';
-                    });
+                    })();
                 </script>
             @endauth
             @if($notifyMode && ! $chromeInSidebar)
@@ -212,6 +212,12 @@
             }
         }
         try { apply(preferred()); } catch (e) {}
+        // Swap-safe: a wire:navigate swap replaces <body> and runs this script again. The body
+        // class is re-applied above; the document listeners below must be bound only once, or
+        // one click toggles twice and the sidebar never moves.
+        if (window.__kaCollapseBound) return;
+        window.__kaCollapseBound = true;
+        document.addEventListener('livewire:navigated', function () { try { apply(preferred()); } catch (e) {} });
         // Delegate: the button lives inside the Vue-mounted #app, so a direct
         // listener is lost whenever Vue re-renders that subtree.
         document.addEventListener('click', function (e) {
@@ -230,11 +236,13 @@
         });
     })();
     (function () {
+        // Swap-safe: one tip element and one set of listeners per document; a swap only
+        // re-attaches the tip to the new <body>.
+        if (window.__kaRailTipAttach) { window.__kaRailTipAttach(); return; }
         var tip = document.createElement('div');
         tip.id = 'ka-rail-tip';
         tip.setAttribute('role', 'tooltip');
         tip.hidden = true;
-        document.body.appendChild(tip);
         var timer = null;
         var current = null;
         var armed = null;
@@ -298,8 +306,19 @@
             if (e.key === 'Escape') hide();
         });
         window.kaHideTip = hide;
+        function attach() {
+            hide();
+            if (tip.parentNode !== document.body) document.body.appendChild(tip);
+        }
+        window.__kaRailTipAttach = attach;
+        attach();
+        document.addEventListener('livewire:navigated', attach);
     })();
     (function () {
+        // Swap-safe: the listeners are delegated on document and query the live sidebar,
+        // so they are bound once; a swap only drops state that points at the old body.
+        if (window.__kaFlyoutsBound) return;
+        window.__kaFlyoutsBound = true;
         var OPEN_MS = 80;
         var CLOSE_MS = 200;
         var armed = null;
@@ -486,6 +505,11 @@
         });
         document.addEventListener('ka-sidebar-changed', function () { closeAll(null); });
         window.kaCloseFlyouts = function () { closeAll(null); };
+        document.addEventListener('livewire:navigated', function () {
+            clearTimeout(openTimer);
+            cancelClose();
+            armed = null;
+        });
     })();
     </script>
     @endpush

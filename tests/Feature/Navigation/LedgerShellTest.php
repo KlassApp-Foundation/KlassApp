@@ -91,22 +91,31 @@ class LedgerShellTest extends TestCase
         }
     }
 
-    public function test_nav_links_swap_pages_without_a_reload_unless_the_switch_is_off(): void
+    public function test_nav_links_swap_pages_without_a_reload(): void
     {
-        config(['ledger.wire_navigate' => true]);
-        $on = $this->actingAs($this->teacher)->get('/teacher/dashboard')->assertOk()->getContent();
+        $html = $this->actingAs($this->teacher)->get('/teacher/dashboard')->assertOk()->getContent();
         // Livewire's own scripts mention wire:navigate, so look for the attribute on a link.
-        $this->assertMatchesRegularExpression('/<a [^>]*\swire:navigate[\s>]/', $on);
+        $this->assertMatchesRegularExpression('/<a [^>]*\swire:navigate[\s>]/', $html);
         // jQuery and custom.js sit in <head> so a swap never re-runs them (a second jQuery orphans the handlers).
-        $this->assertLessThan(strpos($on, '</head>'), strpos($on, 'js/jquery.min.js'));
-        $this->assertSame(1, substr_count($on, 'js/jquery.min.js'));
-        $this->assertStringContainsString('data-ledger-navigate="1"', $on);
+        $this->assertLessThan(strpos($html, '</head>'), strpos($html, 'js/jquery.min.js'));
+        $this->assertSame(1, substr_count($html, 'js/jquery.min.js'));
+        $this->assertStringNotContainsString('data-ledger-navigate', $html);
+    }
 
-        config(['ledger.wire_navigate' => false]);
-        $off = $this->actingAs($this->teacher)->get('/teacher/dashboard')->assertOk()->getContent();
-        $this->assertDoesNotMatchRegularExpression('/<a [^>]*\swire:navigate[\s>]/', $off);
-        $this->assertGreaterThan(strpos($off, '</head>'), strpos($off, 'js/jquery.min.js'));
-        $this->assertStringContainsString('data-ledger-navigate="0"', $off);
+    public function test_the_chrome_scripts_are_swap_safe(): void
+    {
+        // A swap replaces <body> and runs the inline scripts again: each block binds its document
+        // listeners once and only re-applies state (collapsed class, tooltip element) on a swap.
+        $html = $this->actingAs($this->teacher)->get('/teacher/dashboard')->assertOk()->getContent();
+
+        foreach (['__kaCollapseBound', '__kaRailTipAttach', '__kaFlyoutsBound', '__kaLinkRequestBound'] as $guard) {
+            $this->assertStringContainsString('window.'.$guard, $html, $guard.' guard is missing');
+        }
+        $this->assertGreaterThanOrEqual(3, substr_count($html, "addEventListener('livewire:navigated'"));
+        // The Ctrl K label runs at once (DOMContentLoaded never fires after a swap).
+        $this->assertMatchesRegularExpression("/\\(function \\(\\) \\{\\s*var k = document\\.getElementById\\('command-palette-kbd'\\)/", $html);
+        // The command palette is kept resident like Toshi; re-created, Alpine booted it before Livewire.
+        $this->assertStringContainsString(' x-persist="command-palette"', $html);
     }
 
     public function test_the_toshi_panel_is_kept_resident_under_persist(): void
