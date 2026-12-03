@@ -564,3 +564,14 @@ const app = new Vue({
     el: '#app'
 });
 
+// Ledger shell with wire:navigate: a page swap replaces <body>, so the Vue root on #app (the
+// notification bell and any page components) must be mounted again on the new #app. The very first
+// livewire:navigated also fires on the initial load, where #app is already mounted, so the check
+// below skips it. Layouts without wire:navigate never swap the body, so this is inert for them.
+document.addEventListener('livewire:navigated', () => {
+    const el = document.getElementById('app');
+    if (el && !el.__vue_app__ && !el.__vue__) {
+        window.klassApp = new Vue({ el: '#app' });
+    }
+});
+

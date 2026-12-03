@@ -379,6 +379,32 @@ Rules:
 
 ---
 
+## Ledger foundation (design handoff 2026-12-02, PR 0)
+
+The redesign ("Ledger") is rolled out screen by screen. PR 0 lays the foundation and changes **no feature screen**. Source of truth for every value is the designer's handoff (`_inbox/handoff-from-artifacts.md`, section 1, 2, 16 and 17); nothing from the designer is copied into the repo.
+
+**Tokens** (`resources/css/tailwind.css`)
+- One `@theme inline { … }` block. It must be `inline` because the values reference other CSS variables (`--color-ledger-ink: var(--d-text)`): without `inline`, the `var()` resolves where Tailwind defines the variable, so an override on a parent element (a scoped theme, a later dark mode) would not reach the utility.
+- Names are prefixed `ledger-` (`bg-ledger-paper`, `text-ledger-ink-2`, `border-ledger-field-border`, `font-ledger-display`). They sit beside the default Tailwind palette and never replace it, so existing views (`bg-gray-200` and friends) are untouched.
+- Colour points at the design system's variables in `public/css/dashboard-refresh.css` (`--d-*`, `--kd-*`). Values the design system has no token for yet ("Pack" and "None" in handoff section 17) are plain `--ledger-*` variables in `:root` of the same file: field border `#64748B`, help text `#475569`, locked fill `#F1F5F9`, active nav fill `#DCFCE7`, dots `#CDD1CF`. They are proposals until the product owner approves publishing them.
+- Geometry with no token: sidebar 248, icon rail 64, top bar 58 (56 on phone), Toshi 400 (360 to 560).
+- **Dot background**: `.ledger-page` (paper `#FAFAF5`, 2px dots every 12px in `#CDD1CF`). Text never sits on dots: put headings and content on `.ledger-paper` or a card. It is opt-in and no page uses it yet.
+
+**Shell** (`public/css/ledger-shell.css`, loaded only by layouts that set `@section('shell-class', 'ledger-shell')`; in PR 0 that is `layouts/teacher/layout.blade.php`)
+- 248px sidebar, 58px top bar, 56px phone bar with a 300px drawer. Current page: `aria-current="page"` on `#DCFCE7`, text `#14532D`, weight 700.
+- Toshi docks beside the page from 768 up and never covers it: the page gives up the panel's width (`margin-right: var(--toshi-w)`). While the panel is open at 768 to 1279 the sidebar folds to the 64px icon rail (`html.ka-toshi-docked`); labels stay in the accessibility tree (visually hidden), with `aria-label` and `title` on each link.
+- Below 768 the panel is a split view under the page, with a draggable separator (Up and Down arrows move it 10%, Home and End go to the limits). The page keeps its top bar plus 120px.
+- Width is not remembered: the panel opens at 400px each time. Open or closed is remembered as before.
+- The Ledger shell is behind `DASHBOARD_LEDGER_ENABLED` (off by default); off, every role renders as before. The panel is rendered under Livewire `@persist('toshi')`. With `config('ledger.wire_navigate')` (env `LEDGER_WIRE_NAVIGATE`, default off) the teacher nav links also carry `wire:navigate`, so a page swap keeps the conversation; off, every link is a full page load. The spike is opt-in because the shared chrome scripts are not swap-safe yet (collapse toggle dies after a swap, the command palette logs Alpine errors). jQuery and `custom.js` load in `<head>` and the embed script and SweetAlert are marked `data-navigate-once`; `resources/assets/js/app.js` mounts Vue again on the new `#app` after a swap.
+
+**Flag**: `config('dashboard.ledger_enabled')` (env `DASHBOARD_LEDGER_ENABLED`, code default false). Off in production; the demo environment sets it in its own environment. PR 0 adds it and nothing reads it yet.
+
+**Components**: no new component is added in PR 0. The Ledger screens extend what exists, in the PR that needs them: `<x-card>` (1px ring), `<x-badge>` (status variants), `<x-button>` (loading label), `<x-table>` (compact rows), `<x-ds-kpi-card>` with `<x-dv2-kpi>` (one redesigned KPI card), `<x-person-profile>` (size prop, status line) and `<x-chart>` (title, sub-line, table toggle). Do not create a parallel component.
+
+**Names**: `DisplayName::proper()` keeps ordinals lowercase (`3rd`, `1st Term`). Never pass class or stream codes (`P.3 CT`, `KLS`) through it: an all-caps code reads as an all-caps name and would be title-cased.
+
+---
+
 ## Architecture rules
 
 1. **`dashboard-refresh.css` tokens are SoT** for brand colour/type/elevation — not Tailwind theme guesses.

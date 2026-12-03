@@ -76,6 +76,16 @@ class DisplayNameTest extends TestCase
             'lowercase mixed left as stored'     => ['van der Berg',       'van der Berg'],
             'apostrophe mixed left as stored'    => ["d'Souza",            "d'Souza"],
 
+            // Ordinals keep a lowercase suffix
+            'ordinal lowercase'              => ['3rd',                    '3rd'],
+            'ordinal all caps'               => ['3RD',                    '3rd'],
+            'ordinal in a term label'        => ['1ST TERM',               '1st Term'],
+            'ordinal 2nd and 4th'            => ['2ND AND 4TH',            '2nd And 4th'],
+            'ordinal 11th and 22nd'          => ['11TH 22ND',              '11th 22nd'],
+            'ordinal inside a subject'       => ['3RD FORM HISTORY',       '3rd Form History'],
+            'word ending in th is untouched' => ['FOURTH',                 'Fourth'],
+            'digits then other letters'      => ['3RDX',                   '3Rdx'],
+
             // Hyphen handled by MB_CASE_TITLE
             'hyphen all caps'                => ['NAKATO-KISAKYE',         'Nakato-Kisakye'],
         ];
@@ -112,5 +122,44 @@ class DisplayNameTest extends TestCase
     public function test_initials_returns_question_mark_for_empty(): void
     {
         $this->assertSame('?', DisplayName::initials(''));
+    }
+
+    // -------------------------------------------------------------------------
+    // Class and stream codes must never be passed through proper()
+    // -------------------------------------------------------------------------
+
+    public function test_all_caps_class_codes_would_be_changed_so_callers_must_not_pass_them(): void
+    {
+        // Documents why: an all-caps code reads as an all-caps name.
+        $this->assertSame('P.3 Ct', DisplayName::proper('P.3 CT'));
+        $this->assertSame('Kls', DisplayName::proper('KLS'));
+    }
+
+    public function test_no_call_site_passes_a_class_or_stream_code_through_proper(): void
+    {
+        $root = dirname(__DIR__, 3);
+        $finder = (new \Symfony\Component\Finder\Finder())
+            ->files()
+            ->in([$root . '/app', $root . '/resources/views'])
+            ->name('*.php');
+        $files = array_map(static fn (\SplFileInfo $f): string => $f->getPathname(), iterator_to_array($finder, false));
+
+        $offenders = [];
+        foreach ($files as $file) {
+            $source = (string) file_get_contents($file);
+            if (! str_contains($source, 'DisplayName::proper(')) {
+                continue;
+            }
+            foreach (explode("\n", $source) as $i => $line) {
+                if (! str_contains($line, 'DisplayName::proper(')) {
+                    continue;
+                }
+                if (preg_match('/DisplayName::proper\([^)]*(class|section|stream|grade|level|code)/i', $line)) {
+                    $offenders[] = str_replace($root . '/', '', $file) . ':' . ($i + 1);
+                }
+            }
+        }
+
+        $this->assertSame([], $offenders, 'Class and stream codes must be shown as stored, not through DisplayName::proper().');
     }
 }
