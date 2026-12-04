@@ -167,14 +167,7 @@
           </div>
           <p class="hero-screen-label" id="heroScreenLabel">WhatsApp</p>
         </div>
-        <ul class="hero-tools" aria-label="Connected tools">
-          <li class="hero-tool" style="--d:0s"><span class="hero-tool-well"><x-brand.whatsapp /></span><span class="hero-tool-name">WhatsApp</span></li>
-          <li class="hero-tool" style="--d:.7s"><span class="hero-tool-well"><svg viewBox="0 0 24 24" fill="none" stroke="#1E293B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg></span><span class="hero-tool-name">Email</span></li>
-          <li class="hero-tool" style="--d:1.4s"><span class="hero-tool-well"><x-brand.slack /></span><span class="hero-tool-name">Slack</span></li>
-          <li class="hero-tool" style="--d:2.1s"><span class="hero-tool-well"><svg viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg></span><span class="hero-tool-name">SMS</span></li>
-          <li class="hero-tool" style="--d:2.8s"><span class="hero-tool-well"><x-brand.google-drive /></span><span class="hero-tool-name">Drive</span></li>
-          <li class="hero-tool" style="--d:3.5s"><span class="hero-tool-well"><svg viewBox="0 0 24 24" fill="none" stroke="#1E6FD9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg></span><span class="hero-tool-name">Calendar</span></li>
-        </ul>
+        @include('partials.landing-tools', ['class' => 'hero-tools'])
       </div>
       <div class="hero-controls">
         <div class="hero-tabs" id="heroRoleTabs" role="group" aria-label="Preview role">
@@ -201,400 +194,201 @@
 </section>
 
 <section class="connectors" id="connectors">
-  <div class="container">
-    <div class="connectors-header reveal">
+  {{-- landing-d1 S2: copy and the tool row on the left; the orchestration ledger on the right. --}}
+  <div class="ledger-dots ledger-dots-edge" aria-hidden="true"></div>
+  <div class="ledger-dots ledger-dots-foot" aria-hidden="true"></div>
+  <div class="container connectors-inner">
+    <div class="connectors-copy paper-under">
       <h2>Works with what you already use</h2>
       <p>KlassApp doesn't replace your tools. It connects them into a single intelligent layer.</p>
+      @include('partials.landing-tools', ['class' => 'connectors-tools'])
     </div>
-
-    <div class="orchestration-panel reveal">
-      <div class="panel-chrome">
-        <div class="panel-chrome-left">
-          <div class="panel-dots"><span></span><span></span><span></span></div>
-          <div class="panel-title">Toshi · Connector Orchestration</div>
-        </div>
-        <div class="panel-status"><span class="status-dot"></span> 6 active</div>
+    {{-- Each row says what the connector does in the product today (owner, 2026-12-04: no claim the product cannot back). --}}
+    <div class="connectors-ledger paper-under">
+      <div class="connectors-ledger-head">
+        <span class="connectors-ledger-title">Connector status</span>
+        <span class="ka-badge is-ok">3 live</span>
       </div>
-      <div class="panel-body">
-        <div class="panel-table-header">
-          <span>Connector</span>
-          <span>Latest activity</span>
-          <span>Today</span>
-          <span>Status</span>
-        </div>
-        <div class="panel-row">
-          <div class="panel-connector"><div class="panel-connector-icon whatsapp brand-well"><x-brand.whatsapp /></div> WhatsApp</div>
-          <div class="panel-flow"><strong>Fee reminder</strong> sent to 24 parents · P.4 group</div>
-          <div class="panel-metric">142 msg</div>
-          <span class="panel-badge live">Live</span>
-        </div>
-        <div class="panel-row">
-          <div class="panel-connector"><div class="panel-connector-icon drive brand-well"><x-brand.google-drive /></div> Google Drive</div>
-          <div class="panel-flow"><strong>Weekly report</strong> uploaded to /reports/term-2/</div>
-          <div class="panel-metric">8 files</div>
-          <span class="panel-badge sync">Sync</span>
-        </div>
-        <div class="panel-row">
-          <div class="panel-connector"><div class="panel-connector-icon slack brand-well"><x-brand.slack /></div> Slack</div>
-          <div class="panel-flow"><strong>#staff-alerts</strong> · 3 absences flagged for review</div>
-          <div class="panel-metric">12 posts</div>
-          <span class="panel-badge live">Live</span>
-        </div>
-        <div class="panel-row">
-          <div class="panel-connector"><div class="panel-connector-icon email"><svg viewBox="0 0 24 24" fill="none" stroke="var(--brand-blue)" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-10 7L2 7"/></svg></div> Email</div>
-          <div class="panel-flow"><strong>Newsletter draft</strong> ready for headteacher approval</div>
-          <div class="panel-metric">1 draft</div>
-          <span class="panel-badge idle">Queue</span>
-        </div>
-        <div class="panel-row">
-          <div class="panel-connector"><div class="panel-connector-icon sms"><svg viewBox="0 0 24 24" fill="none" stroke="var(--brand-green)" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></div> SMS</div>
-          <div class="panel-flow"><strong>SMS fallback</strong> for 2 parents without WhatsApp</div>
-          <div class="panel-metric">2 sent</div>
-          <span class="panel-badge live">Live</span>
-        </div>
-        <div class="panel-row">
-          <div class="panel-connector"><div class="panel-connector-icon calendar"><svg viewBox="0 0 24 24" fill="none" stroke="var(--brand-blue)" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div> Calendar</div>
-          <div class="panel-flow"><strong>Parent-teacher meetings</strong> scheduled next week</div>
-          <div class="panel-metric">18 events</div>
-          <span class="panel-badge sync">Sync</span>
-        </div>
+      <div class="ka-table-wrap">
+        <table class="ka-table connectors-table">
+          <thead><tr><th scope="col">Connector</th><th scope="col">What it does today</th><th scope="col">Status</th></tr></thead>
+          <tbody>
+            @foreach ([
+              ['whatsapp', 'WhatsApp', 'Fee reminders to linked parents; fees, attendance and report cards on request', 'Live', 'is-ok'],
+              ['email', 'Email', 'Invitations, setup links and sign-in codes', 'Live', 'is-ok'],
+              ['calendar', 'Calendar', 'The school calendar of events and holidays, inside KlassApp', 'Live', 'is-ok'],
+              ['slack', 'Slack', 'Toshi reads and posts as a connected admin', 'In testing', 'is-quiet'],
+              ['drive', 'Google Drive', 'Storing reports and records in Drive', 'Planned', 'is-quiet'],
+              ['sms', 'SMS', 'A fallback for parents without WhatsApp', 'Planned', 'is-quiet'],
+            ] as [$tool, $name, $activity, $status, $tone])
+              <tr>
+                <td class="ct-name" data-label="Connector"><span class="ct-mark">@include('partials.landing-tool-icon', ['tool' => $tool])</span>{{ $name }}</td>
+                <td class="ct-activity" data-label="What it does today">{{ $activity }}</td>
+                <td class="ct-status" data-label="Status"><span class="ka-badge {{ $tone }}">{{ $status }}</span></td>
+              </tr>
+            @endforeach
+          </tbody>
+        </table>
       </div>
-    </div>
-
-    <div class="connector-grid-compact reveal reveal-delay-1">
-      <div class="connector-chip"><x-brand.whatsapp /> WhatsApp</div>
-      <div class="connector-chip"><x-brand.google-drive /> Drive</div>
-      <div class="connector-chip"><x-brand.slack /> Slack</div>
-      <div class="connector-chip"><svg viewBox="0 0 24 24" fill="none" stroke="var(--brand-blue)" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-10 7L2 7"/></svg> Email</div>
-      <div class="connector-chip"><svg viewBox="0 0 24 24" fill="none" stroke="var(--brand-green)" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg> SMS</div>
-      <div class="connector-chip"><svg viewBox="0 0 24 24" fill="none" stroke="var(--brand-blue)" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> Calendar</div>
     </div>
   </div>
 </section>
 
 <section class="toshi" id="toshi">
-  <div class="container">
-    <div class="toshi-header reveal">
-      <div class="toshi-badge">AI Agent</div>
-      <h2>Meet <span class="toshi-name">Toshi</span>. Your school's AI agent.</h2>
-      <p>Not a chatbot. An action-taking agent that understands education workflows and orchestrates across every connected tool.</p>
+  <div class="ledger-dots ledger-dots-fine toshi-dots-fine" aria-hidden="true"></div>
+  <div class="ledger-dots ledger-dots-mid toshi-dots-mid" aria-hidden="true"></div>
+  <div class="container toshi-inner">
+    <div class="toshi-head paper-under">
+      <span class="toshi-kicker">AI Agent</span>
+      <h2>Meet Toshi. Your school's AI agent.</h2>
+      <p>Not a chatbot. An action-taking agent that understands education workflows and works on your school's own records, with a Yes from you before it writes.</p>
+    </div>
+
+    {{-- Chat demo: steps through ask, Yes, done every 2.2s; reduced motion shows the done state. --}}
+    <div class="toshi-chat paper-under" id="toshiChat" data-step="3" role="img" aria-label="Example: Toshi asks for a Yes before recording a fee payment">
+      <div class="tc-who" aria-hidden="true"><span class="tc-av is-lg"><img src="{{ asset('images/klassapp-icon.svg') }}" alt="" width="20" height="20"></span>Toshi</div>
+      <div class="tc-thread" aria-hidden="true">
+        <div class="tc-msg is-me">Record a cash payment of 120 for Amina Reyes, Primary Five · A, for tuition.</div>
+        <div class="tc-step" data-from="1"><div class="tc-row"><span class="tc-av" aria-hidden="true"><img src="{{ asset('images/klassapp-icon.svg') }}" alt="" width="17" height="17"></span><div class="tc-col"><div class="tc-msg">I will record a payment of 120 for Amina Reyes (Primary Five · A) against Tuition, paid in cash today. Shall I go ahead?</div><div class="tc-ask" data-only="1"><span class="btn btn-primary btn-sm">Yes</span><span class="btn btn-outline btn-sm">No</span></div></div></div></div>
+        <div class="tc-step" data-from="2"><div class="tc-msg is-me">Yes</div></div>
+        <div class="tc-step" data-from="3"><div class="tc-row"><span class="tc-av" aria-hidden="true"><img src="{{ asset('images/klassapp-icon.svg') }}" alt="" width="17" height="17"></span><div class="tc-col"><div class="tc-msg">Done. The payment is recorded for Amina Reyes.</div><div><span class="ka-badge is-ok">Saved to fees</span></div></div></div></div>
+      </div>
     </div>
 
     @include('partials.landing-toshi-tower')
 
-    <div class="toshi-hitl reveal" role="note">
-      <div class="toshi-hitl-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M9 12l2 2 4-4"/><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/></svg>
-      </div>
-      <div class="toshi-hitl-body">
-        <strong>Human in the loop</strong>
-        <p>Before consequential writes, Toshi asks for confirmation. You approve, then it acts. Creation tools stay on an explicit Yes/No gate so a person remains in control.</p>
-      </div>
-    </div>
-
-    <div class="toshi-grid">
-      <div class="toshi-card reveal reveal-delay-1"><div class="toshi-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="8" r="4"/><path d="M6 20v-1a6 6 0 0112 0v1"/></svg></div><h3>Role-Aware</h3><p>Toshi adapts its responses based on who's asking: teacher, parent, admin, or student. Each role gets exactly what they need.</p></div>
-      <div class="toshi-card reveal reveal-delay-2"><div class="toshi-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg></div><h3>Multi-Channel</h3><p>Works across WhatsApp, email, Slack, SMS, and the dashboard simultaneously. One agent, every channel your school uses.</p></div>
-      <div class="toshi-card violet-accent reveal reveal-delay-3"><div class="toshi-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div><h3>Action-Taking</h3><p>Doesn't just answer questions: sends messages, generates reports, updates records, and schedules follow-ups automatically.</p></div>
-      <div class="toshi-card amber-accent reveal reveal-delay-4"><div class="toshi-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 2a7 7 0 017 7c0 2.5-1.5 4.5-3 6l-1.5 2.5a1 1 0 01-1.7 0L11 15c-1.5-1.5-3-3.5-3-6a7 7 0 017-7z"/><circle cx="12" cy="9" r="2"/></svg></div><h3>Context-Aware</h3><p>Remembers term dates, student histories, school policies, and communication patterns. Every interaction builds on the last.</p></div>
-      <div class="toshi-card reveal reveal-delay-5"><div class="toshi-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a6 6 0 01-12 0V8z"/></svg></div><h3>Extensible</h3><p>Connect new tools through MCP servers or custom connectors. Toshi's capabilities grow with your school's needs.</p></div>
-      <div class="toshi-card violet-accent reveal reveal-delay-5"><div class="toshi-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><h3>Safe by Design</h3><p>Role-based access, audit trails, and human-in-the-loop approvals. Toshi never acts without clear boundaries and oversight.</p></div>
-    </div>
+    <ul class="toshi-caps">
+      <li class="toshi-cap"><span class="toshi-cap-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><div><h3>Human in the loop</h3><p>Before consequential writes, Toshi asks for confirmation. You approve, then it acts. Creation tools stay on an explicit Yes/No gate so a person remains in control.</p></div></li>
+      <li class="toshi-cap"><span class="toshi-cap-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z"/></svg></span><div><h3>Role-Aware</h3><p>Toshi adapts its responses based on who's asking: teacher, parent, admin, or student. Each role gets exactly what they need.</p></div></li>
+      <li class="toshi-cap"><span class="toshi-cap-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg></span><div><h3>Multi-Channel</h3><p>Toshi works in the dashboard for every role. Parents reach the school on WhatsApp, and a Slack connection for admins is in testing.</p></div></li>
+      <li class="toshi-cap"><span class="toshi-cap-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg></span><div><h3>Action-Taking</h3><p>Doesn't just answer questions: adds learners and staff, records marks, attendance and payments, and sets up terms, exams and timetables.</p></div></li>
+      <li class="toshi-cap"><span class="toshi-cap-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg></span><div><h3>Context-Aware</h3><p>Answers from your school's live records (learners, classes, fees, attendance and marks) and uses your school's grading scale.</p></div></li>
+      <li class="toshi-cap"><span class="toshi-cap-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16m8-8H4"/></svg></span><div><h3>Extensible</h3><p>Connectors use MCP. Slack is the first, in testing, and new connectors follow the same path.</p></div></li>
+      <li class="toshi-cap"><span class="toshi-cap-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg></span><div><h3>Safe by Design</h3><p>Role-based access, an audit trail of every action Toshi takes, and human-in-the-loop approvals. Toshi never acts without clear boundaries and oversight.</p></div></li>
+    </ul>
   </div>
 </section>
 
 <section class="how-it-works" id="how-it-works">
-  <div class="container">
-    <div class="how-header reveal">
+  <div class="ledger-dots ledger-dots-edge" aria-hidden="true"></div>
+  <div class="ledger-dots ledger-dots-foot" aria-hidden="true"></div>
+  <div class="container hw-inner">
+    <div class="hw-head paper-under">
       <h2>How it works</h2>
-      <p>One protocol layer. Toshi orchestrates WhatsApp, Drive, and Slack as a single connected system, so every role sees the same school through the channel they already use.</p>
+      <p>One protocol layer. The dashboard and WhatsApp share one school record, so every role sees the same school through the channel they already use.</p>
     </div>
 
-    <div class="how-flow" id="how-flow">
-      <div class="ac-tower reveal" id="agentCore">
-        <div class="ac-fit" id="agentCoreFit">
-          <div class="ac-stage" id="agentCoreStage">
-            <div class="ac-art">
-              <svg viewBox="0 0 1120 600" role="img" aria-labelledby="ac-tt ac-td">
-                <title id="ac-tt">Toshi on top of KlassApp</title>
-                <desc id="ac-td">WhatsApp, Email, Slack, SMS, Drive and Calendar feed the KlassApp core. Toshi sits above it and acts for parents, teachers and admins.</desc>
-                <defs>
-                  <linearGradient id="ac-gIn" x1="0" y1="0" x2="1" y2="0"><stop offset="0" class="ac-stop-green" stop-opacity=".18"/><stop offset=".55" class="ac-stop-green" stop-opacity=".42"/><stop offset="1" class="ac-stop-green" stop-opacity=".72"/></linearGradient>
-                  <linearGradient id="ac-bIn" x1="0" y1="0" x2="1" y2="0"><stop offset="0" class="ac-stop-blue" stop-opacity=".16"/><stop offset=".55" class="ac-stop-blue" stop-opacity=".38"/><stop offset="1" class="ac-stop-blue" stop-opacity=".66"/></linearGradient>
-                  <linearGradient id="ac-vIn" x1="0" y1="0" x2="1" y2="0"><stop offset="0" class="ac-stop-violet" stop-opacity=".16"/><stop offset=".55" class="ac-stop-violet" stop-opacity=".38"/><stop offset="1" class="ac-stop-violet" stop-opacity=".66"/></linearGradient>
-                  <linearGradient id="ac-aIn" x1="0" y1="0" x2="1" y2="0"><stop offset="0" class="ac-stop-amber" stop-opacity=".16"/><stop offset=".55" class="ac-stop-amber" stop-opacity=".38"/><stop offset="1" class="ac-stop-amber" stop-opacity=".66"/></linearGradient>
-                  <linearGradient id="ac-gOut" x1="0" y1="0" x2="1" y2="0"><stop offset="0" class="ac-stop-green" stop-opacity=".70"/><stop offset=".5" class="ac-stop-green" stop-opacity=".42"/><stop offset="1" class="ac-stop-green" stop-opacity=".36"/></linearGradient>
-                  <linearGradient id="ac-bOut" x1="0" y1="0" x2="1" y2="0"><stop offset="0" class="ac-stop-blue" stop-opacity=".66"/><stop offset=".5" class="ac-stop-blue" stop-opacity=".40"/><stop offset="1" class="ac-stop-blue" stop-opacity=".34"/></linearGradient>
-                  <linearGradient id="ac-aOut" x1="0" y1="0" x2="1" y2="0"><stop offset="0" class="ac-stop-amber" stop-opacity=".66"/><stop offset=".5" class="ac-stop-amber" stop-opacity=".38"/><stop offset="1" class="ac-stop-amber" stop-opacity=".32"/></linearGradient>
-                  <linearGradient id="ac-coreTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1E293B"/><stop offset="1" stop-color="#0F172A"/></linearGradient>
-                  <linearGradient id="ac-coreL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1E293B"/><stop offset="1" stop-color="#0F172A"/></linearGradient>
-                  <linearGradient id="ac-tTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2DD46A"/><stop offset=".42" stop-color="#22C55E"/><stop offset="1" stop-color="#16A34A"/></linearGradient>
-                  <linearGradient id="ac-tL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22C55E"/><stop offset="1" stop-color="#16A34A"/></linearGradient>
-                  <radialGradient id="ac-bloomG"><stop offset="0" stop-color="#22C55E" stop-opacity=".28"/><stop offset=".32" stop-color="#22C55E" stop-opacity=".12"/><stop offset=".55" stop-color="#8B5CF6" stop-opacity=".06"/><stop offset=".72" stop-color="#8B5CF6" stop-opacity="0"/></radialGradient>
-                  <radialGradient id="ac-pool"><stop offset="0" stop-color="#22C55E" stop-opacity=".55"/><stop offset="1" stop-color="#22C55E" stop-opacity="0"/></radialGradient>
-                  <linearGradient id="ac-beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22C55E" stop-opacity=".7"/><stop offset="1" stop-color="#22C55E" stop-opacity="0"/></linearGradient>
-                  <radialGradient id="ac-groundG"><stop offset="0" stop-color="#0F172A" stop-opacity=".10"/><stop offset="1" stop-color="#0F172A" stop-opacity="0"/></radialGradient>
-                </defs>
-                <ellipse cx="560" cy="548" rx="210" ry="26" fill="url(#ac-groundG)"/>
-                <path d="M410 390 L560 465 L560 535 L410 460 Z" fill="url(#ac-coreL)"/>
-                <path d="M560 465 L710 390 L710 460 L560 535 Z" fill="#0F172A"/>
-                <path d="M410 390 L560 315 L710 390 L560 465 Z" fill="url(#ac-coreTop)"/>
-                <path d="M410 390 L560 315 L710 390 L560 465 Z" fill="none" stroke="#22C55E" stroke-opacity=".45" stroke-width="1"/>
-                <path d="M560 465 L560 535" stroke="#22C55E" stroke-opacity=".3" stroke-width="1"/>
-                <ellipse class="ac-bloom ac-land" cx="560" cy="390" rx="92" ry="46" fill="url(#ac-pool)"/>
-                <rect x="554" y="330" width="12" height="60" fill="url(#ac-beam)" opacity=".6"/>
-                <circle class="ac-bloom" cx="560" cy="262" r="150" fill="url(#ac-bloomG)"/>
-                <g class="ac-bounce">
-                  <path d="M460 250 L560 300 L560 356 L460 306 Z" fill="url(#ac-tL)"/>
-                  <path d="M560 300 L660 250 L660 306 L560 356 Z" fill="#16A34A"/>
-                  <path d="M460 250 L560 200 L660 250 L560 300 Z" fill="url(#ac-tTop)"/>
-                  <path d="M460 250 L560 200 L660 250" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1"/>
-                  <ellipse cx="560" cy="248" rx="30" ry="15" fill="#0F172A" opacity=".18"/>
-                  <g transform="matrix(1 .5 0 1 460 250)"><rect x="10" y="9" width="80" height="38" rx="4" fill="#fff" fill-opacity=".94"/><rect x="10" y="9" width="80" height="38" rx="4" fill="none" stroke="#0F172A" stroke-opacity=".12"/><image class="ac-scr" id="ac-scrL" href="{{ asset('images/brand/models/anthropic-mark.svg') }}" x="37" y="15" width="26" height="26"/></g>
-                  <g transform="matrix(1 -.5 0 1 560 300)"><rect x="10" y="9" width="80" height="38" rx="4" fill="#fff" fill-opacity=".94"/><rect x="10" y="9" width="80" height="38" rx="4" fill="none" stroke="#0F172A" stroke-opacity=".12"/><image class="ac-scr" id="ac-scrR" href="{{ asset('images/brand/models/openai-mark.svg') }}" x="37" y="15" width="26" height="26"/></g>
-                </g>
-                <ellipse id="ac-shock" cx="560" cy="390" rx="92" ry="46" fill="none" stroke="#22C55E" stroke-width="2" opacity="0"/>
-                <g id="ac-sig" aria-hidden="true"></g>
-              </svg>
-              <div class="ac-bounce ac-kb" aria-hidden="true">
-                <div class="ac-coin"><div class="ac-spin"><img class="f" src="{{ asset('images/klassapp-icon.svg') }}" alt="KlassApp"><img class="b" src="{{ asset('images/klassapp-icon.svg') }}" alt=""></div></div>
-                <div class="ac-kshadow"></div>
-              </div>
-            </div>
-            <div class="ac-nodes">
-              <div class="ac-ch ac-node ac-n-green" data-n="WhatsApp" style="left:60px;top:70px"><span class="ac-ico ac-brand-well"><x-brand.whatsapp /></span><span>WhatsApp</span></div>
-              <div class="ac-ch ac-node" data-n="Email" style="left:30px;top:232px"><span class="ac-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-10 7L2 7"/></svg></span><span>Email</span></div>
-              <div class="ac-ch ac-node ac-n-violet" data-n="Slack" style="left:110px;top:382px"><span class="ac-ico ac-brand-well"><x-brand.slack /></span><span>Slack</span></div>
-              <div class="ac-ch ac-node ac-n-green" data-n="SMS" style="left:236px;top:510px"><span class="ac-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></span><span>SMS</span></div>
-              <div class="ac-ch ac-node ac-n-amber" data-n="Drive" style="left:770px;top:64px"><span class="ac-ico ac-brand-well"><x-brand.google-drive /></span><span>Drive</span></div>
-              <div class="ac-ch ac-node" data-n="Calendar" style="left:880px;top:474px"><span class="ac-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span><span>Calendar</span></div>
-              <div class="ac-role ac-node ac-n-green" data-n="Parent" style="left:262px;top:124px"><span class="ac-role-dot"></span>Parent</div>
-              <div class="ac-role ac-node" data-n="Teacher" style="left:872px;top:262px"><span class="ac-role-dot"></span>Teacher</div>
-              <div class="ac-role ac-node ac-n-amber" data-n="Admin" style="left:716px;top:540px"><span class="ac-role-dot"></span>Admin</div>
-            </div>
+    @php
+      $hwRoleIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="#166534" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z"/></svg>';
+      $hwModels = [['anthropic', 'Anthropic'], ['openai', 'OpenAI'], ['google-gemini', 'Gemini'], ['xai-grok', 'Grok'], ['moonshot-kimi', 'Kimi'], ['zhipu-zai', 'GLM']];
+    @endphp
+    {{-- The stage: tools feed the KlassApp core, Toshi sits on top and acts for the roles. A fixed 1120×650
+         drawing scaled to the column (JS sets --hw-s); phones crop to the core and list the rest below. --}}
+    <div class="hw-flow">
+      <p class="hw-caption">Where Toshi sits and how a message moves.</p>
+      <div class="hw-stage-wrap">
+        <div class="ledger-dots hw-stage-dots" aria-hidden="true"></div>
+        <figure class="hw-fit" id="howStage" role="img" aria-label="Toshi on top of KlassApp. WhatsApp, Email and the school calendar connect to the KlassApp core today; Slack is in testing, and SMS and Drive are planned. Toshi sits above the core and works for parents, teachers and admins.">
+          <div class="hw-stage" aria-hidden="true">
+            <svg class="hw-art" viewBox="0 0 1120 650" width="1120" height="650" aria-hidden="true" focusable="false"><defs><linearGradient id="hw-tL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4ADE80"/><stop offset="1" stop-color="#22C55E"/></linearGradient><linearGradient id="hw-tR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22C55E"/><stop offset="1" stop-color="#16A34A"/></linearGradient><linearGradient id="hw-tT" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#86EFAC"/><stop offset="1" stop-color="#4ADE80"/></linearGradient><radialGradient id="hw-pool"><stop offset="0" stop-color="#4ADE80" stop-opacity=".6"/><stop offset="1" stop-color="#4ADE80" stop-opacity="0"/></radialGradient><filter id="hw-bl" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="14"/></filter></defs><g class="hw-wires"><path d="M234 112 C384 112 342 425 462 425" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 7"/><path d="M196 232 C346 232 342 442 462 442" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 7"/><path d="M196 352 C346 352 342 459 462 459" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 7"/><path d="M234 472 C384 472 342 476 462 476" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 7"/><path d="M911 342 C761 342 784 422 664 422" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 7"/><path d="M911 462 C761 462 784 446 664 446" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 7"/><path d="M356 82 C430 82 420 362 488 362" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 7"/><path d="M890 212 C800 212 746 360 636 360" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 7"/><circle cx="462" cy="425" r="3.5" fill="#94A3B8"/><circle cx="462" cy="442" r="3.5" fill="#94A3B8"/><circle cx="462" cy="459" r="3.5" fill="#94A3B8"/><circle cx="462" cy="476" r="3.5" fill="#94A3B8"/><circle cx="664" cy="422" r="3.5" fill="#94A3B8"/><circle cx="664" cy="446" r="3.5" fill="#94A3B8"/><circle cx="488" cy="362" r="3.5" fill="#94A3B8"/><circle cx="636" cy="360" r="3.5" fill="#94A3B8"/></g><path d="M560 538 L560 586" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 7"/><circle cx="560" cy="538" r="3.5" fill="#94A3B8"/><ellipse cx="560" cy="494" rx="170" ry="46" fill="#0F172A" opacity=".30" filter="url(#hw-bl)"/><polygon points="450,400 560,455 560,535 450,480" fill="#1E293B"/><polygon points="670,400 560,455 560,535 670,480" fill="#0F172A"/><polygon points="560,345 670,400 560,455 450,400" fill="#243044"/><ellipse cx="560" cy="400" rx="92" ry="46" fill="url(#hw-pool)"/><g fill="none" stroke="#22C55E" stroke-opacity=".8" stroke-width="1.2" stroke-linejoin="round"><polygon points="450,400 560,455 560,535 450,480"/><polygon points="670,400 560,455 560,535 670,480"/><polygon points="560,345 670,400 560,455 450,400"/></g><polygon points="480,330 560,370 560,440 480,400" fill="url(#hw-tL)"/><polygon points="640,330 560,370 560,440 640,400" fill="url(#hw-tR)"/><polygon points="560,290 640,330 560,370 480,330" fill="url(#hw-tT)" stroke="#FFFFFF" stroke-opacity=".9" stroke-width="1.6" stroke-linejoin="round"/><g transform="matrix(1 .5 0 1 480 330)"><rect x="14" y="12" width="52" height="42" rx="6" fill="#FFFFFF" opacity=".96"/><g class="hw-mg is-first" style="--d:0s" transform="translate(40 33) scale(1.15) translate(-12 -12)"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5L4.2 16.5" fill="none" stroke="#166534" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g><g class="hw-mg" style="--d:4s" transform="translate(40 33) scale(1.15) translate(-12 -12)"><path d="M12 2c1 6 4 9 10 10-6 1-9 4-10 10-1-6-4-9-10-10 6-1 9-4 10-10z" fill="#166534" stroke="none"/></g><g class="hw-mg" style="--d:8s" transform="translate(40 33) scale(1.15) translate(-12 -12)"><path d="M8 5v14M8 12l8-7M10.5 10.5L17 19" fill="none" stroke="#166534" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g></g><g transform="matrix(1 -.5 0 1 560 370)"><rect x="14" y="12" width="52" height="42" rx="6" fill="#FFFFFF" opacity=".96"/><g class="hw-mg is-first" style="--d:0s" transform="translate(40 33) scale(1.15) translate(-12 -12)"><path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9zM12 9l3 1.7v3.6L12 16l-3-1.7v-3.6z" fill="none" stroke="#166534" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g><g class="hw-mg" style="--d:4s" transform="translate(40 33) scale(1.15) translate(-12 -12)"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM7 17L17 7" fill="none" stroke="#166534" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g><g class="hw-mg" style="--d:8s" transform="translate(40 33) scale(1.15) translate(-12 -12)"><path d="M6 6h12L6 18h12" fill="none" stroke="#166534" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g></g><ellipse class="hw-sw" cx="560" cy="330" rx="150" ry="75" fill="none" stroke="#4ADE80" stroke-width="3"/><ellipse class="hw-sw is-b" cx="560" cy="330" rx="150" ry="75" fill="none" stroke="#86EFAC" stroke-width="2"/></svg>
+            @php $hwAt = ['whatsapp' => [160, 112], 'email' => [122, 232], 'slack' => [122, 352], 'sms' => [160, 472], 'drive' => [985, 342], 'calendar' => [985, 462]]; @endphp
+            @foreach (require resource_path('views/partials/landing-tools-data.php') as $tool)
+              <div class="hw-ch{{ $tool['state'] ? ' is-later' : '' }}" style="left:{{ $hwAt[$tool['key']][0] }}px;top:{{ $hwAt[$tool['key']][1] }}px">@include('partials.landing-tool-icon', ['tool' => $tool['key']])<span>{{ $tool['name'] }}</span>@if ($tool['state'])<span class="tool-state">{{ $tool['state'] }}</span>@endif</div>
+            @endforeach
+            @foreach ([['Parent', 330, 62], ['Teacher', 940, 212], ['Admin', 560, 606]] as [$role, $x, $y])
+              <div class="role-pill hw-rl" style="left:{{ $x }}px;top:{{ $y }}px">{!! $hwRoleIcon !!}{{ $role }}</div>
+            @endforeach
+            <span class="hw-lb is-toshi" style="left:690px;top:270px">Toshi</span>
+            <span class="hw-lb" style="left:692px;top:500px">KlassApp core</span>
+            @foreach ([['o', 'M234 112 C384 112 342 425 462 425', '0s'], ['o', 'M196 352 C346 352 342 459 462 459', '0.1s'], ['o', 'M234 472 C384 472 342 476 462 476', '0.2s'], ['o', 'M911 462 C761 462 784 446 664 446', '0.3s'], ['i', 'M196 232 C346 232 342 442 462 442', '0s'], ['i', 'M911 342 C761 342 784 422 664 422', '0.12s']] as [$dir, $path, $d])
+              <i class="hw-pk is-{{ $dir }}" style="offset-path:path('{{ $path }}');--d:{{ $d }}"></i>
+            @endforeach
+            @foreach ([['o', '0s'], ['o', '0.25s'], ['i', '0.1s'], ['i', '0.35s']] as [$dir, $d])
+              <i class="hw-pk is-{{ $dir }} is-phone" style="offset-path:path('M560 538 L560 600');--d:{{ $d }}"></i>
+            @endforeach
+            <div class="hw-coinw"><div class="hw-csh"></div><div class="hw-coin"><img src="{{ asset('images/klassapp-icon-reversed.svg') }}" alt="" width="24" height="24"></div></div>
           </div>
-        </div>
-        <div class="ac-models" id="agentCoreModels" aria-label="Models Toshi runs on"><b>Runs on</b>
-          <span><img src="{{ asset('images/brand/models/anthropic-mark.svg') }}" alt="" width="16" height="16">Anthropic</span><span><img src="{{ asset('images/brand/models/openai-mark.svg') }}" alt="" width="16" height="16">OpenAI</span><span><img src="{{ asset('images/brand/models/google-gemini-mark.svg') }}" alt="" width="16" height="16">Gemini</span><span><img src="{{ asset('images/brand/models/xai-grok-mark.svg') }}" alt="" width="16" height="16">Grok</span><span><img src="{{ asset('images/brand/models/moonshot-kimi-mark.svg') }}" alt="" width="16" height="16">Kimi</span><span><img src="{{ asset('images/brand/models/zhipu-zai-mark.svg') }}" alt="" width="16" height="16">GLM</span></div>
+        </figure>
       </div>
-
-      <div class="how-columns">
-        <!-- 01 Parent -->
-        <div class="how-column reveal reveal-delay-1">
-          <div class="how-preview" aria-hidden="true">
-            <div class="ui-chrome">
-              <span class="ui-dot"></span><span class="ui-dot"></span><span class="ui-dot"></span>
-              <span class="ui-chrome-title">WhatsApp · Parent</span>
-            </div>
-            <div class="wa-body">
-              <div class="wa-header">
-                <div class="wa-avatar"><img src="{{ asset('images/klassapp-icon.svg') }}" alt="" width="14" height="14"></div>
-                <div>
-                  <div class="wa-name">KlassApp · Toshi</div>
-                  <div class="wa-status">online</div>
-                </div>
-              </div>
-              <div class="wa-bubble in">
-                <strong>Fee reminder</strong>: Nakato has a balance of UGX 85,000 for Term 2.
-                <span class="link">Pay securely →</span>
-                <span class="wa-time">7:02 AM</span>
-              </div>
-              <div class="wa-bubble out">
-                Received, thank you. Paying tonight.
-                <span class="wa-time">7:14 AM ✓✓</span>
-              </div>
-              <div class="wa-bubble in">
-                Nakato was marked absent today (P.4). Reply with a reason and I’ll notify the teacher.
-                <span class="wa-chip">Absentee alert</span>
-                <span class="wa-time">8:21 AM</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="how-column-body">
-            <div class="how-column-num">01</div>
-            <div class="how-column-label">
-              <span class="role-icon parent">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M6 20v-1a6 6 0 0112 0v1"/></svg>
-              </span>
-              Parent on WhatsApp
-            </div>
-            <div class="how-steps">
-              <div class="how-step" data-delay="0">
-                <span class="how-step-dot"></span>
-                <div class="how-step-title"><span class="how-step-num">01</span> Fee reminder</div>
-                <p>Through the WhatsApp connector, Toshi sends a gentle fee balance reminder in the parent's preferred language, with a payment link.</p>
-              </div>
-              <div class="how-step" data-delay="400">
-                <span class="how-step-dot"></span>
-                <div class="how-step-title"><span class="how-step-num">02</span> Absentee alert</div>
-                <p>When a child is marked absent, Toshi messages the parent on WhatsApp and relays any reply back to the teacher dashboard, keeping both sides on the same protocol path.</p>
-              </div>
-              <div class="how-step orchestrate" data-delay="800">
-                <span class="how-step-dot"></span>
-                <div class="how-step-title"><span class="how-step-num">03</span> Protocol path</div>
-                <p>One connected flow: WhatsApp → SMS fallback → Dashboard notification → Teacher update.</p>
-              </div>
-            </div>
-          </div>
+      <div class="hw-phone-lists" aria-hidden="true">
+        <span class="hw-list-head">Connectors</span>
+        @include('partials.landing-tools', ['class' => 'hw-tools'])
+        <span class="hw-list-head">Roles</span>
+        <div class="hw-roles">
+          @foreach (['Parent', 'Teacher', 'Admin'] as $role)
+            <span class="role-pill">{!! $hwRoleIcon !!}{{ $role }}</span>
+          @endforeach
         </div>
+      </div>
+      <ul class="hw-models" aria-label="Models Toshi runs on">
+        <li class="hw-list-head">Runs on</li>
+        @foreach ($hwModels as [$file, $name])
+          <li class="model-pill"><img src="{{ asset('images/brand/models/'.$file.'-mark.svg') }}" alt="" width="16" height="16">{{ $name }}</li>
+        @endforeach
+      </ul>
+    </div>
 
-        <!-- 02 Teacher -->
-        <div class="how-column reveal reveal-delay-2">
-          <div class="how-preview" aria-hidden="true">
-            <div class="ui-chrome">
-              <span class="ui-dot"></span><span class="ui-dot"></span><span class="ui-dot"></span>
-              <span class="ui-chrome-title">KlassApp · P.4 Attendance</span>
-            </div>
-            <div class="teach-shell">
-              <div class="teach-side">
-                <img class="teach-side-mark" src="{{ asset('images/klassapp-icon.svg') }}" alt="" width="16" height="16">
-                <div class="teach-nav-dot active"></div>
-                <div class="teach-nav-dot"></div>
-                <div class="teach-nav-dot"></div>
-              </div>
-              <div class="teach-main">
-                <div class="teach-kpis">
-                  <div class="kpi-chip">
-                    <div class="label">Present</div>
-                    <div class="val green">38</div>
-                  </div>
-                  <div class="kpi-chip">
-                    <div class="label">Absent</div>
-                    <div class="val amber">3</div>
-                  </div>
-                  <div class="kpi-chip">
-                    <div class="label">Late</div>
-                    <div class="val blue">1</div>
-                  </div>
-                </div>
-                <div class="teach-table">
-                  <div class="teach-table-head">
-                    <span>Student</span><span>Status</span><span></span>
-                  </div>
-                  <div class="teach-row">
-                    <span class="name">Nakato A.</span>
-                    <span class="status">Absent</span>
-                    <span class="action">Review</span>
-                  </div>
-                  <div class="teach-row">
-                    <span class="name">Okello J.</span>
-                    <span class="status">Absent</span>
-                    <span class="action">Review</span>
-                  </div>
-                  <div class="teach-row">
-                    <span class="name">Auma S.</span>
-                    <span class="status">Absent</span>
-                    <span class="action">Draft</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+    {{-- Three roles, three channels. The previews are decorative; the points carry the content. --}}
+    <article class="hw-role is-parent">
+      <h3 class="hw-role-title"><span>01</span>Parent on WhatsApp</h3>
+      <div class="hw-preview" aria-hidden="true">
+        <div class="hw-chat-head"><x-brand.whatsapp /><span>Hillcrest Primary Academy</span></div>
+        <div class="tc-msg"><b>Fee payment reminder</b><br>Amina · Primary Five<br>Tuition: 120<br>Contact the school finance office for payment details.</div>
+        <div class="tc-msg is-me">Report card</div>
+        <div class="tc-msg"><b>Report card</b><br>Amina's Term 2 report card is attached.<span class="hw-doc">Report card, Term 2</span></div>
+      </div>
+      <p class="hw-sample">Illustrative of real product capability. Not sourced from a named school.</p>
+      <ul class="hw-points paper-under">
+        <li><h4>Fee reminder</h4><p>Each week, and daily once fees are overdue, KlassApp sends linked parents a WhatsApp reminder that lists the term's fees and points them to the finance office.</p></li>
+        <li><h4>Report card on request</h4><p>A parent asks on WhatsApp and receives the child's report card as a PDF. Fees and attendance are one message away too.</p></li>
+      </ul>
+    </article>
 
-          <div class="how-column-body">
-            <div class="how-column-num">02</div>
-            <div class="how-column-label">
-              <span class="role-icon teacher">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1E6FD9" stroke-width="2"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
-              </span>
-              Teacher
-            </div>
-            <div class="how-steps">
-              <div class="how-step" data-delay="200">
-                <span class="how-step-dot"></span>
-                <div class="how-step-title"><span class="how-step-num">01</span> Attendance summary</div>
-                <p>From the dashboard, Toshi compiles daily attendance, identifies patterns, and drafts absence follow-ups for teacher review before the protocol sends them.</p>
-              </div>
-              <div class="how-step" data-delay="600">
-                <span class="how-step-dot"></span>
-                <div class="how-step-title"><span class="how-step-num">02</span> Report generation</div>
-                <p>End-of-term reports are auto-generated from grade data, reviewed by the teacher, stored in Drive, then delivered to parents on email and WhatsApp.</p>
-              </div>
-              <div class="how-step orchestrate" data-delay="1000">
-                <span class="how-step-dot"></span>
-                <div class="how-step-title"><span class="how-step-num">03</span> Protocol path</div>
-                <p>One connected flow: Dashboard input → Google Drive storage → Parent delivery → Archive.</p>
-              </div>
-            </div>
-          </div>
+    <article class="hw-role is-teacher">
+      <h3 class="hw-role-title"><span>02</span>Teacher on the dashboard</h3>
+      <ul class="hw-points paper-under">
+        <li><h4>Attendance register</h4><p>Teachers take the class register on the dashboard: present or absent, one tap per learner.</p></li>
+        <li><h4>Report cards from approved marks</h4><p>Subject teachers enter marks, the class teacher approves each subject or sends it back with a note, and report cards are built from the approved marks.</p></li>
+      </ul>
+      <div class="hw-preview" aria-hidden="true">
+        <span class="hw-preview-title">Primary Four · B</span>
+        <div class="hs-kpis is-3">
+          <div class="hs-kpi"><span class="hs-kpi-icon is-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z"/></svg></span><b>38</b><span>Present</span></div>
+          <div class="hs-kpi"><span class="hs-kpi-icon is-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg></span><b>3</b><span>Absent</span></div>
+          <div class="hs-kpi"><span class="hs-kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg></span><b>41</b><span>On the register</span></div>
         </div>
-
-        <!-- 03 Admin -->
-        <div class="how-column reveal reveal-delay-3">
-          <div class="how-preview" aria-hidden="true">
-            <div class="ui-chrome">
-              <span class="ui-dot"></span><span class="ui-dot"></span><span class="ui-dot"></span>
-              <span class="ui-chrome-title">Admin · Weekly digest</span>
-            </div>
-            <div class="admin-stage">
-              <div class="admin-stack">
-                <div class="admin-float">
-                  <div class="float-kicker">Toshi · Ready</div>
-                  <div class="float-title">Term planning pack</div>
-                  <div class="float-meta">Enrolment + staffing draft · PDF → Drive · Slack ping</div>
-                </div>
-                <div class="admin-panel">
-                  <div class="panel-title">School summary · Week 12</div>
-                  <div class="admin-kpis">
-                    <div class="kpi-chip">
-                      <div class="label">Attend.</div>
-                      <div class="val green">94%</div>
-                    </div>
-                    <div class="kpi-chip">
-                      <div class="label">Fees</div>
-                      <div class="val amber">72%</div>
-                    </div>
-                    <div class="kpi-chip">
-                      <div class="label">Msgs</div>
-                      <div class="val blue">1.2k</div>
-                    </div>
-                  </div>
-                  <div class="admin-bar-row">
-                    <div class="admin-bar-label"><span>Attendance</span><span>94%</span></div>
-                    <div class="admin-bar-track"><div class="admin-bar-fill blue"></div></div>
-                    <div class="admin-bar-label"><span>Fee collection</span><span>72%</span></div>
-                    <div class="admin-bar-track"><div class="admin-bar-fill green"></div></div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="how-column-body">
-            <div class="how-column-num">03</div>
-            <div class="how-column-label">
-              <span class="role-icon admin">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1E6FD9" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
-              </span>
-              Admin on Dashboard
-            </div>
-            <div class="how-steps">
-              <div class="how-step" data-delay="300">
-                <span class="how-step-dot"></span>
-                <div class="how-step-title"><span class="how-step-num">01</span> Weekly digest</div>
-                <p>Toshi generates a weekly school summary (attendance, fees, communication metrics), emails leadership, and files the same packet to Drive in one orchestration.</p>
-              </div>
-              <div class="how-step" data-delay="700">
-                <span class="how-step-dot"></span>
-                <div class="how-step-title"><span class="how-step-num">02</span> Term planning</div>
-                <p>Before each term, Toshi prepares enrolment projections, staffing suggestions, and fee structure recommendations from historical data, ready to share across Slack and the dashboard.</p>
-              </div>
-              <div class="how-step orchestrate" data-delay="1100">
-                <span class="how-step-dot"></span>
-                <div class="how-step-title"><span class="how-step-num">03</span> Protocol path</div>
-                <p>One connected flow: Multi-source data → Analysis → Slack alert → PDF report → Calendar event.</p>
-              </div>
-            </div>
+        <div class="hs-group">
+          <span class="hs-group-title">Marks to review <span>3</span></span>
+          <div class="hs-group-rows">
+            <div class="hs-listrow"><div><span class="hs-listrow-title">Mathematics</span><span class="hs-listrow-meta">Submitted</span></div><span class="ka-badge is-warn">Review</span></div>
+            <div class="hs-listrow"><div><span class="hs-listrow-title">English</span><span class="hs-listrow-meta">Approved</span></div><span class="ka-badge is-ok">Approved</span></div>
+            <div class="hs-listrow"><div><span class="hs-listrow-title">Science</span><span class="hs-listrow-meta">Note sent to the subject teacher</span></div><span class="ka-badge is-quiet">Sent back</span></div>
           </div>
         </div>
       </div>
-    </div>
+    </article>
+
+    <article class="hw-role is-admin">
+      <h3 class="hw-role-title"><span>03</span>Admin on Dashboard</h3>
+      <div class="hw-preview" aria-hidden="true">
+        <div class="hs-card hw-dash">
+          <span class="hw-dash-title">Dashboard · This week</span>
+          @foreach ([['Fee collection', '86%', 86], ['Attendance', '94%', 94], ['Report cards ready', '83%', 83]] as [$label, $value, $pct])
+            <div class="hw-meter"><div><span>{{ $label }}</span><b>{{ $value }}</b></div><span class="hw-bar"><i style="width:{{ $pct }}%"></i></span></div>
+          @endforeach
+          <span class="hw-dash-note">Marks desk: 2 submissions waiting for review</span>
+        </div>
+      </div>
+      <ul class="hw-points paper-under">
+        <li><h4>School at a glance</h4><p>The dashboard shows fee collection, this week's attendance against last week, and how many report cards are ready.</p></li>
+        <li><h4>Ask Toshi</h4><p>An admin asks Toshi for a school summary, or to add, record or update records, with a Yes before every write.</p></li>
+      </ul>
+    </article>
   </div>
 
   <div class="container">
     <div class="shots reveal">
-      <div class="shots-head">
+      <div class="shots-head paper-under">
         <h3>Real screenshots from the app</h3>
         <p>Captured from a local KlassApp instance: the actual dashboard, a records module, and the Toshi assistant.</p>
       </div>

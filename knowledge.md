@@ -75,6 +75,26 @@ Keep the spike (teacher layout only) with the full-reload fallback.
 
 One short dated entry per merged PR: what changed, why, and what the next agent must know (rule 50). Entries older than ~30 days move to `docs/archive/knowledge/YYYY-MM.md` at the start of the next month.
 
+### 2026-12-04 — Landing PR B: connectors, Toshi and How it works from landing-d1
+Three sections are rebuilt from `screens/landing-d1` (stacked on PR A).
+- **Connectors:** the copy and the tool row (`partials/landing-tools`, shared with the hero) sit beside a "Toshi · Connector Orchestration" ledger table (`.ka-table`, `.ka-badge`). On phones each row becomes a card.
+- **Toshi:**
+  - A chat demo: ask, Yes, done, one step every 2.2s while on screen. The markup ships the done state, which reduced motion keeps.
+  - A CSS orbit (`partials/landing-toshi-tower`, `.tw-*`): tools on the inner ring, models on the outer ring, light out to the role pills. Below 1280px it is scaled with `zoom`.
+  - Seven capabilities on hairlines.
+  - On phones: a small ring, then lists of the connectors and models (the orbit stays hidden on phones).
+- **How it works:**
+  - One 1120×650 stage (`#howStage`, `.hw-*`): tools feed the KlassApp core and Toshi sits on top. JS scales it to the column. Phones crop it to the core and list the tools, roles and models below.
+  - A "Runs on" row, then three role rows (01 Parent on WhatsApp, 02 Teacher on the dashboard, 03 Admin on Slack) with board copy.
+  - The real screenshots block is kept.
+- **Deleted (rule 51):** the SVG tower, the toshi cards and HITL box, all `toshi-visual` rules, the `ac-` tower and its JS, the how-step columns and their JS, the old orchestration panel and connector cards, and the PR-4 and de-box rules for these sections.
+- **Shared pieces, one definition each:** `.role-pill`, `.model-pill`, `.btn-sm`, `.ka-badge.is-warn`, `.hs-kpi-icon.is-amber`, `.hs-kpis.is-3`.
+
+- **Copy:** every line is true of the live product (owner): the board sets the layout and look, not the claims. Lines with no backing in the code were changed or dropped: Drive storage, SMS fallback, Slack alerts, pay links, weekly digest, term planning, absence follow-ups and the protocol paths. The full list with reasons is in the PR body.
+- **Tool states:** what each tool can do today lives in one file, `partials/landing-tools-data.php`. Slack is "In testing"; SMS and Drive are "Planned". Change a state there and every tool list on the page follows.
+
+Next agent: the How preview reuses the hero's `.hs-kpi`, `.hs-group`, `.hs-listrow` and `.hs-card`, and the Toshi chat bubbles (`.tc-msg`). Change those components, not copies.
+
 ### 2026-12-04 — Landing PR A: nav, hero and trust strip from landing-d1
 The announcement bar (green band), nav (horizontal logo, live labels, hamburger below 1000px), hero and trust strip are rebuilt from `screens/landing-d1`. The hero copy is still the agreed tagline and description, unchanged. The preview is one frame whose size follows the role (phone 280×500, admin 540×480 when the preview column is 680px or wider, and 330×420 below that). It has four role screens, tabs with a 5s fill, and Pause/Play; picking a tab or touching the frame stops auto-play, and reduced motion starts paused. Six connected tools sit either side of the frame, or below it in a narrow column. The background is the Ledger dot ground (literal pack values, because the landing does not load `tailwind.css`), with a few pixels of pointer parallax. Words sit on plain paper (owner): `.paper-under` puts a paper layer under the copy column and the trust strip that fades back into the dots 32px past the text (16px below 1312px, keeping an 8px dot margin at the page edge), and the preview labels get a paper halo. Deleted with it (rule 51): the vintage paper, deckle and depth layers, the device frame, the three-card deck and dots, the hero connector card, the dead legacy phone and chat CSS, `.btn-secondary`, the old hero-rotate JS and the old trust-strip CSS. The landing tests now assert the new contract.
 Next agent: the nav, hero and strip use the board's 1200px content width (`calc(var(--container) + 48px)`), and the later sections still use 1152px until PRs B to D move them. `.btn-ghost`, `.btn-dark` and `.btn-amber` are unused; PR D can delete them with the demo and footer buttons.
