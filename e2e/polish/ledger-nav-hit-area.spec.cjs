@@ -1,6 +1,8 @@
 // Ledger shell: each teacher nav link fills its row (the hover highlight is the click target), and the
 // page backdrop shows the dot background. Real shell CSS, measured with elementFromPoint and real pointer
-// moves at 1440, 1024 (icon rail) and 390 (drawer). Run: node e2e/polish/ledger-nav-hit-area.spec.cjs
+// moves at 1440, 1024 (icon rail) and 390 (drawer). In the rail, the footer (bell above the avatar) is
+// whole: a clipped avatar scrolled the footer when clicked, and the sidebar-scroll handler then closed
+// the account menu it had just opened. Run: node e2e/polish/ledger-nav-hit-area.spec.cjs
 const path = require('path');
 const fs = require('fs');
 const { createRequire } = require('module');
@@ -26,6 +28,15 @@ function item(label) {
     + `<span class="ml-3">${label}</span></a></li>`;
 }
 
+// The rendered sidebar footer (structure and classes from the teacher page; labels are placeholders).
+const FOOTER = '<div class="dashboard-sidebar-footer" data-testid="dashboard-sidebar-footer"><div class="sidebar-account-row">'
+  + '<div class="dashboard-sidebar-footer-bell"><div><a href="#" class="block cursor:pointer no-underline -mt-1">'
+  + '<div class="relative flex" style="padding: 10px 15px;"><div><svg class="w-8 h-8 fill-current text-gray-500" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg></div></div></a></div></div>'
+  + '<div class="profile-click account-card" data-account-card=""><button type="button" class="account-card__trigger" aria-haspopup="menu" aria-expanded="false" aria-label="Teacher" data-account-trigger="">'
+  + '<span class="ds-profile-photo account-initials account-card__avatar" aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:36px;height:36px;border-radius:50%;background:#B45309;color:#fff;">TT</span>'
+  + '<span class="account-card__identity"><span class="account-card__name">Teacher</span> <span class="account-card__email">teacher@example.test</span></span>'
+  + '<svg class="account-card__chevron" width="16" height="16" viewBox="0 0 24 24"></svg></button></div></div></div>';
+
 function pageHtml(docked) {
   const items = ['Dashboard', 'Classes', 'Timetable'].map(item).join('');
   return `<!doctype html><html class="${docked ? 'ka-toshi-docked' : ''}"><head><style>${sheets.join('\n')}</style></head>
@@ -34,6 +45,7 @@ function pageHtml(docked) {
         <div class="sidebar self-stretch" id="app-sidebar-wrap">
           <div id="admin-sidebar" class="hidden md:flex md:flex-col h-full lg:w-48 md:w-48 dashboard-themed-sidebar admin-sidebar">
             <div class="flex-1 header-wrapper-b"><ul class="list-reset text-sm">${items}</ul></div>
+            ${FOOTER}
           </div>
           <div id="res_sidebar" class="admin-sidebar"><div class="header-wrapper-b drawer-nav"><ul class="list-reset text-sm">${items}</ul></div></div>
         </div>
@@ -69,6 +81,22 @@ async function checkRows(page, name, sidebar) {
   assert(rowTint === 'rgba(0, 0, 0, 0)' || rowTint === 'transparent', name + ' row tints on hover outside the link: ' + rowTint);
 }
 
+async function checkRailFooter(page, name) {
+  const m = await page.evaluate(() => {
+    const f = document.querySelector('#admin-sidebar .dashboard-sidebar-footer');
+    const fr = f.getBoundingClientRect();
+    const av = f.querySelector('.account-card__avatar').getBoundingClientRect();
+    return { sh: f.scrollHeight, ch: f.clientHeight, fBottom: fr.bottom, avBottom: av.bottom, avTop: av.top, avX: av.left + av.width / 2, avY: av.top + av.height / 2 };
+  });
+  assert(m.sh <= m.ch, name + ' rail footer clips its content: ' + m.sh + 'px in ' + m.ch + 'px');
+  assert(m.avBottom <= m.fBottom + 0.5, name + ' avatar cut off at the footer bottom: ' + JSON.stringify(m));
+  const hit = await page.evaluate(([x, y]) => { const el = document.elementFromPoint(x, y); return !!(el && el.closest('[data-account-trigger]')); }, [m.avX, m.avY]);
+  assert(hit, name + ' avatar centre does not hit the account trigger');
+  await page.mouse.click(m.avX, m.avY);
+  const st = await page.evaluate(() => document.querySelector('#admin-sidebar .dashboard-sidebar-footer').scrollTop);
+  assert(st === 0, name + ' clicking the avatar scrolled the footer by ' + st + 'px (closes the account menu)');
+}
+
 async function check(browser, name) {
   const page = await browser.newPage();
 
@@ -84,6 +112,7 @@ async function check(browser, name) {
   await page.setViewportSize({ width: 1024, height: 768 });
   await page.setContent(pageHtml(true));
   await checkRows(page, name + ' 1024 rail', '#admin-sidebar');
+  await checkRailFooter(page, name + ' 1024 rail');
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.setContent(pageHtml(false));

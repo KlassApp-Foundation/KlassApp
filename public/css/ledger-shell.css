@@ -279,10 +279,13 @@ body.ledger-shell #res_sidebar .dashboard-menu-item > a:focus-visible {
         white-space: nowrap !important;
         border: 0 !important;
     }
+    /* The stacked bell and avatar are taller than the footer's 96px cap: lift it, as the collapsed sidebar
+       does. Clipped, the avatar scrolled the footer when clicked and that closed the account menu. */
     html.ka-toshi-docked body.ledger-shell #admin-sidebar .dashboard-sidebar-footer {
         justify-content: center;
         padding-left: 0.25rem;
         padding-right: 0.25rem;
+        max-height: none;
     }
     /* Bell above the avatar, both whole and 44px wide, so neither is clipped at 64px */
     html.ka-toshi-docked body.ledger-shell #admin-sidebar .sidebar-account-row {

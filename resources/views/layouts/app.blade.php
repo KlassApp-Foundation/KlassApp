@@ -65,6 +65,8 @@
         <script src="{{ asset('js/custom.js') }}?v={{ filemtime(public_path('js/custom.js')) }}" defer></script>
         {{-- Every internal link in the shell swaps in place, with an explicit exclusion list (see the file). --}}
         <script src="{{ asset('js/ledger-content-navigate.js') }}?v={{ filemtime(public_path('js/ledger-content-navigate.js')) }}" defer></script>
+        {{-- A swap replaces the <html> attributes; this puts the Toshi state classes and width back before paint. --}}
+        <script src="{{ asset('js/ledger-swap-state.js') }}?v={{ filemtime(public_path('js/ledger-swap-state.js')) }}" defer></script>
         @endif
 
     <!-- end -->

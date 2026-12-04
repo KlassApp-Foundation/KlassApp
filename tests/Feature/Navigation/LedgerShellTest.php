@@ -158,6 +158,23 @@ class LedgerShellTest extends TestCase
         }
     }
 
+    public function test_a_swap_keeps_the_toshi_state_on_the_html_element(): void
+    {
+        $html = $this->actingAs($this->teacher)->get('/teacher/dashboard')->assertOk()->getContent();
+
+        // Livewire copies the server's <html> attributes on a swap, which removed the prepaint's state
+        // classes and Toshi docked open after every swap. The restore runs from <head>, bound once.
+        $head = strstr($html, '</head>', true);
+        $this->assertNotFalse($head);
+        $this->assertStringContainsString('js/ledger-swap-state.js', $head);
+        $this->assertSame(1, substr_count($html, 'js/ledger-swap-state.js'));
+
+        $js = (string) file_get_contents(public_path('js/ledger-swap-state.js'));
+        $this->assertStringContainsString('window.__kaSwapStateBound', $js);
+        $this->assertStringContainsString("addEventListener('livewire:navigating'", $js);
+        $this->assertStringContainsString('e.detail.onSwap(', $js);
+    }
+
     public function test_other_layouts_do_not_load_the_ledger_shell_or_persist_toshi(): void
     {
         // A role layout that does not set the section renders exactly as before.
@@ -166,6 +183,7 @@ class LedgerShellTest extends TestCase
         $this->assertStringNotContainsString('ledger-shell', $html);
         $this->assertStringNotContainsString('ledger-page', $html);
         $this->assertStringNotContainsString('ledger-content-navigate', $html);
+        $this->assertStringNotContainsString('ledger-swap-state', $html);
         $this->assertDoesNotMatchRegularExpression('/<a [^>]*\swire:navigate[\s>]/', $html);
 
         // The shared Toshi partials still work when no layout passes the flag (superadmin shell).
