@@ -261,6 +261,9 @@ $(document).ready(function(){
       if (!el.parentElement) return;
       Array.prototype.forEach.call(el.parentElement.children, function (child) {
         if (keep.indexOf(child) !== -1 || child.id === 'sidebar-scrim') return;
+        // Only rendered elements. A script marked inert changes its tag, and Livewire then runs the
+        // body's data-navigate-once Livewire script again on the next swap (a second Livewire).
+        if (/^(SCRIPT|STYLE|LINK|META|TEMPLATE|NOSCRIPT)$/.test(child.tagName)) return;
         child.setAttribute('inert', '');
         drawerInerted.push(child);
       });
@@ -319,6 +322,26 @@ $(document).ready(function(){
       if (closeBtn) closeBtn.focus();
     }
   });
+
+  // The drawer is the phone nav (below 768px, where dashboard-refresh.css styles it). If the window
+  // widens past that while it is open, close it, or the scrim and ka-drawer-open stay over the page.
+  function closeDrawerOnWide(mq) {
+    if (!mq.matches) return;
+    var resSidebar = document.getElementById('res_sidebar');
+    if (!document.body.classList.contains('ka-drawer-open') && !(resSidebar && resSidebar.classList.contains('block'))) return;
+    if (resSidebar) {
+      resSidebar.classList.add('hidden');
+      resSidebar.classList.remove('block');
+    }
+    var trigger = document.getElementById('mobile-menu-trigger');
+    if (trigger) trigger.setAttribute('aria-expanded', 'false');
+    setDrawerChrome(false);
+  }
+  if (window.matchMedia) {
+    var wideQuery = window.matchMedia('(min-width: 768px)');
+    if (wideQuery.addEventListener) wideQuery.addEventListener('change', closeDrawerOnWide);
+    else if (wideQuery.addListener) wideQuery.addListener(closeDrawerOnWide);
+  }
 
   $(document).on('change', '#academic_year_drawer', function() {
     var token = document.querySelector('meta[name="csrf-token"]');

@@ -57,12 +57,30 @@
 
        };
     </script>
+        {{-- Page scripts start with kaOnPageReady, never DOMContentLoaded: a page swapped in by Livewire runs its body
+             scripts again but DOMContentLoaded never fires, so the page would sit there inert. On a full load it waits
+             for DOMContentLoaded (Vue has mounted #app by then); on a swap it waits for livewire:navigated, after
+             app.js has mounted Vue on the new #app. kaOnPageLeave runs once when the page is swapped away, so a page
+             can remove the document and window listeners it added. Every layout has it; only the shell swaps. --}}
+        <script>
+            window.kaOnPageReady = window.kaOnPageReady || function (fn) {
+                if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn, { once: true });
+                else document.addEventListener('livewire:navigated', fn, { once: true });
+            };
+            window.kaOnPageLeave = window.kaOnPageLeave || function (fn) {
+                document.addEventListener('livewire:navigating', fn, { once: true });
+            };
+        </script>
         <script src="{{ asset('js/sweetalert.min.js') }}"@if($ledgerShell) data-navigate-once @endif></script>
         @if($ledgerShell)
         {{-- With wire:navigate, body scripts can be re-run on a swap (a second jQuery would orphan every delegated
              handler). Head scripts are merged by Livewire and never re-run, so jQuery and custom.js live here. --}}
         <script src="{{ asset('js/jquery.min.js') }}"></script>
         <script src="{{ asset('js/custom.js') }}?v={{ filemtime(public_path('js/custom.js')) }}" defer></script>
+        {{-- Every internal link in the shell swaps in place, with an explicit exclusion list (see the file). --}}
+        <script src="{{ asset('js/ledger-content-navigate.js') }}?v={{ filemtime(public_path('js/ledger-content-navigate.js')) }}" defer></script>
+        {{-- A swap replaces the <html> attributes; this puts the Toshi state classes and width back before paint. --}}
+        <script src="{{ asset('js/ledger-swap-state.js') }}?v={{ filemtime(public_path('js/ledger-swap-state.js')) }}" defer></script>
         @endif
 
     <!-- end -->

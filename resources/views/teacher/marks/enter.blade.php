@@ -288,7 +288,7 @@
 
 @push('scripts')
 <script>
-document.addEventListener('DOMContentLoaded', function () {
+window.kaOnPageReady(function () {
     var form = document.getElementById('marks-save-form');
     if (!form) return;
     var banner = document.getElementById('marks-offline-banner');
@@ -507,10 +507,17 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-    window.addEventListener('offline', showOffline);
-    window.addEventListener('online', function () {
+    // Window listeners outlive a page swap: remove them when this page is left, or a later
+    // reconnect would send this page's form again from another page.
+    function onOnline() {
         if (pending()) retry();
         else if (banner) banner.hidden = true;
+    }
+    window.addEventListener('offline', showOffline);
+    window.addEventListener('online', onOnline);
+    window.kaOnPageLeave(function () {
+        window.removeEventListener('offline', showOffline);
+        window.removeEventListener('online', onOnline);
     });
 
     if (navigator.onLine === false) showOffline();
