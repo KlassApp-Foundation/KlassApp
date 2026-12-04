@@ -37,7 +37,19 @@ class PromotionImport implements ToCollection , WithHeadingRow
 
             foreach ($rows as $row)
             {
-                $curr_studentAcademic = StudentAcademic::where('std_school_pay_number',$row['std_school_pay_number'])->first();
+                // The learner in the signed-in school's current class only; a pay number is unique per school, not across schools.
+                $payNumber = trim((string) ($row['std_school_pay_number'] ?? ''));
+                $curr_studentAcademic = $payNumber === '' ? null : StudentAcademic::where('school_id', $school_id)
+                    ->where('standardLink_id', $curr_standardLink_id)
+                    ->where('std_school_pay_number', $payNumber)
+                    ->first();
+                $status = strtoupper(trim((string) ($row['academic_status'] ?? '')));
+                $row['academic_status'] = $status;
+
+                if($curr_studentAcademic === null || ! in_array($status, ['P', 'F'], true))
+                {
+                    continue;
+                }
 
                 if($curr_studentAcademic->academic_status == NULL)
                 {

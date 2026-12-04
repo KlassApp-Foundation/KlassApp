@@ -1,56 +1,79 @@
 <?php
-   
+
 namespace App\Imports;
 
-use Maatwebsite\Excel\Concerns\WithHeadingRow;  
-use Maatwebsite\Excel\Concerns\ToCollection;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Collection;
 use App\Helpers\SiteHelper;
 use App\Models\Events;
 use Exception;
-    
-class HolidaysImport implements ToCollection , WithHeadingRow
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Session;
+use Maatwebsite\Excel\Concerns\ToCollection;
+use Maatwebsite\Excel\Concerns\WithHeadingRow;
+use PhpOffice\PhpSpreadsheet\Shared\Date as ExcelDate;
+
+class HolidaysImport implements ToCollection, WithHeadingRow
 {
-  public function collection(Collection $rows)
-  {
-    try 
+    public function collection(Collection $rows)
     {
-      $school_id = Auth::user()->school_id;
-      $academic_year = SiteHelper::getAcademicYear($school_id);
+        $insertedcount = 0;
 
-      foreach ($rows as $row) 
-      { 
-        $event = Events::where([
-            ['school_id',$school_id],
-            ['academic_year_id',$academic_year->id],
-            ['select_type','school'],
-            ['category','holidays'],
-            ['title',$row['title']],
-            ['start_date',date('Y-m-d H:i:s',strtotime($row['date']))]
-        ])->first();
-        if(!$event)
-        {
-          $holiday = new Events;
+        try {
+            $school_id = Auth::user()->school_id;
+            $academic_year = SiteHelper::getAcademicYear($school_id);
 
-          $holiday->school_id         = $school_id;
-          $holiday->academic_year_id  = $academic_year->id;
-          $holiday->select_type       = 'school';
-          $holiday->title             = $row['title'];
-          $holiday->category          = 'holidays';
-          $holiday->start_date        = date('Y-m-d',strtotime($row['date']));
-          $holiday->end_date          = date('Y-m-d',strtotime($row['date']));
+            foreach ($rows as $row) {
+                $date = $this->day($row['date'] ?? null);
+                if (empty($row['title'] ?? null) || $date === null) {
+                    continue;
+                }
 
-          $holiday->save();
+                $event = Events::where([
+                    ['school_id', $school_id],
+                    ['academic_year_id', $academic_year->id],
+                    ['select_type', 'school'],
+                    ['category', 'holidays'],
+                    ['title', $row['title']],
+                    ['start_date', $date.' 00:00:00'],
+                ])->first();
 
-          $insertedcount++;  
+                if (! $event) {
+                    $holiday = new Events;
+
+                    $holiday->school_id = $school_id;
+                    $holiday->academic_year_id = $academic_year->id;
+                    $holiday->select_type = 'school';
+                    $holiday->batch = '';
+                    $holiday->color = 'green';
+                    $holiday->title = $row['title'];
+                    $holiday->category = 'holidays';
+                    $holiday->start_date = $date;
+                    $holiday->end_date = $date;
+
+                    $holiday->save();
+
+                    $insertedcount++;
+                }
+            }
+        } catch (Exception $e) {
+            Log::warning('Holiday import stopped: '.$e->getMessage());
         }
-      } 
-      \Session::put('insertedcount',$insertedcount);       
+
+        Session::put('insertedcount', $insertedcount);
     }
-    catch(Exception $e)
+
+    /** A date cell as Y-m-d: text such as 25-12-2026 (the export's format) or a spreadsheet date number. */
+    private function day(mixed $value): ?string
     {
-      //dd($e->getMessage());
+        if (is_int($value) || is_float($value)) {
+            return ExcelDate::excelToDateTimeObject($value)->format('Y-m-d');
+        }
+        if (! is_string($value) || trim($value) === '') {
+            return null;
+        }
+        $time = strtotime(trim($value));
+
+        return $time === false ? null : date('Y-m-d', $time);
     }
-  }
 }
