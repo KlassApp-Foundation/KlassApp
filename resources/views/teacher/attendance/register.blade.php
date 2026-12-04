@@ -257,7 +257,14 @@
 
         // The layout mounts Vue on #app after this script, which replaces the
         // register nodes. Listen on document, and paint again after that mount.
-        document.addEventListener('click', function (event) {
+        // A page swap keeps document and runs this script again on the next visit,
+        // so each visit removes its listeners when the page is swapped away.
+        function on(type, handler) {
+            document.addEventListener(type, handler);
+            window.kaOnPageLeave(function () { document.removeEventListener(type, handler); });
+        }
+
+        on('click', function (event) {
             var button = event.target.closest('[data-testid="mark-all-present"]');
             if (!button) return;
             event.preventDefault();
@@ -265,7 +272,7 @@
             counts();
         });
 
-        document.addEventListener('change', function (event) {
+        on('change', function (event) {
             if (!event.target.matches || !event.target.matches('[data-attendance-row] input[type="radio"]')) return;
             var row = event.target.closest('[data-attendance-row]');
             if (!row) return;
@@ -273,7 +280,7 @@
             counts();
         });
 
-        document.addEventListener('submit', function (event) {
+        on('submit', function (event) {
             var form = event.target;
             if (!form.matches || !form.matches('[data-testid="attendance-form"]')) return;
             var payload = {};
@@ -298,7 +305,7 @@
             counts();
         }
 
-        window.addEventListener('load', boot);
+        window.kaOnPageReady(boot);
     })();
 </script>
 @endpush

@@ -175,6 +175,37 @@ class LedgerShellTest extends TestCase
         $this->assertStringContainsString('e.detail.onSwap(', $js);
     }
 
+    public function test_page_scripts_in_the_teacher_shell_start_after_a_swap(): void
+    {
+        // A swapped-in page runs its body scripts again, but DOMContentLoaded and load never fire, so a
+        // script waiting only for them stays inert. Page scripts start with window.kaOnPageReady; a file that
+        // still listens for a page-load event must also run at once when the document is already loaded.
+        $layout = (string) file_get_contents(resource_path('views/layouts/app.blade.php'));
+        $this->assertStringContainsString('window.kaOnPageReady = window.kaOnPageReady || function (fn)', $layout);
+        $this->assertStringContainsString("document.addEventListener('livewire:navigated', fn, { once: true })", $layout);
+        $this->assertStringContainsString('window.kaOnPageLeave = window.kaOnPageLeave || function (fn)', $layout);
+
+        $inert = [];
+        foreach (['teacher', 'partials', 'components', 'class-roster', 'livewire', 'marks-releases', 'layouts/partials', 'layouts/teacher'] as $dir) {
+            $path = resource_path('views/'.$dir);
+            if (! is_dir($path)) {
+                continue;
+            }
+            foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($path, \FilesystemIterator::SKIP_DOTS)) as $file) {
+                if (! str_ends_with($file->getFilename(), '.blade.php')) {
+                    continue;
+                }
+                $source = (string) file_get_contents($file->getPathname());
+                $waits = preg_match("/addEventListener\\(\\s*['\"](DOMContentLoaded|load)['\"]|window\\.onload\\s*=/", $source) === 1;
+                if ($waits && ! str_contains($source, 'document.readyState')) {
+                    $inert[] = str_replace(resource_path('views/'), '', $file->getPathname());
+                }
+            }
+        }
+        sort($inert);
+        $this->assertSame([], $inert, 'These views wait for a page-load event that never fires after a swap; use window.kaOnPageReady');
+    }
+
     public function test_other_layouts_do_not_load_the_ledger_shell_or_persist_toshi(): void
     {
         // A role layout that does not set the section renders exactly as before.
