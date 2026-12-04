@@ -219,6 +219,11 @@ class ExamMarksSubmissionController extends Controller
             $reason,
         );
 
+        if ((int) $actor->usergroup_id === 5) {
+            return redirect()->route('teacher.marks.approvals')
+                ->with('successmessage', 'Sent back with your note. Nothing is approved.');
+        }
+
         return redirect()->back()->with('successmessage', 'Marks returned to the teacher.');
     }
 
