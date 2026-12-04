@@ -261,6 +261,9 @@ $(document).ready(function(){
       if (!el.parentElement) return;
       Array.prototype.forEach.call(el.parentElement.children, function (child) {
         if (keep.indexOf(child) !== -1 || child.id === 'sidebar-scrim') return;
+        // Only rendered elements. A script marked inert changes its tag, and Livewire then runs the
+        // body's data-navigate-once Livewire script again on the next swap (a second Livewire).
+        if (/^(SCRIPT|STYLE|LINK|META|TEMPLATE|NOSCRIPT)$/.test(child.tagName)) return;
         child.setAttribute('inert', '');
         drawerInerted.push(child);
       });
