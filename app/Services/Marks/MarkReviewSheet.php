@@ -57,9 +57,7 @@ class MarkReviewSheet
             'approved' => $approved,
             'reviewable' => $submission !== null && $submission->isApprovable(),
             'approvedBanner' => $approved ? $this->approvedBanner($subject, $submission, $teacherName, $set) : null,
-            'approvedFooter' => $set['total'] > 0
-                ? 'Nothing to do now. Release the report cards when all '.self::words($set['total']).' subjects are approved.'
-                : 'Nothing to do now.',
+            'approvedFooter' => self::approvedFooter($set['total']),
         ];
     }
 
@@ -86,7 +84,7 @@ class MarkReviewSheet
             $text .= ' '.$teacherName.' has been told.';
         }
         if ($set['total'] > 0) {
-            $text .= ' '.$set['approved'].' of '.$set['total'].' subjects are approved.';
+            $text .= ' '.self::approvedCount($set['approved'], $set['total']);
         }
 
         return $text;
@@ -128,6 +126,23 @@ class MarkReviewSheet
             ->where('class_id', $exam->section_id)
             ->where('subject_id', $exam->subject_id)
             ->first();
+    }
+
+    /** "1 of 4 subjects is approved." / "2 of 4 subjects are approved." / "1 of 1 subject is approved." */
+    public static function approvedCount(int $approved, int $total): string
+    {
+        return $approved.' of '.$total.' '.($total === 1 ? 'subject' : 'subjects').' '.($approved === 1 ? 'is' : 'are').' approved.';
+    }
+
+    /** The footer once a subject is approved, worded for one, two or more subjects in the set. */
+    public static function approvedFooter(int $total): string
+    {
+        return match (true) {
+            $total <= 0 => 'Nothing to do now.',
+            $total === 1 => 'Nothing to do now. Release the report cards when the subject is approved.',
+            $total === 2 => 'Nothing to do now. Release the report cards when both subjects are approved.',
+            default => 'Nothing to do now. Release the report cards when all '.self::words($total).' subjects are approved.',
+        };
     }
 
     private static function words(int $n): string

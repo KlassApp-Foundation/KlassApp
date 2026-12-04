@@ -128,10 +128,28 @@ class MarkReviewTest extends TestCase
             ->assertOk()
             ->assertSee('2 saved · Total 145 · Average 73 across 2')
             ->assertSee('Science approved on', false)
-            ->assertSee('Sam Okello has been told. 1 of 2 subjects are approved.')
-            ->assertSee('Nothing to do now. Release the report cards when all two subjects are approved.')
+            ->assertSee('Sam Okello has been told. 1 of 2 subjects is approved.')
+            ->assertSee('Nothing to do now. Release the report cards when both subjects are approved.')
             ->assertSee('Go to report cards')
             ->assertDontSee('Send back to Sam Okello');
+    }
+
+    public function test_the_approved_counts_use_the_right_plural(): void
+    {
+        $this->assertSame('1 of 4 subjects is approved.', \App\Services\Marks\MarkReviewSheet::approvedCount(1, 4));
+        $this->assertSame('2 of 4 subjects are approved.', \App\Services\Marks\MarkReviewSheet::approvedCount(2, 4));
+        $this->assertSame('0 of 4 subjects are approved.', \App\Services\Marks\MarkReviewSheet::approvedCount(0, 4));
+        $this->assertSame('1 of 1 subject is approved.', \App\Services\Marks\MarkReviewSheet::approvedCount(1, 1));
+        $this->assertSame('Nothing to do now. Release the report cards when the subject is approved.', \App\Services\Marks\MarkReviewSheet::approvedFooter(1));
+        $this->assertSame('Nothing to do now. Release the report cards when both subjects are approved.', \App\Services\Marks\MarkReviewSheet::approvedFooter(2));
+        $this->assertSame('Nothing to do now. Release the report cards when all four subjects are approved.', \App\Services\Marks\MarkReviewSheet::approvedFooter(4));
+
+        // Both subjects approved: the banner says "are".
+        ExamMarksSubmission::where('exam_id', $this->exam->id)->update(['approval_status' => 'approved', 'status' => 'approved', 'approved_at' => now()]);
+        $this->submitted($this->secondSubject)->update(['approval_status' => 'approved', 'status' => 'approved', 'approved_at' => now()]);
+        $this->actingAs($this->classTeacher)->get(route('teacher.marks.approvals.show', $this->exam))
+            ->assertOk()
+            ->assertSee('2 of 2 subjects are approved.');
     }
 
     public function test_send_back_needs_a_note_of_ten_characters_and_returns_to_the_list(): void
