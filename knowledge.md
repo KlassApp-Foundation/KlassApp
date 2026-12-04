@@ -17,6 +17,9 @@
 
 Newest first. One dated entry per decision: what was decided, by whom (role, not name), and what it unblocks. Do not rewrite an old entry; add a new one that supersedes it.
 
+### 2026-12-04 — Test-run policy: targeted locally, full suite from CI (owner)
+While iterating, agents run only the tests and browser specs for what they touched, batch fixes into one commit, and take the full-suite result from CI's test-guard on the pushed head instead of a second local run; rule 32 merges still need CI green on the final head, with the counts quoted from the CI log. Pull requests are built on `main` (test-guard runs only on pull requests to `main`); one that must stay stacked runs the full suite locally once. Wide changes (layouts, config, composer, migrations, routes, middleware, providers, base models, test infrastructure) run the full suite locally before pushing; changes to `package.json`, the Vite config, `public/js` or page-wide JS and CSS run every `e2e/polish` spec locally, because CI runs no browser specs. Written into AGENTS.md rules 32 and 34. Unblocks shorter iterations from PR 1 on.
+
 ### 2026-12-04 — Offline mark conflicts are shown on the row (owner, D14)
 When a mark kept on a device while offline (or typed on a stale page) was changed on another device in the meantime, nothing is overwritten silently: the server refuses the save (409) and the row shows both marks; the teacher chooses which to keep. Counting rules for the marks sheet are approved as designed: Total counts saved marks only, Average divides by every learner. Unblocks PR 1 (marks entry).
 
