@@ -416,136 +416,107 @@
 
 
 <section class="trust" id="trust">
-  <div class="container">
-    <div class="trust-header">
-      <div class="reveal">
-        <div class="trust-kicker">Protocol Cores</div>
-        <h2>Built the way real infrastructure should be</h2>
-        <p class="lead">Five commitments that shape how KlassApp is built: four live platform primitives, and one honest forward direction.</p>
-      </div>
+  <div class="ledger-dots trust-dots-edge" aria-hidden="true"></div>
+  <div class="ledger-dots trust-dots-foot" aria-hidden="true"></div>
+  <div class="container trust-inner">
+    <div class="trust-head">
+      <span class="trust-kicker">Protocol Cores</span>
+      <h2>Built the way real infrastructure should be</h2>
+      <p>Five commitments that shape how KlassApp is built: four live platform primitives, and one honest forward direction.</p>
     </div>
 
-    <div class="pillars pillars-5">
-      <article class="pillar reveal">
-        <div class="pillar-top">
-          <div class="pillar-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
-          </div>
-          <div>
-            <div class="pillar-label">Secure</div>
-            <h3>Protected by design</h3>
-          </div>
+    @php
+      $tick = '<svg viewBox="0 0 24 24" fill="none" stroke="#4ADE80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="%s"/></svg>';
+      $arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>';
+    @endphp
+    <div class="pillars">
+      <article class="pillar">
+        <div class="pillar-art" aria-hidden="true">
+          <span class="pillar-lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg></span>
+          <span class="pillar-lines"><i></i><i></i><i></i></span>
         </div>
-        <p class="pillar-blurb">Your school's data is protected by design, not by promise. Access controls are built into the platform itself, not added as an afterthought.</p>
+        <span class="pillar-label">{!! sprintf($tick, 'M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z') !!}Secure</span>
+        <h3>Protected by design</h3>
+        <p>Access controls are built into the platform itself, not added as an afterthought: every sign-in has a role, and every record belongs to one school.</p>
       </article>
-
-      <article class="pillar reveal reveal-delay-1">
-        <div class="pillar-top">
-          <div class="pillar-icon blue" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M3 12h4l3-9 4 18 3-9h4"/></svg>
-          </div>
-          <div>
-            <div class="pillar-label">Scalable</div>
-            <h3>Grows with your school</h3>
-          </div>
-        </div>
-        <p class="pillar-blurb">KlassApp runs on modern cloud infrastructure that grows with your school, from a single classroom to an entire district, without anyone having to manage a server.</p>
+      <article class="pillar">
+        <div class="pillar-art is-steps" aria-hidden="true"><i></i><i></i><i></i></div>
+        <span class="pillar-label">{!! sprintf($tick, 'M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4') !!}Managed</span>
+        <h3>No server to run</h3>
+        <p>KlassApp runs on managed cloud hosting, so your school has no server to install, patch or look after.</p>
       </article>
-
-      <article class="pillar reveal reveal-delay-2">
-        <div class="pillar-top">
-          <div class="pillar-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-          </div>
-          <div>
-            <div class="pillar-label">Private</div>
-            <h3>Scoped by default</h3>
-          </div>
+      <article class="pillar">
+        <div class="pillar-art is-scope" aria-hidden="true">
+          <span><b>Parent</b>{!! $arrow !!}<b class="is-on">Own children</b></span>
+          <span><b>School</b>{!! $arrow !!}<b class="is-on">Own records</b></span>
         </div>
-        <p class="pillar-blurb">Parents see only their own children. Teachers see only the students in their own classes. These are not settings you have to configure. They are the platform primitives.</p>
+        <span class="pillar-label">{!! sprintf($tick, 'M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z') !!}Private</span>
+        <h3>Scoped by default</h3>
+        <p>Parents see only their own children, in the parent portal, in Toshi and on WhatsApp. Each school's records stay with that school. These are rules in the platform, not settings you have to configure.</p>
       </article>
-
-      <article class="pillar reveal reveal-delay-3">
-        <div class="pillar-top">
-          <div class="pillar-icon blue" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-          </div>
-          <div>
-            <div class="pillar-label">Interoperable</div>
-            <h3>Tools you already use</h3>
-          </div>
+      <article class="pillar">
+        <div class="pillar-art is-marks" aria-hidden="true">
+          @foreach (require resource_path('views/partials/landing-tools-data.php') as $tool)
+            @if (in_array($tool['key'], ['whatsapp', 'slack', 'drive'], true))
+              <span class="pillar-mark{{ $tool['state'] ? ' is-later' : '' }}">@include('partials.landing-tool-icon', ['tool' => $tool['key']])</span>
+            @endif
+          @endforeach
         </div>
-        <p class="pillar-blurb">KlassApp connects to the tools your community already uses: WhatsApp, Drive, Slack. No need to learn new tools.</p>
+        <span class="pillar-label">{!! sprintf($tick, 'M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1') !!}Interoperable</span>
+        <h3>Tools you already use</h3>
+        <p>Parents reach the school on WhatsApp today. A Slack connection for admins is in testing, and Google Drive is planned.</p>
       </article>
+    </div>
 
-      <article class="pillar pillar-future reveal reveal-delay-4">
-        <div class="pillar-top">
-          <div class="pillar-icon amber" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a6 6 0 01-12 0V8z"/></svg>
-          </div>
-          <div>
-            <div class="pillar-label">Provable <span class="pillar-badge" title="Forward direction, not a shipped feature today">Coming</span></div>
-            <h3>Cryptographically verifiable records</h3>
-          </div>
-        </div>
-        <p class="pillar-blurb">Student records are recorded progressively, term by term, year by year. We're building toward records that are cryptographically provable, so a transcript can be verified as authentic without anyone having to take our word for it.</p>
+    <article class="pillar-future">
+      <div class="pillar-future-copy">
+        <span class="pillar-label is-amber">Provable <span class="ka-badge is-quiet">Coming</span></span>
+        <h3>Cryptographically verifiable records</h3>
+        <p>Marks, attendance and fee payments are already kept term by term and year by year. We are building toward records that are cryptographically provable, so a transcript can be verified as authentic without anyone having to take our word for it.</p>
         <p class="pillar-note">Stated direction. Not a live feature yet.</p>
-      </article>
-    </div>
+      </div>
+      <div class="pillar-terms" aria-hidden="true">
+        <span>{!! sprintf(str_replace('stroke-width="2"', 'stroke-width="3"', $tick), 'M5 13l4 4L19 7') !!}Term 1</span>
+        <span>{!! sprintf(str_replace('stroke-width="2"', 'stroke-width="3"', $tick), 'M5 13l4 4L19 7') !!}Term 2</span>
+        <span class="is-next">Term 3</span>
+      </div>
+    </article>
   </div>
 </section>
 
 <section class="compare" id="compare">
-  <div class="container">
-    <div class="compare-header reveal">
+  <div class="ledger-dots ledger-dots-edge" aria-hidden="true"></div>
+  <div class="ledger-dots ledger-dots-foot" aria-hidden="true"></div>
+  <div class="container compare-inner">
+    <div class="compare-head paper-under">
       <h2>What we actually address</h2>
       <p class="lead">Illustrative of real product capability. Not sourced from a named school.</p>
     </div>
-    <div class="compare-band reveal" role="list">
-      <div class="compare-band-head" aria-hidden="true">
-        <span class="compare-label">Before</span>
-        <span class="compare-label compare-label-after">KlassApp way</span>
-      </div>
-      <div class="compare-band-row" role="listitem">
-        <div class="compare-band-cell">
-          <span class="compare-label compare-label-mobile">Before</span>
-          <p>Fee reminders mean phone calls and follow-up visits</p>
-        </div>
-        <div class="compare-band-cell">
-          <span class="compare-label compare-label-mobile">KlassApp way</span>
-          <p>Automated reminders on WhatsApp, email, or Telegram, whichever channel your parents already use</p>
-        </div>
-      </div>
-      <div class="compare-band-row" role="listitem">
-        <div class="compare-band-cell">
-          <span class="compare-label compare-label-mobile">Before</span>
-          <p>Report cards are printed and sent home, sometimes lost along the way</p>
-        </div>
-        <div class="compare-band-cell">
-          <span class="compare-label compare-label-mobile">KlassApp way</span>
-          <p>Parents get results the moment marks are finalized, on their connected channels</p>
-        </div>
-      </div>
-      <div class="compare-band-row" role="listitem">
-        <div class="compare-band-cell">
-          <span class="compare-label compare-label-mobile">Before</span>
-          <p>Setting up a new term means days of spreadsheet work</p>
-        </div>
-        <div class="compare-band-cell">
-          <span class="compare-label compare-label-mobile">KlassApp way</span>
-          <p>A guided setup configures classes and streams in minutes, through any connected channel</p>
-        </div>
-      </div>
-      <div class="compare-band-row" role="listitem">
-        <div class="compare-band-cell">
-          <span class="compare-label compare-label-mobile">Before</span>
-          <p>Every setup step means filling out forms, one field at a time</p>
-        </div>
-        <div class="compare-band-cell">
-          <span class="compare-label compare-label-mobile">KlassApp way</span>
-          <p>Just tell Toshi what you need, in plain language, and it does the rest</p>
-        </div>
-      </div>
+    @php
+      $cmpIcon = fn ($d) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'.$d.'"/></svg>';
+      $cmpRows = [
+        ['M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z', 'Fee reminders mean phone calls and follow-up visits',
+         'M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z', 'Fee reminders go to linked parents on WhatsApp, weekly, then daily once a balance is overdue'],
+        ['M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z', 'Report cards are printed and sent home, sometimes lost along the way',
+         'M5 13l4 4L19 7', 'Parents ask for a report card on WhatsApp and get it there'],
+        ['M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z', 'Setting up a new term means days of spreadsheet work',
+         'M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4', 'A guided setup in the dashboard creates your classes, streams and class teachers'],
+        ['M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4', 'Every setup step means filling out forms, one field at a time',
+         'M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z', 'Tell Toshi what you need in plain language: it adds terms, exams, staff and learners, and asks for a Yes before it saves'],
+      ];
+    @endphp
+    <div class="ka-table-wrap compare-wrap">
+      <table class="ka-table compare-table">
+        <thead><tr><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+        <tbody>
+          @foreach ($cmpRows as [$beforeIcon, $before, $afterIcon, $after])
+            <tr>
+              <td class="cmp-before" data-label="Before"><div class="cmp-cell"><span class="cmp-icon">{!! $cmpIcon($beforeIcon) !!}</span><span>{{ $before }}</span></div></td>
+              <td class="cmp-after" data-label="After"><div class="cmp-cell"><span class="cmp-icon">{!! $cmpIcon($afterIcon) !!}</span><span>{{ $after }}</span></div></td>
+            </tr>
+          @endforeach
+        </tbody>
+      </table>
     </div>
   </div>
 </section>

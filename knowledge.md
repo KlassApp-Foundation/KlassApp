@@ -75,6 +75,13 @@ Keep the spike (teacher layout only) with the full-reload fallback.
 
 One short dated entry per merged PR: what changed, why, and what the next agent must know (rule 50). Entries older than ~30 days move to `docs/archive/knowledge/YYYY-MM.md` at the start of the next month.
 
+### 2026-12-04 — Landing PR C: Protocol Cores and What we address from landing-d1
+Two sections are rebuilt from `screens/landing-d1` (stacked on PR B).
+- **Protocol Cores:** the one dark band. Four pillars, each a `#1E293B` card with a small decorative picture, then the dashed amber Provable box with "Stated direction. Not a live feature yet." word for word. The Interoperable marks come from `partials/landing-tools-data.php`, so their states stay in step with the rest of the page.
+- **What we address:** the header beside one shared `.ka-table` (Before / After). On phones each row becomes a card, with a down arrow between before and after. The honesty line "Illustrative of real product capability. Not sourced from a named school." is kept word for word.
+- **Copy rule, as in PR B:** every line must be true of the live product. Dropped: "teachers see only their own classes", "from a single classroom to an entire district", "email, or Telegram", "results the moment marks are finalized" and "through any connected channel". "Scalable / Grows with your school" became "Managed / No server to run". The full kept/changed/dropped list is in the PR body.
+- The old trust, pillar and compare-band CSS and markup are deleted (rule 51).
+
 ### 2026-12-04 — Landing PR B: connectors, Toshi and How it works from landing-d1
 Three sections are rebuilt from `screens/landing-d1` (stacked on PR A).
 - **Connectors:** the copy and the tool row (`partials/landing-tools`, shared with the hero) sit beside a "Toshi · Connector Orchestration" ledger table (`.ka-table`, `.ka-badge`). On phones each row becomes a card.

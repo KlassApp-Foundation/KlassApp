@@ -26,7 +26,15 @@ class LandingPreviewV3Test extends TestCase
         $response->assertSee('Coming', false);
         $response->assertSee('Stated direction. Not a live feature yet.', false);
         $response->assertSee('What we actually address', false);
-        $response->assertSee('Just tell Toshi what you need, in plain language, and it does the rest', false);
+        $response->assertSee('Tell Toshi what you need in plain language: it adds terms, exams, staff and learners, and asks for a Yes before it saves', false);
+        // PR C: every line true of the live product; dropped claims stay out.
+        $response->assertDontSee('it does the rest', false);
+        $response->assertDontSee('Telegram', false);
+        $response->assertDontSee('entire district', false);
+        $response->assertDontSee('Teachers see only the students in their own classes', false);
+        $response->assertDontSee('through any connected channel', false);
+        $response->assertSee('Parents see only their own children', false);
+        $response->assertSee('A guided setup in the dashboard creates your classes, streams and class teachers', false);
         $response->assertSee('View the source on GitHub', false);
         $response->assertSee('Try it on WhatsApp', false);
         $response->assertSee('Request early access', false);
@@ -109,10 +117,13 @@ class LandingPreviewV3Test extends TestCase
         // Mobile nav + compare cards + real legal footer links (Sep 2026 mobile bugfix)
         $response->assertSee('id="navbarMobileToggle"', false);
         $response->assertSee('id="navbarMobilePanel"', false);
-        // Compare section rebuilt (debox): band rows with per-cell mobile labels.
-        $response->assertSee('compare-band', false);
-        $response->assertSee('compare-band-cell', false);
-        $response->assertDontSee('compare-table-wrap', false);
+        // Compare section (landing-d1 S6): one shared ka-table, restacked as cards on phones.
+        $response->assertSee('ka-table compare-table', false);
+        $response->assertDontSee('compare-band', false);
+        // Protocol Cores (landing-d1 S5): four pillars and the dashed Provable box.
+        $response->assertSee('class="pillar-future"', false);
+        $response->assertDontSee('pillars-5', false);
+        $response->assertDontSee('pillar-badge', false);
         $response->assertSee('href="'.url('/terms').'"', false);
         $response->assertSee('href="'.url('/privacy').'"', false);
         $response->assertDontSee('/terms-of-service', false);
