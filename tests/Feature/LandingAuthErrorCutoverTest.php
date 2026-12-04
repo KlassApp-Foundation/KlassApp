@@ -15,14 +15,14 @@ class LandingAuthErrorCutoverTest extends TestCase
         $this->createSignupCountriesTable();
     }
 
-    public function test_home_serves_landing_v2_with_protocol_cores_and_vintage_hero(): void
+    public function test_home_serves_landing_v2_with_protocol_cores_and_ledger_hero(): void
     {
         $response = $this->get('/');
 
         $response->assertOk();
         $response->assertSee('Protocol Cores', false);
         $response->assertSee('Human in the loop', false);
-        $response->assertSee('hero-bg-vintage', false);
+        $response->assertSee('ledger-dots-fine', false);
         $response->assertSee('site-footer', false);
         $response->assertSee("An open education protocol for humans and agents.", false);
         $response->assertDontSee('id="community"', false);

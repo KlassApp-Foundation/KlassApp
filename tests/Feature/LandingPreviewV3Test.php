@@ -43,9 +43,13 @@ class LandingPreviewV3Test extends TestCase
         $response->assertSee('Protocol path', false);
         $response->assertSee('Through the WhatsApp connector', false);
         $response->assertDontSee('One intelligence layer orchestrating three perspectives on the same school.', false);
-        $response->assertSee('klassapp-logo-primary.svg', false);
+        $response->assertSee('klassapp-horizontal-light.svg', false);
         $response->assertSee('navbar-logo-img', false);
-        $response->assertSee('hero-bg-vintage', false);
+        // landing-d1 hero: Ledger dot ground replaces the vintage paper, deckle and depth layers.
+        $response->assertSee('ledger-dots-fine', false);
+        $response->assertDontSee('hero-bg-vintage', false);
+        $response->assertDontSee('hero-deckle', false);
+        $response->assertDontSee('hero-depth', false);
         $response->assertSee('id="toshiTower"', false);
         $response->assertSee('class="toshi-tower reveal"', false);
         $response->assertSee('images/brand/models/anthropic-mark.svg', false);
@@ -91,14 +95,26 @@ class LandingPreviewV3Test extends TestCase
         $this->assertStringNotContainsString('href="#">Terms</a>', $content);
         $this->assertStringNotContainsString('href="#">Privacy</a>', $content);
 
-        // Hero role rotate + Toshi cloud-quality + real socials (Sep 2026 polish)
-        // Hero X-flip + K-mark avatars (tower/flip integration)
-        $response->assertSee('id="heroRoleDeck"', false);
-        $response->assertSee('id="heroRoleDots"', false);
-        $response->assertSee('Parent · WhatsApp', false);
-        $response->assertSee('Teacher · Drive', false);
-        $response->assertSee('Admin · Slack', false);
-        $response->assertSee('hero-role-avatar', false);
+        // landing-d1 hero: one frame, four role screens, role tabs and a pause control.
+        $response->assertSee('id="heroFrame"', false);
+        $response->assertSee('id="heroRoleTabs"', false);
+        $response->assertSee('id="heroPlay"', false);
+        foreach (['parent', 'teacher', 'admin', 'head'] as $role) {
+            $response->assertSee('data-screen="'.$role.'"', false);
+            $response->assertSee('class="hero-tab'.($role === 'parent' ? ' is-on' : '').'" data-role="'.$role.'"', false);
+        }
+        $response->assertSee('Pause preview', false);
+        $response->assertSee('Report card · Term 2', false);
+        $response->assertSee('Mathematics · Term 2 test', false);
+        $response->assertSee('Needs attention', false);
+        $response->assertSee('How many learners are absent today?', false);
+        // The old three-card deck, its dots and the hero connector card are gone (rule 51).
+        $response->assertDontSee('id="heroRoleDeck"', false);
+        $response->assertDontSee('id="heroRoleDots"', false);
+        $response->assertDontSee('hero-role-card', false);
+        $response->assertDontSee('connector-float', false);
+        $response->assertDontSee('Teacher · Drive', false);
+        // Toshi is the K mark in the hero, as everywhere else.
         $response->assertSee('images/klassapp-icon.svg', false);
         $response->assertSee('brand-mark--whatsapp', false);
         $response->assertSee('brand-mark--slack', false);
@@ -128,9 +144,10 @@ class LandingPreviewV3Test extends TestCase
         $this->assertDoesNotMatchRegularExpression("/--font-body:\\s*'Inter'/i", $css);
         $this->assertDoesNotMatchRegularExpression('/--paper-base:\\s*#F5F0E6/i', $css);
 
-        // Hero X-flip + tower emergence (no unresolved --d-* in live rules)
-        $this->assertMatchesRegularExpression('/transform:\s*rotateX\(90deg\)/', $css);
-        $this->assertMatchesRegularExpression('/\.hero-role-avatar\s*\{[^}]*border:\s*1px solid var\(--brand-green\)/s', $css);
+        // landing-d1 hero CSS: role-sized frame, K-mark Toshi avatar; old hero rules deleted.
+        $this->assertMatchesRegularExpression('/\.hero-frame\[data-role="admin"\]\s*\{/', $css);
+        $this->assertMatchesRegularExpression('/\.hs-toshi\s*\{[^}]*border:\s*1px solid var\(--brand-accent\)/s', $css);
+        $this->assertDoesNotMatchRegularExpression('/\.hero-(role-card|device-frame|bg-vintage|layer)\b/', $css);
         // Tower v2 animation set replaced the v1 agent-core keyframes.
         $this->assertMatchesRegularExpression('/@keyframes toshiDrift/', $css);
         $this->assertMatchesRegularExpression('/\.toshi-tower\s*\{/', $css);
