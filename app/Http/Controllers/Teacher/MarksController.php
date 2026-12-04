@@ -165,12 +165,10 @@ public function submitMarks(Exam $exam, MarksSubmissionService $submissions)
         throw $e;
     }
 
-    return redirect()
-        ->route('teacher.exam.marks.view', $exam)
-        ->with('successmessage', 'Marks submitted for review.');
+    return redirect()->route('teacher.exam.marks.enter', $exam);
 }
 
-public function enterExamMarks(Exam $exam)
+public function enterExamMarks(Exam $exam, \App\Services\Marks\MarkEntrySheet $sheet)
 {
     /** @var User $teacher */
     $teacher = Auth::user();
@@ -179,121 +177,58 @@ public function enterExamMarks(Exam $exam)
     }
     $this->authorizeEntry($teacher, $exam);
 
-    $schoolId = $teacher->school_id;
     $coversStreams = $this->roster->coversStreams($exam);
     $streamId = $coversStreams && request()->filled('stream') ? (int) request()->query('stream') : null;
+    $exam->load('academicTerm', 'section', 'subject', 'teacher', 'standard', 'examType');
 
-     $allStudents = $this->roster->students($exam, $teacher, $streamId);
-     $total = $allStudents->count();
-
-     $markColumns = ['student_id', 'marks', 'absent', 'grade'];
-     $marksHaveUpdatedAt = Schema::hasColumn('marks', 'updated_at');
-     if ($marksHaveUpdatedAt) {
-         $markColumns[] = 'updated_at';
-     }
-
-     $savedRows = Marks::query()
-         ->where('exam_id', $exam->id)
-         ->where('subject_id', $exam->subject_id)
-         ->where('school_id', $schoolId)
-         ->where(function ($query) {
-             $query->whereNotNull('marks')->orWhere('absent', true);
-         })
-         ->get($markColumns);
-     $savedMarks = $savedRows
-         ->mapWithKeys(fn ($row) => [(int) $row->student_id => ($row->isAbsent() ? 'ABS' : $this->markForInput($row->marks))])
-         ->all();
-     $savedMarkCount = count($savedMarks);
-     $draftSavedAt = null;
-     if ($marksHaveUpdatedAt && $savedMarkCount > 0) {
-         $latest = $savedRows->max('updated_at');
-         $draftSavedAt = $latest ? \Illuminate\Support\Carbon::parse($latest) : null;
-     }
-
-     $enteredCount = 0;
-     $fixCount = 0;
-     $blankCount = 0;
-     $unsavedCount = 0;
-     foreach ($allStudents as $student) {
-         $stored = (string) ($savedMarks[(int) $student->id] ?? '');
-         $current = (string) request()->old('marks.'.$student->id, $stored);
-         if (trim($current) !== '' && strcasecmp(trim($current), trim($stored)) !== 0) {
-             $unsavedCount++;
-         }
-         $kind = $this->markEntryKind($exam, $current);
-         if ($kind === 'entered') {
-             $enteredCount++;
-         } elseif ($kind === 'fix') {
-             $fixCount++;
-         } else {
-             $blankCount++;
-         }
-     }
-
-    $exam = $exam->load("academicTerm", "section", "subject", "teacher", "standard", "examType");
     $streamCounts = [];
-    $rosterTotal = $total;
+    $rosterTotal = 0;
     if ($coversStreams) {
-        $everyone = $streamId === null ? $allStudents : $this->roster->students($exam, $teacher, null);
+        $everyone = $this->roster->students($exam, $teacher, null);
         $rosterTotal = $everyone->count();
         foreach ($everyone as $person) {
             $label = (string) ($person->stream_label ?? '');
-            if ($label === '') {
-                continue;
+            if ($label !== '') {
+                $streamCounts[$label] = ($streamCounts[$label] ?? 0) + 1;
             }
-            $streamCounts[$label] = ($streamCounts[$label] ?? 0) + 1;
         }
     }
-
-    // Detect nursery level for conditional rendering
-    $isNursery = false;
-    $domains = [];
-    $ratings = [];
-    $existingAssessments = collect();
-
-    if ($exam->standard) {
-        $levelType = GradingHelper::levelTypeForStandard($exam->standard);
-        if ($levelType === 'nursery') {
-            $isNursery = true;
-            $domains = ['Literacy', 'Numeracy', 'Motor Skills', 'Social/Emotional'];
-            $ratings = ['Excellent', 'Good', 'Satisfactory', 'Needs Improvement'];
-            $existingAssessments = NurseryAssessment::where('exam_id', $exam->id)
-                ->where('academic_term_id', $exam->academic_term_id)
-                ->get()
-                ->groupBy('student_id')
-                ->map(fn($group) => $group->keyBy('domain'));
-        }
-    }
-
-    $missingMarkCount = $isNursery ? 0 : $this->learnersMissingMarkOrAbs($exam, $teacher);
-
-    return view('teacher.marks.enter', [
-        'allStudents' => $allStudents,
-        'exam' => $exam,
-        'total' => $total,
-        'isNursery' => $isNursery,
-        'domains' => $domains,
-        'ratings' => $ratings,
-        'existingAssessments' => $existingAssessments,
-        'correctionReasonRequired' => $this->correctionReasonRequired($exam),
-        'savedMarkCount' => $savedMarkCount,
-        'savedMarks' => $savedMarks,
-        'draftSavedAt' => $draftSavedAt,
-        'enteredCount' => $enteredCount,
-        'fixCount' => $fixCount,
-        'blankCount' => $blankCount,
-        'unsavedCount' => $unsavedCount,
-        'rosterTotal' => $rosterTotal,
-        'streamCounts' => $streamCounts,
-        'missingMarkCount' => $missingMarkCount,
-        'canSubmit' => app(MarksSubmissionService::class)->hasWorkToSubmit($exam)
-            && ! app(ExamMarkWriter::class)->writesAreRefused($exam),
-        'writesOpen' => ! app(ExamMarkWriter::class)->writesAreRefused($exam),
-        'returnNotice' => $this->returnNotice($exam, $teacher),
-        'submissionState' => $this->submissionStateLabel($exam),
+    $streams = [
         'showStreamColumn' => $coversStreams,
         'entryStreams' => $coversStreams ? $this->roster->streamOptions($exam, $teacher) : [],
         'selectedStreamId' => $streamId,
+        'streamCounts' => $streamCounts,
+        'rosterTotal' => $rosterTotal,
+    ];
+
+    $writer = app(ExamMarkWriter::class);
+
+    if ($exam->standard && GradingHelper::levelTypeForStandard($exam->standard) === 'nursery') {
+        $allStudents = $this->roster->students($exam, $teacher, $streamId);
+        $existingAssessments = NurseryAssessment::where('exam_id', $exam->id)
+            ->where('academic_term_id', $exam->academic_term_id)
+            ->get()
+            ->groupBy('student_id')
+            ->map(fn ($group) => $group->keyBy('domain'));
+
+        return view('teacher.marks.enter-nursery', $streams + [
+            'allStudents' => $allStudents,
+            'exam' => $exam,
+            'total' => $allStudents->count(),
+            'domains' => ['Literacy', 'Numeracy', 'Motor Skills', 'Social/Emotional'],
+            'ratings' => ['Excellent', 'Good', 'Satisfactory', 'Needs Improvement'],
+            'existingAssessments' => $existingAssessments,
+            'correctionReasonRequired' => $this->correctionReasonRequired($exam),
+            'savedMarkCount' => $existingAssessments->count(),
+            'returnNotice' => $this->returnNotice($exam, $teacher),
+            'submissionState' => $this->submissionStateLabel($exam),
+        ]);
+    }
+
+    return view('teacher.marks.enter', $streams + $sheet->build($exam, $teacher, $streamId) + [
+        'exam' => $exam,
+        'hasSavedWork' => app(MarksSubmissionService::class)->hasWorkToSubmit($exam),
+        'canWrite' => ! $writer->writesAreRefused($exam),
     ]);
 }
 
@@ -709,55 +644,6 @@ private function returnNotice(Exam $exam, User $viewer): ?string
 }
 
 /**
- * Learners on the roster this teacher can enter who have no saved mark or ABS.
- */
-private function learnersMissingMarkOrAbs(Exam $exam, User $teacher): int
-{
-    $roster = $this->roster->students($exam, $teacher);
-    if ($roster->isEmpty()) {
-        return 0;
-    }
-
-    $saved = Marks::query()
-        ->where('school_id', $exam->school_id)
-        ->where('exam_id', $exam->id)
-        ->where('subject_id', $exam->subject_id)
-        ->whereIn('student_id', $roster->pluck('id'))
-        ->get()
-        ->keyBy(fn (Marks $row) => (int) $row->student_id);
-
-    $missing = 0;
-    foreach ($roster as $student) {
-        $row = $saved->get((int) $student->id);
-        $entered = $row !== null && ($row->isAbsent() || $row->marks !== null);
-        if (! $entered) {
-            $missing++;
-        }
-    }
-
-    return $missing;
-}
-
-private function markEntryKind(Exam $exam, mixed $value): string
-{
-    $text = trim((string) $value);
-    if ($text === '') {
-        return 'blank';
-    }
-
-    $writer = app(ExamMarkWriter::class);
-    if ($writer->isAbsent($text)) {
-        return 'entered';
-    }
-
-    if (is_numeric($text)) {
-        return (float) $text > $writer->maximum($exam) ? 'fix' : 'entered';
-    }
-
-    return 'fix';
-}
-
-/**
  * The return note on "Your exams to mark", for the exam's own teacher only.
  */
 private function returnedNoteForTeacher(?ExamMarksSubmission $row, Exam $exam, User $teacher): ?string
@@ -772,17 +658,6 @@ private function returnedNoteForTeacher(?ExamMarksSubmission $row, Exam $exam, U
     }
 
     return $reason !== '' ? $reason : null;
-}
-
-private function markForInput(mixed $mark): string
-{
-    if ($mark === null || $mark === '') {
-        return '';
-    }
-
-    $text = rtrim(rtrim(number_format((float) $mark, 2, '.', ''), '0'), '.');
-
-    return $text === '' ? '0' : $text;
 }
 
 private function logMarksActivity(

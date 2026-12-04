@@ -27,24 +27,7 @@ class ExamMarkWriter
 
     public function save(User $actor, Exam $exam, int $studentId, mixed $mark, ?string $correctionReason = null): Marks
     {
-        if ((int) $actor->school_id !== (int) $exam->school_id) {
-            abort(403, 'Submitted student is not authorized for this school.');
-        }
-
-        $student = User::query()
-            ->where('id', $studentId)
-            ->where('school_id', $exam->school_id)
-            ->where('usergroup_id', 6)
-            ->first();
-
-        if ($student === null) {
-            abort(403, 'Submitted student is not authorized for this school.');
-        }
-
-        $this->roster->assertStudentAllowed($actor, $exam, (int) $student->id);
-
-        $this->assertWritable($exam);
-        $this->assertCorrectionReason($exam, $correctionReason);
+        $student = $this->writableStudent($actor, $exam, $studentId, $correctionReason);
 
         if ($this->isAbsent($mark)) {
             return Marks::updateOrCreate(
@@ -79,6 +62,54 @@ class ExamMarkWriter
                 'section_id' => $exam->section_id,
             ]
         );
+    }
+
+    /**
+     * Take a learner's mark away: the row stays (marks null, not absent), so the learner reads as not
+     * entered again. Same checks as save(). Returns null when there was nothing to clear.
+     */
+    public function clear(User $actor, Exam $exam, int $studentId, ?string $correctionReason = null): ?Marks
+    {
+        $student = $this->writableStudent($actor, $exam, $studentId, $correctionReason);
+
+        $row = Marks::query()
+            ->where('student_id', $student->id)
+            ->where('exam_id', $exam->id)
+            ->where('school_id', $exam->school_id)
+            ->where('subject_id', $exam->subject_id)
+            ->first();
+
+        if ($row === null) {
+            return null;
+        }
+
+        $row->forceFill(['marks' => null, 'grade' => '-', 'absent' => false])->save();
+
+        return $row;
+    }
+
+    private function writableStudent(User $actor, Exam $exam, int $studentId, ?string $correctionReason): User
+    {
+        if ((int) $actor->school_id !== (int) $exam->school_id) {
+            abort(403, 'Submitted student is not authorized for this school.');
+        }
+
+        $student = User::query()
+            ->where('id', $studentId)
+            ->where('school_id', $exam->school_id)
+            ->where('usergroup_id', 6)
+            ->first();
+
+        if ($student === null) {
+            abort(403, 'Submitted student is not authorized for this school.');
+        }
+
+        $this->roster->assertStudentAllowed($actor, $exam, (int) $student->id);
+
+        $this->assertWritable($exam);
+        $this->assertCorrectionReason($exam, $correctionReason);
+
+        return $student;
     }
 
     /**

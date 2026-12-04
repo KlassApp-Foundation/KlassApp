@@ -153,8 +153,8 @@ class MarksFollowUpTest extends TestCase
             ->get(route('teacher.exam.marks.enter', $this->exam))
             ->assertOk()
             ->getContent();
-        $this->assertStringContainsString('value="ABS"', $html);
-        $this->assertStringContainsString('Type ABS when a student was absent.', $html);
+        $this->assertStringContainsString('value="–"', $html, 'an absent row shows as no mark on the sheet');
+        $this->assertStringContainsString('Saved · no mark', $html);
         $this->assertStringNotContainsString('value="AB"', $html);
         $this->assertStringContainsString('value="80"', $html);
 
@@ -301,7 +301,7 @@ class MarksFollowUpTest extends TestCase
         app(ExamMarkWriter::class)->save($this->teacher, $this->exam, $this->brian->id, 'AB');
 
         $html = $this->actingAs($this->teacher)->get(route('teacher.exam.marks.enter', $this->exam))->assertOk()->getContent();
-        $this->assertStringContainsString('data-testid="mark-above-maximum-'.$this->amina->id.'"', $html);
+        $this->assertStringContainsString('data-state="above_100" data-testid="mark-row-'.$this->amina->id.'"', $html);
         $this->assertStringContainsString('Above 100', $html);
 
         try {
