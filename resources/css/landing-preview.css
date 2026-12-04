@@ -318,6 +318,28 @@ body.nav-open { overflow: hidden; }
   -webkit-mask-image: linear-gradient(transparent 62%, #000 100%);
   mask-image: linear-gradient(transparent 62%, #000 100%);
 }
+/* Words sit on plain paper (same rule as the account screens): a paper layer under a
+   text block hides the dots and fades back into them over 32px past the text edge.
+   --paper-x / --paper-y place the layer's edge 32px past the text (padding counted). */
+.paper-under { position: relative; --paper-x: -32px; --paper-y: -32px; --paper-fade: 32px; }
+.paper-under::before {
+  content: '';
+  position: absolute;
+  inset: var(--paper-y) var(--paper-x);
+  z-index: -1;
+  background: var(--paper-base);
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--paper-fade), #000 calc(100% - var(--paper-fade)), transparent), linear-gradient(to bottom, transparent, #000 var(--paper-fade), #000 calc(100% - var(--paper-fade)), transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent, #000 var(--paper-fade), #000 calc(100% - var(--paper-fade)), transparent), linear-gradient(to bottom, transparent, #000 var(--paper-fade), #000 calc(100% - var(--paper-fade)), transparent);
+  mask-composite: intersect;
+}
+/* Short labels in the preview column get a soft paper halo instead. */
+.hero-tool-name, .hero-screen-label, .hero-play {
+  background: var(--paper-base);
+  box-shadow: 0 0 6px 10px var(--paper-base);
+  border-radius: 4px;
+}
 @keyframes ledger-drift { from { transform: translate3d(0,0,0); } to { transform: translate3d(3px,3px,0); } }
 
 .hero {
@@ -491,7 +513,8 @@ body.nav-open { overflow: hidden; }
   color: var(--text-primary);
 }
 .hs-bubble.is-out { align-self: flex-end; max-width: 85%; border-color: var(--brand-accent); border-radius: 12px 12px 4px 12px; background: var(--brand-accent); color: var(--brand-white); }
-.hs-card { display: flex; flex-direction: column; gap: 8px; padding: 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--brand-white); box-shadow: var(--shadow-sm); }
+/* DS Card, padding sm + shadow sm (a hairline ring, not a drop shadow). */
+.hs-card { display: flex; flex-direction: column; gap: 8px; padding: 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--brand-white); box-shadow: 0 0 0 1px var(--border); }
 .hs-card.is-tight { gap: 6px; }
 .hs-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .hs-card-title { font: 600 14px/1.2 var(--font-display); color: var(--text-primary); }
@@ -619,6 +642,14 @@ body.nav-open { overflow: hidden; }
   background-size: 24px 24px;
   -webkit-mask-image: linear-gradient(transparent 80%, #000 100%);
   mask-image: linear-gradient(transparent 80%, #000 100%);
+}
+/* Inner has 24px side padding: -8px puts the paper edge 32px past the text. */
+.trust-strip-inner.paper-under { --paper-x: -8px; }
+/* Below 1312px (1248 content + 2×32) the text runs 24px from the page edge: the paper
+   stops 8px short of the edge and fades over 16px, so the page edge keeps its dots. */
+@media (max-width: 1311px) {
+  .hero-copy.paper-under { --paper-x: -16px; --paper-fade: 16px; }
+  .trust-strip-inner.paper-under { --paper-x: 8px; --paper-fade: 16px; }
 }
 .trust-strip-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; }
 .trust-strip-item { display: flex; align-items: center; gap: 12px; min-height: 48px; font: 600 1rem/1.3 var(--font-display); color: var(--text-primary); }

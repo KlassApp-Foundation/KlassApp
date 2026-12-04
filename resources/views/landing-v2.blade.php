@@ -73,7 +73,7 @@
   <div class="ledger-dots ledger-dots-fine" aria-hidden="true"></div>
   <div class="ledger-dots ledger-dots-mid" aria-hidden="true"></div>
   <div class="container hero-inner">
-    <div class="hero-copy">
+    <div class="hero-copy paper-under">
       <p class="hero-kicker">An open education protocol for humans and agents.</p>
       <h1>KlassApp is an education protocol that runs in the tools educationists already use.</h1>
       <a href="{{ route('early-access.show') }}" class="btn btn-primary btn-lg hero-cta-phone">Request early access</a>
@@ -168,12 +168,12 @@
           <p class="hero-screen-label" id="heroScreenLabel">WhatsApp</p>
         </div>
         <ul class="hero-tools" aria-label="Connected tools">
-          <li class="hero-tool" style="--d:0s"><span class="hero-tool-well"><x-brand.whatsapp /></span>WhatsApp</li>
-          <li class="hero-tool" style="--d:.7s"><span class="hero-tool-well"><svg viewBox="0 0 24 24" fill="none" stroke="#1E293B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg></span>Email</li>
-          <li class="hero-tool" style="--d:1.4s"><span class="hero-tool-well"><x-brand.slack /></span>Slack</li>
-          <li class="hero-tool" style="--d:2.1s"><span class="hero-tool-well"><svg viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg></span>SMS</li>
-          <li class="hero-tool" style="--d:2.8s"><span class="hero-tool-well"><x-brand.google-drive /></span>Drive</li>
-          <li class="hero-tool" style="--d:3.5s"><span class="hero-tool-well"><svg viewBox="0 0 24 24" fill="none" stroke="#1E6FD9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg></span>Calendar</li>
+          <li class="hero-tool" style="--d:0s"><span class="hero-tool-well"><x-brand.whatsapp /></span><span class="hero-tool-name">WhatsApp</span></li>
+          <li class="hero-tool" style="--d:.7s"><span class="hero-tool-well"><svg viewBox="0 0 24 24" fill="none" stroke="#1E293B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg></span><span class="hero-tool-name">Email</span></li>
+          <li class="hero-tool" style="--d:1.4s"><span class="hero-tool-well"><x-brand.slack /></span><span class="hero-tool-name">Slack</span></li>
+          <li class="hero-tool" style="--d:2.1s"><span class="hero-tool-well"><svg viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg></span><span class="hero-tool-name">SMS</span></li>
+          <li class="hero-tool" style="--d:2.8s"><span class="hero-tool-well"><x-brand.google-drive /></span><span class="hero-tool-name">Drive</span></li>
+          <li class="hero-tool" style="--d:3.5s"><span class="hero-tool-well"><svg viewBox="0 0 24 24" fill="none" stroke="#1E6FD9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg></span><span class="hero-tool-name">Calendar</span></li>
         </ul>
       </div>
       <div class="hero-controls">
@@ -192,7 +192,7 @@
 <section class="trust-strip" aria-label="Open-source and platform commitments">
   <div class="ledger-dots ledger-dots-edge" aria-hidden="true"></div>
   <div class="ledger-dots ledger-dots-foot" aria-hidden="true"></div>
-  <div class="container trust-strip-inner">
+  <div class="container trust-strip-inner paper-under">
     <span class="trust-strip-item"><span class="trust-strip-tile" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span>MIT · Open Source</span>
     <span class="trust-strip-item"><span class="trust-strip-tile" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg></span>Self-hosting after security review</span>
     <span class="trust-strip-item"><span class="trust-strip-tile" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg></span>MCP-compatible</span>
