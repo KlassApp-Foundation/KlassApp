@@ -112,10 +112,13 @@
             } catch (e) { /* storage full or blocked: the row still says it is not saved */ }
         }
         function enqueue(row, mark) {
-            var q = readQueue().filter(function (e) { return e.id !== row.id; });
+            // A mark typed again while it waits keeps its place, so marks are sent in the order typed.
+            var q = readQueue();
             var base = row.queuedBase != null ? row.queuedBase : row.saved;
             row.queuedBase = base;
-            q.push({ id: row.id, mark: mark, base: base });
+            var entry = { id: row.id, mark: mark, base: base };
+            var at = q.findIndex(function (e) { return e.id === row.id; });
+            if (at >= 0) q[at] = entry; else q.push(entry);
             writeQueue(q);
             row.phase = 'queued';
         }
@@ -560,4 +563,11 @@
     }
 
     window.KaMarksEntry = { mount: mount, normalise: normalise };
+
+    // After a swap this file can finish loading after the page's inline kaOnPageReady call has run, so it
+    // mounts the sheet itself as well; mount() runs once per sheet.
+    if (document.readyState !== 'loading') {
+        var sheet = document.querySelector('[data-marks-sheet]');
+        if (sheet) mount(sheet);
+    }
 })();

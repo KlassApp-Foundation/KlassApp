@@ -1,7 +1,7 @@
 // Marks entry sheet (Ledger handoff, section 3; decision D14). Real public/js/marks-entry.js in Chromium
 // against a small in-process server that answers like MarkEntryController (200 saved, 409 conflict with
 // both marks, 422 for a mark that is not one). The page markup carries the same data hooks as
-// resources/views/teacher/marks/enter.blade.php (MarkEntrySheetViewTest keeps the view to them).
+// resources/views/teacher/marks/enter.blade.php (MarksEntryPhoneTest::test_the_sheet_carries_every_hook_its_script_reads keeps the view to them).
 //
 // Proves, with the keyboard only: Enter and Tab move down and save; "-" is no mark; 157 shows in the
 // banner (role alert) and on its row and is not sent; offline marks stay on the device across a reload
@@ -216,6 +216,19 @@ const line = (page) => page.locator('[data-status-line]').textContent();
   await page.keyboard.press('Enter');
   await page.waitForFunction(() => document.querySelector('tr[data-learner="13"] [data-save-status]').textContent === 'Saved · no mark');
   assert(server.stored[13] === '-', 'No mark did not save');
+
+  // After a Livewire swap the sheet's script can finish loading after the inline kaOnPageReady call has
+  // run (found in the click-through: the sheet stayed inert). The script mounts the sheet itself then.
+  const late = await one.newPage();
+  await late.route(ORIGIN + '/late', (route) => route.fulfill({
+    contentType: 'text/html; charset=utf-8',
+    body: pageHtml().replace(`<script>${script}</script>`, '').replace('</body>', `<script>setTimeout(function(){ var s=document.createElement('script'); s.src='/marks-entry.js'; document.body.appendChild(s); }, 300);</script></body>`),
+  }));
+  await late.route(ORIGIN + '/marks-entry.js', (route) => route.fulfill({ contentType: 'text/javascript', body: script }));
+  await late.goto(ORIGIN + '/late');
+  await late.waitForFunction(() => window.KaMarksEntry, null, { timeout: 5000 });
+  assert(await late.evaluate(() => !!document.querySelector('[data-marks-sheet]').__kaMarksMounted), 'a late-loading script did not mount the sheet');
+  assert((await late.locator('[data-status-line]').textContent()).endsWith('across 3'), 'the late-mounted sheet did not paint its status line');
 
   assert(errors.length === 0, `page errors: ${errors.join('; ')}`);
   console.log(JSON.stringify({ ok: true, fullLoads: loads, posts: server.posts.length, stored: server.stored }));

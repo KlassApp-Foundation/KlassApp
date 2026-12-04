@@ -132,6 +132,24 @@ class MarksEntryPhoneTest extends TestCase
         $this->assertMatchesRegularExpression('/data-testid="marks-submit-button"[^>]*disabled/', $html);
     }
 
+    public function test_the_sheet_carries_every_hook_its_script_reads(): void
+    {
+        // public/js/marks-entry.js and e2e/polish/marks-entry.spec.cjs rely on these attributes.
+        $html = $this->actingAs($this->subjectTeacher)
+            ->get(route('teacher.exam.marks.enter', $this->exam))
+            ->assertOk()
+            ->getContent();
+
+        $this->assertStringContainsString('data-save-base="'.url('teacher/exam/'.$this->exam->id.'/marks/learner').'"', $html);
+        $this->assertStringContainsString('data-store-key="ka-marks:'.$this->school->id.':'.$this->exam->id.':'.$this->subjectTeacher->id.'"', $html);
+        foreach (['data-marks-sheet', 'data-banner-slot', 'data-status-line', 'data-row ', 'data-mark-field', 'data-save-status', 'data-conflict', 'data-row-menu',
+            'data-action="no-mark"', 'data-action="history"', 'data-action="clear"', 'data-next-step', 'data-figures', 'data-submit-form',
+            'data-ask-toshi', 'data-history-dialog', 'data-history-list', 'data-history-close', 'js/marks-entry.js', 'window.kaOnPageReady'] as $hook) {
+            $this->assertStringContainsString($hook, $html, "the sheet lost {$hook}");
+        }
+        $this->assertStringContainsString('data-saved="" data-state="not_entered" data-testid="mark-row-'.$this->student->id.'"', $html);
+    }
+
     public function test_marks_entry_title_and_student_names_are_shown_in_proper_case(): void
     {
         // Subject::getNameAttribute() and the Userprofile accessors return upper case; the sheet shows proper case.
