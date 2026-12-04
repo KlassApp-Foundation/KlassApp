@@ -38,10 +38,18 @@ class LandingPreviewV3Test extends TestCase
         $response->assertDontSee('Self-hostable', false);
         $response->assertSee('application/ld+json', false);
         $response->assertSee('Do parents need to download an app?', false);
-        $response->assertSee('One protocol layer. Toshi orchestrates WhatsApp, Drive, and Slack', false);
-        $response->assertSee('Toshi · Connector Orchestration', false);
-        $response->assertSee('Protocol path', false);
-        $response->assertSee('Through the WhatsApp connector', false);
+        $response->assertSee('One protocol layer. The dashboard and WhatsApp share one school record', false);
+        // Copy states only what the product does today (owner, 2026-12-04).
+        $response->assertDontSee('Toshi orchestrates WhatsApp, Drive, and Slack', false);
+        $response->assertDontSee('pay link', false);
+        $response->assertDontSee('Remembers term dates', false);
+        $response->assertSee('Connector status', false);
+        // Connector rows state what works today; the old illustrative activity is gone.
+        $response->assertDontSee('Newsletter draft ready for headteacher approval', false);
+        $response->assertDontSee('SMS fallback for 2 parents without WhatsApp', false);
+        $response->assertDontSee('Protocol path', false);
+        $response->assertSee('Report card on request', false);
+        $response->assertSee('Report cards from approved marks', false);
         $response->assertDontSee('One intelligence layer orchestrating three perspectives on the same school.', false);
         $response->assertSee('klassapp-horizontal-light.svg', false);
         $response->assertSee('navbar-logo-img', false);
@@ -67,6 +75,21 @@ class LandingPreviewV3Test extends TestCase
         $response->assertSee('images/klassapp-logo.svg', false);
         $response->assertSee('Human in the loop', false);
         $response->assertSee('Before consequential writes, Toshi asks for confirmation', false);
+        $response->assertSee('id="toshiChat"', false);
+        $response->assertSee('Record a cash payment of 120 for Amina Reyes', false);
+        $response->assertSee('What Toshi connects to.', false);
+        $response->assertSee('class="toshi-caps"', false);
+        $response->assertDontSee('toshi-card', false);
+        $response->assertDontSee('toshi-hitl', false);
+        $response->assertDontSee('tt-svg', false);
+        // landing-d1 How it works: one scaled stage and three role rows; the ac- tower and step columns are gone.
+        $response->assertSee('id="howStage"', false);
+        $response->assertSee('Where Toshi sits and how a message moves.', false);
+        $response->assertSee('Admin on Dashboard', false);
+        $response->assertDontSee('Admin on Slack', false);
+        $response->assertSee('<p class="hw-sample">Illustrative of real product capability. Not sourced from a named school.</p>', false);
+        $response->assertDontSee('agentCore', false);
+        $response->assertDontSee('how-step', false);
         $response->assertDontSee('protocol-visual', false);
         $response->assertDontSee('class="mesh"', false);
         $response->assertDontSee('mesh-hub-mark', false);
@@ -151,9 +174,14 @@ class LandingPreviewV3Test extends TestCase
         $this->assertMatchesRegularExpression('/\.hero-frame\[data-role="admin"\]\s*\{/', $css);
         $this->assertMatchesRegularExpression('/\.hs-toshi\s*\{[^}]*border:\s*1px solid var\(--brand-accent\)/s', $css);
         $this->assertDoesNotMatchRegularExpression('/\.hero-(role-card|device-frame|bg-vintage|layer)\b/', $css);
-        // Tower v2 animation set replaced the v1 agent-core keyframes.
-        $this->assertMatchesRegularExpression('/@keyframes toshiDrift/', $css);
+        // landing-d1 Toshi: CSS orbit and chat demo; the SVG tower, cards and toshi-visual rules are deleted.
         $this->assertMatchesRegularExpression('/\.toshi-tower\s*\{/', $css);
+        $this->assertMatchesRegularExpression('/@keyframes tw-spin/', $css);
+        $this->assertMatchesRegularExpression('/\.toshi-chat\[data-step="1"\] \.tc-ask\s*\{/', $css);
+        $this->assertDoesNotMatchRegularExpression('/\.(toshi-card|toshi-hitl|toshi-visual|toshi-depth|tt-)[\w-]*\s*[{,:]/', $css);
+        $this->assertDoesNotMatchRegularExpression('/@keyframes toshiDrift/', $css);
+        $this->assertMatchesRegularExpression('/\.hw-fit\s*\{/', $css);
+        $this->assertDoesNotMatchRegularExpression('/\.(ac-|how-(step|column|hub|flow|header))[\w-]*\s*[{,:]/', $css);
         $this->assertStringNotContainsString('var(--d-', $css);
     }
 }

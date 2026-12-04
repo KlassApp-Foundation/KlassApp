@@ -101,26 +101,20 @@ window.addEventListener('scroll', () => { navbar.classList.toggle('scrolled', wi
   }, { passive: true });
 })();
 
-/* How it works: sequential step reveal */
-(function initHowFlow() {
-  const flow = document.getElementById('how-flow');
-  if (!flow) return;
-  const steps = flow.querySelectorAll('.how-step');
-  let activated = false;
-
-  const flowObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting && !activated) {
-        activated = true;
-        flow.classList.add('active');
-        steps.forEach(step => {
-          const delay = parseInt(step.dataset.delay || '0', 10);
-          setTimeout(() => step.classList.add('visible'), delay);
-        });
-      }
-    });
-  }, { threshold: 0.2 });
-  flowObserver.observe(flow);
+/* Toshi chat demo: ask, Yes, done, one step every 2.2s while on screen. The markup ships
+   the done state, which reduced motion keeps. */
+(function initToshiChat() {
+  const chat = document.getElementById('toshiChat');
+  if (!chat || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let step = 0;
+  let timer = null;
+  const start = () => {
+    if (timer) return;
+    chat.dataset.step = String(step);
+    timer = setInterval(() => { step = (step + 1) % 5; chat.dataset.step = String(step); }, 2200);
+  };
+  const stop = () => { clearInterval(timer); timer = null; };
+  new IntersectionObserver(([e]) => (e.isIntersecting ? start() : stop()), { threshold: 0.25 }).observe(chat);
 })();
 
 /* Announcement bar — dismissible, remembered across reloads. */
@@ -135,87 +129,17 @@ window.addEventListener('scroll', () => { navbar.classList.toggle('scrolled', wi
   });
 })();
 
-/* How it works: Toshi tower v2. Scales the fixed 1120x600 stage at >=760px (the CSS
-   stacks the nodes below that), swaps the cube's two screens on every landing, and
-   throws signal packets from the core flash point to random nodes and back. */
-(function initAgentCore() {
-  const fit = document.getElementById('agentCoreFit');
-  const stage = document.getElementById('agentCoreStage');
-  if (!fit || !stage) return;
-
-  const wide = window.matchMedia('(min-width: 760px)');
-  function size() {
-    if (!wide.matches) { fit.style.removeProperty('--ac-s'); return; }
+/* How it works: scale the fixed 1120x650 stage to its column. Phones crop to the core
+   (a 320px-wide window), so the scale there is width / 320. */
+(function initHowStage() {
+  const fit = document.getElementById('howStage');
+  if (!fit) return;
+  const phone = window.matchMedia('(max-width: 900px)');
+  const size = () => {
     const w = fit.clientWidth;
-    if (w > 0) fit.style.setProperty('--ac-s', String(w / 1120));
-  }
+    if (w > 0) fit.style.setProperty('--hw-s', String(w / (phone.matches ? 320 : 1120)));
+  };
   new ResizeObserver(size).observe(fit);
-  wide.addEventListener('change', size);
+  phone.addEventListener('change', size);
   size();
-
-  const models = [...document.querySelectorAll('.ac-models img')].map((i) => i.getAttribute('src'));
-  const L = document.getElementById('ac-scrL');
-  const R = document.getElementById('ac-scrR');
-  const B = stage.querySelector('svg .ac-bounce');
-  const G = document.getElementById('ac-sig');
-  const SH = document.getElementById('ac-shock');
-  const NS = 'http://www.w3.org/2000/svg';
-  if (!models.length || !L || !R || !B || !G || !SH) return;
-
-  let k = 0;
-  const rm = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-  /* Both screens change together, working through 3 model pairs. */
-  function swap() {
-    k = (k + 1) % 3;
-    [L, R].forEach((e) => e.classList.add('ac-off'));
-    setTimeout(() => {
-      L.setAttribute('href', models[2 * k]);
-      R.setAttribute('href', models[2 * k + 1]);
-      [L, R].forEach((e) => e.classList.remove('ac-off'));
-    }, 250);
-  }
-
-  const nodes = [...stage.querySelectorAll('.ac-node')];
-  const col = (n) => getComputedStyle(n).getPropertyValue('--node-color').trim() || '#1E6FD9';
-  const ctr = (n) => [n.offsetLeft + n.offsetWidth / 2, n.offsetTop + n.offsetHeight / 2];
-
-  function shot(from, to, color, done) {
-    const g = document.createElementNS(NS, 'g');
-    g.innerHTML = '<circle r="9" fill="' + color + '" opacity=".22"/><circle r="4" fill="' + color + '"/>';
-    G.appendChild(g);
-    const mx = (from[0] + to[0]) / 2;
-    const my = Math.min(from[1], to[1]) - 40;
-    g.animate([
-      { transform: 'translate(' + from[0] + 'px,' + from[1] + 'px)', opacity: 0 },
-      { transform: 'translate(' + mx + 'px,' + my + 'px)', opacity: 1, offset: .45 },
-      { transform: 'translate(' + to[0] + 'px,' + to[1] + 'px)', opacity: 1, offset: .92 },
-      { transform: 'translate(' + to[0] + 'px,' + to[1] + 'px)', opacity: 0 },
-    ], { duration: 950, easing: 'cubic-bezier(.3,.6,.4,1)' }).onfinish = () => {
-      g.remove();
-      done && done();
-    };
-  }
-  const pick = (n) => nodes.slice().sort(() => Math.random() - .5).slice(0, n);
-
-  /* On every landing: shockwave, 4 packets out to random nodes, then 2 back in. */
-  function land() {
-    if (rm.matches) return;
-    swap();
-    SH.animate([
-      { transform: 'scale(.6)', opacity: .7 },
-      { transform: 'scale(1.5)', opacity: 0 },
-    ], { duration: 700, easing: 'ease-out' });
-    if (!wide.matches) return; /* stacked layout: signal coordinates are stage-based */
-    pick(4).forEach((n, i) => setTimeout(() => shot([560, 390], ctr(n), col(n), () => {
-      n.classList.remove('hit');
-      void n.offsetWidth;
-      n.classList.add('hit');
-    }), i * 90));
-    setTimeout(() => pick(2).forEach((n, i) => setTimeout(() => shot(ctr(n), [560, 390], col(n)), i * 140)), 1400);
-  }
-
-  SH.style.transformBox = 'fill-box';
-  SH.style.transformOrigin = 'center';
-  B.addEventListener('animationiteration', land);
 })();
