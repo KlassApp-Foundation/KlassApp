@@ -2,7 +2,6 @@
 
 namespace App\Imports;
 
-use Illuminate\Support\Facades\Log;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
 use Maatwebsite\Excel\Concerns\ToCollection;
 use Illuminate\Support\Facades\Auth;
@@ -15,12 +14,19 @@ use App\Models\City;
 use App\Models\User;
 use App\Services\PlanLimitService;
 use Carbon\Carbon;
-use Exception;
 use Illuminate\Support\Facades\Session;
 
 class TeachersImport implements ToCollection, WithHeadingRow
 {
     use RegisterUser;
+
+    /** The values teacherprofile.designation accepts. */
+    private const DESIGNATIONS = ['assistant_teacher', 'co_ordinator', 'head_of_the_department', 'librarian', 'others', 'principal',
+        'teacher', 'senior_teacher', 'vice_principal', 'accountant', 'receptionist', 'lab_assistant', 'clerk', 'stock_keeper', 'peon',
+        'driver', 'helpers', 'security', 'physical_education_teacher', 'transport_coordinator'];
+
+    /** Wordings people type for a designation whose stored value differs. */
+    private const DESIGNATION_ALIASES = ['head_of_department' => 'head_of_the_department', 'coordinator' => 'co_ordinator'];
 
     public int $skippedByPlan = 0;
 
@@ -30,16 +36,15 @@ class TeachersImport implements ToCollection, WithHeadingRow
 
     public function collection(Collection $rows)
     {
-        try {
-
+            // An error reaches TeacherImportExportController::import, which logs it and shows the import error message.
             $school_id     = Auth::user()->school_id;
             $academic_year = AcademicYear::where('school_id', $school_id)
                                 ->where('status', 1)
                                 ->first();
 
             $insertedcount = 0;
-            $country = \App\Models\School::query()->whereKey($school_id)->value('registration_country');
-            $country = is_string($country) ? $country : null;
+            $schoolCountry = \App\Models\School::query()->whereKey($school_id)->value('registration_country');
+            $schoolCountry = is_string($schoolCountry) ? $schoolCountry : null;
 
             foreach ($rows as $row) {
 
@@ -118,7 +123,9 @@ class TeachersImport implements ToCollection, WithHeadingRow
                 $teacher = new \stdClass();
                 $teacher->firstname        = $row['firstname'];
                 $teacher->lastname         = $row['lastname'] ?? null;
-                $teacher->mobile_no        = \App\Support\PhoneCountry::normalise((string) ($row['mobile_no'] ?? ''), $country);
+                // A number is read in the country the row names, or else the school's own country.
+                $phoneCountry = $country?->name ?? $schoolCountry;
+                $teacher->mobile_no        = \App\Support\PhoneCountry::normalise((string) ($row['mobile_no'] ?? ''), $phoneCountry);
                 $teacher->email            = !empty($row['email'] ?? null) ? strtolower($row['email']) : null;
                 $teacher->gender           = $row['gender'] ?? null;
 
@@ -137,10 +144,17 @@ class TeachersImport implements ToCollection, WithHeadingRow
                 $teacher->employee_id      = $employee_id;
                 $teacher->specialization   = $row['specialization'] ?? null;
 
-                $teacher->qualification_id = $qualification_array[0] ?? 1;
+                // RegisterUser::CreateTeacher saves one teacher profile per qualification id in a list, or one profile for null.
+                $teacher->qualification_id = $qualification_array === [] ? null : $qualification_array;
+                $teacher->name             = null;
+                $teacher->ug_degree        = $ug_degree;
+                $teacher->pg_degree        = $pg_degree;
+                $teacher->job_type         = null;
+                $teacher->interested_in    = null;
+                $teacher->reporting_to     = null;
                 $teacher->sub_qualification = $row['sub_additional_coures'] ?? null;
 
-                $teacher->designation      = $row['designation'] ?? null;
+                [$teacher->designation, $teacher->sub_designation] = $this->designation($row['designation'] ?? null);
                 $teacher->notes            = $row['notes'] ?? null;
 
                 /*
@@ -149,13 +163,13 @@ class TeachersImport implements ToCollection, WithHeadingRow
                 |--------------------------------------------------------------------------
                 */
                 $exists = User::where('school_id', $school_id)
-                    ->where(function ($query) use ($teacher, $employee_id, $country, $school_id) {
+                    ->where(function ($query) use ($teacher, $employee_id, $phoneCountry, $school_id) {
                         $query->whereHas('teacherprofile', function ($q) use ($employee_id) {
                             $q->where('employee_id', $employee_id);
                         });
                         if (! empty($teacher->mobile_no)) {
-                            $query->orWhere(function ($phone) use ($teacher, $country, $school_id) {
-                                $phone->matchingPhone((string) $teacher->mobile_no, $country, (int) $school_id);
+                            $query->orWhere(function ($phone) use ($teacher, $phoneCountry, $school_id) {
+                                $phone->matchingPhone((string) $teacher->mobile_no, $phoneCountry, (int) $school_id);
                             });
                         }
                     })
@@ -176,10 +190,23 @@ class TeachersImport implements ToCollection, WithHeadingRow
             Session::put('insertedcount', $insertedcount);
             Session::put('plan_skipped', $this->skippedByPlan);
             Session::put('plan_message', $this->planMessage);
+    }
 
-        } catch (Exception $e) {
-            Log::error('Teacher Import Error: ' . $e->getMessage());
-            dd($e->getMessage()); // Remove dd() in production
+    /**
+     * The designation typed in the file, as a stored value. Text that matches none is kept
+     * as sub_designation under "others", so nothing typed is lost.
+     *
+     * @return array{0: ?string, 1: ?string}
+     */
+    private function designation(mixed $typed): array
+    {
+        $typed = trim((string) $typed);
+        if ($typed === '') {
+            return [null, null];
         }
+        $value = trim((string) preg_replace('/[^a-z0-9]+/', '_', strtolower($typed)), '_');
+        $value = self::DESIGNATION_ALIASES[$value] ?? $value;
+
+        return in_array($value, self::DESIGNATIONS, true) ? [$value, null] : ['others', $typed];
     }
 }
