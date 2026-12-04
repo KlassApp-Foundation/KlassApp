@@ -147,7 +147,7 @@ class MarksPhase3SubmissionTest extends TestCase
         $this->savedMark();
         $this->actingAs($this->teacherA)
             ->post(route('teacher.exam.marks.submit', $this->examA))
-            ->assertRedirect(route('teacher.exam.marks.view', $this->examA));
+            ->assertRedirect(route('teacher.exam.marks.enter', $this->examA));
 
         $row = ExamMarksSubmission::first();
         $this->assertSame('submitted', $row->status);
@@ -186,8 +186,9 @@ class MarksPhase3SubmissionTest extends TestCase
             ->get(route('teacher.exam.marks.enter', $this->examA))
             ->assertOk()
             ->getContent();
-        $this->assertStringContainsString('data-testid="marks-entry-tally"', $enter);
-        $this->assertMatchesRegularExpression('/not saved yet · submitted/', $enter);
+        $this->assertStringContainsString('data-testid="marks-badge">Waiting for approval', $enter);
+        $this->assertMatchesRegularExpression('/Submitted on [^.]+\. Locked until the school admin decides\./', $enter);
+        $this->assertStringNotContainsString('data-mark-field', $enter);
         $this->assertDoesNotMatchRegularExpression('/<button[^>]*data-testid="marks-submit-button"/', $enter);
 
         $view = $this->actingAs($this->teacherA)

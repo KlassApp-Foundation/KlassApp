@@ -465,6 +465,10 @@ Route::prefix('exam')->group(function () {
     // Save marks
     Route::post('/{exam}/marks/save', 'MarksController@saveExamMarks')->name('teacher.exam.marks.save');
 
+    // The marks entry sheet saves each learner's mark by itself, and shows that mark's history.
+    Route::post('/{exam}/marks/learner/{student}', [\App\Http\Controllers\Teacher\MarkEntryController::class, 'save'])->whereNumber('student')->name('teacher.exam.marks.learner.save');
+    Route::get('/{exam}/marks/learner/{student}/history', [\App\Http\Controllers\Teacher\MarkEntryController::class, 'history'])->whereNumber('student')->name('teacher.exam.marks.learner.history');
+
     // Optional: view entered marks for this exam
     Route::get('/{exam}/marks/view', 'MarksController@viewExamMarks')->name('teacher.exam.marks.view');
 

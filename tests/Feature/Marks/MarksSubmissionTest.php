@@ -123,7 +123,7 @@ class MarksSubmissionTest extends TestCase
         $response = $this->actingAs($this->teacherA)
             ->post(route('teacher.exam.marks.submit', $this->examA));
 
-        $response->assertRedirect(route('teacher.exam.marks.view', $this->examA));
+        $response->assertRedirect(route('teacher.exam.marks.enter', $this->examA));
 
         $this->assertDatabaseHas('exam_marks_submissions', [
             'school_id' => $this->schoolA->id,
@@ -261,11 +261,9 @@ class MarksSubmissionTest extends TestCase
 
         $this->assertStringContainsString('data-testid="marks-submit-button"', $html);
         $this->assertStringContainsString(route('teacher.exam.marks.submit', $this->examA), $html);
-        $buttonAt = strpos($html, 'data-testid="marks-submit-button"');
-        $formAt = strpos($html, 'id="marks-save-form"');
-        $this->assertNotFalse($buttonAt);
-        $this->assertNotFalse($formAt);
-        $this->assertLessThan($formAt, $buttonAt);
+        // Each mark saves by itself, so the only form on the sheet is the submit form.
+        $this->assertSame(1, substr_count($html, 'data-submit-form'));
+        $this->assertStringNotContainsString('id="marks-save-form"', $html);
     }
 
     public function test_submit_with_nothing_saved_does_not_write_a_row(): void

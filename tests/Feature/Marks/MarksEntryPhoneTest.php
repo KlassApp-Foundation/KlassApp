@@ -113,55 +113,35 @@ class MarksEntryPhoneTest extends TestCase
         ]);
     }
 
-    public function test_enter_page_has_phone_mark_cards(): void
+    public function test_the_entry_sheet_lists_every_learner_with_a_labelled_mark_field(): void
     {
         $html = $this->actingAs($this->subjectTeacher)
             ->get(route('teacher.exam.marks.enter', $this->exam))
             ->assertOk()
             ->getContent();
 
-        $this->assertStringContainsString('data-testid="mark-input-', $html);
-        $this->assertStringContainsString('data-testid="abs-toggle"', $html);
-        $this->assertStringContainsString('data-testid="marks-progress"', $html);
-        $this->assertStringContainsString('data-testid="marks-next"', $html);
-        $this->assertStringContainsString('data-testid="marks-previous"', $html);
-        $this->assertStringContainsString('Save draft', $html);
+        $this->assertStringContainsString('data-testid="mark-input-'.$this->student->id.'"', $html);
+        $this->assertStringContainsString('aria-label="Mark for Nia Cole, out of 100"', $html);
+        $this->assertStringContainsString('inputmode="decimal"', $html);
         $this->assertStringContainsString('KLS0091111', $html);
-        $this->assertStringContainsString('Not entered', $html);
-        $this->assertMatchesRegularExpression('/0 of 2<\/strong>\s*entered · 0 to fix · 0 not saved yet/', $html);
-        $this->assertStringContainsString('A blank is allowed and will count as 0 on the card. Submit stays off while a mark is not saved yet or needs fixing.', $html);
-        $this->assertStringNotContainsString('every learner has a mark or ABS', $html);
-        $this->assertStringContainsString("You're offline.", $html);
-        $this->assertStringContainsString('enterkeyhint="next"', $html);
-        $this->assertStringContainsString('inputmode="numeric"', $html);
-        $this->assertMatchesRegularExpression(
-            '/class="[^"]*ka-marks-sheet[^"]*"[^>]*data-testid="marks-card-list"/',
-            $html
-        );
-        $this->assertDoesNotMatchRegularExpression(
-            '/data-testid="marks-card-list"[^>]*overflow-x/',
-            $html
-        );
-        preg_match('/class="([^"]*)"[^>]*data-testid="marks-card-list"/', $html, $class);
-        $this->assertArrayHasKey(1, $class);
-        $this->assertStringNotContainsString('overflow-x', $class[1]);
+        $this->assertStringContainsString('1 of 2', $html, 'the phone layout shows each learner\'s place in the class');
+        $this->assertStringContainsString('Not entered · counts as 0', $html);
+        $this->assertStringContainsString('2 not entered (count as 0) · Total 0 · Average 0 across 2', $html);
+        $this->assertStringContainsString('Type the first mark. Each mark saves by itself.', $html);
+        $this->assertStringContainsString('Out of 100. Saves by itself. Tab or Enter moves down.', $html);
         $this->assertMatchesRegularExpression('/data-testid="marks-submit-button"[^>]*disabled/', $html);
     }
 
-    public function test_marks_entry_h2_and_student_names_are_shown_in_proper_case(): void
+    public function test_marks_entry_title_and_student_names_are_shown_in_proper_case(): void
     {
-        // Subject::getNameAttribute() always returns strtoupper(). The view must apply
-        // DisplayName::proper() so the h2 reads "Exam Marks for Mathematics" not "MATHEMATICS".
-        // Userprofile accessors also return strtoupper(), so student names need the same fix.
+        // Subject::getNameAttribute() and the Userprofile accessors return upper case; the sheet shows proper case.
         $html = $this->actingAs($this->subjectTeacher)
             ->get(route('teacher.exam.marks.enter', $this->exam))
             ->assertOk()
             ->getContent();
 
-        $this->assertStringContainsString('Exam Marks for Mathematics', $html);
-        $this->assertStringNotContainsString('Exam Marks for MATHEMATICS', $html);
-
-        // Student names (firstname/lastname via Userprofile accessor are uppercased)
+        $this->assertStringContainsString('Mathematics<span class="ledger-marks__class">Blue</span>', $html);
+        $this->assertStringNotContainsString('MATHEMATICS', $html);
         $this->assertStringContainsString('Nia Cole', $html);
         $this->assertStringContainsString('Owen Blake', $html);
         $this->assertStringNotContainsString('NIA COLE', $html);
@@ -187,9 +167,9 @@ class MarksEntryPhoneTest extends TestCase
             ->get(route('teacher.exam.marks.enter', $this->exam))
             ->assertOk()
             ->getContent();
-        $this->assertStringContainsString('value="ABS"', $html);
-        $this->assertStringContainsString('Saved · absent', $html);
-        $this->assertStringContainsString('1 saved', $html);
+        $this->assertStringContainsString('value="–"', $html);
+        $this->assertStringContainsString('Saved · no mark', $html);
+        $this->assertStringContainsString('1 no mark · 1 not entered (count as 0)', $html);
     }
 
     public function test_a_mark_above_100_is_shown_as_above_100(): void
@@ -232,7 +212,7 @@ class MarksEntryPhoneTest extends TestCase
 
         $accepted = $this->actingAs($this->subjectTeacher)
             ->post(route('teacher.exam.marks.submit', $this->exam));
-        $accepted->assertRedirect(route('teacher.exam.marks.view', $this->exam));
+        $accepted->assertRedirect(route('teacher.exam.marks.enter', $this->exam));
         $this->assertStringNotContainsString('A mark or ABS is missing', (string) session('failmessage'));
         $this->assertSame(
             'submitted',
@@ -240,43 +220,21 @@ class MarksEntryPhoneTest extends TestCase
         );
     }
 
-    public function test_unsaved_and_fix_marks_still_disable_submit(): void
+    public function test_a_mark_above_100_keeps_submit_off_and_names_the_learner(): void
     {
         $this->actingAs($this->subjectTeacher)
             ->post(route('teacher.exam.marks.save', $this->exam), [
-                'marks' => [
-                    $this->student->id => 70,
-                    $this->secondStudent->id => 40,
-                ],
+                'marks' => [$this->student->id => 140, $this->secondStudent->id => 40],
             ])
             ->assertRedirect();
 
-        $unsaved = $this->actingAs($this->subjectTeacher)
-            ->withSession([
-                '_old_input' => [
-                    'marks' => [
-                        $this->student->id => '71',
-                        $this->secondStudent->id => '40',
-                    ],
-                ],
-            ])
+        $html = $this->actingAs($this->subjectTeacher)
             ->get(route('teacher.exam.marks.enter', $this->exam))
             ->assertOk()
             ->getContent();
-        $this->assertMatchesRegularExpression('/data-testid="marks-submit-button"[^>]*disabled/', $unsaved);
-
-        $this->actingAs($this->subjectTeacher)
-            ->post(route('teacher.exam.marks.save', $this->exam), [
-                'marks' => [$this->student->id => 140],
-            ])
-            ->assertRedirect();
-
-        $fix = $this->actingAs($this->subjectTeacher)
-            ->get(route('teacher.exam.marks.enter', $this->exam))
-            ->assertOk()
-            ->getContent();
-        $this->assertStringContainsString('Above 100', $fix);
-        $this->assertMatchesRegularExpression('/data-testid="marks-submit-button"[^>]*disabled/', $fix);
+        $this->assertMatchesRegularExpression('/role="alert"[^>]*>1 mark is above 100\. Nia Cole&#039;s mark is 140\. Marks are out of 100\./', $html);
+        $this->assertStringContainsString('Change Nia Cole&#039;s mark to 100 or less, then submit.', $html);
+        $this->assertMatchesRegularExpression('/data-testid="marks-submit-button"[^>]*disabled/', $html);
     }
 
     public function test_viewed_mark_prints_abs_or_the_number_without_display_mark(): void

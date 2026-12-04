@@ -93,15 +93,13 @@ class MarksImportViewsTest extends TestCase
         }
     }
 
-    public function test_teacher_enter_page_paste_link_is_48px(): void
+    public function test_teacher_enter_page_paste_link_is_a_44px_target(): void
     {
         $html = $this->actingAs($this->owner)->get(route('teacher.exam.marks.enter', $this->exam))->assertOk()->getContent();
 
-        $this->assertMatchesRegularExpression(
-            '/<a[^>]+min-height:48px[^>]*>[^<]*Paste or upload marks/s',
-            $html,
-            'the paste or upload link must be a 48px target',
-        );
+        $this->assertMatchesRegularExpression('/<a class="ledger-marks__link"[^>]*>Paste or upload marks<\/a>/', $html);
+        $css = (string) file_get_contents(resource_path('css/tailwind.css'));
+        $this->assertMatchesRegularExpression('/\.ledger-marks__link \{[^}]*min-height: 44px/', $css, 'the paste or upload link must be a 44px target');
     }
 
 
@@ -117,7 +115,7 @@ class MarksImportViewsTest extends TestCase
         $html = $this->actingAs($this->owner)->get(route('teacher.exam.marks.enter', $this->exam))->assertOk()->getContent();
 
         $this->assertStringNotContainsString('already saved', $html);
-        $this->assertMatchesRegularExpression('/data-testid="marks-entry-tally"[^>]*>\\s*2 saved ·/', $html);
+        $this->assertMatchesRegularExpression('/data-status-line>2 saved · \\d+ not entered \\(count as 0\\) · Total 145 ·/', $html);
 
         $this->assertStringContainsString('value="80"', $html);
         $this->assertStringContainsString('value="65"', $html);

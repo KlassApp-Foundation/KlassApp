@@ -192,8 +192,8 @@ class ExamSetPageAndRosterTest extends TestCase
             ->assertOk()
             ->getContent();
 
-        $this->assertStringContainsString('data-testid="mark-student-'.$this->amina->id.'"', $html);
-        $this->assertStringContainsString('data-testid="mark-student-'.$this->brian->id.'"', $html);
+        $this->assertStringContainsString('data-testid="mark-row-'.$this->amina->id.'"', $html);
+        $this->assertStringContainsString('data-testid="mark-row-'.$this->brian->id.'"', $html);
         $this->assertStringContainsString('data-testid="mark-stream-'.$this->amina->id.'">E', $html);
         $this->assertStringContainsString('data-testid="mark-stream-'.$this->brian->id.'">W', $html);
         $this->assertStringContainsString('data-testid="marks-entry-stream-filter"', $html);
@@ -206,8 +206,8 @@ class ExamSetPageAndRosterTest extends TestCase
             ->assertOk()
             ->getContent();
 
-        $this->assertStringContainsString('data-testid="mark-student-'.$this->amina->id.'"', $html);
-        $this->assertStringNotContainsString('data-testid="mark-student-'.$this->brian->id.'"', $html);
+        $this->assertStringContainsString('data-testid="mark-row-'.$this->amina->id.'"', $html);
+        $this->assertStringNotContainsString('data-testid="mark-row-'.$this->brian->id.'"', $html);
 
         $this->actingAs($this->eastTeacher)
             ->post(route('teacher.exam.marks.save', $this->baseExam), [
@@ -244,15 +244,15 @@ class ExamSetPageAndRosterTest extends TestCase
             ->get(route('teacher.exam.marks.enter', $this->baseExam))
             ->assertOk()
             ->getContent();
-        $this->assertStringContainsString('data-testid="mark-student-'.$this->amina->id.'"', $all);
-        $this->assertStringContainsString('data-testid="mark-student-'.$this->brian->id.'"', $all);
+        $this->assertStringContainsString('data-testid="mark-row-'.$this->amina->id.'"', $all);
+        $this->assertStringContainsString('data-testid="mark-row-'.$this->brian->id.'"', $all);
 
         $eastOnly = $this->actingAs($this->classHead)
             ->get(route('teacher.exam.marks.enter', ['exam' => $this->baseExam, 'stream' => $this->east->id]))
             ->assertOk()
             ->getContent();
-        $this->assertStringContainsString('data-testid="mark-student-'.$this->amina->id.'"', $eastOnly);
-        $this->assertStringNotContainsString('data-testid="mark-student-'.$this->brian->id.'"', $eastOnly);
+        $this->assertStringContainsString('data-testid="mark-row-'.$this->amina->id.'"', $eastOnly);
+        $this->assertStringNotContainsString('data-testid="mark-row-'.$this->brian->id.'"', $eastOnly);
 
         $this->actingAs($this->classHead)
             ->post(route('teacher.exam.marks.save', $this->baseExam), [
@@ -346,8 +346,8 @@ class ExamSetPageAndRosterTest extends TestCase
             ->assertOk()
             ->getContent();
 
-        $this->assertStringContainsString('data-testid="mark-student-'.$this->amina->id.'"', $html);
-        $this->assertStringNotContainsString('data-testid="mark-student-'.$this->brian->id.'"', $html);
+        $this->assertStringContainsString('data-testid="mark-row-'.$this->amina->id.'"', $html);
+        $this->assertStringNotContainsString('data-testid="mark-row-'.$this->brian->id.'"', $html);
         $this->assertStringNotContainsString('data-testid="marks-entry-stream-filter"', $html);
 
         $this->actingAs($this->eastTeacher)
