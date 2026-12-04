@@ -47,6 +47,9 @@ class LandingPreviewV3Test extends TestCase
         $response->assertSee('navbar-logo-img', false);
         // landing-d1 hero: Ledger dot ground replaces the vintage paper, deckle and depth layers.
         $response->assertSee('ledger-dots-fine', false);
+        // The hero preview names a sample school, so the honesty line sits beside it, word for word.
+        $response->assertSee('Hillcrest Primary Academy', false);
+        $response->assertSee('<p class="hero-note">Illustrative of real product capability. Not sourced from a named school.</p>', false);
         $response->assertDontSee('hero-bg-vintage', false);
         $response->assertDontSee('hero-deckle', false);
         $response->assertDontSee('hero-depth', false);

@@ -184,6 +184,7 @@
           <button type="button" class="hero-tab" data-role="head" data-label="Toshi" aria-pressed="false">Head<span class="hero-tab-bar"><span></span></span></button>
         </div>
         <button type="button" class="hero-play" id="heroPlay">Pause preview</button>
+        <p class="hero-note">Illustrative of real product capability. Not sourced from a named school.</p>
       </div>
     </div>
   </div>

@@ -335,7 +335,7 @@ body.nav-open { overflow: hidden; }
   mask-composite: intersect;
 }
 /* Short labels in the preview column get a soft paper halo instead. */
-.hero-tool-name, .hero-screen-label, .hero-play {
+.hero-tool-name, .hero-screen-label, .hero-play, .hero-note {
   background: var(--paper-base);
   box-shadow: 0 0 6px 10px var(--paper-base);
   border-radius: 4px;
@@ -573,6 +573,8 @@ body.nav-open { overflow: hidden; }
 
 /* Role tabs with a 5s progress fill, and the pause control. */
 .hero-controls { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; }
+/* The preview names a sample school (Hillcrest Primary Academy); this line says so (owner). */
+.hero-note { margin: 4px 0 0; font-size: 0.8125rem; line-height: 1.4; color: #475569; text-align: center; }
 .hero-tabs { display: flex; gap: 4px; max-width: 100%; padding: 4px; border-radius: 999px; background: var(--brand-white); box-shadow: 0 0 0 1px var(--border); }
 .hero-tab {
   position: relative;
