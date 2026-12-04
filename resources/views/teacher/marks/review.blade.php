@@ -133,7 +133,12 @@
         }
         function ready() { submit.disabled = note.value.trim().length < 10; }
 
-        open.addEventListener('click', function () { sendBackMode(true); ready(); note.focus(); });
+        open.addEventListener('click', function () {
+            sendBackMode(true); ready();
+            // The sticky footer would cover the note: bring it to the middle of the screen, then focus it.
+            note.focus({ preventScroll: true });
+            form.scrollIntoView({ block: 'center' });
+        });
         cancel.addEventListener('click', function () { sendBackMode(false); open.focus(); });
         note.addEventListener('input', ready);
         note.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); cancel.click(); } });

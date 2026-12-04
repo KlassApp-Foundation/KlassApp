@@ -172,7 +172,7 @@
 .ledger-conflict__choices { display: flex; flex-wrap: wrap; gap: 8px; }
 
 .ledger-table__grade { width: 96px; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.ledger-note { display: flex; flex-direction: column; gap: 6px; padding: 16px 20px; border-top: 1px solid var(--d-border); }
+.ledger-note { display: flex; flex-direction: column; gap: 6px; padding: 16px 20px; border-top: 1px solid var(--d-border); scroll-margin-bottom: 160px; }
 .ledger-note label { font-size: 15px; font-weight: 600; color: #1E293B; }
 .ledger-note textarea { width: 100%; max-width: 640px; min-height: 88px; padding: 10px 12px; border: 1px solid var(--ledger-field-border); border-radius: 10px; font-size: 15px; line-height: 1.45; color: var(--d-text); background: #fff; resize: vertical; }
 .ledger-note textarea:focus { outline: 2px solid var(--ledger-focus); outline-offset: 2px; }
