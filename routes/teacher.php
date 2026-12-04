@@ -230,7 +230,6 @@ Route::get('/standardLinks','StandardsLinkController@index');
 Route::get('/standardLink/show/{id}','StandardsLinkController@show');
 
 //show
-Route::get( '/notice/show/list', 'StandardsLinkController@showNotice' );
 Route::get( '/standardLink/show/timetable/{id}', 'StandardsLinkController@showTimetable' );
 Route::get( '/standardLink/show/teachers/{id}', 'StandardsLinkController@showTeachers' );
 Route::get( '/standardLink/show/students/{id}', 'StandardsLinkController@showStudents' );
@@ -566,6 +565,7 @@ Route::group(['middleware' => ['designation:student_leave_checker']], function (
 //noticeboard
     //index
     Route::get( '/notice/show/list', 'NoticeBoardController@list' );
+    Route::get( '/notice/list', 'NoticeBoardController@classes' );
     Route::get( '/notices', 'NoticeBoardController@index' )->name('teacher.notices.index');
 
 
