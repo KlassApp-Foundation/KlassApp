@@ -72,6 +72,9 @@ Keep the spike (teacher layout only) with the full-reload fallback.
 
 One short dated entry per merged PR: what changed, why, and what the next agent must know (rule 50). Entries older than ~30 days move to `docs/archive/knowledge/YYYY-MM.md` at the start of the next month.
 
+### 2026-12-05 — Save the attendance status given
+`ToshiActionService::ATTENDANCE_STATUS_VALUES` and `attendanceStatusValue()` are the one map from an attendance word (present, absent, late, excused, half-day, holiday) to the stored `attendance.status` value; the single and bulk Toshi attendance tools both use it, and the word is kept in `remarks`. `BulkAttendanceSavesEachStatusTest`.
+
 ### 2026-12-05 — Remove unused imports: QuestionImport and the old promotion file import
 Decided by Mucu (2026-12-04). `App\Imports\QuestionImport` had no caller. The old promotion file import (`POST admin/promotion/import`, `PromotionController::import`, `PromotionImportRequest`, `App\Imports\PromotionImport`) could not promote a learner who passed (it created a second `student_academics` row with the same pay number, which the unique index refuses); promotion goes through `StudentPromotionService` (`admin.students.promote`). The route is removed from `config/public_demo.php` and the lockdown doc; PR 8's `PromotionImportRoundTripTest` goes with the class. The import step of the old promotion form (`promotion/Create.vue`: file input, next year and next class selects) and the next-year lists in `PromotionController::index` that fed only that step are removed, so no button posts to the removed route. `UnusedImportsRemovedTest` checks the route is a 404, the classes are gone and no built asset posts to it. `LOGNAME_IMPORT_STUDENT_PROMOTION` stays so old activity log rows still read.
 
