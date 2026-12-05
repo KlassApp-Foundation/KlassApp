@@ -5,19 +5,14 @@
  */
 namespace App\Http\Controllers\Admin;
 
-use App\Http\Requests\PromotionImportRequest;
 use App\Http\Resources\Exam as ExamResource;
 use App\Http\Requests\PromotionAddRequest;
 use Illuminate\Support\Facades\Auth;
-use Maatwebsite\Excel\Facades\Excel;
 use App\Http\Controllers\Controller;
-use App\Imports\PromotionImport;
 use App\Models\StudentAcademic;
 use Illuminate\Http\Request;
-use App\Models\AcademicYear;
 use App\Models\Academics\Exam;
 use App\Models\StandardLink;
-use App\Models\Standard;
 use App\Traits\LogActivity;
 use App\Helpers\SiteHelper;
 use League\Csv\Writer;
@@ -43,27 +38,7 @@ class PromotionController extends Controller
         //
         $standardLink = SiteHelper::getStandardLinkList(Auth::user()->school_id); 
 
-        $next_standardLink = []; 
-
         $curr_academic_year = SiteHelper::getAcademicYear(Auth::user()->school_id);
-
-        $standards = Standard::where('school_id',Auth::user()->school_id)->orderBy('order')->pluck('id')->toArray();
-        if(count($standards) > 0)
-        {
-            $standard = implode(' ,',$standards);
-            $standardLinks = StandardLink::where([['school_id',Auth::user()->school_id],['academic_year_id',$curr_academic_year->id]])->orderByRaw('FIELD(standard_id,'.$standard.')')->orderBy('section_id')->groupBy(['standard_id','section_id'])->get();
-            foreach ($standardLinks as $key => $standard) 
-            {
-                $next_standardLink[$key]['id'] = $standard->id;
-                $next_standardLink[$key]['standard_section'] = $standard->StandardSection;
-            }
-            $count = count($standardLinks);
-
-            $next_standardLink[$count+1]['id'] = 'alumni';
-            $next_standardLink[$count+1]['standard_section'] = 'Alumni';
-        }
-        
-        $next_academic_year = AcademicYear::where([['school_id',Auth::user()->school_id],['status',2]])->first();
 
         // exams.exam_type never existed — type lives on exam_types via exam_type_id (code FINAL = End Of Year)
         $exam = Exam::query()
@@ -77,8 +52,6 @@ class PromotionController extends Controller
         $array=[];
 
         $array['curr_academic_yearlist']    =   $curr_academic_year;
-        $array['next_academic_yearlist']    =   $next_academic_year;
-        $array['next_standardLinklist']     =   $next_standardLink;
         $array['standardLinklist']          =   $standardLink;
         $array['examlist']                  =   $exam;
 
@@ -167,52 +140,4 @@ class PromotionController extends Controller
         }
     }
 
-    public function import(PromotionImportRequest $request)
-    { 
-        try
-        {
-            \Session::put('exam_id',$request->exam_id);
-            \Session::put('curr_academic_year_id',$request->curr_academic_year_id);
-            \Session::put('next_academic_year_id',$request->next_academic_year_id);
-            \Session::put('curr_standardlink_id',$request->curr_standardlink_id);
-            \Session::put('next_standardlink_id',$request->next_standardlink_id);
-
-            $path = $request->file('promotion_file'); 
-            Excel::import(new PromotionImport,$path);
-
-            $insertedcount = \Session::get('insertedcount');
-            if($insertedcount > 0)
-            {
-                $message=('Student Promotion Details Imported Successfully');
-
-                $ip= $this->getRequestIP();
-                $this->doActivityLog(
-                    Auth::user(),
-                    Auth::user(),
-                    ['ip' => $ip, 'details' => $_SERVER['HTTP_USER_AGENT'] ],
-                    LOGNAME_IMPORT_STUDENT_PROMOTION,
-                    $message
-                );
-                $res['success'] = $insertedcount.' '.trans('messages.insert_success_msg');
-                
-            }
-            else
-            {
-              $res['success'] = trans('messages.insert_failure_msg');
-            }
-
-            \Session::forget('insertedcount');
-            \Session::forget('exam_id');
-            \Session::forget('curr_academic_year_id');
-            \Session::forget('next_academic_year_id');
-            \Session::forget('curr_standardlink_id');
-            \Session::forget('next_standardlink_id'); 
-            return $res;
-        }
-        catch(Exception $e)
-        {
-            Log::info($e->getMessage());
-            //dd($e->getMessage());
-        }
-    }
 }

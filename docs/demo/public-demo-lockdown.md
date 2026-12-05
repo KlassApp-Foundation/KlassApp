@@ -247,7 +247,6 @@ GET     /admin/import                                                          B
 GET     /admin/import/teacher                                                  BLOCKED: import
 POST    /admin/importTeachers                                                  BLOCKED: import
 POST    /admin/importUsers                                                     BLOCKED: import
-POST    /admin/promotion/import                                                BLOCKED: import
 POST    /admin/report/importHolidays                                           BLOCKED: import
 GET     /admin/students/upload-template                                        allowed: read-only (any upload request is refused by the file check)
 POST    /admin/teacher-links/import                                            BLOCKED: import
