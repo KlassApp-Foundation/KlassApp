@@ -335,7 +335,7 @@ body.nav-open { overflow: hidden; }
   mask-composite: intersect;
 }
 /* Short labels in the preview column get a soft paper halo instead. */
-.hero-tool-name, .hero-screen-label, .hero-play, .hero-note {
+.tool-name, .hero-screen-label, .hero-play, .hero-note {
   background: var(--paper-base);
   box-shadow: 0 0 6px 10px var(--paper-base);
   border-radius: 4px;
@@ -424,7 +424,7 @@ body.nav-open { overflow: hidden; }
   justify-items: center;
   margin-top: 12px;
 }
-.hero-tool {
+.tool {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -436,7 +436,7 @@ body.nav-open { overflow: hidden; }
   text-align: center;
   animation: hero-drift 6s ease-in-out var(--d, 0s) infinite alternate;
 }
-.hero-tool-well {
+.tool-well {
   display: grid;
   place-items: center;
   width: 44px;
@@ -445,8 +445,10 @@ body.nav-open { overflow: hidden; }
   background: var(--brand-white);
   box-shadow: 0 0 0 1px #CBD5E1;
 }
-.hero-tool-well svg { width: 26px; height: 26px; }
-.hero-tool-well .brand-mark { width: 28px; height: 28px; }
+.tool-well svg { width: 26px; height: 26px; }
+.tool-well .brand-mark { width: 28px; height: 28px; }
+.tool-state { font: 600 0.625rem/1.2 var(--font-body); letter-spacing: 0.04em; text-transform: uppercase; color: #475569; white-space: nowrap; }
+.tool:has(.tool-state) .tool-well { opacity: 0.55; }
 @keyframes hero-drift { from { transform: translateY(-3px); } to { transform: translateY(3px); } }
 @container (min-width: 360px) {
   .hero-tools { grid-template-columns: repeat(6, minmax(0, 1fr)); }
@@ -465,12 +467,12 @@ body.nav-open { overflow: hidden; }
     row-gap: 22px;
     pointer-events: none;
   }
-  .hero-tool:nth-child(1) { grid-area: 1 / 1; }
-  .hero-tool:nth-child(2) { grid-area: 2 / 1; }
-  .hero-tool:nth-child(3) { grid-area: 3 / 1; }
-  .hero-tool:nth-child(4) { grid-area: 1 / 3; }
-  .hero-tool:nth-child(5) { grid-area: 2 / 3; }
-  .hero-tool:nth-child(6) { grid-area: 3 / 3; }
+  .hero-tools .tool:nth-child(1) { grid-area: 1 / 1; }
+  .hero-tools .tool:nth-child(2) { grid-area: 2 / 1; }
+  .hero-tools .tool:nth-child(3) { grid-area: 3 / 1; }
+  .hero-tools .tool:nth-child(4) { grid-area: 1 / 3; }
+  .hero-tools .tool:nth-child(5) { grid-area: 2 / 3; }
+  .hero-tools .tool:nth-child(6) { grid-area: 3 / 3; }
 }
 
 /* Screens: only the active one is visible (and reachable). */
@@ -668,7 +670,7 @@ body.nav-open { overflow: hidden; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ledger-dots, .hero-tool { animation: none; transition: none; translate: none; }
+  .ledger-dots, .tool { animation: none; transition: none; translate: none; }
   .hero-frame, .hero-screen, .hero-screen.is-on, .hero-tab { transition: none; }
 }
 

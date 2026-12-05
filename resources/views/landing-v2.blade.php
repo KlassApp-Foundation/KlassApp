@@ -167,14 +167,7 @@
           </div>
           <p class="hero-screen-label" id="heroScreenLabel">WhatsApp</p>
         </div>
-        <ul class="hero-tools" aria-label="Connected tools">
-          <li class="hero-tool" style="--d:0s"><span class="hero-tool-well"><x-brand.whatsapp /></span><span class="hero-tool-name">WhatsApp</span></li>
-          <li class="hero-tool" style="--d:.7s"><span class="hero-tool-well"><svg viewBox="0 0 24 24" fill="none" stroke="#1E293B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg></span><span class="hero-tool-name">Email</span></li>
-          <li class="hero-tool" style="--d:1.4s"><span class="hero-tool-well"><x-brand.slack /></span><span class="hero-tool-name">Slack</span></li>
-          <li class="hero-tool" style="--d:2.1s"><span class="hero-tool-well"><svg viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg></span><span class="hero-tool-name">SMS</span></li>
-          <li class="hero-tool" style="--d:2.8s"><span class="hero-tool-well"><x-brand.google-drive /></span><span class="hero-tool-name">Drive</span></li>
-          <li class="hero-tool" style="--d:3.5s"><span class="hero-tool-well"><svg viewBox="0 0 24 24" fill="none" stroke="#1E6FD9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg></span><span class="hero-tool-name">Calendar</span></li>
-        </ul>
+        @include('partials.landing-tools', ['class' => 'hero-tools'])
       </div>
       <div class="hero-controls">
         <div class="hero-tabs" id="heroRoleTabs" role="group" aria-label="Preview role">
