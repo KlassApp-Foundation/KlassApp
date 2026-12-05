@@ -32,16 +32,14 @@
 </head>
 <body>
 <div class="announce" id="announceBar" role="region" aria-label="Announcement">
-  <div class="announce-inner">
-    <p>The source is public on GitHub; supported self-hosting opens after an independent security review.</p>
-  </div>
+  <p class="announce-text">The source is public on GitHub; supported self-hosting opens after an independent security review.</p>
   <button type="button" class="announce-close" id="announceClose" aria-label="Dismiss announcement">&times;</button>
 </div>
-{{-- Live cutover: Open Design klassapp-landing-v3 on /. Legacy /landing-preview redirects here. --}}
-<nav class="navbar" id="navbar">
+{{-- Live cutover: landing-d1 (Direction 1, Ledger) on /. Legacy /landing-preview redirects here. --}}
+<nav class="navbar" id="navbar" aria-label="Main">
   <div class="navbar-inner">
     <a href="{{ url('/') }}" class="navbar-logo" aria-label="KlassApp home">
-      <img src="{{ asset('images/klassapp-logo-primary.svg') }}" alt="KlassApp" class="navbar-logo-img" width="36" height="36" />
+      <img src="{{ asset('images/klassapp-horizontal-light.svg') }}" alt="KlassApp" class="navbar-logo-img" width="133" height="32" />
     </a>
     <ul class="navbar-links">
       <li><a href="#connectors">Integrations</a></li>
@@ -51,7 +49,7 @@
       <li><a href="#compare">What we address</a></li>
       <li><a href="#faq">FAQ</a></li>
     </ul>
-    <a href="{{ route('early-access.show') }}" class="navbar-cta">Request early access</a>
+    <a href="{{ route('early-access.show') }}" class="btn btn-primary navbar-cta">Request early access</a>
     <button type="button" class="navbar-mobile-toggle" id="navbarMobileToggle" aria-label="Menu" aria-expanded="false" aria-controls="navbarMobilePanel">
       <svg class="icon-open" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
       <svg class="icon-close" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -65,150 +63,134 @@
       <li><a href="#trust">Protocol Cores</a></li>
       <li><a href="#compare">What we address</a></li>
       <li><a href="#faq">FAQ</a></li>
-      <li><a href="{{ route('early-access.show') }}" class="navbar-mobile-cta">Request early access</a></li>
     </ul>
+    <a href="{{ route('early-access.show') }}" class="btn btn-primary navbar-mobile-cta">Request early access</a>
   </div>
 </nav>
 
 <section class="hero" id="hero">
-  {{-- Vintage paper v2 (Open Design klassapp-landing-v3-hero-vintage-paper-v2): fainter grain + ledger rules --}}
-  <div class="hero-bg-vintage" aria-hidden="true"></div>
-  <div class="hero-deckle" aria-hidden="true">
-    <svg viewBox="0 0 1200 700" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M0,12 C18,4 32,22 48,10 C64,-2 78,18 96,8 C112,0 128,20 148,6 C168,-4 184,16 204,10 C224,2 240,22 260,8 C280,-2 296,18 316,12 C336,4 352,24 372,10 C392,0 408,20 428,8 C448,-2 464,18 484,12 C504,4 520,22 540,10 C560,0 576,18 596,8 C616,-2 632,20 652,10 C672,2 688,22 708,8 C728,-2 744,16 764,12 C784,4 800,24 820,10 C840,0 856,18 876,8 C896,-2 912,20 932,12 C952,4 968,22 988,10 C1008,0 1024,18 1044,8 C1064,-2 1080,20 1100,10 C1120,2 1136,22 1156,8 C1172,0 1188,14 1200,6 L1200,0 L0,0 Z" fill="rgba(180,155,110,0.11)"/>
-      <path d="M0,700 L0,688 C12,692 24,680 40,690 C56,696 72,682 88,690 C104,698 120,684 136,690 C152,696 168,682 184,690 C200,698 216,684 232,690 C248,696 264,682 280,690 C296,698 312,684 328,690 C344,696 360,682 376,690 C392,698 408,684 424,690 C440,696 456,682 472,690 C488,698 504,684 520,690 C536,696 552,682 568,690 C584,698 600,684 616,690 C632,696 648,682 664,690 C680,698 696,684 712,690 C728,696 744,682 760,690 C776,698 792,684 808,690 C824,696 840,682 856,690 C872,698 888,684 904,690 C920,696 936,682 952,690 C968,698 984,684 1000,690 C1016,696 1032,682 1048,690 C1064,698 1080,684 1096,690 C1112,696 1128,682 1144,690 C1160,698 1176,684 1192,692 L1200,688 L1200,700 Z" fill="rgba(160,135,95,0.1)"/>
-      <path d="M0,0 L8,0 C4,40 14,80 6,120 C-2,160 12,200 8,240 C4,280 14,320 6,360 C-2,400 12,440 8,480 C4,520 14,560 6,600 C0,640 10,680 4,700 L0,700 Z" fill="rgba(140,115,75,0.07)"/>
-    </svg>
-  </div>
-  <div class="hero-depth" aria-hidden="true"></div>
-  <div class="container">
-    <div class="hero-inner">
-      <div class="hero-content reveal">
-        <div class="hero-kicker">An open education protocol for humans and agents.</div>
-        <h1>KlassApp is an education protocol that runs in the tools educationists already use.</h1>
-        <p class="hero-sub">Admins manage school operations in Slack, teachers enter marks from spreadsheets, and parents receive their children's school updates on WhatsApp, all by chatting in natural language with Toshi, your school's AI assistant.</p>
-        <div class="hero-actions">
-          <a href="{{ route('early-access.show') }}" class="btn btn-primary">Request early access <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg></a>
-          <a href="https://wa.me/256793844906?text=demo" target="_blank" rel="noopener noreferrer" class="btn" style="background:#25D366;color:#fff;box-shadow:0 1px 3px rgba(37,211,102,0.35);" aria-label="Try it on WhatsApp">
-            <span aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#fff;flex:0 0 22px;"><x-brand.whatsapp style="width:16px;height:16px;" /></span>
-            Try it on WhatsApp
-          </a>
-          <a href="https://github.com/KlassApp-Foundation/KlassApp" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">View the source on GitHub</a>
-        </div>
-        <div class="hero-trust">
-          <span>Free and open (MIT)</span><span class="dot"></span>
-          <span>Self-hosting after security review</span><span class="dot"></span>
-          <span>MCP-compatible</span>
-        </div>
+  {{-- Ledger dot ground (landing-d1): a fine grid that opens around the copy, a coarser grid at the foot. --}}
+  <div class="ledger-dots ledger-dots-fine" aria-hidden="true"></div>
+  <div class="ledger-dots ledger-dots-mid" aria-hidden="true"></div>
+  <div class="container hero-inner">
+    <div class="hero-copy paper-under">
+      <p class="hero-kicker">An open education protocol for humans and agents.</p>
+      <h1>KlassApp is an education protocol that runs in the tools educationists already use.</h1>
+      <a href="{{ route('early-access.show') }}" class="btn btn-primary btn-lg hero-cta-phone">Request early access</a>
+      <p class="hero-sub">Admins manage school operations in Slack, teachers enter marks from spreadsheets, and parents receive their children's school updates on WhatsApp, all by chatting in natural language with Toshi, your school's AI assistant.</p>
+      <ul class="hero-pills" aria-label="Commitments">
+        <li>Free and open (MIT)</li>
+        <li>Self-hosting after security review</li>
+        <li>MCP-compatible</li>
+      </ul>
+      <div class="hero-actions">
+        <a href="{{ route('early-access.show') }}" class="btn btn-primary btn-lg hero-cta-wide">Request early access</a>
+        <a href="https://wa.me/256793844906?text=demo" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-lg">Try it on WhatsApp</a>
+        <a href="https://github.com/KlassApp-Foundation/KlassApp" target="_blank" rel="noopener noreferrer" class="text-link">View the source on GitHub</a>
       </div>
-      {{-- Rotating role preview — dense product-proof panel (WS-1). Parent / Teacher / Admin. --}}
-      <div class="hero-preview reveal reveal-delay-2">
-        <div class="hero-device">
-          <div class="hero-device-frame">
-            <div class="hero-device-chrome" aria-hidden="true"><span></span><span></span><span></span><span class="hero-device-url"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg><span id="heroDeviceUrl">web.whatsapp.com</span></span></div>
-            <div class="hero-screen">
-              <div class="hero-phone-status" aria-hidden="true"><span>8:14</span><span class="hero-phone-battery"></span></div>
-        <div class="hero-stage" id="heroRoleStage">
-          <span class="hero-layer hero-layer-back" aria-hidden="true"></span>
-          <span class="hero-layer hero-layer-mid" aria-hidden="true"></span>
-          <div class="hero-deck" id="heroRoleDeck" data-auto="1">
+    </div>
 
-            <article class="hero-role-card wa is-active" data-role="parent" data-host="web.whatsapp.com" aria-label="Parent WhatsApp preview">
-              <div class="hero-role-hd">
-                <span class="hero-role-avatar"><img src="{{ asset('images/klassapp-icon.svg') }}" alt="" width="24" height="24"></span>
-                <span class="hero-role-title">Parent · WhatsApp</span>
-                <span class="hero-chip live"><span class="hero-chip-dot"></span>Live</span>
+    {{-- Role preview (landing-d1 hero): one frame that resizes per role; tabs pick the role, auto-advance every 5s. --}}
+    <div class="hero-preview">
+      <div class="hero-orbit">
+        <div class="hero-stage">
+          <div class="hero-frame" id="heroFrame" data-role="parent" aria-hidden="true">
+
+            <div class="hero-screen is-on" data-screen="parent">
+              <div class="hs-head">
+                <x-brand.whatsapp class="hs-head-mark" />
+                <div class="hs-head-text"><span class="hs-title">Hillcrest Primary Academy</span><span class="hs-sub">School updates</span></div>
               </div>
-              <div class="hero-role-body">
-                <div class="hero-bubble">Good morning! P.4 attendance is in. Amina is present today.</div>
-                <div class="hero-bubble out">Thanks. Fee reminder for next week too?</div>
-                <div class="hero-bubble">Scheduled on WhatsApp for Monday 8:00 AM.<span class="hero-meta">8:14</span></div>
-                <div class="hero-row"><span>P.4 attendance · Amina</span><span class="hero-tag ok">Present</span></div>
-                <div class="hero-row"><span>Absence follow-up</span><span class="hero-tag wait">Draft ready</span></div>
-                <div class="hero-ledger">
-                  <div class="hero-ledger-row"><span>Term 2 balance</span><strong>UGX 85,000</strong></div>
-                  <div class="hero-bar"><span style="width:46%"></span></div>
-                  <div class="hero-ledger-foot"><span class="hero-chip">Reminder set</span><span class="hero-meta">Due Friday</span></div>
+              <div class="hs-body">
+                <div class="hs-bubble">Hello, Amina's Term 2 report card is ready.</div>
+                <div class="hs-card">
+                  <div class="hs-card-top"><span class="hs-card-title">Report card · Term 2</span><span class="hs-badge">Released</span></div>
+                  <div class="hs-card-meta">Amina Reyes · Primary Five · A</div>
+                  <div class="hs-line"><span>Mathematics</span><b>82</b></div>
+                  <div class="hs-line"><span>English</span><b>76</b></div>
+                  <div class="hs-line"><span>Science</span><b>79</b></div>
+                  <div class="hs-line"><span>Art</span><b>–</b></div>
                 </div>
               </div>
-            </article>
+            </div>
 
-            <article class="hero-role-card drive" data-role="teacher" data-host="drive.google.com" aria-label="Teacher Drive preview" aria-hidden="true">
-              <div class="hero-role-hd">
-                <span class="hero-role-avatar"><img src="{{ asset('images/klassapp-icon.svg') }}" alt="" width="24" height="24"></span>
-                <span class="hero-role-title">Teacher · Drive</span>
-                <span class="hero-chip sync">Syncing</span>
+            <div class="hero-screen" data-screen="teacher">
+              <div class="hs-head hs-head-stack">
+                <span class="hs-title">Primary Five · A</span>
+                <span class="hs-sub">Mathematics · Term 2 test</span>
               </div>
-              <div class="hero-role-body">
-                <div class="hero-row"><span>P.4 Midterm report.pdf</span><span class="hero-tag ok">Ready</span></div>
-                <div class="hero-row"><span>Marks sheet · Term 2</span><span class="hero-tag ok">Synced</span></div>
-                <div class="hero-row"><span>Share to parents</span><span class="hero-tag wait">Queued</span></div>
-                <div class="hero-row"><span>Class photo album</span><span class="hero-tag ok">Filed</span></div>
-                <div class="hero-row"><span>P.5 marks · Term 2</span><span class="hero-tag wait">Needs entry</span></div>
-                <div class="hero-progress">
-                  <div class="hero-progress-top"><span>Report pack</span><span>3 / 4 uploaded</span></div>
-                  <div class="hero-bar"><span style="width:75%"></span></div>
-                  <div class="hero-progress-top"><span>Attendance sheet</span><span>Uploaded</span></div>
-                  <div class="hero-bar blue"><span style="width:100%"></span></div>
-                </div>
-                <p class="hero-meta">Toshi filed the PDF to the class Drive folder after you confirmed.</p>
+              <div class="hs-rows">
+                <div class="hs-mark"><div class="hs-mark-who"><span class="hs-mark-name">Amina Reyes</span><span class="hs-mark-num">KLS0010001</span><span class="hs-save is-saved">✓ Saved</span></div><span class="hs-nomark">–</span><span class="hs-field">82</span></div>
+                <div class="hs-mark"><div class="hs-mark-who"><span class="hs-mark-name">Noah Bennett</span><span class="hs-mark-num">KLS0010002</span><span class="hs-save is-saved">✓ Saved</span></div><span class="hs-nomark">–</span><span class="hs-field">74</span></div>
+                <div class="hs-mark"><div class="hs-mark-who"><span class="hs-mark-name">Priya Shah</span><span class="hs-mark-num">KLS0010003</span><span class="hs-save">Not entered</span></div><span class="hs-nomark">–</span><span class="hs-field is-blank"></span></div>
+                <div class="hs-mark"><div class="hs-mark-who"><span class="hs-mark-name">Lucas Moreau</span><span class="hs-mark-num">KLS0010004</span><span class="hs-save is-saved">✓ Saved · no mark</span></div><span class="hs-nomark is-on">–</span><span class="hs-field is-nomark">–</span></div>
               </div>
-            </article>
+            </div>
 
-            <article class="hero-role-card slack" data-role="admin" data-host="app.slack.com" aria-label="Admin Slack preview" aria-hidden="true">
-              <div class="hero-role-hd">
-                <span class="hero-role-avatar"><img src="{{ asset('images/klassapp-icon.svg') }}" alt="" width="24" height="24"></span>
-                <span class="hero-role-title">Admin · Slack</span>
-                <span class="hero-chip wait">Needs Yes</span>
-              </div>
-              <div class="hero-role-body">
-                <div class="hero-row"><span>#school-ops</span><span class="hero-meta">Today</span></div>
-                <div class="hero-bubble">Fee collection is at 86%; 3 reminders left for overdue families.</div>
-                <div class="hero-row"><span>Overdue · 3 families</span><span class="hero-tag wait">Reminder queued</span></div>
-                <div class="hero-progress">
-                  <div class="hero-progress-top"><span>Fee collection</span><span>86%</span></div>
-                  <div class="hero-bar"><span style="width:86%"></span></div>
-                  <div class="hero-progress-top"><span>Attendance</span><span>94%</span></div>
-                  <div class="hero-bar blue"><span style="width:94%"></span></div>
-                  <div class="hero-progress-top"><span>Staff mark entry</span><span>2 / 12 left</span></div>
-                  <div class="hero-bar"><span style="width:83%"></span></div>
-                  <div class="hero-progress-top"><span>Transport routes</span><span>5 / 6 confirmed</span></div>
-                  <div class="hero-bar blue"><span style="width:83%"></span></div>
+            <div class="hero-screen" data-screen="admin">
+              <div class="hs-chrome"><i></i><i></i><i></i><span>Dashboard</span></div>
+              <div class="hs-dash">
+                <span class="hs-dash-title">Dashboard</span>
+                <div class="hs-kpis">
+                  <div class="hs-kpi"><span class="hs-kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z"/></svg></span><b>412</b><span>Learners</span></div>
+                  <div class="hs-kpi"><span class="hs-kpi-icon is-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg></span><b>14</b><span>Classes</span></div>
+                  <div class="hs-kpi"><span class="hs-kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg></span><b>12 of 14</b><span>Reports released</span></div>
+                  <div class="hs-kpi"><span class="hs-kpi-icon is-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg></span><b>7</b><span>Absent today</span></div>
                 </div>
-                <p class="hero-meta">Posted by Toshi · needs your Yes to escalate.</p>
+                <div class="hs-group">
+                  <span class="hs-group-title">Needs attention <span>2</span></span>
+                  <div class="hs-group-rows">
+                    <div class="hs-listrow"><div><span class="hs-listrow-title">Primary Four · B</span><span class="hs-listrow-meta">Mathematics marks not entered</span></div><span class="hs-more">⋯</span></div>
+                    <div class="hs-listrow"><div><span class="hs-listrow-title">Primary Two · A</span><span class="hs-listrow-meta">Attendance: Not recorded</span></div><span class="hs-more">⋯</span></div>
+                  </div>
+                </div>
               </div>
-            </article>
-          </div>
-        </div>
+            </div>
+
+            <div class="hero-screen" data-screen="head">
+              <div class="hs-head">
+                <span class="hs-toshi"><img src="{{ asset('images/klassapp-icon.svg') }}" alt="" width="24" height="24"></span>
+                <span class="hs-title">Toshi</span>
+              </div>
+              <div class="hs-body">
+                <div class="hs-bubble is-out">How many learners are absent today?</div>
+                <div class="hs-bubble">7 of 412 learners are absent today. Four are in Primary Two · A.</div>
+                <div class="hs-card is-tight">
+                  <span class="hs-card-title">Attendance · Today</span>
+                  <div class="hs-line is-plain"><span>Present</span><b>405</b></div>
+                  <div class="hs-line is-plain"><span>Absent</span><b>7</b></div>
+                  <div class="hs-line is-plain"><span>Not recorded</span><b>0</b></div>
+                  <span class="hs-card-meta">Source: today's register</span>
+                </div>
+              </div>
             </div>
           </div>
-          <span class="hero-phone-bar" aria-hidden="true"></span>
-          <div class="hero-device-base" aria-hidden="true"></div>
+          <p class="hero-screen-label" id="heroScreenLabel">WhatsApp</p>
         </div>
-        <div class="hero-role-dots" id="heroRoleDots" role="tablist" aria-label="Preview role"></div>
-        <div class="connector-float">
-          <h4>Connected</h4>
-          <div class="connector-icons">
-            <span class="connector-icon brand-well" role="img" aria-label="WhatsApp"><x-brand.whatsapp /></span>
-            <span class="connector-icon brand-well" role="img" aria-label="Google Drive"><x-brand.google-drive /></span>
-            <span class="connector-icon brand-well" role="img" aria-label="Slack"><x-brand.slack /></span>
-            <span class="connector-icon" role="img" aria-label="Email"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E6FD9" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-10 7L2 7"/></svg></span>
-            <span class="connector-icon" role="img" aria-label="SMS"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="2" aria-hidden="true"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></span>
-            <span class="connector-icon" role="img" aria-label="Calendar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E6FD9" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
-          </div>
-        </div>
+        @include('partials.landing-tools', ['class' => 'hero-tools'])
       </div>
+      <div class="hero-controls">
+        <div class="hero-tabs" id="heroRoleTabs" role="group" aria-label="Preview role">
+          <button type="button" class="hero-tab is-on" data-role="parent" data-label="WhatsApp" aria-pressed="true">Parent<span class="hero-tab-bar"><span></span></span></button>
+          <button type="button" class="hero-tab" data-role="teacher" data-label="Marks entry" aria-pressed="false">Teacher<span class="hero-tab-bar"><span></span></span></button>
+          <button type="button" class="hero-tab" data-role="admin" data-label="Dashboard" aria-pressed="false">Admin<span class="hero-tab-bar"><span></span></span></button>
+          <button type="button" class="hero-tab" data-role="head" data-label="Toshi" aria-pressed="false">Head<span class="hero-tab-bar"><span></span></span></button>
+        </div>
+        <button type="button" class="hero-play" id="heroPlay">Pause preview</button>
+        <p class="hero-note">Illustrative of real product capability. Not sourced from a named school.</p>
       </div>
     </div>
   </div>
 </section>
 
 <section class="trust-strip" aria-label="Open-source and platform commitments">
-  <div class="container trust-strip-inner">
-    <span class="trust-strip-item">MIT · Open Source</span>
-    <span class="trust-strip-item">Self-hosting after security review</span>
-    <span class="trust-strip-item">MCP-compatible</span>
-    <a class="trust-strip-gh" href="https://github.com/KlassApp-Foundation/KlassApp" target="_blank" rel="noopener noreferrer">KlassApp-Foundation/KlassApp ↗</a>
+  <div class="ledger-dots ledger-dots-edge" aria-hidden="true"></div>
+  <div class="ledger-dots ledger-dots-foot" aria-hidden="true"></div>
+  <div class="container trust-strip-inner paper-under">
+    <span class="trust-strip-item"><span class="trust-strip-tile" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span>MIT · Open Source</span>
+    <span class="trust-strip-item"><span class="trust-strip-tile" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg></span>Self-hosting after security review</span>
+    <span class="trust-strip-item"><span class="trust-strip-tile" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg></span>MCP-compatible</span>
+    <a class="text-link trust-strip-gh" href="https://github.com/KlassApp-Foundation/KlassApp" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>KlassApp-Foundation/KlassApp</a>
   </div>
 </section>
 
