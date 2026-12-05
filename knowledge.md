@@ -72,6 +72,9 @@ Keep the spike (teacher layout only) with the full-reload fallback.
 
 One short dated entry per merged PR: what changed, why, and what the next agent must know (rule 50). Entries older than ~30 days move to `docs/archive/knowledge/YYYY-MM.md` at the start of the next month.
 
+### 2026-12-05 — Tighten class access checks
+`App\Services\ClassAccess` is the one place that decides which classes a signed-in person may see: admins and sub-admins, and teachers designated principal or vice principal, see every class of their school; other teachers see the classes they are class teacher of, head, or teach a subject in. The teacher class student list and class attendance pages use it. `TeacherClassPagesAccessTest`.
+
 ### 2026-12-05 — Remove unused imports: QuestionImport and the old promotion file import
 Decided by Mucu (2026-12-04). `App\Imports\QuestionImport` had no caller. The old promotion file import (`POST admin/promotion/import`, `PromotionController::import`, `PromotionImportRequest`, `App\Imports\PromotionImport`) could not promote a learner who passed (it created a second `student_academics` row with the same pay number, which the unique index refuses); promotion goes through `StudentPromotionService` (`admin.students.promote`). The route is removed from `config/public_demo.php` and the lockdown doc; PR 8's `PromotionImportRoundTripTest` goes with the class. The import step of the old promotion form (`promotion/Create.vue`: file input, next year and next class selects) and the next-year lists in `PromotionController::index` that fed only that step are removed, so no button posts to the removed route. `UnusedImportsRemovedTest` checks the route is a 404, the classes are gone and no built asset posts to it. `LOGNAME_IMPORT_STUDENT_PROMOTION` stays so old activity log rows still read.
 
