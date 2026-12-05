@@ -12,7 +12,6 @@ use App\Services\Auth\PasswordResetDeliveryException;
 use App\Services\TeacherAccountInviteService;
 use App\Support\PendingPassword;
 use Illuminate\Http\Request;
-use Illuminate\Validation\ValidationException;
 
 class ForgotPasswordController extends Controller
 {
@@ -36,20 +35,19 @@ class ForgotPasswordController extends Controller
 
             // Don't reveal whether the email exists — same message either way.
             // An account that has not set a password is sent its setup link, not a reset code.
-            return redirect()->route('password.reset.code', ['email' => $request->email])
-                ->with('status', 'If that email is registered, a reset code has been sent.');
+            return redirect()->route('password.reset.code', ['email' => $request->email]);
         }
 
+        // The same next page whether or not the address has an account, and whether or not the
+        // email went out: a different answer would show that the address exists. The issuer
+        // reports a failed send; the person can press "Send a new code".
         try {
             app(PasswordResetCodeIssuer::class)->issue($user, $request->ip());
         } catch (PasswordResetDeliveryException $e) {
-            throw ValidationException::withMessages([
-                'email' => [$e->userMessage()],
-            ]);
+            // Reported by the issuer.
         }
 
-        return redirect()->route('password.reset.code', ['email' => $user->email])
-            ->with('status', 'A 6-digit reset code has been sent to your email.');
+        return redirect()->route('password.reset.code', ['email' => $request->email]);
     }
 
     /**
@@ -66,6 +64,6 @@ class ForgotPasswordController extends Controller
             ]);
         }
 
-        return view('auth.preview.reset-request');
+        return view('auth.forgot-password');
     }
 }

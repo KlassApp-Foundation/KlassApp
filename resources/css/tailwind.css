@@ -225,3 +225,67 @@
   .ledger-table[data-review] .ledger-table__grade { grid-column: 2 / 3; align-self: center; width: auto; }
   .ledger-note { padding: 12px 16px; }
 }
+
+/*
+ * Account access screens (Ledger handoff, account access boards 11 to 30): log in, accept invite,
+ * forgot password, verify email, change password and the system pages. One definition for the
+ * page, the dot margins, the heading block and the account form parts. layouts/account.blade.php
+ * is the only layout that uses them. Success messages use .ledger-banner[data-variant="verified"].
+ */
+.acct-page { position: relative; isolation: isolate; min-height: 100vh; min-height: 100dvh; background: var(--d-canvas); overflow-x: hidden; font-family: var(--ledger-font-body); color: var(--d-text); }
+.acct-dots { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.acct-dots--fine { background-image: radial-gradient(circle, var(--ledger-dot-fine) var(--ledger-dot-fine-size), transparent calc(var(--ledger-dot-fine-size) + .7px)); background-size: var(--ledger-dot-fine-step) var(--ledger-dot-fine-step); }
+.acct-dots--mid { background-image: radial-gradient(circle, var(--ledger-dot-fine) var(--ledger-dot-mid-size), transparent calc(var(--ledger-dot-mid-size) + .7px)); background-size: var(--ledger-dot-mid-step) var(--ledger-dot-mid-step); }
+/* Phone: dots in the header band, a thin strip at each side and the foot. Desktop: both gutters. */
+.acct-dots--top { -webkit-mask-image: linear-gradient(#000 0, #000 64px, transparent 120px); mask-image: linear-gradient(#000 0, #000 64px, transparent 120px); }
+.acct-dots--sides { -webkit-mask-image: linear-gradient(90deg, #000 0, #000 10px, transparent 18px, transparent calc(100% - 18px), #000 calc(100% - 10px), #000 100%); mask-image: linear-gradient(90deg, #000 0, #000 10px, transparent 18px, transparent calc(100% - 18px), #000 calc(100% - 10px), #000 100%); }
+.acct-dots--foot { -webkit-mask-image: linear-gradient(transparent calc(100% - 140px), #000 100%); mask-image: linear-gradient(transparent calc(100% - 140px), #000 100%); }
+.acct-dots--gutters { display: none; }
+.acct-head { display: flex; align-items: center; min-height: 60px; padding: 8px 16px; }
+.acct-head img { display: block; width: auto; height: 26px; }
+.acct-main { display: flex; flex-direction: column; gap: 12px; padding: 24px 16px 150px; }
+.acct-eyebrow { font: 600 12px/1.4 var(--ledger-font-display); letter-spacing: .08em; text-transform: uppercase; color: #166534; }
+.acct-title { margin: 0; font: 700 30px/1.15 var(--ledger-font-display); color: var(--d-text); }
+.acct-lede { margin: 0 0 16px; font: 400 16px/1.55 var(--ledger-font-body); color: var(--ledger-help-text); }
+.acct-lede strong { color: var(--d-text); font-weight: 600; }
+.acct-form { display: flex; flex-direction: column; gap: 16px; margin: 0; }
+.acct-form .ds-form-group { margin: 0; }
+.acct-form .ds-form-help { color: var(--ledger-help-text); font-size: 14px; }
+.acct-label-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 2px; }
+.acct-label-row .ds-form-label { margin: 0; }
+.acct-field { position: relative; }
+.acct-input { min-height: 44px; font-size: 16px; border-color: var(--ledger-field-border); }
+.acct-input:focus { border-color: var(--ledger-focus); box-shadow: var(--d-focus-ring); }
+.acct-input[readonly] { color: #334155; background: var(--ledger-locked-fill); border-color: #CBD5E1; }
+.acct-input.ds-form-input-error { border: 2px solid #B91C1C; }
+.acct-field:has(.acct-show) .acct-input { padding-right: 76px; }
+.acct-show { position: absolute; top: 0; right: 0; height: 100%; min-height: 44px; min-width: 64px; padding: 0 14px; border: 0; border-left: 1px solid var(--d-border); border-radius: 0 7px 7px 0; background: transparent; font: 600 14px/1 var(--ledger-font-body); color: var(--d-text); cursor: pointer; }
+.acct-show:focus-visible { outline: 2px solid var(--ledger-focus); outline-offset: -3px; }
+.acct-code { min-height: 52px; font: 600 22px/1 var(--ledger-font-body); letter-spacing: .4em; font-variant-numeric: tabular-nums; }
+.acct-error { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 10px; background: #FBE9E7; color: var(--d-text); font: 400 15px/1.5 var(--ledger-font-body); }
+.acct-error strong { color: #B91C1C; }
+.acct-error svg { flex: none; margin-top: 2px; color: #B91C1C; }
+.acct-form .ledger-banner, .acct-main > .ledger-banner { margin: 0; }
+.acct-wide .ds-btn { width: 100%; justify-content: center; min-height: 44px; }
+.acct-check { display: flex; gap: 10px; align-items: flex-start; min-height: 44px; padding-top: 10px; font: 400 15px/1.5 var(--ledger-font-body); color: var(--d-text); }
+.acct-check input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: #15803D; }
+.acct-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--d-text); font: 600 15px/1 var(--ledger-font-body); text-decoration: underline; text-underline-offset: 4px; transition: color var(--ledger-fast) var(--ledger-ease); }
+.acct-link:hover { color: #166534; }
+.acct-link:focus-visible { outline: 2px solid var(--ledger-focus); outline-offset: 2px; }
+.acct-link--aside { min-height: 44px; margin: -10px 0; font-size: 14px; }
+.acct-or { display: flex; align-items: center; gap: 12px; color: var(--ledger-help-text); font: 500 14px/1 var(--ledger-font-body); }
+.acct-or span { flex: 1; height: 1px; background: var(--d-border); }
+.acct-google { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; padding: 0; border: 1px solid #747775; border-radius: 8px; background: #fff; text-decoration: none; cursor: pointer; }
+.acct-google:focus-visible { outline: 2px solid var(--ledger-focus); outline-offset: 2px; }
+.acct-google span { display: inline-flex; align-items: center; gap: 10px; padding: 0 12px; font: 500 14px/20px Roboto, sans-serif; color: #1F1F1F; }
+.acct-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; font: 400 15px/1.5 var(--ledger-font-body); color: var(--ledger-help-text); }
+.acct-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+@media (min-width: 768px) {
+  .acct-dots--top, .acct-dots--sides, .acct-dots--foot { display: none; }
+  .acct-dots--gutters { display: block; -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(50% - 244px), transparent calc(50% - 212px), transparent calc(50% + 212px), #000 calc(50% + 244px), #000 100%); mask-image: linear-gradient(90deg, #000 0, #000 calc(50% - 244px), transparent calc(50% - 212px), transparent calc(50% + 212px), #000 calc(50% + 244px), #000 100%); }
+  .acct-head { min-height: 80px; padding: 24px 32px; }
+  .acct-head img { height: 30px; }
+  .acct-main { width: 432px; max-width: 100%; margin: 0 auto; padding: 72px 16px 96px; box-sizing: border-box; }
+  .acct-title { font-size: 38px; line-height: 1.12; letter-spacing: -.025em; }
+  .acct-lede { margin-bottom: 20px; font-size: 17px; }
+}

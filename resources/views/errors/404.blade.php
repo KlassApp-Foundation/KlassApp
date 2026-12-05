@@ -1,23 +1,17 @@
 {{-- SPDX-License-Identifier: MIT --}}
-{{-- Live cutover: Pass-2 / vintage error shell (was errors-preview/404). --}}
-@extends('errors-preview.layout')
+{{-- System page (Ledger account access, boards 29 and 30): one heading that says what happened, one
+     line on what to do, one button. Static words only: never the exception message, except 503's
+     maintenance note. --}}
+@extends('layouts.account')
 
-@section('code', '404')
-@section('title', __('Page Not Found'))
-@section('message', __('The page you are looking for could not be found. It may have been moved, deleted, or the link you followed might be incorrect.'))
+@section('title', "We can't find that page")
+@section('screen', 'error-404')
+@section('eyebrow', 'Error 404')
+@section('heading', "We can't find that page")
+@section('lede', 'The link may be wrong, or the page may have moved.')
 
-@section('icon')
-<div class="err-icon err-icon-blue" aria-hidden="true">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="11" cy="11" r="8"></circle>
-        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-        <line x1="11" y1="8" x2="11" y2="14"></line>
-        <line x1="8" y1="11" x2="14" y2="11"></line>
-    </svg>
+@section('content')
+<div class="acct-wide" data-testid="error-page" data-code="404">
+  <x-button :href="url('/')" size="lg" data-testid="err-primary">Go to home</x-button>
 </div>
-@endsection
-
-@section('actions')
-<a href="{{ url('/') }}" class="err-btn err-btn-primary" data-testid="err-primary">{{ __('Go to home') }}</a>
-<button type="button" onclick="window.history.back()" class="err-btn err-btn-secondary" data-testid="err-secondary">{{ __('Go back') }}</button>
 @endsection

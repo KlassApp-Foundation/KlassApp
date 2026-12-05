@@ -91,16 +91,11 @@ class TeacherInviteController extends Controller
             'password' => [
                 'required',
                 'string',
-                'min:8',
-                'confirmed',
-                'regex:/[a-z]/',      // at least one lowercase
-                'regex:/[A-Z]/',      // at least one uppercase
-                'regex:/[0-9]/',      // at least one digit
+                // P4: at least 8 characters and not in a known breach; no confirm field.
+                \Illuminate\Validation\Rules\Password::defaults(),
             ],
         ], [
-            'password.min' => 'Password must be at least 8 characters.',
-            'password.regex' => 'Password must include at least one lowercase letter, one uppercase letter, and one number.',
-            'password.confirmed' => 'Passwords do not match.',
+            'password.min' => 'Use at least 8 characters.',
         ]);
 
         $claim = app(TeacherAccountInviteService::class)->completeClaim($invite, $validated['password']);

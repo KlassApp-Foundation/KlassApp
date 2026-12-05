@@ -49,7 +49,7 @@ class LoginRegressionTest extends TestCase
 
         $response->assertOk();
         $response->assertSee(trans('auth.failed'));
-        $response->assertSee('data-testid="login-email-error"', false);
+        $response->assertSee('data-testid="login-error"', false);
         $this->assertGuest();
     }
 

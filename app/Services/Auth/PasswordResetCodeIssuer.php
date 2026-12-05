@@ -23,6 +23,9 @@ use Throwable;
  */
 class PasswordResetCodeIssuer
 {
+    /** How long a reset code works. The code screen states it. */
+    public const MINUTES = 10;
+
     public function issue(User $user, ?string $ip): void
     {
         $code = random_int(100000, 999999);
@@ -40,7 +43,7 @@ class PasswordResetCodeIssuer
                     'type' => 'password_reset',
                     'token' => (string) $code,
                     'ip_address' => $ip !== null && $ip !== '' ? $ip : '0.0.0.0',
-                    'expires_on' => Carbon::now()->addMinutes(5),
+                    'expires_on' => Carbon::now()->addMinutes(self::MINUTES),
                     'status' => 0,
                 ]);
             });

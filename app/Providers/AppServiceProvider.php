@@ -72,6 +72,9 @@ class AppServiceProvider extends ServiceProvider {
     */
 
     public function boot() {
+        // One password rule (P4, decided 2026-12-04): at least 8 characters and not in a known breach.
+        // No confirm field anywhere: the Show button lets people check what they typed.
+        \Illuminate\Validation\Rules\Password::defaults(fn () => \Illuminate\Validation\Rules\Password::min(8)->uncompromised());
         // Report cards: crest from the disk it was saved to, and the head teacher's name (T-129, T-130).
         \Illuminate\Support\Facades\View::composer('admin.marks.report-templates.*', \App\View\Composers\ReportIdentityComposer::class);
 
@@ -334,6 +337,10 @@ class AppServiceProvider extends ServiceProvider {
     * @return void
     */
     public function register() {
+        // Breached-password check (P4): Laravel's verifier fails open when the service is unreachable
+        // (it reports the error and lets the password through). A 5 second limit replaces its 30.
+        $this->app->singleton(\Illuminate\Contracts\Validation\UncompromisedVerifier::class,
+            fn ($app) => new \Illuminate\Validation\NotPwnedVerifier($app[\Illuminate\Http\Client\Factory::class], 5));
         // Named Mcp::client() resolutions always return auditing clients (closes raw callTool bypass).
         $this->app->singleton(ClientManager::class, fn (): ClientManager => new AuditingMcpClientManager);
         $this->app->singleton(ReleaseGate::class, EloquentReleaseGate::class);

@@ -80,8 +80,9 @@ trait AuthenticatesUsers
         {
             $users = $this->resolveLoginUser((string) request('email'));
 
+            // No account: the email rule already gives the one failed-log-in message.
             if (!$users) {
-                return FALSE;
+                return TRUE;
             }
 
             if($users->usergroup_id == 1)
@@ -124,7 +125,7 @@ trait AuthenticatesUsers
             {
                 return TRUE;
             }
-        },'Invalid Credentials');
+        },trans('auth.failed'));
 
         Validator::extend('checkactive', function ($attribute, $value, $parameters, $validator)
         {
@@ -174,7 +175,7 @@ trait AuthenticatesUsers
                 return $loginStatus === null || $loginStatus === '' || (int) $loginStatus === 1;
             }
             return FALSE;
-        },'Invalid Credentials');
+        },trans('auth.failed'));
 
          $this->validate($request,[
             $this->username() => 'bail|required|string|checkusers|checkactive|checkexit|checkstatus',

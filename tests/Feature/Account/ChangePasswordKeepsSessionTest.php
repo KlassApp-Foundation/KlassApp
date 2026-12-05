@@ -64,7 +64,7 @@ class ChangePasswordKeepsSessionTest extends TestCase
 
         $this->get('/account/password')->assertOk()
             ->assertSee('data-testid="account-password-success"', false)
-            ->assertSee('You are still signed in here');
+            ->assertSee('You stay logged in on this device.');
         $this->get('/account/profile')->assertOk();
     }
 
@@ -135,15 +135,13 @@ class ChangePasswordKeepsSessionTest extends TestCase
         $this->get('/account/profile')->assertOk();
     }
 
-    public function test_a_new_password_must_differ_and_be_confirmed(): void
+    public function test_a_new_password_must_differ_from_the_current_one(): void
     {
         $user = $this->userFor(5);
         $this->actingAs($user);
 
         $this->post('/account/password', ['oldpassword' => 'old-pass-123', 'newpassword' => 'old-pass-123', 'confirmpassword' => 'old-pass-123'])
             ->assertSessionHasErrors('newpassword');
-        $this->post('/account/password', ['oldpassword' => 'old-pass-123', 'newpassword' => self::NEW, 'confirmpassword' => 'different-pass'])
-            ->assertSessionHasErrors('confirmpassword');
 
         $this->assertTrue(Hash::check('old-pass-123', $user->fresh()->password));
     }
