@@ -55,7 +55,7 @@ class LoginController extends Controller implements ShouldQueue
         }
 
         return response()
-            ->view('auth.preview.login')
+            ->view('auth.login')
             ->header('Cache-Control', 'no-store, no-cache, must-revalidate, private');
     }
 

@@ -191,7 +191,7 @@ class ClassTeacherPhase1Test extends TestCase
         $this->actingAs($this->admin)
             ->get(route('teacher.invite.form', $token))
             ->assertOk()
-            ->assertSee('This invite was replaced')
+            ->assertSee('This invite link was replaced')
             ->assertDontSee($token);
     }
 
@@ -234,7 +234,7 @@ class ClassTeacherPhase1Test extends TestCase
             ->assertOk()
             ->assertHeader('Referrer-Policy', 'no-referrer')
             ->assertSee('name="referrer" content="no-referrer"', false)
-            ->assertSee('Set your password');
+            ->assertSee('data-screen="invite-set-password"', false);
     }
 
     public function test_issuing_one_invite_does_not_throttle_a_different_invite_or_school(): void
@@ -332,16 +332,16 @@ class ClassTeacherPhase1Test extends TestCase
         $this->get(route('teacher.invite.form', $token))->assertOk();
         $this->get(route('teacher.invite.form', $token))
             ->assertStatus(429)
-            ->assertSee('Too many attempts')
+            ->assertSee('Too many tries')
             ->assertDontSee($token);
 
         $this->withServerVariables(['REMOTE_ADDR' => $ip]);
         $this->get(route('teacher.invite.form', $otherToken))
             ->assertOk()
-            ->assertSee('Set your password');
+            ->assertSee('data-screen="invite-set-password"', false);
         $this->get(route('teacher.invite.form', $foreignToken))
             ->assertOk()
-            ->assertSee('Set your password');
+            ->assertSee('data-screen="invite-set-password"', false);
     }
 
     public function test_accepting_is_limited_per_school_and_a_different_school_is_not(): void
@@ -385,12 +385,12 @@ class ClassTeacherPhase1Test extends TestCase
         $this->get(route('teacher.invite.form', $second))->assertOk();
         $this->get(route('teacher.invite.form', $third))
             ->assertStatus(429)
-            ->assertSee('Too many attempts')
+            ->assertSee('Too many tries')
             ->assertDontSee($third);
 
         $this->get(route('teacher.invite.form', $foreignToken))
             ->assertOk()
-            ->assertSee('Set your password');
+            ->assertSee('data-screen="invite-set-password"', false);
     }
 
     public function test_existing_teacher_notice_names_who_assigned_them_and_the_class(): void
@@ -945,11 +945,11 @@ class ClassTeacherPhase1Test extends TestCase
 
         $this->get(route('teacher.invite.form', $token))
             ->assertStatus(429)
-            ->assertSee('Too many attempts');
+            ->assertSee('Too many tries');
 
         $this->get(route('teacher.invite.form', $otherToken))
             ->assertOk()
-            ->assertSee('Set your password');
+            ->assertSee('data-screen="invite-set-password"', false);
     }
 
     public function test_invalid_invite_tokens_from_one_ip_do_not_block_another_ip(): void
@@ -974,7 +974,7 @@ class ClassTeacherPhase1Test extends TestCase
             ->assertOk();
         $this->get(route('teacher.invite.form', str_repeat('c', 64)))
             ->assertStatus(429)
-            ->assertSee('Too many attempts');
+            ->assertSee('Too many tries');
 
         $this->withServerVariables(['REMOTE_ADDR' => $secondIp]);
         $this->get(route('teacher.invite.form', str_repeat('d', 64)))
@@ -991,7 +991,7 @@ class ClassTeacherPhase1Test extends TestCase
         $this->withServerVariables(['REMOTE_ADDR' => $firstIp]);
         $this->get(route('teacher.invite.form', $token))
             ->assertOk()
-            ->assertSee('Set your password');
+            ->assertSee('data-screen="invite-set-password"', false);
     }
 
     public function test_forged_school_id_does_not_change_which_schools_issue_limit_is_used(): void

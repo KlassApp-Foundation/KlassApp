@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Http\Controllers\Auth\PasswordResetCodeController;
 use App\Http\Middleware\VerifyCsrfToken;
 use App\Mail\ResetPasswordCodeMail;
 use App\Models\Authentication;
@@ -26,7 +27,7 @@ class PasswordResetGenericErrorTest extends TestCase
 
     private const GENERIC = 'This link is invalid or has expired. Request a new one.';
 
-    private const CODE_GENERIC = 'Invalid or expired code. Please request a new one.';
+    private const CODE_GENERIC = PasswordResetCodeController::WRONG_CODE;
 
     private School $school;
 
@@ -169,22 +170,21 @@ class PasswordResetGenericErrorTest extends TestCase
 
         $response = $this->submitReset($this->user->email, $token);
 
-        $response->assertRedirect('/teacher/dashboard');
+        $response->assertRedirect(route('password.changed'));
         $response->assertSessionHasNoErrors();
-        $this->assertAuthenticatedAs($this->user);
+        $this->assertGuest();
         $this->assertTrue(Hash::check('NewSecret123!x', $this->user->fresh()->password));
         $this->assertFalse(Hash::check('OldPassword!123', $this->user->fresh()->password));
     }
 
-    public function test_password_confirmation_failure_stays_a_password_error(): void
+    public function test_a_too_short_password_stays_a_password_error(): void
     {
         $token = Password::createToken($this->user);
 
         $response = $this->from('/password/reset/'.$token)->post('/password/reset/change', [
             'token' => $token,
             'email' => $this->user->email,
-            'password' => 'NewSecret123!x',
-            'password_confirmation' => 'DifferentSecret123!x',
+            'password' => 'short',
         ]);
 
         $response->assertSessionHasErrors('password');

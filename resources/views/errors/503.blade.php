@@ -1,14 +1,17 @@
 {{-- SPDX-License-Identifier: MIT --}}
-@extends('errors.illustrated-layout')
+{{-- System page (Ledger account access, boards 29 and 30): one heading that says what happened, one
+     line on what to do, one button. Static words only: never the exception message, except 503's
+     maintenance note. --}}
+@extends('layouts.account')
 
-@section('code', '503')
-@section('title', __('Service Unavailable'))
-@section('message', __($exception->getMessage() ?: 'We are performing scheduled maintenance to keep KlassApp running smoothly. We will be back shortly. Thank you for your patience.'))
+@section('title', 'KlassApp is being updated')
+@section('screen', 'error-503')
+@section('eyebrow', 'Back soon')
+@section('heading', 'KlassApp is being updated')
+@section('lede', (isset($exception) && $exception->getMessage() !== '') ? $exception->getMessage() : 'We will be back in a few minutes. Nothing you saved is lost.')
 
-@section('icon')
-<svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#60A5FA" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-    <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
-    <line x1="8" y1="21" x2="16" y2="21"></line>
-    <line x1="12" y1="17" x2="12" y2="21"></line>
-</svg>
+@section('content')
+<div class="acct-wide" data-testid="error-page" data-code="503">
+  <x-button :href="url('/')" size="lg" data-testid="err-primary">Try again</x-button>
+</div>
 @endsection

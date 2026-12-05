@@ -1,48 +1,29 @@
 {{-- SPDX-License-Identifier: MIT --}}
-@extends('layouts.auth-preview')
+{{-- Teacher class-setup link: the accept invite screen (Ledger account access, boards 19 and 20), then
+     straight on to "Set up my class". --}}
+@extends('layouts.account')
 
-@section('title', 'Set your password — ' . ($school->name ?? 'KlassApp'))
+@php($schoolName = $school->name ?? 'KlassApp')
+
+@section('title', 'Join '.$schoolName)
+@section('screen', 'teacher-setup-password')
+@section('eyebrow', 'Invite')
+@section('heading', 'Join '.$schoolName)
+@section('lede', 'Choose a password, then set up your class.')
 
 @section('content')
-<div class="ap-page" data-ap-paper="vintage" data-ap-layout="split" data-testid="teacher-setup-password">
-  @include('auth.preview._paper-bg')
-  <div class="ap-shell">
-    @include('auth.preview._brand-panel', [
-      'tagline' => 'Set up your class at ' . ($school->name ?? 'KlassApp'),
-      'support' => 'One password, then confirm your class, learners and subjects.',
-    ])
-    <div class="ap-form-panel">
-      <div class="ap-form-shell ap-card">
-        <h1 class="ap-title">Set your password</h1>
-        <p class="ap-sub">
-          {{ $teacher->name }} · {{ $teacher->email }}<br>
-          You’ll go straight to “Set up my class”.
-        </p>
-
-        @if(session('error'))
-          <div class="ap-alert ap-alert--error" role="alert">{{ session('error') }}</div>
-        @endif
-        @if($errors->any())
-          <div class="ap-alert ap-alert--error" role="alert">
-            @foreach($errors->all() as $error)<p style="margin:0 0 4px;">{{ $error }}</p>@endforeach
-          </div>
-        @endif
-
-        <form method="POST" action="{{ route('teacher.setup.claim', $token) }}">
-          @csrf
-          <div class="ap-field">
-            <label for="password" class="ap-label">Password</label>
-            <input id="password" name="password" type="password" class="ap-input" required autocomplete="new-password" autofocus>
-            <p class="ap-hint">At least 8 characters, with a lower-case letter, an upper-case letter and a number.</p>
-          </div>
-          <div class="ap-field">
-            <label for="password_confirmation" class="ap-label">Confirm password</label>
-            <input id="password_confirmation" name="password_confirmation" type="password" class="ap-input" required autocomplete="new-password">
-          </div>
-          <button type="submit" class="ds-btn ds-btn-primary ds-btn-md w-full">Set password and continue</button>
-        </form>
-      </div>
-    </div>
+<form method="POST" action="{{ route('teacher.setup.claim', $token) }}" class="acct-form" data-testid="teacher-setup-password" novalidate>
+  @csrf
+  <x-form-group label="Email" name="setup_email" id="email" type="email" input-class="acct-input" :value="$teacher->email"
+      autocomplete="username" :readonly="true" help="The link was sent to this address." />
+  <x-form-group label="Choose a password" name="password" type="password" input-class="acct-input" autocomplete="new-password"
+      :reveal="true" :autofocus="true" :error="$errors->first('password') ?: null"
+      :help="$errors->has('password') ? null : 'At least 8 characters. Use Show to check what you typed.'" required />
+  @if (session('error'))
+    <x-account.form-error :title="session('error')" />
+  @endif
+  <div class="acct-wide">
+    <x-button type="submit" size="lg" loading-label="Setting password">Set password and continue</x-button>
   </div>
-</div>
+</form>
 @endsection

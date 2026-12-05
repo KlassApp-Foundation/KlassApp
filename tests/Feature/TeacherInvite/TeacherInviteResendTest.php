@@ -100,7 +100,7 @@ class TeacherInviteResendTest extends TestCase
         $admin = $this->admin();
         ['invite' => $invite, 'token' => $oldToken] = $this->issueInvite($admin);
 
-        $this->get(route('teacher.invite.form', $oldToken))->assertOk()->assertSee('Set your password');
+        $this->get(route('teacher.invite.form', $oldToken))->assertOk()->assertSee('data-screen="invite-set-password"', false);
 
         $response = $this->actingAs($admin)->post(route('admin.class-teacher-invite.resend', $invite));
         $response->assertSessionHas('successmessage');
@@ -114,8 +114,8 @@ class TeacherInviteResendTest extends TestCase
         $this->assertNotSame($oldToken, $newToken);
 
         // Old link is dead, new link works
-        $this->get(route('teacher.invite.form', $oldToken))->assertOk()->assertSee("This invite link doesn't work", false);
-        $this->get(route('teacher.invite.form', $newToken))->assertOk()->assertSee('Set your password');
+        $this->get(route('teacher.invite.form', $oldToken))->assertOk()->assertSee("This invite link doesn't work");
+        $this->get(route('teacher.invite.form', $newToken))->assertOk()->assertSee('data-screen="invite-set-password"', false);
     }
 
     public function test_resend_extends_expired_invites(): void

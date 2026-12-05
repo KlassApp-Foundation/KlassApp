@@ -199,7 +199,7 @@ class StudentParentSetupLinksTest extends TestCase
 
         $this->get('/invite/account/'.$token)
             ->assertOk()
-            ->assertSee('Set your password')
+            ->assertSee('data-screen="invite-set-password"', false)
             ->assertSee('Set password')
             ->assertDontSee('Create account');
 
@@ -273,12 +273,12 @@ class StudentParentSetupLinksTest extends TestCase
 
         $this->get('/invite/account/'.$oldToken)
             ->assertOk()
-            ->assertSee('This invite was replaced');
+            ->assertSee('This invite link was replaced');
 
         $newToken = $this->latestTokenFor($student);
         $this->assertNotSame($oldToken, $newToken);
 
-        $this->get('/invite/account/'.$newToken)->assertOk()->assertSee('Set your password');
+        $this->get('/invite/account/'.$newToken)->assertOk()->assertSee('data-screen="invite-set-password"', false);
     }
 
     public function test_admin_resend_on_the_parent_profile_revokes_the_old_link(): void
@@ -301,8 +301,8 @@ class StudentParentSetupLinksTest extends TestCase
             TeacherInvite::query()->where('user_id', $parent->id)->orderBy('id')->first()->revoked_at
         );
 
-        $this->get('/invite/account/'.$oldToken)->assertOk()->assertSee('This invite was replaced');
-        $this->get('/invite/account/'.$this->latestTokenFor($parent))->assertOk()->assertSee('Set your password');
+        $this->get('/invite/account/'.$oldToken)->assertOk()->assertSee('This invite link was replaced');
+        $this->get('/invite/account/'.$this->latestTokenFor($parent))->assertOk()->assertSee('data-screen="invite-set-password"', false);
     }
 
     public function test_resend_refuses_a_parent_without_a_usable_email(): void
@@ -339,7 +339,7 @@ class StudentParentSetupLinksTest extends TestCase
         $url = app(ParentMagicLoginService::class)->issueLinkForPhone('+256700600114', $parent);
         $this->assertNotNull($url);
 
-        $this->get($url)->assertOk()->assertSee('Open parent dashboard');
+        $this->get($url)->assertOk()->assertSee('Continue to dashboard');
 
         $this->post(route('parent.magic-login.confirm'))->assertRedirect(route('parent.dashboard'));
 
@@ -417,7 +417,7 @@ class StudentParentSetupLinksTest extends TestCase
 
         $this->get('/invite/account/'.$token)
             ->assertOk()
-            ->assertSee("This invite link doesn't work", false);
+            ->assertSee("This invite link doesn't work");
     }
 
     /**
