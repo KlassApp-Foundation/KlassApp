@@ -15,6 +15,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\ExamSchedule;
 use App\Models\StandardLink;
+use App\Services\ClassAccess;
 use App\Helpers\SiteHelper;
 use App\Models\Attendance;
 use App\Models\Homework;
@@ -65,7 +66,7 @@ class StandardsLinkDetailsController extends Controller
         //
         $standardLink = StandardLink::where('id',$id)->first();
 
-        if(Gate::allows('standardlink',$standardLink))
+        if(app(ClassAccess::class)->canView(Auth::user(), $standardLink))
         {
             $array = [];
             $academic_year  = SiteHelper::getAcademicYear(Auth::user()->school_id);
@@ -131,7 +132,7 @@ class StandardsLinkDetailsController extends Controller
         //
         $standardLink = StandardLink::where('id',$id)->first();
 
-        if(Gate::allows('standardlink',$standardLink))
+        if(app(ClassAccess::class)->canView(Auth::user(), $standardLink))
         {
             $array = [];
             $academic_year  = SiteHelper::getAcademicYear(Auth::user()->school_id);
@@ -223,7 +224,7 @@ class StandardsLinkDetailsController extends Controller
         //
         $standardLink = StandardLink::where('id',$id)->first();
 
-        if(Gate::allows('standardlink',$standardLink))
+        if(app(ClassAccess::class)->canView(Auth::user(), $standardLink))
         {
             $date = Carbon::createFromFormat('m-Y', $request->select_month);
             $array = [];
