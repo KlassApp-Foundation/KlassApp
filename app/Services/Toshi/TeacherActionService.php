@@ -11,11 +11,13 @@ use App\Models\Homework;
 use App\Models\LessonPlan;
 use App\Models\NoticeBoard;
 use App\Models\Post;
+use App\Models\StudentAcademic;
 use App\Models\StudentAssignment;
 use App\Models\Task;
 use App\Models\TeacherLeaveApplication;
 use App\Models\Teacherlink;
 use App\Models\User;
+use App\Services\ClassAccess;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
 
@@ -60,6 +62,21 @@ class TeacherActionService
             return self::result(false, "Student not found: {$data['student']}");
         }
 
+        $academicYearId = optional(SiteHelper::getAcademicYear($schoolId))->id;
+        $classIds = app(ClassAccess::class)->classIdsFor($teacher, $academicYearId);
+        $studentClassId = StudentAcademic::where('school_id', $schoolId)
+            ->where('user_id', $student->id)
+            ->when($academicYearId, fn ($q) => $q->where('academic_year_id', $academicYearId))
+            ->value('standardLink_id');
+        $givenClassId = isset($data['standardLink_id']) ? (int) $data['standardLink_id'] : null;
+
+        if ($classIds !== null) {
+            if (! $studentClassId || ! in_array((int) $studentClassId, $classIds, true)
+                || ($givenClassId !== null && ! in_array($givenClassId, $classIds, true))) {
+                return self::result(false, 'You can only record attendance for students in a class you teach.');
+            }
+        }
+
         $statusMap = ['present' => 1, 'absent' => 0, 'late' => 1, 'excused' => 1];
 
         Attendance::updateOrCreate(
@@ -72,8 +89,8 @@ class TeacherActionService
             [
                 'status' => $statusMap[$data['status']],
                 'remarks' => $data['status'],
-                'standardLink_id' => $data['standardLink_id'] ?? null,
-                'academic_year_id' => optional(SiteHelper::getAcademicYear($schoolId))->id,
+                'standardLink_id' => $givenClassId ?? $studentClassId,
+                'academic_year_id' => $academicYearId,
                 'recorded_by' => $teacher->id,
             ]
         );
@@ -313,14 +330,21 @@ class TeacherActionService
 
     public static function viewStudents(User $teacher): array
     {
-        $linkIds = Teacherlink::where('teacher_id', $teacher->id)->pluck('standardLink_id')->unique()->filter();
+        $schoolId = (int) $teacher->school_id;
+        $academicYearId = optional(SiteHelper::getAcademicYear($schoolId))->id;
+        $classIds = app(ClassAccess::class)->classIdsFor($teacher, $academicYearId);
 
-        $query = User::where('school_id', $teacher->school_id)->where('usergroup_id', 6)->orderBy('name')->limit(50);
+        $query = User::where('school_id', $schoolId)->where('usergroup_id', 6)->orderBy('name')->limit(50);
+        if ($classIds !== null) {
+            $query->whereIn('id', StudentAcademic::query()
+                ->select('user_id')
+                ->where('school_id', $schoolId)
+                ->where('academic_year_id', $academicYearId)
+                ->whereIn('standardLink_id', $classIds === [] ? [0] : $classIds));
+        }
 
         $students = $query->get(['id', 'name', 'email']);
-        $note = $linkIds->isEmpty()
-            ? ' (no Teacherlink rows — showing school students sample)'
-            : '';
+        $note = '';
 
         $lines = $students->map(fn ($s) => "- {$s->name} ({$s->email})")->implode("\n");
 

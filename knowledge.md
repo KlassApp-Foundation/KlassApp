@@ -72,6 +72,9 @@ Keep the spike (teacher layout only) with the full-reload fallback.
 
 One short dated entry per merged PR: what changed, why, and what the next agent must know (rule 50). Entries older than ~30 days move to `docs/archive/knowledge/YYYY-MM.md` at the start of the next month.
 
+### 2026-12-05 — Apply class access checks to teacher tools
+Toshi's teacher student list and attendance tool use `ClassAccess` too: a teacher lists and marks students of their own classes, principals and vice principals cover the school. Attendance now stores the student's class when none is given. `TeacherToolsClassAccessTest`.
+
 ### 2026-12-05 — Tighten class access checks
 `App\Services\ClassAccess` is the one place that decides which classes a signed-in person may see: admins and sub-admins, and teachers designated principal or vice principal, see every class of their school; other teachers see the classes they are class teacher of, head, or teach a subject in. The teacher class student list and class attendance pages use it. `TeacherClassPagesAccessTest`.
 
