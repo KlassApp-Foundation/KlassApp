@@ -72,6 +72,9 @@ Keep the spike (teacher layout only) with the full-reload fallback.
 
 One short dated entry per merged PR: what changed, why, and what the next agent must know (rule 50). Entries older than ~30 days move to `docs/archive/knowledge/YYYY-MM.md` at the start of the next month.
 
+### 2026-12-05 — Save the attendance status given
+`ToshiActionService::ATTENDANCE_STATUS_VALUES` and `attendanceStatusValue()` are the one map from an attendance word (present, absent, late, excused, half-day, holiday) to the stored `attendance.status` value; the single and bulk Toshi attendance tools both use it, and the word is kept in `remarks`. `BulkAttendanceSavesEachStatusTest`.
+
 ### 2026-12-05 — Apply class access checks to teacher tools
 Toshi's teacher student list and attendance tool use `ClassAccess` too: a teacher lists and marks students of their own classes, principals and vice principals cover the school. Attendance now stores the student's class when none is given. `TeacherToolsClassAccessTest`.
 
