@@ -24,11 +24,11 @@ return [
     'password_update' => 'Password Updated',
 
     'oldpassword'           =>  'Old Password Is Required',
-    'oldpassword_err'       =>  'Enter Correct Old Password',
+    'oldpassword_err'       =>  "That's not your current password. Check it and try again.",
 
     'newpassword'           =>  'New Password Is Required',
-    'newpassword_min'       =>  'Password Should Be Of Minimum 8 Character',
-    'check_new_password'    =>  'New Password Cannot Be Same As Old Password',
+    'newpassword_min'       =>  'Use at least 8 characters.',
+    'check_new_password'    =>  'Choose a password that is different from your current one.',
 
     'confirmpassword'       =>  'Confirm Password Is Required',
     'same_confirmpassword'  =>  'Password Mismatch',

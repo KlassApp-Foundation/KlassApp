@@ -131,7 +131,7 @@ class TeacherSetupLinkSecurityTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('Check your email to finish setting up');
-        $response->assertDontSee('Set your password');
+        $response->assertDontSee('data-screen="teacher-setup-password"', false);
         $response->assertDontSee('/teacher/setup/');
         $response->assertDontSee('Class.Teacher@schools.test');
         $response->assertDontSee('class.teacher@schools.test');
@@ -191,7 +191,7 @@ class TeacherSetupLinkSecurityTest extends TestCase
         ]);
         $stored->assertOk();
         $stored->assertSee('Ask your school admin for your personal link');
-        $stored->assertDontSee('Set your password');
+        $stored->assertDontSee('data-screen="teacher-setup-password"', false);
         $stored->assertDontSee('/teacher/setup/');
 
         $withEmail = $this->fromSchoolIp()->post('/school/staff/'.$staff, [
@@ -199,7 +199,7 @@ class TeacherSetupLinkSecurityTest extends TestCase
         ]);
         $withEmail->assertOk();
         $withEmail->assertSee('Ask your school admin for your personal link');
-        $withEmail->assertDontSee('Set your password');
+        $withEmail->assertDontSee('data-screen="teacher-setup-password"', false);
         $withEmail->assertDontSee('/teacher/setup/');
         $withEmail->assertDontSee('Class.Teacher@schools.test');
         $withEmail->assertDontSee('Class Teacher');
@@ -236,7 +236,7 @@ class TeacherSetupLinkSecurityTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('Waiting for your admin');
-        $response->assertDontSee('Set your password');
+        $response->assertDontSee('data-screen="teacher-setup-password"', false);
         $this->assertGuest();
         $this->assertSame($this->passwordHash, $this->teacher->fresh()->password);
         $this->assertSame(0, TeacherSetupToken::query()->count());
@@ -271,7 +271,7 @@ class TeacherSetupLinkSecurityTest extends TestCase
             'expires_at' => now()->addDay(),
         ]);
 
-        $this->get('/teacher/setup/'.$plain)->assertOk()->assertDontSee('Set your password');
+        $this->get('/teacher/setup/'.$plain)->assertOk()->assertDontSee('data-screen="teacher-setup-password"', false);
         $this->post('/teacher/setup/'.$plain, [
             'password' => 'TakenOver1',
             'password_confirmation' => 'TakenOver1',
@@ -300,7 +300,7 @@ class TeacherSetupLinkSecurityTest extends TestCase
 
         Carbon::setTestNow(now()->addDays(TeacherSetupLinkService::PERSONAL_TTL_DAYS + 1));
         try {
-            $this->get('/teacher/setup/'.$expired)->assertOk()->assertSee('doesn’t work');
+            $this->get('/teacher/setup/'.$expired)->assertOk()->assertSee("This link doesn't work");
             $this->post('/teacher/setup/'.$expired, [
                 'password' => 'TakenOver1',
                 'password_confirmation' => 'TakenOver1',
@@ -323,7 +323,7 @@ class TeacherSetupLinkSecurityTest extends TestCase
             'password' => 'OtherPass1',
             'password_confirmation' => 'OtherPass1',
         ]);
-        $this->get('/teacher/setup/'.$used)->assertOk()->assertSee('doesn’t work');
+        $this->get('/teacher/setup/'.$used)->assertOk()->assertSee("This link doesn't work");
         $this->assertTrue(Hash::check('StrongPass1', $this->teacher->fresh()->password));
         $this->assertFalse(Hash::check('OtherPass1', $this->teacher->fresh()->password));
     }
@@ -346,11 +346,11 @@ class TeacherSetupLinkSecurityTest extends TestCase
             ->count();
         $this->assertSame(1, $usable);
 
-        $this->get('/school/staff/'.$old)->assertOk()->assertSee('doesn’t work');
+        $this->get('/school/staff/'.$old)->assertOk()->assertSee("This link doesn't work");
         $this->post('/school/staff/'.$old, ['email' => 'class.teacher@schools.test'])
             ->assertOk()
-            ->assertSee('doesn’t work')
-            ->assertDontSee('Set your password')
+            ->assertSee("This link doesn't work")
+            ->assertDontSee('data-screen="teacher-setup-password"', false)
             ->assertDontSee('Check your email');
         $this->assertGuest();
         $this->assertSame($this->passwordHash, $this->teacher->fresh()->password);
@@ -598,7 +598,7 @@ class TeacherSetupLinkSecurityTest extends TestCase
         $old = $service->issueFor($this->teacher, $this->admin);
         $new = $service->issueFor($this->teacher, $this->admin);
 
-        $this->get('/teacher/setup/'.$old)->assertOk()->assertSee('doesn’t work');
+        $this->get('/teacher/setup/'.$old)->assertOk()->assertSee("This link doesn't work");
         $this->post('/teacher/setup/'.$old, [
             'password' => 'TakenOver1',
             'password_confirmation' => 'TakenOver1',
@@ -637,7 +637,7 @@ class TeacherSetupLinkSecurityTest extends TestCase
             'password' => 'OtherPass1',
             'password_confirmation' => 'OtherPass1',
         ]);
-        $this->get('/teacher/setup/'.$second)->assertOk()->assertSee('doesn’t work');
+        $this->get('/teacher/setup/'.$second)->assertOk()->assertSee("This link doesn't work");
         $this->assertTrue(Hash::check('StrongPass1', $this->teacher->fresh()->password));
         $this->assertFalse(Hash::check('OtherPass1', $this->teacher->fresh()->password));
         $this->assertSame(0, TeacherSetupToken::query()->where('user_id', $this->teacher->id)->whereNull('used_at')->count());
@@ -669,7 +669,7 @@ class TeacherSetupLinkSecurityTest extends TestCase
         $this->assertSame(1, TeacherSetupToken::query()->where('user_id', $this->teacher->id)->whereNull('used_at')->count());
 
         $path = parse_url((string) $firstUrl, PHP_URL_PATH);
-        $this->get($path)->assertOk()->assertSee('Set your password');
+        $this->get($path)->assertOk()->assertSee('data-screen="teacher-setup-password"', false);
 
         Carbon::setTestNow(now()->addMinutes(TeacherSetupLinkService::RESEND_COOLDOWN_MINUTES + 1));
         try {
@@ -681,7 +681,7 @@ class TeacherSetupLinkSecurityTest extends TestCase
         }
 
         Mail::assertQueued(TeacherSetupLinkMail::class, 2);
-        $this->get($path)->assertOk()->assertSee('doesn’t work');
+        $this->get($path)->assertOk()->assertSee("This link doesn't work");
         $this->assertSame(1, TeacherSetupToken::query()->where('user_id', $this->teacher->id)->whereNull('used_at')->count());
         $this->assertSame($this->passwordHash, $this->teacher->fresh()->password);
     }

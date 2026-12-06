@@ -1,13 +1,17 @@
 {{-- SPDX-License-Identifier: MIT --}}
-@extends('errors.illustrated-layout')
+{{-- System page (Ledger account access, boards 29 and 30): one heading that says what happened, one
+     line on what to do, one button. Static words only: never the exception message, except 503's
+     maintenance note. --}}
+@extends('layouts.account')
 
-@section('code', '401')
-@section('title', __('Unauthorized'))
-@section('message', __('Sorry, you are not authorized to access this page. If you believe this is a mistake, please contact your school administrator.'))
+@section('title', 'Log in to see this page')
+@section('screen', 'error-401')
+@section('eyebrow', 'Error 401')
+@section('heading', 'Log in to see this page')
+@section('lede', 'This page is for people who are logged in.')
 
-@section('icon')
-<svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#F87171" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-    <path d="M7 11V7a5 5 0 0110 0v4"></path>
-</svg>
+@section('content')
+<div class="acct-wide" data-testid="error-page" data-code="401">
+  <x-button :href="route('login')" size="lg" data-testid="err-primary">Log in</x-button>
+</div>
 @endsection

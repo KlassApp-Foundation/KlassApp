@@ -103,7 +103,7 @@ class TeacherSetupTest extends TestCase
     {
         $token = app(TeacherSetupLinkService::class)->issueFor($this->teacher, $this->admin);
 
-        $this->get('/teacher/setup/'.$token)->assertOk()->assertSee('Set your password');
+        $this->get('/teacher/setup/'.$token)->assertOk()->assertSee('data-screen="teacher-setup-password"', false);
 
         $this->post('/teacher/setup/'.$token, [
             'password' => 'short',
@@ -119,7 +119,7 @@ class TeacherSetupTest extends TestCase
         $this->assertAuthenticatedAs($this->teacher->fresh());
 
         // Single use.
-        $this->get('/teacher/setup/'.$token)->assertSee('doesn’t work');
+        $this->get('/teacher/setup/'.$token)->assertSee("This link doesn't work");
     }
 
     public function test_setup_password_signs_in_to_the_teacher_dashboard(): void

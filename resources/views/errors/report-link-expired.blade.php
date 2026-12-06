@@ -1,13 +1,17 @@
 {{-- SPDX-License-Identifier: MIT --}}
-@extends('errors.illustrated-layout')
+{{-- System page (Ledger account access, boards 29 and 30): one heading that says what happened, one
+     line on what to do, one button. Static words only: never the exception message, except 503's
+     maintenance note. --}}
+@extends('layouts.account')
 
-@section('code', '410')
-@section('title', __('Link Expired'))
-@section('message', __('This link has expired. Please ask the school to resend it.'))
+@section('title', 'This report card link has expired')
+@section('screen', 'error-report-link-expired')
+@section('eyebrow', 'Report card')
+@section('heading', 'This report card link has expired')
+@section('lede', "For privacy, report card links only work for a short time. The report is safe. Reply to the school's WhatsApp message to get a new link.")
 
-@section('icon')
-<svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#FBBF24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-    <circle cx="12" cy="12" r="10"></circle>
-    <path d="M12 7v5l3 3"></path>
-</svg>
+@section('content')
+<div class="acct-wide" data-testid="error-page" data-code="report-link-expired">
+  <x-button :href="route('login')" size="lg" data-testid="err-primary">Log in to see the report</x-button>
+</div>
 @endsection

@@ -137,10 +137,10 @@ class SignupEmailConfirmLinkTest extends TestCase
         $response = $this->post($mail->confirmUrl);
 
         $response->assertOk();
-        $response->assertSee('Email confirmed');
-        $response->assertSee('continue where you signed up');
+        $response->assertSee('Email verified');
+        $response->assertSee('that page continues by itself');
         $response->assertSee('grace@example.com');
-        $response->assertSee('Sign in on this device instead');
+        $response->assertSee('Log in on this device');
         $this->assertGuest();
 
         $this->assertSame(1, (int) $this->user()->email_verified);
@@ -171,7 +171,7 @@ class SignupEmailConfirmLinkTest extends TestCase
         $this->flushSession();
         $this->withSession(['pending_verification_user_id' => 999999]);
 
-        $this->post($mail->confirmUrl)->assertOk()->assertSee('continue where you signed up');
+        $this->post($mail->confirmUrl)->assertOk()->assertSee('that page continues by itself');
         $this->assertGuest();
     }
 
@@ -198,7 +198,7 @@ class SignupEmailConfirmLinkTest extends TestCase
             ->assertStatus(410)
             ->assertSee('This link has expired')
             ->assertSee('Send a new code')
-            ->assertSee('Already confirmed? Just sign in.');
+            ->assertSee('Already verified?');
         $this->post($mail->confirmUrl)->assertStatus(410);
         $this->assertSame(0, (int) $this->user()->email_verified);
     }
@@ -212,7 +212,7 @@ class SignupEmailConfirmLinkTest extends TestCase
         $tampered = preg_replace('/signature=[0-9a-f]+/', 'signature=deadbeef', $mail->confirmUrl);
         $this->assertNotSame($mail->confirmUrl, $tampered);
 
-        $this->get($tampered)->assertStatus(403)->assertSee("This link doesn't work", false);
+        $this->get($tampered)->assertStatus(403)->assertSee("This link doesn't work");
         $this->post($tampered)->assertStatus(403);
         $this->assertSame(0, (int) $this->user()->email_verified);
     }
@@ -434,8 +434,8 @@ class SignupEmailConfirmLinkTest extends TestCase
         $response->assertSee(route('register.verify.status'), false);
         $response->assertSee('visibilitychange', false);
         $response->assertSee('5000', false);
-        $response->assertSee('Confirm email');
-        $response->assertSee('continues on its own');
+        $response->assertSee('Check your email');
+        $response->assertSee('id="verify-continue-form"', false);
     }
 
     private function setupDestinationFor(string $email): string

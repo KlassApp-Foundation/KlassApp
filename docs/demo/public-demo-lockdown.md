@@ -85,9 +85,6 @@ GET     /password/reset-code/resend                                            B
 POST    /password/reset-code/verify                                            BLOCKED: password reset or change
 POST    /password/reset/change                                                 BLOCKED: password reset or change
 GET     /password/reset/{token}                                                BLOCKED: password reset or change
-GET     /preview/reset-code                                                    allowed: read-only page; its saves are blocked or stay inside the demo school
-GET     /preview/reset-newpw                                                   allowed: read-only page; its saves are blocked or stay inside the demo school
-GET     /preview/reset-request                                                 allowed: read-only page; its saves are blocked or stay inside the demo school
 POST    /register/verify/resend                                                allowed: public token link for the invitee, not an admin action
 GET     /superadmin/mail-list                                                  BLOCKED: site-admin or platform route
 
@@ -210,7 +207,6 @@ POST    /api/teacher/change/password                                           B
 POST    /api/v2/password/change                                                BLOCKED: password reset or change
 GET     /password/force-change                                                 BLOCKED: password reset or change
 POST    /password/force-change                                                 BLOCKED: password reset or change
-GET     /preview/force-change-password                                         allowed: read-only page; its saves are blocked or stay inside the demo school
 
 ## school delete/settings
 GET     /admin/schooldetails                                                   allowed: read-only page; its saves are blocked or stay inside the demo school

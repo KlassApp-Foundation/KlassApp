@@ -1,23 +1,15 @@
 {{-- SPDX-License-Identifier: MIT --}}
-@extends('layouts.auth-preview')
+{{-- Teacher setup or staff link that no longer works (account access link states, boards 19 and 20). --}}
+@extends('layouts.account')
 
-@section('title', 'Setup link not valid — KlassApp')
+@section('title', "This link doesn't work")
+@section('screen', 'teacher-setup-invalid')
+@section('eyebrow', 'Invite')
+@section('heading', "This link doesn't work")
+@section('lede', ($reason ?? 'This link is invalid or has expired.').' Ask your school admin for a new one.')
 
 @section('content')
-<div class="ap-page" data-ap-paper="vintage" data-ap-layout="split" data-testid="teacher-setup-invalid">
-  @include('auth.preview._paper-bg')
-  <div class="ap-shell">
-    @include('auth.preview._brand-panel', [
-      'tagline' => 'Class setup',
-      'support' => 'Ask your school admin for a fresh link.',
-    ])
-    <div class="ap-form-panel">
-      <div class="ap-form-shell ap-card">
-        <h1 class="ap-title">This link doesn’t work</h1>
-        <p class="ap-sub">{{ $reason ?? 'This link is invalid or has expired.' }}</p>
-        <a href="{{ url('/login') }}" class="ds-btn ds-btn-primary ds-btn-md">Go to sign in</a>
-      </div>
-    </div>
-  </div>
+<div class="acct-wide" data-testid="teacher-setup-invalid">
+  <x-button :href="url('/login')" size="lg">Go to log in</x-button>
 </div>
 @endsection

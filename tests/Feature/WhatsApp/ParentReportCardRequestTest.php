@@ -342,7 +342,7 @@ class ParentReportCardRequestTest extends TestCase
         $path = parse_url($result['url'], PHP_URL_PATH);
         $this->get($path)
             ->assertStatus(410)
-            ->assertSee('This link has expired');
+            ->assertSee('This report card link has expired');
     }
 
     public function test_prune_command_deletes_old_report_files(): void

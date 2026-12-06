@@ -16,13 +16,13 @@ async function settleShell(page) {
 
 async function signIn(page, email, password) {
     await page.goto('/login', { waitUntil: 'domcontentloaded' });
-    const form = page.locator('[data-testid="preview-login-form"]');
+    const form = page.locator('[data-testid="login-form"]');
     await expect(form).toBeVisible({ timeout: 30_000 });
     await form.locator('#email').fill(email);
     await form.locator('#password').fill(password);
     await Promise.all([
         page.waitForLoadState('domcontentloaded').catch(() => {}),
-        form.locator('[data-testid="ap-primary-submit"]').click(),
+        form.locator('[data-testid="account-submit"]').click(),
     ]);
 }
 
