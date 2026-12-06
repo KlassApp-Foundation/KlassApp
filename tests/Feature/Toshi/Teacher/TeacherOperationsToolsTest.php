@@ -83,7 +83,17 @@ class TeacherOperationsToolsTest extends TestCase
             'name' => 'Toshi Student',
         ]);
 
-        unset($ayId);
+        // The student is in the teacher's own class: the teacher tools act only on their classes.
+        $standardId = DB::table('standards')->insertGetId(['school_id' => $this->schoolId, 'name' => 'primary', 'order' => 1, 'status' => 1, 'created_at' => now(), 'updated_at' => now()]);
+        $sectionId = DB::table('sections')->insertGetId(['school_id' => $this->schoolId, 'name' => 'P5', 'status' => 1, 'created_at' => now(), 'updated_at' => now()]);
+        $classId = DB::table('standards_link')->insertGetId([
+            'school_id' => $this->schoolId, 'academic_year_id' => $ayId, 'standard_id' => $standardId, 'section_id' => $sectionId,
+            'class_teacher_id' => $this->teacher->id, 'stream' => 'A', 'status' => 1, 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        DB::table('student_academics')->insert([
+            'school_id' => $this->schoolId, 'academic_year_id' => $ayId, 'user_id' => $this->student->id,
+            'standardLink_id' => $classId, 'created_at' => now(), 'updated_at' => now(),
+        ]);
     }
 
     public function test_teacher_agent_tools_exclude_school_admin_tools(): void

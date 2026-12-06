@@ -605,6 +605,29 @@ class ToshiActionService
     // ── Attendance ──
 
     /**
+     * attendances.status is tinyint(1): 1 = attended (present, late, excused, half-day, holiday),
+     * 0 = absent. Every Toshi attendance write maps the word through here.
+     */
+    public const ATTENDANCE_STATUS_VALUES = [
+        'present'  => 1,
+        'absent'   => 0,
+        'late'     => 1,
+        'excused'  => 1,
+        'half-day' => 1,
+        'holiday'  => 1,
+    ];
+
+    public static function attendanceStatusValue(string $status): int
+    {
+        $value = self::ATTENDANCE_STATUS_VALUES[strtolower(trim($status))] ?? null;
+        if ($value === null) {
+            throw new \InvalidArgumentException('Unknown attendance status.');
+        }
+
+        return $value;
+    }
+
+    /**
      * Record attendance for a student on a given date.
      */
     public static function recordAttendance(User $admin, array $data): array
@@ -636,16 +659,7 @@ class ToshiActionService
             return self::result(false, "Status must be one of: present, absent, late, half-day.");
         }
 
-        // Map status string to integer: the attendances.status column is
-        // tinyint(1), not a string — 1 = present, 0 = absent (default).
-        $statusMap = [
-            'present'  => 1,
-            'absent'   => 0,
-            'late'     => 1,
-            'half-day' => 1,
-            'holiday'  => 1,
-        ];
-        $statusInt = $statusMap[$status] ?? 1;
+        $statusInt = self::attendanceStatusValue($status);
 
         $academicYear = SiteHelper::getAcademicYear($schoolId);
         if (!$academicYear) {
