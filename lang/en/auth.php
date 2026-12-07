@@ -13,7 +13,7 @@ return [
     |
     */
 
-    'failed' => 'That email and password don\'t match.',
+    'failed' => 'Those details don\'t match our records.',
     'throttle' => 'Too many login attempts. Please try again in :seconds seconds.',
 
 ];
