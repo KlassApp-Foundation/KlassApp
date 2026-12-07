@@ -19,6 +19,14 @@ class UserProfileUpdateRequest extends FormRequest
      *
      * @return bool
      */
+    /** "KLS" is a fixed prefix on the form, so a typed or pasted "KLS" is removed before checking. */
+    protected function prepareForValidation(): void
+    {
+        if ($this->has('registration_number')) {
+            $this->merge(['registration_number' => \App\Services\StudentIdGeneratorService::typedDigits($this->input('registration_number'))]);
+        }
+    }
+
     public function authorize()
     {
         return true;
@@ -116,7 +124,7 @@ class UserProfileUpdateRequest extends FormRequest
             'country_id'                => 'required',
             'pincode'                   => 'nullable|numeric|digits:6',
             'notes'                     => 'nullable|string|checknotes',
-            'registration_number'       => 'nullable|numeric',
+            'registration_number'       => 'nullable|regex:/^\d+$/',
             'lin'               => 'nullable|numeric',
             'joining_date'              => 'required|date|check_joining_date',
             'standard'                  => 'required',
@@ -225,8 +233,8 @@ class UserProfileUpdateRequest extends FormRequest
             'notes.string'                                      => 'Enter Valid Notes',
             'notes.checknotes'                                  => 'Enter Valid Notes',
 
-            'registration_number.required'                      => 'Registration Number Is Required',
-            'registration_number.numeric'                       => 'Registration Number Should Be Numeric',
+            'registration_number.required'                      => 'KLS number is required',
+            'registration_number.regex'                         => 'Type the number only. KLS is added for you.',
 
             'lin.required'                              => 'LIN Number Is Required',
             'lin.numeric'                               => 'LIN Number Should Be Numeric',
