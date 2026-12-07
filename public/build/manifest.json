@@ -39,7 +39,7 @@
     "isEntry": true
   },
   "resources/css/landing-preview.css": {
-    "file": "assets/landing-preview-B0sY71nC.css",
+    "file": "assets/landing-preview-CP-HJ2Zi.css",
     "name": "landing-preview",
     "names": [
       "landing-preview.css"
@@ -47,17 +47,8 @@
     "src": "resources/css/landing-preview.css",
     "isEntry": true
   },
-  "resources/css/landing.css": {
-    "file": "assets/landing-fvpjSpr3.css",
-    "name": "landing",
-    "names": [
-      "landing.css"
-    ],
-    "src": "resources/css/landing.css",
-    "isEntry": true
-  },
   "resources/css/tailwind.css": {
-    "file": "assets/tailwind-BxK_cybk.css",
+    "file": "assets/tailwind-BsEPN53e.css",
     "name": "tailwind",
     "names": [
       "tailwind.css"
@@ -66,7 +57,7 @@
     "isEntry": true
   },
   "resources/js/landing-preview.js": {
-    "file": "assets/landing-preview-BnCL2dr2.js",
+    "file": "assets/landing-preview-O6sr0yG8.js",
     "name": "landing-preview",
     "src": "resources/js/landing-preview.js",
     "isEntry": true

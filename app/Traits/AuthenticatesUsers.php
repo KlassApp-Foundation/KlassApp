@@ -46,42 +46,161 @@ trait AuthenticatesUsers
             return $this->sendLockoutResponse($request);
         }
 
-        // The password is checked before anything about the account is said: an unknown address,
-        // a wrong password and an account with no password yet all get the one failed message,
-        // and each costs one hash check, so the reply and its timing say nothing about the address.
-        $user = User::where('email', (string) $request->input($this->username()))->with('userprofile')->first();
+        // The password is checked before anything about the account is said: an unknown email or
+        // phone number, a wrong password and an account with no password yet all get the one
+        // failed message, and each account found costs one hash check (none found costs one too).
+        $matched = $this->accountsWithPassword(
+            $this->loginAccounts((string) $request->input($this->username())),
+            (string) $request->input('password'),
+        );
 
-        if (! $this->passwordMatches($user, (string) $request->input('password'))) {
+        if ($matched === []) {
             $this->incrementLoginAttempts($request);
 
             return $this->sendFailedLoginResponse($request);
         }
 
-        // Only someone who knows the password learns why the account cannot log in.
+        // One phone number can belong to accounts in more than one school. The person has shown
+        // the password, so they choose the school; nothing about the accounts was said before.
+        if (count($matched) > 1) {
+            $request->session()->put(self::CHOOSE_SCHOOL_KEY, [
+                'ids' => array_map(fn (User $user) => (int) $user->id, $matched),
+                'remember' => $request->filled('remember'),
+                'until' => now()->addMinutes(10)->getTimestamp(),
+            ]);
+
+            return redirect()->route('login.choose-school');
+        }
+
+        return $this->finishLogin($request, $matched[0], $request->filled('remember'));
+    }
+
+    /** Session key for accounts whose password matched, waiting for the person to choose a school. */
+    public const CHOOSE_SCHOOL_KEY = 'login.choose_school';
+
+    /**
+     * The accounts an email or phone number names. An email matches its one account. A phone
+     * number is read with each school's own country as the default when it has no country code,
+     * so 0772 123456 means a Ugandan number for a Ugandan school and a Kenyan one for a Kenyan school.
+     *
+     * @return list<User>
+     */
+    protected function loginAccounts(string $login): array
+    {
+        $login = trim($login);
+        if ($login === '') {
+            return [];
+        }
+
+        if (str_contains($login, '@')) {
+            return User::where('email', $login)->with('userprofile')->get()->all();
+        }
+
+        if (! preg_match('/^\+?[0-9][0-9\s().-]{5,}$/', $login)) {
+            return [];
+        }
+
+        $countries = School::query()->distinct()->pluck('registration_country')
+            ->map(fn ($country) => trim((string) $country) ?: 'Uganda')
+            ->push('Uganda')->unique()->values();
+
+        $found = [];
+        foreach ($countries as $country) {
+            $query = User::query()->with('userprofile')->matchingPhone($login, $country)
+                ->where(function ($scope) use ($country) {
+                    $scope->whereHas('school', function ($school) use ($country) {
+                        $country === 'Uganda'
+                            ? $school->where(fn ($q) => $q->where('registration_country', 'Uganda')->orWhereNull('registration_country')->orWhere('registration_country', ''))
+                            : $school->where('registration_country', $country);
+                    });
+                    if ($country === 'Uganda') {
+                        $scope->orWhereNull('school_id');
+                    }
+                });
+            foreach ($query->orderBy('id')->get() as $user) {
+                $found[$user->id] = $user;
+            }
+        }
+
+        return array_values($found);
+    }
+
+    /**
+     * The accounts whose password is the one typed. Every account costs one hash check, and no
+     * account costs one check against a fixed hash.
+     *
+     * @param  list<User>  $accounts
+     * @return list<User>
+     */
+    protected function accountsWithPassword(array $accounts, string $plain): array
+    {
+        if ($accounts === []) {
+            $this->passwordMatches(null, $plain);
+
+            return [];
+        }
+
+        return array_values(array_filter($accounts, fn (User $user) => $this->passwordMatches($user, $plain)));
+    }
+
+    /**
+     * Log in an account whose password matched: say why it cannot log in if it cannot, send an
+     * unconfirmed email to code entry, and otherwise start the session.
+     */
+    protected function finishLogin(Request $request, User $user, bool $remember)
+    {
         if ($blocked = $this->accountStateErrors($user)) {
             $this->incrementLoginAttempts($request);
 
-            throw ValidationException::withMessages($blocked);
+            throw ValidationException::withMessages($blocked)->redirectTo(route('login'));
         }
 
-        $result = $this->attemptLogin($request);
-
-        if ($result === true) {
-            return $this->sendLoginResponse($request);
+        // Security (2026-10): a password alone must not open an account whose email was never
+        // confirmed. Park the user on the code-entry screen; the code signs them in.
+        if (EmailVerificationGate::needsVerification($user)) {
+            return app(EmailVerificationGate::class)->sendToCodeEntry($request, $user);
         }
 
-        if ($result instanceof RedirectResponse) {
-            // The password matched but the account's email is not verified
-            // yet: attemptLogin parked it on the code-entry screen.
-            return $result;
+        $this->guard()->login($user, $remember);
+
+        return $this->sendLoginResponse($request);
+    }
+
+    /** The schools to choose from, for accounts whose password matched in the last ten minutes. */
+    public function showSchoolChoice(Request $request)
+    {
+        $accounts = $this->pendingSchoolChoice($request);
+        if ($accounts === []) {
+            return redirect()->route('login');
         }
 
-        // If the login attempt was unsuccessful we will increment the number of attempts
-        // to login and redirect the user back to the login form. Of course, when this
-        // user surpasses their maximum number of attempts they will get locked out.
-        $this->incrementLoginAttempts($request);
+        return view('auth.choose-school', ['accounts' => $accounts]);
+    }
 
-        return $this->sendFailedLoginResponse($request);
+    public function chooseSchool(Request $request)
+    {
+        $accounts = $this->pendingSchoolChoice($request);
+        $chosen = collect($accounts)->firstWhere('id', (int) $request->input('account'));
+        if ($chosen === null) {
+            $request->session()->forget(self::CHOOSE_SCHOOL_KEY);
+
+            return redirect()->route('login');
+        }
+
+        $remember = (bool) ($request->session()->pull(self::CHOOSE_SCHOOL_KEY)['remember'] ?? false);
+
+        return $this->finishLogin($request, $chosen, $remember);
+    }
+
+    /** @return list<User> */
+    private function pendingSchoolChoice(Request $request): array
+    {
+        $pending = $request->session()->get(self::CHOOSE_SCHOOL_KEY);
+        if (! is_array($pending) || ($pending['until'] ?? 0) < now()->getTimestamp()) {
+            return [];
+        }
+
+        return User::query()->with(['school', 'userprofile'])->whereIn('id', (array) ($pending['ids'] ?? []))->orderBy('id')->get()->all();
     }
 
     /**
@@ -182,42 +301,6 @@ trait AuthenticatesUsers
     }
 
     /**
-     * Attempt to log the user into the application.
-     *
-     * @return bool|RedirectResponse true (and the session is logged in) on
-     * success, false on bad credentials, or a redirect to the verification
-     * code screen when the password matched an unverified-account email.
-     */
-    protected function attemptLogin(Request $request)
-    {
-        $user = $this->resolveLoginUser((string) $request->input('email'));
-
-        if (!$user) {
-            return false;
-        }
-
-        $plain = (string) $request->input('password');
-        if ($plain === '' || \App\Support\PendingPassword::isUnset($user)) {
-            return false;
-        }
-
-        if (!Hash::check($plain, (string) $user->password)) {
-            return false;
-        }
-
-        // Security (2026-10): a password alone must not open an account whose
-        // email was never confirmed. Park the user on the code-entry screen;
-        // confirming the code from there signs them in.
-        if (EmailVerificationGate::needsVerification($user)) {
-            return app(EmailVerificationGate::class)->sendToCodeEntry($request, $user);
-        }
-
-        $this->guard()->login($user, $request->filled('remember'));
-
-        return true;
-    }
-
-    /**
      * Get the needed authorization credentials from the request.
      *
      * @param  \Illuminate\Http\Request  $request
@@ -227,34 +310,6 @@ trait AuthenticatesUsers
     {
         return $request->only($this->username(), 'password');
     }
-
-    protected function resolveLoginUser(string $login)
-    {
-        $login = trim($login);
-
-        if ($login === '') {
-            return null;
-        }
-
-        // Prioritize exact email match first — most common login method
-        $exact = User::where('email', $login)->first();
-        if ($exact) {
-            return $exact;
-        }
-
-        return User::query()
-            ->where(function ($query) use ($login) {
-                $query->where('registration_number', $login)
-                    ->orWhere('name', $login)
-                    ->orWhere(function ($phone) use ($login) {
-                        $phone->matchingPhone($login);
-                    });
-            })
-            ->orderBy('id')
-            ->first();
-    }
-
-
 
     /**
      * Send the response after the user was authenticated.
