@@ -74,8 +74,8 @@ Route::get( '/notice/show/list', 'NoticeBoardController@showList' );
 Route::get( '/activity', 'ActivityLogController@index' );
 
 //change password
-Route::get( '/changepassword', 'UserProfileController@ChangePassword' );
-Route::post( '/changepassword', 'UserProfileController@updateChangePassword' );
+// One change-password page for every role: /account/password.
+Route::redirect('/changepassword', '/account/password');
 
 //change avatar
 Route::get( '/changeavatar', 'UserProfileController@changeavatar' );

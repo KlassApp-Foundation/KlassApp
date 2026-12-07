@@ -481,8 +481,8 @@ Route::post( '/event/approve/{id}', 'EventsController@eventapprove' );
 // Route::post( '/settings/seodetailsettings', 'Setting\SeoDetailController@store' );
 //password and avatar
 
-Route::get( '/changepassword', 'UserProfileController@ChangePassword' );
-Route::post( '/changepassword', 'UserProfileController@updateChangePassword' );
+// One change-password page for every role: /account/password.
+Route::redirect('/changepassword', '/account/password');
 
 Route::get( '/changeavatar', 'UserProfileController@changeavatar' );
 Route::post( '/changeavatar', 'UserProfileController@updatechangeavatar' );
