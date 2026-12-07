@@ -72,6 +72,9 @@ Keep the spike (teacher layout only) with the full-reload fallback.
 
 One short dated entry per merged PR: what changed, why, and what the next agent must know (rule 50). Entries older than ~30 days move to `docs/archive/knowledge/YYYY-MM.md` at the start of the next month.
 
+### 2026-12-07 — Register, school invite claim and superadmin forms use the one password rule
+Sign-up (`RegisterRequest`), the school invite claim, the superadmin school admin form, the co-admin create, update and reset paths (`CoAdminService`, `Settings\CoAdmins`) and the superadmin change password now use `Password::defaults()` (at least 8 characters, not in a known breach). Superadmin forms that allowed 6 characters now need 8. Confirm fields on these forms are unchanged. Still on `min:8`: the API `ResetChangePasswordRequest`. `OnePasswordRuleFormsTest`.
+
 ### 2026-12-05 — PR 7: account access screens (Ledger)
 Log in, forgot password (three steps), verify email (code and emailed link), change password (account card and the forced change after a temporary password), accept invite (teacher, co-admin, parent and student invites, and the teacher class-setup link) and the system pages (401, 403, 404, 419, 429, 500, 503, expired report link) now use one layout, `layouts/account.blade.php`, with its styles in one `acct-*` block in `resources/css/tailwind.css`. Built from the account access boards 11 to 30 (`_inbox/account-access-notes.md` is the copy source).
 - Shared parts: `<x-button>` gains `loading` and `loading-label` (gap G6; the ring is `.ds-btn-spinner` in `public/css/dashboard-refresh.css`); `<x-form-group>` gains `autocomplete`, `inputmode`, `readonly`, `input-class`, an `aside` slot beside the label and `:reveal="true"` for the Show button (G1, G2), and passes other attributes to the input; new `x-account.form-error` (G5), `x-account.banner` and `x-account.google`. `.ds-form-error` is now #B91C1C at 14px everywhere (G5).
