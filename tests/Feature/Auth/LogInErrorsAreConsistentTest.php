@@ -20,7 +20,7 @@ class LogInErrorsAreConsistentTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const GENERIC_WEB = "That email and password don't match.";
+    private const GENERIC_WEB = "Those details don't match our records.";
 
     private const GENERIC_APP = "That phone number and password don't match.";
 
