@@ -16,7 +16,10 @@
         table { border-collapse: collapse; }
         .hdr { width: 690px; }
         .hdr td { vertical-align: middle; }
-        .mono { width: 62px; height: 62px; border-radius: 31px; background: #15803D; color: #fff; text-align: center; font: 700 19px/62px 'Sora', 'DejaVu Sans', sans-serif; letter-spacing: 1px; }
+        .mono { width: 62px; height: 62px; border-radius: 31px; background: #15803D; }
+        /* DomPDF sets a 62px line box with its baseline low, so the initials fell out of the circle. A table cell centres them instead. */
+        .mono table { width: 62px; height: 62px; }
+        .mono td { height: 62px; padding: 0; vertical-align: middle; text-align: center; color: #fff; font: 700 19px/1 'Sora', 'DejaVu Sans', sans-serif; letter-spacing: 1px; }
         .crest { width: 62px; height: 62px; }
         .school { font: 700 24px 'Sora', 'DejaVu Sans', sans-serif; color: #0F172A; }
         .motto { font-size: 12px; font-style: italic; color: #475569; margin-top: 3px; }
@@ -65,6 +68,7 @@
         .compact .cmt { margin-top: 12px; }
         body.bw, body.bw .page { background: #fff; color: #000; }
         body.bw .bar, body.bw .rule, body.bw .mono { background: #000; color: #fff; }
+        body.bw .mono td { color: #fff; }
         body.bw .doc, body.bw .school, body.bw .res td.g, body.bw .sum.k td.v, body.bw .val, body.bw .sum td.v { color: #000; }
         body.bw .res th { background: #000; color: #fff; border-left-color: #fff; }
         body.bw .res th.sub { background: #fff; color: #000; }
@@ -223,7 +227,7 @@
                     @if (! empty($logoPath))
                         <img class="crest" src="{{ $logoPath }}" alt="">
                     @else
-                        <div class="mono" data-kind="monogram">{{ $monogram }}</div>
+                        <div class="mono"><table><tr><td data-kind="monogram">{{ $monogram }}</td></tr></table></div>
                     @endif
                 </td>
                 <td>

@@ -94,6 +94,9 @@ Keep the spike (teacher layout only) with the full-reload fallback.
 
 One short dated entry per merged PR: what changed, why, and what the next agent must know (rule 50). Entries older than ~30 days move to `docs/archive/knowledge/YYYY-MM.md` at the start of the next month.
 
+### 2026-12-08 — New-look report card: school initials sit inside the round logo
+On the progressive (new-look) report card the initials in the round logo printed below the circle and were cut off, because DomPDF ignores flex centring and `line-height` on the `.mono` div. The initials now sit in a one-cell table inside the circle (`.mono td`, 62px high, `vertical-align: middle`), which DomPDF centres. Black-and-white printing keeps them white. Test: `tests/Feature/Reports/NewLookCardMonogramTest.php` reads the PDF and checks that the initials and the school name share a baseline (within 6pt; it was 19.3pt off before). Before and after images: `docs/evidence/report-card-initials/`.
+
 ### 2026-12-08 — Toshi single-student attendance saves a valid session
 `ToshiActionService::recordAttendance` wrote `session` as "morning", which the `attendances.session` enum (forenoon, afternoon) refuses, so every single-student mark from Toshi failed: the "mark … absent" one-shot, `RecordAttendanceTool`, and the service's own bulk path. New `ToshiActionService::attendanceSession()` maps morning, am and forenoon to forenoon, and afternoon and pm to afternoon. No session means forenoon, and an unknown word is refused. The write also finds the day's row with `whereDate`, because `date` is a datetime column, so recording a day twice changes the one row instead of adding a second. Test: `SingleAttendanceSessionTest` (5 tests, all fail without the fix). The older `ToshiE2EVerificationTest::confirm_yes_executes_pending_tool` passed throughout because it only checks that a message was shown.
 
