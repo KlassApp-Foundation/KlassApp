@@ -240,6 +240,7 @@ Route::get('/password/reset/{token}', 'Auth\ResetPasswordController@showResetFor
 Route::post('/password/reset/change', 'Auth\ResetPasswordController@reset')->name('password.reset');
 Route::get('/password/reset-code', 'Auth\PasswordResetCodeController@showCodeForm')->name('password.reset.code');
 Route::get('/password/changed', fn () => session('password_changed') ? view('auth.password-changed') : redirect()->route('login'))->name('password.changed');
+Route::get('/logged-out', fn () => session('logged_out') ? response()->view('auth.logged-out')->header('Cache-Control', 'no-store, private') : redirect()->route('login'))->name('logged-out');
 Route::post('/password/reset-code/verify', 'Auth\PasswordResetCodeController@verifyCode')->name('password.reset.code.verify');
 Route::post('/password/reset-code/resend', 'Auth\PasswordResetCodeController@resendCode')->name('password.reset.code.resend');
 

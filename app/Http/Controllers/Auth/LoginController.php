@@ -45,6 +45,14 @@ class LoginController extends Controller implements ShouldQueue
         $this->middleware('guest')->except('logout');
     }
 
+    /**
+     * After logging out, say so once: "You've logged out", then a way to log in again.
+     */
+    protected function loggedOut(Request $request)
+    {
+        return redirect()->route('logged-out')->with('logged_out', true);
+    }
+
     public function showLoginForm()
     {
         // Already signed in? Send the person to their own dashboard. The guest
