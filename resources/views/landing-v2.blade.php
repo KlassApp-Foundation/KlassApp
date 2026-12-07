@@ -77,7 +77,7 @@
       <p class="hero-kicker">An open education protocol for humans and agents.</p>
       <h1>KlassApp is an education protocol that runs in the tools educationists already use.</h1>
       <a href="{{ route('early-access.show') }}" class="btn btn-primary btn-lg hero-cta-phone">Request early access</a>
-      <p class="hero-sub">Admins manage school operations in Slack, teachers enter marks from spreadsheets, and parents receive their children's school updates on WhatsApp, all by chatting in natural language with Toshi, your school's AI assistant.</p>
+      <p class="hero-sub">Admins manage school operations in the dashboard (Slack is in testing), teachers enter marks from spreadsheets, and parents receive their children's school updates on WhatsApp, all by chatting in natural language with Toshi, your school's AI assistant.</p>
       <ul class="hero-pills" aria-label="Commitments">
         <li>Free and open (MIT)</li>
         <li>Self-hosting after security review</li>

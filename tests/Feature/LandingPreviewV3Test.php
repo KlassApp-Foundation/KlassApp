@@ -49,6 +49,10 @@ class LandingPreviewV3Test extends TestCase
         $response->assertSee('ledger-dots-fine', false);
         // The hero preview names a sample school, so the honesty line sits beside it, word for word.
         $response->assertSee('Hillcrest Primary Academy', false);
+        // Hero intro line: admins work in the dashboard; Slack is in testing (owner decision, 2026-12-07).
+        $response->assertSee('<p class="hero-sub">Admins manage school operations in the dashboard (Slack is in testing), teachers enter marks from spreadsheets, and parents receive', false);
+        $response->assertDontSee('Admins manage school operations in Slack', false);
+
         // Hero tools come from the one tool-states file: only live tools show without a state label.
         $response->assertDontSee('aria-label="Connected tools"', false);
         $response->assertSee('<span class="tool-name">Slack</span><span class="tool-state">In testing</span>', false);

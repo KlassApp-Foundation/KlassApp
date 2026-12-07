@@ -21,6 +21,9 @@
 
 Newest first. One dated entry per decision: what was decided, by whom (role, not name), and what it unblocks. Do not rewrite an old entry; add a new one that supersedes it.
 
+### 2026-12-07 — Landing intro line: admins work in the dashboard, Slack is in testing (owner)
+The Slack connection for admins is in testing, not live, so on the landing page only the Slack clause of the agreed Description changes; every other word stays. Hero paragraph (PR A): "Admins manage school operations in Slack" became "Admins manage school operations in the dashboard (Slack is in testing)". Meta, OG and Twitter descriptions (PR D): "Admins work in Slack" became "Admins work in the dashboard (Slack is in testing)". `LandingPreviewV3Test` pins the hero line and `PositioningCopyTest` the meta line. Other surfaces that carry the Description (README, `composer.json`, `package.json`, `AGENTS.md`, the shared landing layout, Toshi and WhatsApp intro text, design docs) are unchanged until the owner decides. Unblocks landing PRs A and D.
+
 ### 2026-12-04 — Landing hero follows landing-d1; nav keeps the live labels (owner)
 The landing page is rebuilt section by section from the design pack's `screens/landing-d1` (Direction 1, Ledger), in four PRs: A nav, hero and trust strip; B connectors, Toshi and how it works; C trust pillars and compare; D FAQ, protocol, demo and footer. The hero follows the board (four roles, Parent, Teacher, Admin and Head, shown in app screens, with tabs and a pause control) instead of the earlier WhatsApp, Drive and Slack cards. The nav keeps the live labels (Integrations, Toshi, How it works, Protocol Cores, What we address, FAQ), not the board's Connectors, Trust and Compare, because the board's copy changes were not in the pack. Agents may edit `resources/js/landing-preview.js` and the landing tests along with `landing-v2.blade.php` and `landing-preview.css`. Unblocks landing PR A.
 
@@ -651,6 +654,8 @@ Product-facing compact notes (contributor detail remains in **Staging & Preview 
 
 - **Tagline:** An open education protocol for humans and agents.
 - **Description:** KlassApp is an education protocol that runs in the tools educationists already use. Admins manage school operations in Slack, teachers enter marks from spreadsheets, and parents receive their children's school updates on WhatsApp, all by chatting in natural language with Toshi, your school's AI assistant.
+
+> 2026-12-07: on the landing page (hero, meta, OG, Twitter) the Slack clause reads "in the dashboard (Slack is in testing)"; see Decisions. Other surfaces keep the line above until the owner decides.
 
 **Proposed for `design/system/readme.md` (not applied until owner approves the global replacement pass):** replace the opening positioning paragraph with the same Tagline + Description above; keep the following voice/surfaces sections unchanged.
 
