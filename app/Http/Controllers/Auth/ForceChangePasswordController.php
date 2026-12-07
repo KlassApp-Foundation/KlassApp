@@ -27,7 +27,14 @@ class ForceChangePasswordController extends Controller
             return redirect()->intended('/');
         }
 
-        return view('auth.preview.force-change-password');
+        return view('auth.change-password', [
+            'forced' => true,
+            'action' => route('password.force-change'),
+            'currentField' => 'current_password',
+            'newField' => 'password',
+            'backUrl' => null,
+            'homeUrl' => url('/'),
+        ]);
     }
 
     public function store(Request $request)
@@ -40,11 +47,11 @@ class ForceChangePasswordController extends Controller
 
         $request->validate([
             'current_password' => 'required',
-            'password' => ['required', 'confirmed', Password::min(8)->mixedCase()->numbers()->symbols()],
-        ]);
+            'password' => ['required', 'string', Password::defaults()],
+        ], ['password.min' => 'Use at least 8 characters.']);
 
         if (! Hash::check($request->current_password, $user->password)) {
-            return back()->withErrors(['current_password' => 'The current password is incorrect.'])->withInput();
+            return back()->withErrors(['current_password' => "That's not your current password. Check it and try again."]);
         }
 
         $user->password = Hash::make($request->password);

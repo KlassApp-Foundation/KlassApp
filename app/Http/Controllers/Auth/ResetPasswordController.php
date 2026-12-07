@@ -60,6 +60,23 @@ class ResetPasswordController extends Controller
     }
 
     /**
+     * One new password, no confirm field (P4). The Show button lets people check what they typed.
+     */
+    protected function rules()
+    {
+        return [
+            'token' => 'required',
+            'email' => 'required|email',
+            'password' => ['required', 'string', \Illuminate\Validation\Rules\Password::defaults()],
+        ];
+    }
+
+    protected function validationErrorMessages()
+    {
+        return ['password.min' => 'Use at least 8 characters.'];
+    }
+
+    /**
      * Display the password reset view for the given token.
      *
      * Accepts the token from either the route parameter (path-style)
@@ -70,7 +87,7 @@ class ResetPasswordController extends Controller
         $token = $request->route()->parameter('token')
               ?? $request->query('token');
 
-        return view('auth.preview.reset-newpw')->with(
+        return view('auth.reset-password')->with(
             ['token' => $token, 'email' => $request->email]
         );
     }
@@ -102,15 +119,9 @@ class ResetPasswordController extends Controller
 
         event(new PasswordReset($user));
 
-        if (EmailVerificationGate::needsVerification($user)) {
-            $this->pendingVerificationAfterReset = true;
-
-            app(EmailVerificationGate::class)->sendToCodeEntry(request(), $user);
-
-            return;
-        }
-
-        $this->guard()->login($user);
+        // No log in here: the person logs in with the new password. Other sessions end because
+        // AuthenticateSessionUnlessImpersonating refuses a session that holds the old hash, and
+        // the remember token above is new.
     }
 
     protected function sendResetResponse(Request $request, $response)
@@ -130,13 +141,7 @@ class ResetPasswordController extends Controller
                 ->withErrors(['email' => 'This account has not finished setup. Use the link in your email to set a password.']);
         }
 
-        if ($this->pendingVerificationAfterReset) {
-            return redirect()->route('register.verify')
-                ->with('status', trans($response));
-        }
-
-        return redirect($this->redirectPath())
-            ->with('status', trans($response));
+        return redirect()->route('password.changed')->with('password_changed', true);
     }
 
     /**

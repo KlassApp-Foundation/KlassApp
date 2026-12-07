@@ -143,7 +143,7 @@ class DemoSetPasswordTest extends TestCase
 
         $exit = $this->runCommand([$demo->id], 'short');
         $this->assertSame(1, $exit);
-        $this->assertStringContainsString('Minimum 8', Artisan::output());
+        $this->assertStringContainsString('Use at least 8 characters.', Artisan::output());
         $this->assertSame($before, $admin->fresh()->password);
 
         $exit = $this->runCommand([$demo->id], '1234567');

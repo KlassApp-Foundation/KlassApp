@@ -39,19 +39,7 @@ class HolidaysImport implements ToCollection, WithHeadingRow
                 ])->first();
 
                 if (! $event) {
-                    $holiday = new Events;
-
-                    $holiday->school_id = $school_id;
-                    $holiday->academic_year_id = $academic_year->id;
-                    $holiday->select_type = 'school';
-                    $holiday->batch = '';
-                    $holiday->color = 'green';
-                    $holiday->title = $row['title'];
-                    $holiday->category = 'holidays';
-                    $holiday->start_date = $date;
-                    $holiday->end_date = $date;
-
-                    $holiday->save();
+                    Events::newHoliday((int) $school_id, (int) $academic_year->id, (string) $row['title'], $date)->save();
 
                     $insertedcount++;
                 }

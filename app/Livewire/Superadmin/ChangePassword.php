@@ -8,7 +8,6 @@ use Hash;
 use Auth;
 use App\Traits\LogActivity;
 use App\Traits\Common;
-use Livewire\Attributes\Rule;
 use Jantinnerezo\LivewireAlert\LivewireAlert;
 
 class ChangePassword extends Component
@@ -17,14 +16,20 @@ class ChangePassword extends Component
 
 	use LivewireAlert;
 
-	#[Rule('required')]
 	public $old_password;
 
-	#[Rule('required|min:6')]
 	public $new_password;
 
-	#[Rule('required|min:6|same:new_password')]
 	public $confirm_password;
+
+	protected function rules(): array
+	{
+		return [
+			'old_password' => 'required',
+			'new_password' => ['required', 'string', \Illuminate\Validation\Rules\Password::defaults()],
+			'confirm_password' => 'required|same:new_password',
+		];
+	}
 
 	public function submitPassword()
 	{	

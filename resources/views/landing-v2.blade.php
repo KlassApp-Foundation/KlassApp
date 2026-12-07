@@ -77,7 +77,7 @@
       <p class="hero-kicker">An open education protocol for humans and agents.</p>
       <h1>KlassApp is an education protocol that runs in the tools educationists already use.</h1>
       <a href="{{ route('early-access.show') }}" class="btn btn-primary btn-lg hero-cta-phone">Request early access</a>
-      <p class="hero-sub">Admins manage school operations in Slack, teachers enter marks from spreadsheets, and parents receive their children's school updates on WhatsApp, all by chatting in natural language with Toshi, your school's AI assistant.</p>
+      <p class="hero-sub">Admins manage school operations in the dashboard (Slack is in testing), teachers enter marks from spreadsheets, and parents receive their children's school updates on WhatsApp, all by chatting in natural language with Toshi, your school's AI assistant.</p>
       <ul class="hero-pills" aria-label="Commitments">
         <li>Free and open (MIT)</li>
         <li>Self-hosting after security review</li>
@@ -385,32 +385,6 @@
         <li><h4>Ask Toshi</h4><p>An admin asks Toshi for a school summary, or to add, record or update records, with a Yes before every write.</p></li>
       </ul>
     </article>
-  </div>
-
-  <div class="container">
-    <div class="shots reveal">
-      <div class="shots-head paper-under">
-        <h3>Real screenshots from the app</h3>
-        <p>Captured from a local KlassApp instance: the actual dashboard, a records module, and the Toshi assistant.</p>
-      </div>
-      <div class="shots-grid">
-        <x-landing.app-shot
-          :src="asset('images/landing/app-dashboard.webp')"
-          alt="KlassApp school-admin dashboard for a demo school: term and enrolment summary, a WhatsApp feature card, the Finish school setup checklist, and the Toshi panel listing each setup step"
-          title="KlassApp · Dashboard"
-          url="klassapp.xyz/admin/dashboard" />
-        <x-landing.app-shot
-          :src="asset('images/landing/app-books.webp')"
-          alt="KlassApp library books page: a searchable table of school textbooks with title, author, category, code and quantity"
-          title="KlassApp · Library records"
-          url="klassapp.xyz/admin/library/books" />
-        <x-landing.app-shot
-          :src="asset('images/landing/app-fees.webp')"
-          alt="KlassApp fee payments page: amounts collected and outstanding, students in arrears and collection rate, above a table of payments by student, class, amount, method and status"
-          title="KlassApp · Fees &amp; payments"
-          url="klassapp.xyz/admin/fees/payments" />
-      </div>
-    </div>
   </div>
 </section>
 

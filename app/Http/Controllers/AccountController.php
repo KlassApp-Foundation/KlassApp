@@ -33,9 +33,16 @@ class AccountController extends Controller
     {
         $user = $this->user();
 
-        return view('account.password', [
-            'layout' => RoleShell::layoutFor($user),
-            'links' => PortalProfileLinks::forUser($user),
+        $links = PortalProfileLinks::forUser($user);
+        $home = \App\Helpers\AuthRedirectHelper::dashboardPathForUser($user);
+
+        return view('auth.change-password', [
+            'forced' => false,
+            'action' => route('account.password.update'),
+            'currentField' => 'oldpassword',
+            'newField' => 'newpassword',
+            'backUrl' => url($links['profile'] ?? $home),
+            'homeUrl' => url($home),
         ]);
     }
 

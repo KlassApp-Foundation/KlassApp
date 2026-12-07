@@ -434,6 +434,20 @@ a.ds-kpi-card:hover {
 .ds-btn-md { padding: 8px 18px; font-size: 0.85rem; }
 .ds-btn-lg { padding: 12px 24px; font-size: 0.95rem; }
 
+/* Loading (Ledger account access, approved gap G6). The label changes to the action in progress
+   and a 14px ring comes first; <x-button :loading="true"> renders it. */
+.ds-btn.is-loading { pointer-events: none; cursor: progress; }
+.ds-btn-spinner {
+    width: 14px; height: 14px; flex-shrink: 0; box-sizing: border-box;
+    border: 2px solid currentColor; border-right-color: transparent;
+    border-radius: 999px;
+    animation: ds-btn-spin 0.7s linear infinite;
+}
+@keyframes ds-btn-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+    .ds-btn-spinner { animation: none; border-right-color: currentColor; opacity: .55; }
+}
+
 /* ── Badge System ── */
 
 .ds-badge {
@@ -744,10 +758,13 @@ body.toshi-collapsed [data-toshi-root] .toshi-toggle {
     box-shadow: 0 0 0 2px rgba(181, 51, 51, 0.15);
 }
 
+/* Field errors (Ledger account access, approved gap G5): #B91C1C at 14px, 6.2:1 on the page.
+   The old #DC2626 at 12.5px was 4.6:1. */
 .ds-form-error {
     font-family: "DM Sans", sans-serif;
-    font-size: 0.78rem;
-    color: var(--d-red);
+    font-size: 14px;
+    line-height: 1.45;
+    color: #B91C1C;
     margin-top: 4px;
 }
 

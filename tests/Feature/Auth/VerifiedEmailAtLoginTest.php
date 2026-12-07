@@ -237,10 +237,10 @@ class VerifiedEmailAtLoginTest extends TestCase
 
         $this->assertGuest();
         $this->assertNull(auth()->user());
-        $response->assertRedirect(route('register.verify'));
+        $response->assertRedirect(route('password.changed'));
     }
 
-    public function test_password_reset_autologin_still_works_for_a_verified_user(): void
+    public function test_password_reset_sends_a_verified_user_to_log_in_without_logging_them_in(): void
     {
         $school = $this->makeSchool();
         $this->makeUser($school, 3, 'reset-ok@example.com', verified: true);
@@ -253,9 +253,9 @@ class VerifiedEmailAtLoginTest extends TestCase
             'token' => $token,
             'password' => 'NewSecret123!x',
             'password_confirmation' => 'NewSecret123!x',
-        ]);
+        ])->assertRedirect(route('password.changed'));
 
-        $this->assertAuthenticated();
+        $this->assertGuest();
     }
 
     // ---- 3. Mobile-token API logins ---------------------------------------

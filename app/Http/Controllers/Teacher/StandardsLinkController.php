@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Http\Request;
 use App\Models\ExamSchedule;
 use App\Models\StandardLink;
+use App\Services\ClassAccess;
 use App\Helpers\SiteHelper;
 use App\Models\Teacherlink;
 use App\Models\FeePayment;
@@ -200,7 +201,7 @@ class StandardsLinkController extends Controller
             abort(403, 'You are not allowed to view this class.');
         }
 
-        if(Gate::allows('standardlink',$standardLink))
+        if(app(ClassAccess::class)->canView(Auth::user(), $standardLink))
         {
             $academic_year = SiteHelper::getAcademicYear(Auth::user()->school_id);
             $users  = User::where('school_id',Auth::user()->school_id)->whereHas('studentAcademic',function($query) use($academic_year)

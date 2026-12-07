@@ -1,14 +1,17 @@
 {{-- SPDX-License-Identifier: MIT --}}
-@extends('errors.illustrated-layout')
+{{-- System page (Ledger account access, boards 29 and 30): one heading that says what happened, one
+     line on what to do, one button. Static words only: never the exception message, except 503's
+     maintenance note. --}}
+@extends('layouts.account')
 
-@section('code', '403')
-@section('title', __('Forbidden'))
-@section('message', __($exception->getMessage() ?: 'Sorry, you do not have permission to access this page. Please contact your school administrator if you need access.'))
+@section('title', "You don't have access to this page")
+@section('screen', 'error-403')
+@section('eyebrow', 'Error 403')
+@section('heading', "You don't have access to this page")
+@section('lede', "Your role doesn't include this page. If you need it for your work, ask your school admin to change your role.")
 
-@section('icon')
-<svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#FBBF24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-    <circle cx="12" cy="12" r="10"></circle>
-    <line x1="12" y1="8" x2="12" y2="12"></line>
-    <line x1="12" y1="16" x2="12.01" y2="16"></line>
-</svg>
+@section('content')
+<div class="acct-wide" data-testid="error-page" data-code="403">
+  <x-button :href="url('/')" size="lg" data-testid="err-primary">Go to home</x-button>
+</div>
 @endsection

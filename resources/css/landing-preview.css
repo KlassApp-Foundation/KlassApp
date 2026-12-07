@@ -1110,15 +1110,6 @@ select:focus-visible,
   border-radius: var(--radius-sm);
 }
 
-/* Real product screenshot panels (How it works). */
-.shots { margin-top: 56px; }
-.shots-head { text-align: center; margin-bottom: 26px; }
-.shots-head h3 { font-family: var(--font-display); font-size: 1.5rem; letter-spacing: -0.02em; }
-.shots-head p { color: var(--text-secondary); margin-top: 8px; }
-.shots-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-
-@media (max-width: 900px) { .shots-grid { grid-template-columns: 1fr; } }
-
 /* ---- FAQ (landing-d1 S7): heading and a sample chat beside a divider list ---- */
 .faq, .protocol, .demo-section { position: relative; isolation: isolate; overflow: hidden; background: var(--paper-base); }
 .container.faq-inner, .container.demo-inner { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; align-items: start; max-width: calc(var(--container) + 48px); }

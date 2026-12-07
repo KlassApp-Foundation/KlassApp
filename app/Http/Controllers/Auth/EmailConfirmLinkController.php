@@ -29,7 +29,7 @@ class EmailConfirmLinkController extends Controller
             return $blocked;
         }
 
-        return response()->view('auth.preview.verify-link', [
+        return response()->view('auth.verify-link', [
             'state' => 'confirm',
             'postUrl' => $request->fullUrl(),
         ]);
@@ -65,7 +65,7 @@ class EmailConfirmLinkController extends Controller
         }
 
         // Any other device: confirmed, but never signed in here. No school name or account data.
-        return response()->view('auth.preview.verify-link', [
+        return response()->view('auth.verify-link', [
             'state' => 'confirmed',
             'email' => $user->email,
         ]);
@@ -75,7 +75,7 @@ class EmailConfirmLinkController extends Controller
     private function rejectUnusable(Request $request, string $token)
     {
         if (! URL::hasCorrectSignature($request)) {
-            return response()->view('auth.preview.verify-link', ['state' => 'invalid'], 403);
+            return response()->view('auth.verify-link', ['state' => 'invalid'], 403);
         }
 
         if (! URL::signatureHasNotExpired($request) || ! $this->codes->peekLinkToken($token)) {
@@ -87,6 +87,6 @@ class EmailConfirmLinkController extends Controller
 
     private function expired()
     {
-        return response()->view('auth.preview.verify-link', ['state' => 'expired'], 410);
+        return response()->view('auth.verify-link', ['state' => 'expired'], 410);
     }
 }

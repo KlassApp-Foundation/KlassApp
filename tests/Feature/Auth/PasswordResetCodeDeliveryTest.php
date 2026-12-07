@@ -73,8 +73,7 @@ class PasswordResetCodeDeliveryTest extends TestCase
 
         $this->post('/password/reset', ['email' => $teacher->email])
             ->assertRedirect(route('password.reset.code', ['email' => $teacher->email]))
-            ->assertSessionHasNoErrors()
-            ->assertSessionHas('status');
+            ->assertSessionHasNoErrors();
 
         $code = Authentication::query()
             ->where('user_id', $teacher->id)
@@ -148,14 +147,12 @@ class PasswordResetCodeDeliveryTest extends TestCase
                 'email' => $email,
                 'password' => 'NewSecret123!x',
                 'password_confirmation' => 'NewSecret123!x',
-            ])->assertRedirect($dashboard);
+            ])->assertRedirect(route('password.changed'));
 
-            $this->assertAuthenticatedAs($user);
+            // The reset does not log the person in; they log in with the new password.
+            $this->assertGuest();
             $this->assertSame(0, (int) $user->fresh()->is_reset);
             $this->assertTrue(Hash::check('NewSecret123!x', (string) $user->fresh()->password));
-
-            $this->post('/logout')->assertRedirect();
-            $this->assertGuest();
 
             $this->post('/login', [
                 'email' => $email,
@@ -204,11 +201,11 @@ class PasswordResetCodeDeliveryTest extends TestCase
         $teacher = $this->importedUser(5, 'mailfail.teacher@example.test', 'Mail Fail Teacher');
         $logged = $this->captureLogs();
 
+        // The same next page as any other address: a different answer would show that the
+        // address has an account. The person can press "Send a new code"; the cause is logged.
         $this->from('/password/reset')->post('/password/reset', ['email' => $teacher->email])
-            ->assertRedirect('/password/reset')
-            ->assertSessionHasErrors([
-                'email' => 'We could not send a reset code right now. Please try again shortly.',
-            ]);
+            ->assertRedirect(route('password.reset.code', ['email' => $teacher->email]))
+            ->assertSessionHasNoErrors();
 
         $row = Authentication::query()
             ->where('user_id', $teacher->id)
@@ -234,9 +231,8 @@ class PasswordResetCodeDeliveryTest extends TestCase
         $logged = $this->captureLogs();
 
         $this->from('/password/reset')->post('/password/reset', ['email' => $teacher->email])
-            ->assertSessionHasErrors([
-                'email' => 'Password reset email is not set up. Please contact your school.',
-            ]);
+            ->assertRedirect(route('password.reset.code', ['email' => $teacher->email]))
+            ->assertSessionHasNoErrors();
 
         $row = Authentication::query()->where('user_id', $teacher->id)->where('type', 'password_reset')->where('status', 0)->first();
         $this->assertNotNull($row);
@@ -259,9 +255,8 @@ class PasswordResetCodeDeliveryTest extends TestCase
         $logged = $this->captureLogs();
 
         $this->from('/password/reset')->post('/password/reset', ['email' => $teacher->email])
-            ->assertSessionHasErrors([
-                'email' => 'We could not send a reset code right now. Please try again shortly.',
-            ]);
+            ->assertRedirect(route('password.reset.code', ['email' => $teacher->email]))
+            ->assertSessionHasNoErrors();
 
         $this->assertSame(0, Authentication::query()->where('user_id', $teacher->id)->count());
         Mail::assertNothingSent();
@@ -288,7 +283,7 @@ class PasswordResetCodeDeliveryTest extends TestCase
 
         $this->post('/password/reset', ['email' => $teacher->email])
             ->assertRedirect(route('password.reset.code', ['email' => $teacher->email]))
-            ->assertSessionHas('status', 'If that email is registered, a reset code has been sent.');
+            ->assertSessionHasNoErrors();
 
         $this->assertSame(0, Authentication::query()->where('user_id', $teacher->id)->where('type', 'password_reset')->count());
         $this->assertNull($teacher->fresh()->password);
