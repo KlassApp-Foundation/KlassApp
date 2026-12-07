@@ -19,7 +19,7 @@ coverAlt: "[Describe the cover image]"
 An open education protocol for humans and agents. Today, we start working with our first founding schools.
 
 ## What KlassApp is
-KlassApp is an education protocol that runs in the tools educationists already use. Admins manage school operations in Slack, teachers enter marks from spreadsheets, and parents receive their children's school updates on WhatsApp, all by chatting in natural language with Toshi, your school's AI assistant.
+KlassApp is an education protocol that runs in the tools educationists already use. Admins manage school operations in the dashboard (Slack is in testing), teachers enter marks from spreadsheets, and parents receive their children's school updates on WhatsApp, all by chatting in natural language with Toshi, your school's AI assistant.
 
 Under the chat sits a full school system: students, classes and streams, attendance, marks, report cards and fees. It works for schools from nursery to secondary, with each school's own classes, terms and currency.
 

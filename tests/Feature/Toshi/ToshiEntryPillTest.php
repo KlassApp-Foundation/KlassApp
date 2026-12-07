@@ -88,6 +88,8 @@ class ToshiEntryPillTest extends TestCase
         $response->assertSee('data-testid="toshi-entry-pill"', false);
         $response->assertSee('aria-label="Open Toshi"', false);
         $response->assertSee('Meet Toshi', false);
+        $response->assertSee('Admins manage school operations in the dashboard (Slack is in testing), teachers enter marks from spreadsheets,', false);
+        $response->assertDontSee('Admins manage school operations in Slack', false);
         $response->assertSee('id="toshi-toggle"', false);
         $this->assertStringContainsString('@media (min-width: 1280px)', $css);
         $this->assertStringContainsString('height: 44px', $css);

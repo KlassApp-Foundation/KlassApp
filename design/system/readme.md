@@ -14,7 +14,7 @@
 
 **Tagline:** An open education protocol for humans and agents.
 
-**Description:** KlassApp is an education protocol that runs in the tools educationists already use. Admins manage school operations in Slack, teachers enter marks from spreadsheets, and parents receive their children's school updates on WhatsApp, all by chatting in natural language with Toshi, your school's AI assistant.
+**Description:** KlassApp is an education protocol that runs in the tools educationists already use. Admins manage school operations in the dashboard (Slack is in testing), teachers enter marks from spreadsheets, and parents receive their children's school updates on WhatsApp, all by chatting in natural language with Toshi, your school's AI assistant.
 
 Use these two lines word for word wherever KlassApp is introduced: landing page, docs home, blog, social bios, pitch title slide, app store and manifest text. **Retired, don't use:** "The school platform that operates in the tools educationists already use", "Open-source agentic school protocol", "Smarter schools start here", "School operations on one protocol", and any line that names a country or region ("East African schools") or a single school level.
 

@@ -103,7 +103,7 @@
                     <h3 class="toshi-preview-title">Meet Toshi</h3>
                     <p class="toshi-preview-body">
                         KlassApp is an education protocol that runs in the tools educationists already use.
-                        Admins manage school operations in Slack, teachers enter marks from spreadsheets,
+                        Admins manage school operations in the dashboard (Slack is in testing), teachers enter marks from spreadsheets,
                         and parents receive their children's school updates on WhatsApp — all by chatting
                         in natural language with Toshi, your school's AI assistant.
                     </p>

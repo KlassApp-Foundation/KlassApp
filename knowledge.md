@@ -22,6 +22,9 @@
 
 Newest first. One dated entry per decision: what was decided, by whom (role, not name), and what it unblocks. Do not rewrite an old entry; add a new one that supersedes it.
 
+### 2026-12-08 — Slack wording matches what is live, everywhere (owner)
+Every copy of the agreed Description now says "Admins manage school operations in the dashboard (Slack is in testing)" instead of "in Slack"; every other word is unchanged. This extends the 2026-12-07 landing decision to the README, `composer.json`, `package.json`, `AGENTS.md`, the shared landing layout's meta description, Toshi's "Coming soon" intro, the WhatsApp welcome for unknown numbers and the design docs. The WhatsApp welcome is an interactive buttons reply, not a Meta-approved template, so it needs no re-approval. Unblocks the "Align Slack wording with what is live" PR.
+
 ### 2026-12-08 — Test speed, work split, KLS prefix and the 8 December log-in boards (owner)
 - **Tests:** no full suites locally unless CI cannot run. Targeted tests and browser specs locally, the full suite in CI. Several PRs may run CI at the same time. Refines the 2026-12-04 test-run policy.
 - **Work split:** PR 10 (exam sets) belongs to the landing session; other sessions do not touch its files. Screen PRs open as drafts early.
@@ -99,6 +102,9 @@ Keep the spike (teacher layout only) with the full-reload fallback.
 ## Session Log (last ~30 days)
 
 One short dated entry per merged PR: what changed, why, and what the next agent must know (rule 50). Entries older than ~30 days move to `docs/archive/knowledge/YYYY-MM.md` at the start of the next month.
+
+### 2026-12-08 — Align Slack wording with what is live
+"Admins manage school operations in Slack" became "Admins manage school operations in the dashboard (Slack is in testing)" in all 20 files that carried it: README, `composer.json` and `package.json` descriptions, `AGENTS.md`, `components/landing-layout.blade.php` (meta description), `livewire/agent-toshi.blade.php` (Toshi's "Coming soon" intro), `Api/WhatsAppController` (the welcome for unknown numbers, an interactive buttons reply, not a template), and 13 design files, including dated handoff copies. `design/system/CHECKSUMS.sha256` is a generated pack file and was left as it was, so it no longer matches those design files. `SoftLaunchHelpTest` and `ToshiEntryPillTest` lock the new WhatsApp and Toshi wording; `PositioningCopyTest` and `LandingPreviewV3Test` already lock the landing. `docs/archive/` keeps the old wording as history.
 
 ### 2026-12-07 — Landing PR D: FAQ, protocol, demo and footer from landing-d1
 The last four sections are rebuilt from `screens/landing-d1` (stacked on PR C).
@@ -758,9 +764,9 @@ Product-facing compact notes (contributor detail remains in **Staging & Preview 
 > Owner-set 2026-10-01. Every public surface, README, design-system README, landing, footer, and meta description must use **exactly** these two lines. Do not invent variants. Soft-launch replacement pass authorised 2026-10-01 (task 6). Use only the Tagline + Description below.
 
 - **Tagline:** An open education protocol for humans and agents.
-- **Description:** KlassApp is an education protocol that runs in the tools educationists already use. Admins manage school operations in Slack, teachers enter marks from spreadsheets, and parents receive their children's school updates on WhatsApp, all by chatting in natural language with Toshi, your school's AI assistant.
+- **Description:** KlassApp is an education protocol that runs in the tools educationists already use. Admins manage school operations in the dashboard (Slack is in testing), teachers enter marks from spreadsheets, and parents receive their children's school updates on WhatsApp, all by chatting in natural language with Toshi, your school's AI assistant.
 
-> 2026-12-07: on the landing page (hero, meta, OG, Twitter) the Slack clause reads "in the dashboard (Slack is in testing)"; see Decisions. Other surfaces keep the line above until the owner decides.
+> 2026-12-08: the Slack clause reads "in the dashboard (Slack is in testing)" on every surface (owner); see Decisions. The meta, OG and Twitter descriptions use the short form "Admins work in the dashboard (Slack is in testing)".
 
 **Proposed for `design/system/readme.md` (not applied until owner approves the global replacement pass):** replace the opening positioning paragraph with the same Tagline + Description above; keep the following voice/surfaces sections unchanged.
 
