@@ -32,86 +32,73 @@ window.addEventListener('scroll', () => { navbar.classList.toggle('scrolled', wi
   });
 })();
 
-/* Hero chat sequence replaced by rotating role preview */
-(function initHeroRoleRotate() {
-  const deck = document.getElementById('heroRoleDeck');
-  const dots = document.getElementById('heroRoleDots');
-  if (!deck || !dots) return;
+/* Hero role preview (landing-d1): one frame, four role screens. The frame's size
+   follows data-role in CSS. Auto-advances every 5s while on screen; picking a tab
+   or touching the frame stops it; the Pause/Play button toggles it. Reduced motion
+   starts paused. */
+(function initHeroRolePreview() {
+  const frame = document.getElementById('heroFrame');
+  const tabsEl = document.getElementById('heroRoleTabs');
+  const play = document.getElementById('heroPlay');
+  const label = document.getElementById('heroScreenLabel');
+  if (!frame || !tabsEl || !play) return;
 
-  const cards = Array.from(deck.querySelectorAll('.hero-role-card'));
-  if (cards.length < 2) return;
-
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const url = document.getElementById('heroDeviceUrl');
+  const tabs = Array.from(tabsEl.querySelectorAll('.hero-tab'));
+  const screens = Array.from(frame.querySelectorAll('.hero-screen'));
+  const STEP = 5000;
   let i = 0;
+  let auto = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let inView = false;
   let timer = null;
 
-  function setActive(next) {
-    const prev = cards[i];
-    if (prev && prev !== cards[next]) {
-      prev.classList.remove('is-active');
-      prev.setAttribute('aria-hidden', 'true');
-      if (!reduceMotion) {
-        prev.classList.add('is-exit');
-        /* Flip duration 0.3s + enter delay 0.15s ≈ 450ms; clear exit class after. */
-        setTimeout(() => prev.classList.remove('is-exit'), 450);
-      }
-    }
-    i = next;
-    cards.forEach((card, idx) => {
-      const on = idx === i;
-      card.classList.toggle('is-active', on);
-      card.setAttribute('aria-hidden', on ? 'false' : 'true');
+  function render() {
+    const role = tabs[i].dataset.role;
+    frame.dataset.role = role;
+    screens.forEach((s) => s.classList.toggle('is-on', s.dataset.screen === role));
+    tabs.forEach((t, ti) => {
+      const on = ti === i;
+      t.classList.toggle('is-on', on);
+      t.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
-    /* Address bar in the desktop device frame shows the active card's tool. */
-    if (url && cards[i].dataset.host) url.textContent = cards[i].dataset.host;
-    Array.from(dots.children).forEach((d, di) => {
-      d.classList.toggle('on', di === i);
-      d.setAttribute('aria-selected', di === i ? 'true' : 'false');
-    });
+    if (label) label.textContent = tabs[i].dataset.label || '';
+    /* Restart the 5s fill on the active tab only while auto-playing. */
+    tabsEl.classList.remove('is-running');
+    if (auto && inView) { void tabsEl.offsetWidth; tabsEl.classList.add('is-running'); }
+    play.textContent = auto ? 'Pause preview' : 'Play preview';
   }
 
-  cards.forEach((card, idx) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.setAttribute('role', 'tab');
-    b.setAttribute('aria-label', card.getAttribute('aria-label') || ('Show preview ' + (idx + 1)));
-    if (idx === 0) b.classList.add('on');
-    b.addEventListener('click', () => {
-      setActive(idx);
-      restart();
-    });
-    dots.appendChild(b);
-  });
-
-  function tick() {
-    setActive((i + 1) % cards.length);
-  }
-  function restart() {
-    clearInterval(timer);
+  function schedule() {
+    clearTimeout(timer);
     timer = null;
-    if (!reduceMotion) {
-      timer = setInterval(tick, 3200);
-    }
+    if (auto && inView) timer = setTimeout(() => { i = (i + 1) % tabs.length; render(); schedule(); }, STEP);
   }
 
-  if (reduceMotion) {
-    setActive(0);
-    return;
+  function stopAuto() {
+    if (!auto) return;
+    auto = false;
+    render();
+    schedule();
   }
 
-  const stage = document.getElementById('heroRoleStage') || deck;
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        restart();
-      } else {
-        clearInterval(timer);
-        timer = null;
-      }
-    });
-  }, { threshold: 0.25 });
-  io.observe(stage);
+  tabs.forEach((t, ti) => t.addEventListener('click', () => { i = ti; auto = false; render(); schedule(); }));
+  frame.addEventListener('pointerdown', stopAuto);
+  play.addEventListener('click', () => { auto = !auto; render(); schedule(); });
+
+  new IntersectionObserver((entries) => {
+    entries.forEach((entry) => { inView = entry.isIntersecting; render(); schedule(); });
+  }, { threshold: 0.25 }).observe(frame);
+
+  render();
+})();
+
+/* Ledger dot ground: a few pixels of pointer parallax (off under reduced motion). */
+(function initDotParallax() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const root = document.documentElement;
+  document.addEventListener('pointermove', (e) => {
+    root.style.setProperty('--px', ((e.clientX / innerWidth - 0.5) * 6).toFixed(1) + 'px');
+    root.style.setProperty('--py', ((e.clientY / innerHeight - 0.5) * 6).toFixed(1) + 'px');
+  }, { passive: true });
 })();
 
 /* How it works: sequential step reveal */
