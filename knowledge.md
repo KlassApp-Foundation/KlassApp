@@ -100,6 +100,9 @@ Keep the spike (teacher layout only) with the full-reload fallback.
 
 One short dated entry per merged PR: what changed, why, and what the next agent must know (rule 50). Entries older than ~30 days move to `docs/archive/knowledge/YYYY-MM.md` at the start of the next month.
 
+### 2026-12-08 — New-look report card: school initials sit inside the round logo
+On the progressive (new-look) report card the initials in the round logo printed below the circle and were cut off, because DomPDF ignores flex centring and `line-height` on the `.mono` div. The initials now sit in a one-cell table inside the circle (`.mono td`, 62px high, `vertical-align: middle`), which DomPDF centres. Black-and-white printing keeps them white. Test: `tests/Feature/Reports/NewLookCardMonogramTest.php` reads the PDF and checks that the initials and the school name share a baseline (within 6pt; it was 19.3pt off before). Before and after images: `docs/evidence/report-card-initials/`.
+
 ### 2026-12-07 — Landing PR D: FAQ, protocol, demo and footer from landing-d1
 The last four sections are rebuilt from `screens/landing-d1` (stacked on PR C).
 - **FAQ:** the heading and a sample WhatsApp chat (with "Illustrative of real product capability. Not sourced from a named school." word for word) beside a divider list. The list is native `<details name="faq">`, so one answer is open at a time with no JS; the first starts open.
