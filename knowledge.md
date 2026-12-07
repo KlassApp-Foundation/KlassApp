@@ -22,6 +22,12 @@
 
 Newest first. One dated entry per decision: what was decided, by whom (role, not name), and what it unblocks. Do not rewrite an old entry; add a new one that supersedes it.
 
+### 2026-12-08 — Test speed, work split, KLS prefix and the 8 December log-in boards (owner)
+- **Tests:** no full suites locally unless CI cannot run. Targeted tests and browser specs locally, the full suite in CI. Several PRs may run CI at the same time. Refines the 2026-12-04 test-run policy.
+- **Work split:** PR 10 (exam sets) belongs to the landing session; other sessions do not touch its files. Screen PRs open as drafts early.
+- **Designer files of 8 December** replace the 7 December ones where both cover a board (log in, forgot password). Log in line under the heading: "Use the email or phone number your school has for you."
+- **KLS number in student forms:** digits only, "KLS" shown as a fixed prefix before the input with the hint "Type the number only. KLS is added for you." A typed or pasted leading "KLS" is stripped before saving, not refused.
+
 ### 2026-12-08 — Log in by email or phone, one name for the KLS number (owner)
 - **Log in:** email or phone number only, never a registration number. This supersedes the boards' "Email, phone or registration number". The label is "Email or phone number", with `autocomplete="username"`. The server normalises phone numbers, using the school's country when the number has no country code. If a phone number matches accounts in more than one school, the person chooses the school, and only after the correct password. Own PR (screen change, owner approval).
 - **KLS number:** `registration_number` is shown as "KLS number" everywhere. School Student ID, LIN and Board Registration Number keep their own names. Own PR (owner approval). Report cards must still print correctly.
