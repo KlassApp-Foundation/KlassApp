@@ -863,7 +863,8 @@ body.nav-open { overflow: hidden; }
 .tool-state { font: 600 0.625rem/1.2 var(--font-body); letter-spacing: 0.04em; text-transform: uppercase; color: #475569; white-space: nowrap; }
 .tool:has(.tool-state) .tool-well, .tw-u.is-later .tw-mk, .hw-ch.is-later > :first-child { opacity: 0.55; }
 .tw-u .tool-state { margin-top: -2px; }
-.hw-ch .tool-state::before { content: '· '; }
+.hw-ch .tool-state { padding: 2px 8px; border: 1px solid #CBD5E1; border-radius: 999px; font-size: 0.6875rem; letter-spacing: 0; text-transform: none; color: #475569; }
+.hw-ch .tool-state.is-testing { border-color: #F59E0B; background: #FFF8E1; color: #B45309; }
 .tw-list .tool-state { margin-left: auto; }
 
 /* Shared pills: a role (Toshi orbit, How stage, phone lists) and a model Toshi runs on. */
@@ -937,10 +938,10 @@ body.nav-open { overflow: hidden; }
 .is-parent .hw-points { grid-column: 7 / span 6; grid-row: 2 / span 2; }
 .is-teacher .hw-points { grid-column: 1 / span 6; }
 .is-teacher .hw-preview { grid-column: 8 / span 5; gap: 12px; }
-.hw-role.is-admin { padding: 48px 0 0; }
-.is-admin .hw-role-title { grid-column: 4 / span 6; justify-content: center; }
-.is-admin .hw-preview { grid-column: 4 / span 6; }
-.is-admin .hw-points { grid-column: 4 / span 6; }
+.hw-role.is-admin { padding-bottom: 0; }
+.is-admin .hw-points { grid-column: 1 / span 6; grid-row: 2 / span 2; }
+.is-admin .hw-preview { grid-column: 8 / span 5; }
+.is-admin .hw-sample { grid-column: 8 / span 5; }
 .hw-preview { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .chat-head { display: flex; align-items: center; gap: 10px; padding-bottom: 6px; font: 600 0.9375rem/1.3 var(--font-display); color: #1E293B; }
 .chat-head .brand-mark { flex: none; width: 26px; height: 26px; }
@@ -960,7 +961,15 @@ body.nav-open { overflow: hidden; }
 .hw-meter b { font-weight: 600; }
 .hw-bar { display: block; height: 6px; border-radius: 999px; background: #E2E8F0; overflow: hidden; }
 .hw-bar i { display: block; height: 100%; border-radius: 999px; background: #15803D; }
-.hw-dash-note { font-size: 0.8125rem; line-height: 1.5; color: #475569; }
+.hw-path { font-size: 0.9375rem; }
+.hw-points p.hw-direction { margin-top: 2px; font-size: 0.8125rem; line-height: 1.4; color: #B45309; }
+.hw-digest-head { display: flex; align-items: center; gap: 10px; }
+.hw-digest-head > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.hw-digest-head .ka-badge { margin-left: auto; }
+.hw-digest-mark { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 999px; background: #15803D; }
+.hw-digest-meta { font-size: 0.75rem; line-height: 1.4; color: #475569; }
+.hw-digest-plan { display: flex; flex-direction: column; gap: 4px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 0.8125rem; line-height: 1.5; color: #475569; }
+.hw-digest-plan b { font: 600 0.875rem/1.3 var(--font-display); color: #1E293B; }
 
 /* Phone (≤900): the stage crops to the core (a 320×395 window from 400,205); the tools,
    roles and models follow as lists; each role stacks title, preview, points. */
@@ -984,7 +993,6 @@ body.nav-open { overflow: hidden; }
   .hw-role, .hw-role.is-admin { display: flex; flex-direction: column; gap: 16px; padding: 28px 0; }
   .hw-role-title { order: -2; }
   .is-teacher .hw-preview { order: -1; }
-  .is-admin .hw-role-title { justify-content: flex-start; }
 }
 @media (prefers-reduced-motion: reduce) {
   .hw-pk, .hw-coinw, .hw-coin, .hw-sw, .hw-mg { animation: none; }

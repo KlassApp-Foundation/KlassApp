@@ -55,16 +55,25 @@ class LandingPreviewV3Test extends TestCase
         // Connector rows state what works today; the old illustrative activity is gone.
         $response->assertDontSee('Newsletter draft ready for headteacher approval', false);
         $response->assertDontSee('SMS fallback for 2 parents without WhatsApp', false);
-        $response->assertDontSee('Protocol path', false);
         $response->assertSee('Report card on request', false);
         $response->assertSee('Report cards from approved marks', false);
+        // How it works follows the 2026-12-07 board: protocol paths that work today, and the admin digest and
+        // term planning marked as stated direction, word for word.
+        $response->assertSee('One connected flow: marks on the dashboard → class teacher approval → report card → parent on WhatsApp, on request.', false);
+        $response->assertSee('<h4>Weekly digest</h4>', false);
+        $response->assertSee('<h4>Term planning</h4>', false);
+        $this->assertSame(4, substr_count($response->getContent(), 'Stated direction. Not a live feature yet.</p>'), 'the Provable pillar, the digest, term planning and the digest card each carry the stated-direction line');
+        $response->assertSee('<span class="tool-state is-testing">In testing</span>', false);
+        $response->assertDontSee('SMS fallback', false);
+        $response->assertDontSee('Pay link', false);
         $response->assertDontSee('One intelligence layer orchestrating three perspectives on the same school.', false);
         $response->assertSee('klassapp-horizontal-light.svg', false);
         $response->assertSee('navbar-logo-img', false);
         // landing-d1 hero: Ledger dot ground replaces the vintage paper, deckle and depth layers.
         $response->assertSee('ledger-dots-fine', false);
         // The hero preview names a sample school, so the honesty line sits beside it, word for word.
-        $response->assertSee('Hillcrest Primary Academy', false);
+        $response->assertSee('Riverside School', false);
+        $response->assertDontSee('Hillcrest', false);
         // Hero intro line: admins work in the dashboard; Slack is in testing (owner decision, 2026-12-07).
         $response->assertSee('<p class="hero-sub">Admins manage school operations in the dashboard (Slack is in testing), teachers enter marks from spreadsheets, and parents receive', false);
         $response->assertDontSee('Admins manage school operations in Slack', false);
