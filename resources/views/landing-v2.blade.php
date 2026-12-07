@@ -4,12 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>KlassApp: An open education protocol for humans and agents.</title>
-    <meta name="description" content="KlassApp is an education protocol that runs in the tools educationists already use. Admins work in Slack, teachers enter marks from spreadsheets, and parents get school updates on WhatsApp through Toshi, the school's AI assistant.">
+    <meta name="description" content="KlassApp is an education protocol that runs in the tools educationists already use. Admins work in the dashboard (Slack is in testing), teachers enter marks from spreadsheets, and parents get school updates on WhatsApp through Toshi, the school's AI assistant.">
     <meta property="og:title" content="KlassApp: An open education protocol for humans and agents.">
-    <meta property="og:description" content="KlassApp is an education protocol that runs in the tools educationists already use. Admins work in Slack, teachers enter marks from spreadsheets, and parents get school updates on WhatsApp through Toshi, the school's AI assistant.">
+    <meta property="og:description" content="KlassApp is an education protocol that runs in the tools educationists already use. Admins work in the dashboard (Slack is in testing), teachers enter marks from spreadsheets, and parents get school updates on WhatsApp through Toshi, the school's AI assistant.">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="KlassApp: An open education protocol for humans and agents.">
-    <meta name="twitter:description" content="KlassApp is an education protocol that runs in the tools educationists already use. Admins work in Slack, teachers enter marks from spreadsheets, and parents get school updates on WhatsApp through Toshi, the school's AI assistant.">
+    <meta name="twitter:description" content="KlassApp is an education protocol that runs in the tools educationists already use. Admins work in the dashboard (Slack is in testing), teachers enter marks from spreadsheets, and parents get school updates on WhatsApp through Toshi, the school's AI assistant.">
     <link rel="canonical" href="{{ url()->current() }}">
     <script type="application/ld+json">
     {

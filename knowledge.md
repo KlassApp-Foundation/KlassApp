@@ -21,6 +21,9 @@
 
 Newest first. One dated entry per decision: what was decided, by whom (role, not name), and what it unblocks. Do not rewrite an old entry; add a new one that supersedes it.
 
+### 2026-12-07 — Landing meta descriptions: admins work in the dashboard (owner)
+Mucu: the meta, OG and Twitter descriptions said "Admins work in Slack", which is not live. Only that clause changes, to "Admins work in the dashboard (Slack is in testing)"; every other word of the agreed line stays. `PositioningCopyTest` pins the new text. Unblocks landing PR D.
+
 ### 2026-12-04 — Landing hero follows landing-d1; nav keeps the live labels (owner)
 The landing page is rebuilt section by section from the design pack's `screens/landing-d1` (Direction 1, Ledger), in four PRs: A nav, hero and trust strip; B connectors, Toshi and how it works; C trust pillars and compare; D FAQ, protocol, demo and footer. The hero follows the board (four roles, Parent, Teacher, Admin and Head, shown in app screens, with tabs and a pause control) instead of the earlier WhatsApp, Drive and Slack cards. The nav keeps the live labels (Integrations, Toshi, How it works, Protocol Cores, What we address, FAQ), not the board's Connectors, Trust and Compare, because the board's copy changes were not in the pack. Agents may edit `resources/js/landing-preview.js` and the landing tests along with `landing-v2.blade.php` and `landing-preview.css`. Unblocks landing PR A.
 
@@ -82,6 +85,7 @@ The last four sections are rebuilt from `screens/landing-d1` (stacked on PR C).
 - **Book a demo:** the same form, posting to `/demo-request` with the same field names, test ids, honeypot and sales mode, laid out as one column of form groups. The sample KPIs and Toshi line carry the honesty line.
 - **Footer:** dark, with the dark dot ground (`.ledger-dots-dark-edge`/`-foot`, renamed from `trust-dots-*` so the trust band and the footer share them). The giant wordmark is gone. The logo is `public/images/landing/klassapp-horizontal-reversed.svg`, the same artwork as `klassapp-horizontal-transparent.svg` with its viewBox cropped to the mark (the original's padding made it render at a quarter of its height).
 - **Removed:** `resources/css/landing.css` and its `vite.config.js` input (no Blade loaded it; a full `npm run build` passes without it), along with every old FAQ, protocol, demo, footer, community, mesh and mock-UI rule, and `.btn-ghost`, `.btn-dark` and `.btn-amber`. `hw-chat-head` became the shared `.chat-head`.
+- **Meta, OG and Twitter descriptions:** "Admins work in Slack" became "Admins work in the dashboard (Slack is in testing)" (owner decision, 2026-12-07); the rest of the line is unchanged.
 - **Copy rule:** every line must be true of the live product. "Teachers see only their own students" stays out until the scoping fix ships (see the follow-up list in the landing report). The full kept/changed/dropped list is in the PR body.
 
 ### 2026-12-04 — Landing PR C: Protocol Cores and What we address from landing-d1
