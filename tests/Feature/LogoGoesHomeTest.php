@@ -43,13 +43,10 @@ class LogoGoesHomeTest extends TestCase
         $response = $this->get('/');
 
         $response->assertOk();
-        file_put_contents('/tmp/logo-base.txt', base_path()."
-".view('landing-v2')->getPath()."
-");
         $this->assertStringContainsString('aria-label="KlassApp home"', $response->getContent());
         $this->assertStringNotContainsString('aria-label="KlassApp"', $response->getContent());
         $this->assertMatchesRegularExpression(
-            '/aria-label="KlassApp home"[^>]*>\s*<img[^>]*klassapp-logo-primary\.svg/s',
+            '/aria-label="KlassApp home"[^>]*>\s*<img[^>]*klassapp-horizontal-light\.svg/s',
             $response->getContent()
         );
     }

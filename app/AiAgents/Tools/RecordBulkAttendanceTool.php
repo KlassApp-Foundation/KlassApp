@@ -199,38 +199,66 @@ class RecordBulkAttendanceTool implements Tool, VerifiableTool
             return "❌ Could not find student(s): {$list}. Please check the spelling and try again.";
         }
 
+        // A student already marked for that date and session (by a teacher, say) is never changed
+        // silently: the card names the mark it replaces, and the card's arguments carry those marks.
+        // If the marks found now differ from the ones the person saw, Toshi asks again.
+        $existing = $this->existingMarks($schoolId);
+        $seen = (array) $request->get('replaces', []);
+        ksort($seen);
+
         $count = count($this->resolvedStudents);
         $previewLines = [];
         foreach ($this->resolvedStudents as $rs) {
             $previewLines[] = $rs['model']->name . ' → ' . $rs['status'];
         }
         $previewStr = implode('; ', $previewLines);
+        $replacing = [];
+        foreach ($this->resolvedStudents as $rs) {
+            if (isset($existing[$rs['model']->id])) {
+                $replacing[] = "{$rs['model']->name} is already marked {$existing[$rs['model']->id]} for {$rs['date']}; this changes it to {$rs['status']}";
+            }
+        }
+        $replacingStr = $replacing ? "\n⚠️ " . implode(".\n⚠️ ", $replacing) . '.' : '';
 
-        $args = ['students' => $this->resolvedStudents];
+        // The names as given, not the resolved models: pressing Confirm runs this method again
+        // with these arguments, so they must resolve the same way.
+        $args = ['students' => array_values($this->rawStudents), 'replaces' => $existing];
         $confirm = $this->confirmOrExecute('toolRecordBulkAttendance', $args,
-            fn() => "Record attendance for {$count} student(s): {$previewStr}", $context);
+            fn() => "Record attendance for {$count} student(s): {$previewStr}{$replacingStr}",
+            $existing === $seen ? $context : null);
         if ($confirm !== null) return $confirm;
 
-        // Second pass — write inside a transaction
+        // Second pass — write inside a transaction. The class comes from this year's enrolment,
+        // and a student already marked for that date and session is updated, never given a
+        // second row (attendance is one row per student, date and session).
+        $academicYearId = optional(\App\Helpers\SiteHelper::getAcademicYear($schoolId))->id;
         DB::beginTransaction();
         try {
             $written = 0;
             foreach ($this->resolvedStudents as $rs) {
                 $studentAcademic = \App\Models\StudentAcademic::where('school_id', $schoolId)
                     ->where('user_id', $rs['model']->id)
+                    ->when($academicYearId, fn ($q) => $q->where('academic_year_id', $academicYearId))
                     ->first();
 
-                Attendance::create([
-                    'school_id'        => $schoolId,
-                    'user_id'          => $rs['model']->id,
-                    'date'             => $rs['date'],
+                $row = Attendance::where('school_id', $schoolId)
+                    ->where('user_id', $rs['model']->id)
+                    ->whereDate('date', $rs['date'])
+                    ->where('session', 'forenoon')
+                    ->first() ?? new Attendance([
+                        'school_id' => $schoolId,
+                        'user_id'   => $rs['model']->id,
+                        'date'      => $rs['date'],
+                        'session'   => 'forenoon',
+                    ]);
+
+                $row->fill([
                     'status'           => ToshiActionService::attendanceStatusValue($rs['status']),
                     'remarks'          => $rs['status'],
-                    'session'          => 'forenoon',
-                    'academic_year_id' => $studentAcademic?->academic_year_id,
+                    'academic_year_id' => $studentAcademic?->academic_year_id ?? $academicYearId,
                     'standardLink_id'  => $studentAcademic?->standardLink_id,
                     'recorded_by'      => $user->id,
-                ]);
+                ])->save();
                 $written++;
             }
 
@@ -244,6 +272,36 @@ class RecordBulkAttendanceTool implements Tool, VerifiableTool
             DB::rollBack();
             return "❌ Failed to record attendance: " . $e->getMessage();
         }
+    }
+
+    /**
+     * Marks already recorded for the resolved students on their dates (forenoon session) whose
+     * word differs from the one asked for, keyed by student id, sorted.
+     *
+     * @return array<int|string, string>
+     */
+    private function existingMarks(int $schoolId): array
+    {
+        $marks = [];
+        foreach ($this->resolvedStudents as $rs) {
+            $row = Attendance::where('school_id', $schoolId)
+                ->where('user_id', $rs['model']->id)
+                ->whereDate('date', $rs['date'])
+                ->where('session', 'forenoon')
+                ->first();
+            if ($row === null) {
+                continue;
+            }
+            $word = $row->remarks !== null && $row->remarks !== ''
+                ? (string) $row->remarks
+                : ((int) $row->status === 0 ? 'absent' : 'present');
+            if ($word !== $rs['status']) {
+                $marks[$rs['model']->id] = $word;
+            }
+        }
+        ksort($marks);
+
+        return $marks;
     }
 
     /**
