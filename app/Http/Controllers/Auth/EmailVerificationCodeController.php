@@ -11,6 +11,8 @@ use Illuminate\Support\Facades\Auth;
 
 class EmailVerificationCodeController extends Controller
 {
+    public const EXPIRED_CODE = 'That code has expired. Send a new code and use it within '.EmailVerificationCodeService::MINUTES_VALID.' minutes.';
+
     public function __construct(private readonly EmailVerificationCodeService $codes)
     {
         // The status poll must answer (not redirect) even if this browser just got signed in.
@@ -25,7 +27,7 @@ class EmailVerificationCodeController extends Controller
             return redirect()->route('register');
         }
 
-        return view('auth.preview.verify-code', [
+        return view('auth.verify-email', [
             'email' => $user->email,
             'minutes' => EmailVerificationCodeService::MINUTES_VALID,
             'expiresAt' => optional($this->codes->outstandingExpiry($user))->timestamp ?? now()->timestamp,
@@ -143,12 +145,9 @@ class EmailVerificationCodeController extends Controller
     private function failureMessage(string $result, User $user): string
     {
         return match ($result) {
-            EmailVerificationCodeService::LOCKED => 'Too many incorrect attempts. Wait a few minutes, or request a new code.',
-            EmailVerificationCodeService::EXPIRED => 'That code has expired. Please request a new one.',
-            default => sprintf(
-                'That code is incorrect. %d attempt(s) left before this code locks.',
-                $this->codes->attemptsRemaining($user)
-            ),
+            EmailVerificationCodeService::LOCKED => 'Too many incorrect attempts. Wait a few minutes, or send a new code.',
+            EmailVerificationCodeService::EXPIRED => self::EXPIRED_CODE,
+            default => "That code doesn't match. Check the latest email from KlassApp and try again.",
         };
     }
 }

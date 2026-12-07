@@ -39,22 +39,14 @@ class LandingAuthErrorCutoverTest extends TestCase
         $this->get('/landing-preview')->assertRedirect('/');
     }
 
-    public function test_live_login_and_register_use_vintage_auth_shells(): void
+    public function test_live_login_uses_the_account_layout_and_register_keeps_its_shell(): void
     {
         $login = $this->get('/login');
         $login->assertOk();
-        $login->assertSee('data-ap-paper="vintage"', false);
-        $login->assertSee('data-ap-layout="split"', false);
-        $login->assertSee('data-ap-screen="login"', false);
-        $login->assertSee('action="/login"', false);
+        $login->assertSee('class="acct-page" data-screen="login"', false);
+        $login->assertSee('action="'.url('/login').'"', false);
         $login->assertSee('href="'.url('/auth/google').'"', false);
-        $login->assertDontSee('ap-preview-badge', false);
         $login->assertSee('family=Sora', false);
-
-        $css = file_get_contents(resource_path('css/auth-preview.css'));
-        $this->assertMatchesRegularExpression('/--paper-base:\s*#FAFAF5/i', $css);
-        $this->assertMatchesRegularExpression('/--ap-ink:\s*#1E293B/i', $css);
-        $this->assertMatchesRegularExpression('/\.ap-submit\s*\{[^}]*padding:\s*8px\s+18px;/s', $css);
 
         $register = $this->get('/register');
         $register->assertOk();
@@ -65,37 +57,33 @@ class LandingAuthErrorCutoverTest extends TestCase
         $this->assertStringContainsString('no-store', (string) $register->headers->get('Cache-Control'));
     }
 
-    public function test_live_password_reset_pages_use_new_shells(): void
+    public function test_live_password_reset_pages_use_the_account_layout(): void
     {
         $this->get('/password/reset')->assertOk()
-            ->assertSee('data-ap-screen="reset-request"', false)
+            ->assertSee('data-screen="reset-request"', false)
             ->assertSee('action="'.url('/password/reset').'"', false);
 
         $this->get('/password/reset-code?email=cutover@klassapp.test')->assertOk()
-            ->assertSee('data-ap-screen="reset-code"', false)
-            ->assertSee('pattern="[0-9]{6}"', false)
-            ->assertSee('cutover@klassapp.test');
+            ->assertSee('data-screen="reset-code"', false)
+            ->assertSee('autocomplete="one-time-code"', false)
+            ->assertSee('value="cutover@klassapp.test"', false);
 
         $this->get('/password/reset/preview-token?email=cutover@klassapp.test')->assertOk()
-            ->assertSee('data-ap-screen="reset-newpw"', false)
+            ->assertSee('data-screen="reset-newpw"', false)
             ->assertSee('name="token"', false);
     }
 
-    public function test_live_404_and_419_use_vintage_error_shells(): void
+    public function test_live_404_and_419_use_the_account_layout(): void
     {
         $notFound = $this->get('/this-route-definitely-does-not-exist-cutover-check');
         $notFound->assertNotFound();
-        $notFound->assertSee('data-error-shell="pass2"', false);
-        $notFound->assertSee('data-error-paper="vintage"', false);
-        $notFound->assertSee('data-error-code="404"', false);
-        $notFound->assertSee('Page Not Found');
-        $notFound->assertDontSee('>Preview<', false);
-        $notFound->assertSee('--paper-base: #FAFAF5', false);
-        $notFound->assertSee('padding: 8px 18px', false);
+        $notFound->assertSee('data-screen="error-404"', false);
+        $notFound->assertSee('data-code="404"', false);
+        $notFound->assertSee("We can&#039;t find that page", false);
+        $this->assertStringNotContainsString('/preview/errors', $notFound->getContent());
 
-        $expired = $this->get('/preview/errors/419');
-        $expired->assertOk();
-        $expired->assertSee('data-error-code="419"', false);
-        $expired->assertSee('Page Expired');
+        $this->get('/preview/errors/419')->assertNotFound();
+        $expired = view('errors.419')->render();
+        $this->assertStringContainsString('data-screen="error-419"', $expired);
     }
 }

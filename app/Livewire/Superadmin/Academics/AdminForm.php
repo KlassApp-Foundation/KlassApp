@@ -92,7 +92,7 @@ class AdminForm extends Component
 
 			$validatedData = $this->validate([
             	'email' => 'required|unique:'.School::class,
-            	'password'=> 'required|min:8',
+            	'password'=> ['required', 'string', \Illuminate\Validation\Rules\Password::defaults()],
             	'confirm_password' => 'required|same:password'
             ]);
 

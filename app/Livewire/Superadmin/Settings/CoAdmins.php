@@ -18,11 +18,14 @@ class CoAdmins extends Component
     public $password = '';
     public $editingId = null;
 
-    protected $rules = [
-        'name' => 'required|string|max:255',
-        'email' => 'required|email|max:255|unique:users,email',
-        'password' => 'required|min:6',
-    ];
+    protected function rules(): array
+    {
+        return [
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|max:255|unique:users,email',
+            'password' => ['required', 'string', \Illuminate\Validation\Rules\Password::defaults()],
+        ];
+    }
 
     public function updatedEditingId($id)
     {

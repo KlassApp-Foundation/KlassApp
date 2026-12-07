@@ -97,16 +97,7 @@ class HolidaysController extends Controller
                 $school_id = Auth::user()->school_id;
                 $academic_year = SiteHelper::getAcademicYear($school_id);
 
-                $holiday = new Events;
-
-                $holiday->school_id         = $school_id;
-                $holiday->academic_year_id  = $academic_year->id;
-                $holiday->select_type       = 'school';
-                $holiday->title             = $request->$title;
-                $holiday->category          = 'holidays';
-                $holiday->start_date        = date('Y-m-d',strtotime($request->$date));
-                $holiday->end_date          = date('Y-m-d',strtotime($request->$date));
-
+                $holiday = Events::newHoliday((int) $school_id, (int) $academic_year->id, (string) $request->$title, date('Y-m-d', strtotime($request->$date)));
                 $holiday->save();
  
                 $message= trans('messages.add_success_msg',['module' => 'Holidays']);
@@ -126,7 +117,8 @@ class HolidaysController extends Controller
         }
         catch(Exception $e)
         {
-            //dd($e->getMessage());
+            // Never swallow a failed save: the form showed nothing while every holiday was refused.
+            throw $e;
         }
     }
 

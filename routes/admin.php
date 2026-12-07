@@ -417,7 +417,6 @@ Route::get('/teacher/my-timetable', 'TimetableSlotController@teacherWeekly')->na
 Route::get( '/promotion/list', 'PromotionController@index' );
 Route::get( '/promotion/create', 'PromotionController@create' );
 Route::post( '/promotion/export', 'PromotionController@export' );
-Route::post( '/promotion/import', 'PromotionController@import' );
 
 
 

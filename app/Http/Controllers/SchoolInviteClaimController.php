@@ -44,7 +44,7 @@ class SchoolInviteClaimController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'min:2', 'max:100', "regex:/^[\pL\s'\-]+$/u"],
             'phone' => ['required', 'string', 'max:20'],
-            'password' => ['required', 'string', 'confirmed', Password::min(8)],
+            'password' => ['required', 'string', 'confirmed', Password::defaults()],
         ]);
 
         $phone = PhoneCountry::normalise($data['phone'], $invite->country);

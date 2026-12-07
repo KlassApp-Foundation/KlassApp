@@ -63,9 +63,7 @@ class RecordAttendanceTool implements Tool, VerifiableTool
         $studentIdentifier = trim($request->get('student', ''));
         $date = trim($request->get('date', now()->toDateString()));
         $status = strtolower(trim($request->get('status', 'present')));
-        // Map to integer: attendances.status is tinyint(1), not a string
-        $statusMap = ['present' => 1, 'absent' => 0, 'late' => 1, 'half-day' => 1, 'holiday' => 1];
-        $statusInt = $statusMap[$status] ?? 1;
+        $statusInt = \App\Services\ToshiActionService::ATTENDANCE_STATUS_VALUES[$status] ?? 1;
 
         $student = \App\Models\User::where('school_id', $schoolId)
             ->where(function ($q) use ($studentIdentifier) {

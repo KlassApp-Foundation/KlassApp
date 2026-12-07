@@ -53,7 +53,7 @@ class CoAdminInviteLinkSecurityTest extends TestCase
         $response = $this->get(route('coadmin.invite.form', $token));
 
         $response->assertOk();
-        $response->assertSee('Set your password');
+        $response->assertSee('data-screen="invite-set-password"', false);
         $response->assertSee($this->school->name);
         $response->assertSee('new.coadmin@coadmininvite.test');
         $response->assertSee('as a Co-Admin');
@@ -65,7 +65,7 @@ class CoAdminInviteLinkSecurityTest extends TestCase
         $response = $this->get(route('coadmin.invite.form', Str::random(64)));
 
         $response->assertOk();
-        $response->assertSee("This invite link doesn't work", false);
+        $response->assertSee("This invite link doesn't work");
     }
 
     public function test_expired_token_shows_error_page(): void
@@ -83,7 +83,7 @@ class CoAdminInviteLinkSecurityTest extends TestCase
         $response = $this->get(route('coadmin.invite.form', $token));
 
         $response->assertOk();
-        $response->assertSee('This invite has expired');
+        $response->assertSee('This invite link has expired');
     }
 
     public function test_claimed_token_shows_error_page(): void
@@ -103,7 +103,7 @@ class CoAdminInviteLinkSecurityTest extends TestCase
         $response = $this->get(route('coadmin.invite.form', $token));
 
         $response->assertOk();
-        $response->assertSee('This invite has already been used');
+        $response->assertSee('This invite link has already been used');
     }
 
     public function test_valid_token_claim_creates_co_admin_with_chosen_password(): void
@@ -256,7 +256,7 @@ class CoAdminInviteLinkSecurityTest extends TestCase
         $response = $this->get(route('coadmin.invite.form', $tampered));
 
         $response->assertOk();
-        $response->assertSee("This invite link doesn't work", false);
+        $response->assertSee("This invite link doesn't work");
         $this->assertDatabaseMissing('users', ['email' => 'tamper@coadmininvite.test']);
     }
 }

@@ -52,10 +52,10 @@ class ChangePasswordRequest extends FormRequest
             return TRUE;
         });  
 
+        // One new password, no confirm field (P4). Old clients that still send confirmpassword are fine.
         return [
-            'oldpassword'       => 'required|checkpassword', 
-            'newpassword'       => 'required|min:8|check_new_password', 
-            'confirmpassword'   => 'required|min:8|same:newpassword'              
+            'oldpassword'       => 'required|checkpassword',
+            'newpassword'       => ['required', 'string', \Illuminate\Validation\Rules\Password::defaults(), 'check_new_password'],
         ];
     }
 

@@ -40,82 +40,6 @@ Route::get('/robots.txt', function () {
     ]);
 })->name('robots');
 
-// Auth/error design-review URLs (still serve the same shells for e2e/regression).
-// Live /login, /register, password/*, and errors/{404,419,500} now use these designs.
-Route::prefix('preview')->name('preview.')->group(function () {
-    $withDemo = function (string $view, array $data = [], array $fieldErrors = []) {
-        $data['isPreview'] = true;
-        $response = view($view, $data);
-        if (! request()->boolean('demo_errors')) {
-            return $response;
-        }
-
-        $errors = $fieldErrors ?: [
-            'email' => 'These credentials do not match our records.',
-        ];
-
-        return $response
-            ->withErrors($errors)
-            ->with('failmessage', $errors[array_key_first($errors)]);
-    };
-
-    Route::get('/login', function () use ($withDemo) {
-        return $withDemo('auth.preview.login');
-    })->name('login');
-
-    Route::get('/register', function () use ($withDemo) {
-        return $withDemo('auth.preview.register', [], [
-            'email' => 'The email has already been taken.',
-        ]);
-    })->middleware('signup.enabled')->name('register');
-
-    Route::get('/reset-request', function () use ($withDemo) {
-        return $withDemo('auth.preview.reset-request', [], [
-            'email' => 'We can\'t find a user with that e-mail address.',
-        ]);
-    })->name('reset-request');
-
-    Route::get('/reset-code', function () use ($withDemo) {
-        return $withDemo('auth.preview.reset-code', [
-            'email' => request('email', 'grace@school.ug'),
-        ], [
-            'code' => 'The code you entered is incorrect. Please try again.',
-        ]);
-    })->name('reset-code');
-
-    Route::get('/reset-newpw', function () use ($withDemo) {
-        return $withDemo('auth.preview.reset-newpw', [
-            'token' => request('token', 'preview-token'),
-            'email' => request('email', 'grace@school.ug'),
-        ], [
-            'password' => 'The password must contain at least one uppercase and one lowercase letter.',
-        ]);
-    })->name('reset-newpw');
-
-    Route::get('/force-change-password', function () use ($withDemo) {
-        return $withDemo('auth.preview.force-change-password', [], [
-            'password' => 'The password must contain at least one symbol.',
-        ]);
-    })->name('force-change-password');
-
-    // Phase C — preview-only Pass-2 error shells (errors-preview/*, not live errors/*).
-    Route::get('/errors/{code}', function (string $code) {
-        $allowed = ['404', '419', '500'];
-        abort_unless(in_array($code, $allowed, true), 404);
-
-        $exception = new \Symfony\Component\HttpKernel\Exception\HttpException(
-            (int) $code,
-            'Preview: synthetic HttpException for design review (not a real failure).'
-        );
-
-        return response()->view("errors-preview.{$code}", [
-            'errors' => new \Illuminate\Support\ViewErrorBag,
-            'exception' => $exception,
-            'isPreview' => true,
-        ], 200);
-    })->where('code', '404|419|500')->name('errors');
-});
-
 // ── Legacy marketing paths → 301 to the new landing (/) ──────────────────
 // The new landing has no features/pricing/schools sections, so those paths
 // land on /. GET /contact maps to a section (#demo); /demo is the live demo
@@ -315,6 +239,8 @@ Route::post('/password/reset', 'Auth\ForgotPasswordController@sendResetLinkEmail
 Route::get('/password/reset/{token}', 'Auth\ResetPasswordController@showResetForm')->name('password.reset.form');
 Route::post('/password/reset/change', 'Auth\ResetPasswordController@reset')->name('password.reset');
 Route::get('/password/reset-code', 'Auth\PasswordResetCodeController@showCodeForm')->name('password.reset.code');
+Route::get('/password/changed', fn () => session('password_changed') ? view('auth.password-changed') : redirect()->route('login'))->name('password.changed');
+Route::get('/logged-out', fn () => session('logged_out') ? response()->view('auth.logged-out')->header('Cache-Control', 'no-store, private') : redirect()->route('login'))->name('logged-out');
 Route::post('/password/reset-code/verify', 'Auth\PasswordResetCodeController@verifyCode')->name('password.reset.code.verify');
 Route::post('/password/reset-code/resend', 'Auth\PasswordResetCodeController@resendCode')->name('password.reset.code.resend');
 

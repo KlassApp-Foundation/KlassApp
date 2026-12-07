@@ -24,7 +24,7 @@ class CoAdminService
         $validated = Validator::make($data, [
             'name' => 'required|string|max:255',
             'email' => 'required|email|max:255|unique:users,email',
-            'password' => 'required|string|min:6',
+            'password' => ['required', 'string', \Illuminate\Validation\Rules\Password::defaults()],
         ])->validate();
 
         return User::create([
@@ -85,7 +85,7 @@ class CoAdminService
             ['id' => $id, 'password' => $password],
             [
                 'id' => 'required|integer|exists:users,id',
-                'password' => 'required|string|min:6',
+                'password' => ['required', 'string', \Illuminate\Validation\Rules\Password::defaults()],
             ]
         )->validate();
 
@@ -129,7 +129,7 @@ class CoAdminService
                 'max:255',
                 Rule::unique('users', 'email')->ignore($id),
             ],
-            'password' => 'nullable|string|min:6',
+            'password' => ['nullable', 'string', \Illuminate\Validation\Rules\Password::defaults()],
         ])->validate();
 
         $payload = [

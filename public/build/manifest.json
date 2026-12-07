@@ -1,6 +1,6 @@
 {
   "../KlassApp-design/node_modules/quill/quill.js": {
-    "file": "assets/quill-DjQ5qE5o.js",
+    "file": "assets/quill-CXtdLe0g.js",
     "name": "quill",
     "src": "../KlassApp-design/node_modules/quill/quill.js",
     "isDynamicEntry": true,
@@ -9,7 +9,7 @@
     ]
   },
   "resources/assets/js/app.js": {
-    "file": "assets/app-C_vbd_Ih.js",
+    "file": "assets/app-D4wTXFe-.js",
     "name": "app",
     "src": "resources/assets/js/app.js",
     "isEntry": true,
@@ -30,7 +30,7 @@
     "isEntry": true
   },
   "resources/css/auth-preview.css": {
-    "file": "assets/auth-preview-COb5hEQV.css",
+    "file": "assets/auth-preview-BaK9PG9G.css",
     "name": "auth-preview",
     "names": [
       "auth-preview.css"
@@ -57,7 +57,7 @@
     "isEntry": true
   },
   "resources/css/tailwind.css": {
-    "file": "assets/tailwind-CfKhVAyQ.css",
+    "file": "assets/tailwind-D6MQMGvl.css",
     "name": "tailwind",
     "names": [
       "tailwind.css"

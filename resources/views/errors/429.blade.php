@@ -1,12 +1,17 @@
 {{-- SPDX-License-Identifier: MIT --}}
-@extends('errors.illustrated-layout')
+{{-- System page (Ledger account access, boards 29 and 30): one heading that says what happened, one
+     line on what to do, one button. Static words only: never the exception message, except 503's
+     maintenance note. --}}
+@extends('layouts.account')
 
-@section('code', '429')
-@section('title', __('Too Many Requests'))
-@section('message', __('You are making too many requests. Please wait a moment and try again. This limit helps us keep KlassApp fast and reliable for everyone.'))
+@section('title', 'Too many tries')
+@section('screen', 'error-429')
+@section('eyebrow', 'Error 429')
+@section('heading', 'Too many tries')
+@section('lede', 'Wait a minute, then try again.')
 
-@section('icon')
-<svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#FBBF24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-</svg>
+@section('content')
+<div class="acct-wide" data-testid="error-page" data-code="429">
+  <x-button :href="url('/')" size="lg" data-testid="err-primary">Go to home</x-button>
+</div>
 @endsection

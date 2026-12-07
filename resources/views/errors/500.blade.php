@@ -1,23 +1,17 @@
 {{-- SPDX-License-Identifier: MIT --}}
-{{-- Live cutover: Pass-2 / vintage error shell (was errors-preview/500).
-     Static calm copy only — never echo $exception->getMessage() (TypeError leak guard). --}}
-@extends('errors-preview.layout')
+{{-- System page (Ledger account access, boards 29 and 30): one heading that says what happened, one
+     line on what to do, one button. Static words only: never the exception message, except 503's
+     maintenance note. --}}
+@extends('layouts.account')
 
-@section('code', '500')
-@section('title', __('Server Error'))
-@section('message', __('Something went wrong on our end. Our team has been notified and is working on a fix. Please try again in a few minutes.'))
+@section('title', 'Something went wrong on our side')
+@section('screen', 'error-500')
+@section('eyebrow', 'Error 500')
+@section('heading', 'Something went wrong on our side')
+@section('lede', 'It was not something you did. Try again in a few minutes.')
 
-@section('icon')
-<div class="err-icon err-icon-dark" aria-hidden="true">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"></path>
-        <line x1="12" y1="9" x2="12" y2="13"></line>
-        <line x1="12" y1="17" x2="12.01" y2="17"></line>
-    </svg>
+@section('content')
+<div class="acct-wide" data-testid="error-page" data-code="500">
+  <x-button :href="url('/')" size="lg" data-testid="err-primary">Go to home</x-button>
 </div>
-@endsection
-
-@section('actions')
-<button type="button" onclick="window.location.reload()" class="err-btn err-btn-primary" data-testid="err-primary">{{ __('Try again') }}</button>
-<a href="{{ url('/') }}" class="err-btn err-btn-secondary" data-testid="err-secondary">{{ __('Return to home') }}</a>
 @endsection

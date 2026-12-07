@@ -16,7 +16,7 @@ async function login(page) {
     await page.fill('input[name="password"], input[type="password"]', PASSWORD);
     await Promise.all([
         page.waitForURL((url) => !url.pathname.startsWith('/login'), { timeout: 60_000 }),
-        page.click('[data-testid="ap-primary-submit"], button[type="submit"]'),
+        page.click('[data-testid="account-submit"], button[type="submit"]'),
     ]);
 }
 
