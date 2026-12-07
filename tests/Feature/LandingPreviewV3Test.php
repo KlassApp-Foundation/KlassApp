@@ -61,6 +61,11 @@ class LandingPreviewV3Test extends TestCase
         $response->assertSee('<p class="hero-sub">Admins manage school operations in the dashboard (Slack is in testing), teachers enter marks from spreadsheets, and parents receive', false);
         $response->assertDontSee('Admins manage school operations in Slack', false);
 
+        // The old screenshots section is gone until fresh Ledger captures return (owner, 2026-12-07).
+        $response->assertDontSee('Real screenshots from the app', false);
+        $response->assertDontSee('class="shots', false);
+        $response->assertDontSee('images/landing/app-', false);
+
         // Hero tools come from the one tool-states file: only live tools show without a state label.
         $response->assertDontSee('aria-label="Connected tools"', false);
         $response->assertSee('<span class="tool-name">Slack</span><span class="tool-state">In testing</span>', false);

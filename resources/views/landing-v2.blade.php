@@ -386,32 +386,6 @@
       </ul>
     </article>
   </div>
-
-  <div class="container">
-    <div class="shots reveal">
-      <div class="shots-head paper-under">
-        <h3>Real screenshots from the app</h3>
-        <p>Captured from a local KlassApp instance: the actual dashboard, a records module, and the Toshi assistant.</p>
-      </div>
-      <div class="shots-grid">
-        <x-landing.app-shot
-          :src="asset('images/landing/app-dashboard.webp')"
-          alt="KlassApp school-admin dashboard for a demo school: term and enrolment summary, a WhatsApp feature card, the Finish school setup checklist, and the Toshi panel listing each setup step"
-          title="KlassApp · Dashboard"
-          url="klassapp.xyz/admin/dashboard" />
-        <x-landing.app-shot
-          :src="asset('images/landing/app-books.webp')"
-          alt="KlassApp library books page: a searchable table of school textbooks with title, author, category, code and quantity"
-          title="KlassApp · Library records"
-          url="klassapp.xyz/admin/library/books" />
-        <x-landing.app-shot
-          :src="asset('images/landing/app-fees.webp')"
-          alt="KlassApp fee payments page: amounts collected and outstanding, students in arrears and collection rate, above a table of payments by student, class, amount, method and status"
-          title="KlassApp · Fees &amp; payments"
-          url="klassapp.xyz/admin/fees/payments" />
-      </div>
-    </div>
-  </div>
 </section>
 
 

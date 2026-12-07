@@ -2620,24 +2620,18 @@ select:focus-visible,
 }
 .faq-item summary:focus-visible { outline-offset: 3px; }
 
-/* ==== PR-4: depth, real screenshots, section rhythm ==== */
+/* ==== PR-4: depth, section rhythm ==== */
 
 /* Section background rhythm: paper -> white -> tinted (existing tokens only). */
 .trust { background: var(--brand-light); }
 .compare { background: var(--paper-base); }
 
-/* Real product screenshot panels (How it works). */
-.shots { margin-top: 56px; }
-.shots-head { text-align: center; margin-bottom: 26px; }
-.shots-head h3 { font-family: var(--font-display); font-size: 1.5rem; letter-spacing: -0.02em; }
-.shots-head p { color: var(--text-secondary); margin-top: 8px; }
-.shots-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+/* App screenshot frame (x-landing.app-shot). No section uses it until fresh Ledger captures return. */
 .shot { margin: 0; background: var(--brand-white); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-md); }
 .shot .ui-chrome { padding: 10px 12px; }
 /* Fixed 16:10 frame: a replacement capture at a slightly different size can't shift layout. */
 .shot-frame { aspect-ratio: 16 / 10; overflow: hidden; background: var(--brand-light); }
 .shot-frame img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
-@media (max-width: 900px) { .shots-grid { grid-template-columns: 1fr; } }
 
 /* Panel chrome gets a URL pill so the framing reads as real browser chrome. */
 .shot .ui-chrome-title { flex: 0 0 auto; }

@@ -123,8 +123,8 @@ Three sections are rebuilt from `screens/landing-d1` (stacked on PR A).
   - On phones: a small ring, then lists of the connectors and models (the orbit stays hidden on phones).
 - **How it works:**
   - One 1120×650 stage (`#howStage`, `.hw-*`): tools feed the KlassApp core and Toshi sits on top. JS scales it to the column. Phones crop it to the core and list the tools, roles and models below.
-  - A "Runs on" row, then three role rows (01 Parent on WhatsApp, 02 Teacher on the dashboard, 03 Admin on Slack) with board copy.
-  - The real screenshots block is kept.
+  - A "Runs on" row, then three role rows (01 Parent on WhatsApp, 02 Teacher on the dashboard, 03 Admin on the dashboard), with copy that is true of the live product.
+  - The old real screenshots block is removed (owner, 2026-12-07): its markup, its section CSS and the three `public/images/landing/app-*.webp` captures, which showed pre-Ledger screens. The `x-landing.app-shot` component and its frame CSS stay for when fresh Ledger captures return.
 - **Deleted (rule 51):** the SVG tower, the toshi cards and HITL box, all `toshi-visual` rules, the `ac-` tower and its JS, the how-step columns and their JS, the old orchestration panel and connector cards, and the PR-4 and de-box rules for these sections.
 - **Shared pieces, one definition each:** `.role-pill`, `.model-pill`, `.btn-sm`, `.ka-badge.is-warn`, `.hs-kpi-icon.is-amber`, `.hs-kpis.is-3`.
 
