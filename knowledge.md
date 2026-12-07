@@ -13,6 +13,7 @@
 - **Follow-up (old promotion page)**: `admin/promotion/create` (linked from no menu, Vue `promotion/Create.vue`) now only downloads a class list; its import step went with the removed route. Deleting the rest of the page is an owner call. A click-through of real promotion (`admin/promotion`, `MarksController@promoteStudents`) before and after is left for Mucu: no seeded demo admin has a public login.
 - **Follow-up (owner, 2026-12-04): times in the school's own timezone.** Approval, submission and other times are stored and shown in the server's local time (`config('app.timezone')`, from `TIMEZONE`). A local run on a Kampala clock showed an approval at 20:44 in the review banner. KlassApp serves schools in any country, so these times should be shown in each school's own timezone. Not part of the Ledger PRs.
 - **Follow-ups (browser specs red on `main`, not caused by the Ledger PRs)**: `e2e/polish/register.spec.cjs` fails "A13 menu overhangs the sidebar" (menu right edge 253 vs sidebar 248), and `e2e/polish/toshi-pill.spec.cjs` fails "chromium preview 1280 handle". Both fail the same way on `a4d93722`. CI runs no browser specs, so nothing else reports them.
+- **Flaky tests (for the flaky-test work)**: `EarlyAccessExistingAccountTest::test_new_and_existing_emails_get_the_same_response_body` failed once in a related-tests run on 2026-12-07 and passed 3 times out of 3 alone, so it is likely order- or timing-dependent. `ProgressiveHeadingsTest::test_two_counting_sets_keep_the_weighted_combined_total` failed once in a full run and passes alone (see the clock-faking entry in the Session Log).
 - **Stack**: PHP constraint `^8.4`; run on 8.4, not 8.5 (PhpSpreadsheet 1.30.8 still requires PHP below 8.5). Laravel 13.44.1. Details in Verified Stack below.
 - **Tests**: run the full suite with `bash scripts/test-guard.sh` (rule 31). A PHP CLI with the default 128 MB `memory_limit` crashes the suite part-way and the guard then reports "phpunit did not produce" a junit file. Set `memory_limit=1G` for the CLI before running it.
 - **Hosting and deploys**: Laravel Cloud (production and staging); the droplet is retired. See the Laravel Cloud and deployment sections below. Merging to `main` does not ship production.
@@ -20,6 +21,12 @@
 ## Decisions
 
 Newest first. One dated entry per decision: what was decided, by whom (role, not name), and what it unblocks. Do not rewrite an old entry; add a new one that supersedes it.
+
+### 2026-12-08 — Log in by email or phone, one name for the KLS number (owner)
+- **Log in:** email or phone number only, never a registration number. This supersedes the boards' "Email, phone or registration number". The label is "Email or phone number", with `autocomplete="username"`. The server normalises phone numbers, using the school's country when the number has no country code. If a phone number matches accounts in more than one school, the person chooses the school, and only after the correct password. Own PR (screen change, owner approval).
+- **KLS number:** `registration_number` is shown as "KLS number" everywhere. School Student ID, LIN and Board Registration Number keep their own names. Own PR (owner approval). Report cards must still print correctly.
+- **Toshi single attendance** saves only the sessions the table accepts. Merges on green CI.
+- **Order:** these three, then PR 3 and PR 4 from R7 and the teacher preview.
 
 ### 2026-12-07 — Release, parent report, exam sets and log in rules after the designer's 7 December boards (owner)
 - **Release (PR 3):** marks lock as soon as a release is scheduled. For a past sitting the WhatsApp message is off by default.
@@ -103,6 +110,9 @@ Two sections are rebuilt from `screens/landing-d1` (stacked on PR B).
 - **What we address:** the header beside one shared `.ka-table` (Before / After). On phones each row becomes a card, with a down arrow between before and after. The honesty line "Illustrative of real product capability. Not sourced from a named school." is kept word for word.
 - **Copy rule, as in PR B:** every line must be true of the live product. Dropped: "teachers see only their own classes", "from a single classroom to an entire district", "email, or Telegram", "results the moment marks are finalized" and "through any connected channel". "Scalable / Grows with your school" became "Managed / No server to run". The full kept/changed/dropped list is in the PR body.
 - The old trust, pillar and compare-band CSS and markup are deleted (rule 51).
+
+### 2026-12-08 — Toshi single-student attendance saves a valid session
+`ToshiActionService::recordAttendance` wrote `session` as "morning", which the `attendances.session` enum (forenoon, afternoon) refuses, so every single-student mark from Toshi failed: the "mark … absent" one-shot, `RecordAttendanceTool`, and the service's own bulk path. New `ToshiActionService::attendanceSession()` maps morning, am and forenoon to forenoon, and afternoon and pm to afternoon. No session means forenoon, and an unknown word is refused. The write also finds the day's row with `whereDate`, because `date` is a datetime column, so recording a day twice changes the one row instead of adding a second. Test: `SingleAttendanceSessionTest` (5 tests, all fail without the fix). The older `ToshiE2EVerificationTest::confirm_yes_executes_pending_tool` passed throughout because it only checks that a message was shown.
 
 ### 2026-12-07 — One change-password page for every role
 `/admin`, `/teacher`, `/student`, `/accountant` and `/receptionist` `/changepassword` now redirect (GET and POST) to `/account/password`, the account change-password screen. Deleted with them (rule 51): the five old views, the `ChangePassword` and `updateChangePassword` methods in the five role `UserProfileController`s, and the three `ChangePassword.vue` components with their `app.js` registrations. The superadmin change password (Livewire) is separate and unchanged. `OneChangePasswordPageTest`.
