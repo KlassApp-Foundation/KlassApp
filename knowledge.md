@@ -72,6 +72,9 @@ Keep the spike (teacher layout only) with the full-reload fallback.
 
 One short dated entry per merged PR: what changed, why, and what the next agent must know (rule 50). Entries older than ~30 days move to `docs/archive/knowledge/YYYY-MM.md` at the start of the next month.
 
+### 2026-12-07 — "You've logged out" page
+Logging out now lands on `/logged-out` ("You've logged out", one Log in button, on `layouts/account`) instead of the landing page. `LoginController::loggedOut` flashes `logged_out` into the fresh session; without it `/logged-out` goes to log in, so the page shows once and a reload does not repeat it. The page is `no-store`. Copy from the account access notes, system pages, "Signed out". `LoggedOutPageTest`; `e2e/polish/account-access.spec.cjs` logs in and out for real when `KA_DEMO_EMAIL` and `KA_DEMO_PASSWORD` are set.
+
 ### 2026-12-07 — Register, school invite claim and superadmin forms use the one password rule
 Sign-up (`RegisterRequest`), the school invite claim, the superadmin school admin form, the co-admin create, update and reset paths (`CoAdminService`, `Settings\CoAdmins`) and the superadmin change password now use `Password::defaults()` (at least 8 characters, not in a known breach). Superadmin forms that allowed 6 characters now need 8. Confirm fields on these forms are unchanged. Still on `min:8`: the API `ResetChangePasswordRequest`. `OnePasswordRuleFormsTest`.
 
