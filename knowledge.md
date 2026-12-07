@@ -21,6 +21,15 @@
 
 Newest first. One dated entry per decision: what was decided, by whom (role, not name), and what it unblocks. Do not rewrite an old entry; add a new one that supersedes it.
 
+### 2026-12-07 — Release, parent report, exam sets and log in rules after the designer's 7 December boards (owner)
+- **Release (PR 3):** marks lock as soon as a release is scheduled. For a past sitting the WhatsApp message is off by default.
+- **No partial release (PR 3, PR 4):** reaffirms 2026-12-04. The new parent report board's State 2 ("One subject pending") is not built. "Pending" shows only in the teacher preview, and a parent gets a report only when every subject is approved.
+- **Exam sets (PR 10):** overlapping dates are blocked only when two sets share a class. A set can be removed only before any mark is entered in it. This lifts the 2026-12-04 hold: build from boards X1 and X2.
+- **Log in:** the field uses `autocomplete="username"`. The server normalises phone numbers before matching. The wrong-details message is "Those details don't match our records."
+- **Learner registration number:** check and report what the app calls it before changing any label.
+- **Order:** PR 3 and PR 4 from boards R7 and the teacher preview, then PR 5 (dashboards), then PR 10. Screen PRs merge only on the owner's approval.
+- The boards are kept outside this repo (`_inbox/design-2026-12-07/`).
+
 ### 2026-12-07 — Landing intro line: admins work in the dashboard, Slack is in testing (owner)
 The Slack connection for admins is in testing, not live, so on the landing page only the Slack clause of the agreed Description changes; every other word stays. Hero paragraph (PR A): "Admins manage school operations in Slack" became "Admins manage school operations in the dashboard (Slack is in testing)". Meta, OG and Twitter descriptions (PR D): "Admins work in Slack" became "Admins work in the dashboard (Slack is in testing)". `LandingPreviewV3Test` pins the hero line and `PositioningCopyTest` the meta line. Other surfaces that carry the Description (README, `composer.json`, `package.json`, `AGENTS.md`, the shared landing layout, Toshi and WhatsApp intro text, design docs) are unchanged until the owner decides. Unblocks landing PRs A and D.
 
@@ -42,7 +51,7 @@ Parents see nothing until every counted subject is approved and released. "Pendi
 ### 2026-12-04 — One password rule everywhere (owner)
 At least 8 characters plus `Password::uncompromised()`; no forced symbols, mixed case or numbers. It applies everywhere, including `ForceChangePasswordController`. If the breach-check service is unreachable, sign-up and password change still work and the failure is logged. Tests fake the HTTP client and never call the service. Unblocks PR 7 (account screens).
 
-### 2026-12-04 — Exam sets wait for a Ledger redraw (owner)
+### 2026-12-04 — Exam sets wait for a Ledger redraw (owner) — superseded 2026-12-07, boards X1 and X2 delivered
 PR 10 (Exam sets) is not built until the designer redraws the boards in Ledger; the current canvas is in the old style. The expected behaviour is recorded in the owner's Exam sets spec, kept outside this repo (`_inbox/exam-sets-spec.md`).
 
 ### 2026-12-03 — No feature flags for design adoption; supersedes the two dashboard-flag entries below (owner)
