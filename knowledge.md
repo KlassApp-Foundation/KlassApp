@@ -100,6 +100,23 @@ Keep the spike (teacher layout only) with the full-reload fallback.
 
 One short dated entry per merged PR: what changed, why, and what the next agent must know (rule 50). Entries older than ~30 days move to `docs/archive/knowledge/YYYY-MM.md` at the start of the next month.
 
+### 2026-12-07 — Landing PR D: FAQ, protocol, demo and footer from landing-d1
+The last four sections are rebuilt from `screens/landing-d1` (stacked on PR C).
+- **FAQ:** the heading and a sample WhatsApp chat (with "Illustrative of real product capability. Not sourced from a named school." word for word) beside a divider list. The list is native `<details name="faq">`, so one answer is open at a time with no JS; the first starts open.
+- **Protocol:** three cards on the shared `.hs-card`. "Open Source" says the source is public under MIT and supported self-hosting opens after an independent security review. "MCP connectors" says Toshi connects to tools through MCP (KlassApp is an MCP client; Slack is the first connector, in testing).
+- **Book a demo:** the same form, posting to `/demo-request` with the same field names, test ids, honeypot and sales mode, laid out as one column of form groups. The sample KPIs and Toshi line carry the honesty line.
+- **Footer:** dark, with the dark dot ground (`.ledger-dots-dark-edge`/`-foot`, renamed from `trust-dots-*` so the trust band and the footer share them). The giant wordmark is gone. The logo is `public/images/landing/klassapp-horizontal-reversed.svg`, the same artwork as `klassapp-horizontal-transparent.svg` with its viewBox cropped to the mark (the original's padding made it render at a quarter of its height).
+- **Removed:** `resources/css/landing.css` and its `vite.config.js` input (no Blade loaded it; a full `npm run build` passes without it), along with every old FAQ, protocol, demo, footer, community, mesh and mock-UI rule, and `.btn-ghost`, `.btn-dark` and `.btn-amber`. `hw-chat-head` became the shared `.chat-head`.
+- **Meta, OG and Twitter descriptions:** "Admins work in Slack" became "Admins work in the dashboard (Slack is in testing)" (owner decision, 2026-12-07); the rest of the line is unchanged.
+- **Copy rule:** every line must be true of the live product. "Teachers see only their own students" stays out until the scoping fix ships (see the follow-up list in the landing report). The full kept/changed/dropped list is in the PR body.
+
+### 2026-12-04 — Landing PR C: Protocol Cores and What we address from landing-d1
+Two sections are rebuilt from `screens/landing-d1` (stacked on PR B).
+- **Protocol Cores:** the one dark band. Four pillars, each a `#1E293B` card with a small decorative picture, then the dashed amber Provable box with "Stated direction. Not a live feature yet." word for word. The Interoperable marks come from `partials/landing-tools-data.php`, so their states stay in step with the rest of the page.
+- **What we address:** the header beside one shared `.ka-table` (Before / After). On phones each row becomes a card, with a down arrow between before and after. The honesty line "Illustrative of real product capability. Not sourced from a named school." is kept word for word.
+- **Copy rule, as in PR B:** every line must be true of the live product. Dropped: "teachers see only their own classes", "from a single classroom to an entire district", "email, or Telegram", "results the moment marks are finalized" and "through any connected channel". "Scalable / Grows with your school" became "Managed / No server to run". The full kept/changed/dropped list is in the PR body.
+- The old trust, pillar and compare-band CSS and markup are deleted (rule 51).
+
 ### 2026-12-08 — Toshi single-student attendance saves a valid session
 `ToshiActionService::recordAttendance` wrote `session` as "morning", which the `attendances.session` enum (forenoon, afternoon) refuses, so every single-student mark from Toshi failed: the "mark … absent" one-shot, `RecordAttendanceTool`, and the service's own bulk path. New `ToshiActionService::attendanceSession()` maps morning, am and forenoon to forenoon, and afternoon and pm to afternoon. No session means forenoon, and an unknown word is refused. The write also finds the day's row with `whereDate`, because `date` is a datetime column, so recording a day twice changes the one row instead of adding a second. Test: `SingleAttendanceSessionTest` (5 tests, all fail without the fix). The older `ToshiE2EVerificationTest::confirm_yes_executes_pending_tool` passed throughout because it only checks that a message was shown.
 
@@ -149,7 +166,26 @@ Decided by Mucu (2026-12-04). `App\Imports\QuestionImport` had no caller. The ol
 
 ### 2026-12-04 — Landing PR A: nav, hero and trust strip from landing-d1
 The announcement bar (green band), nav (horizontal logo, live labels, hamburger below 1000px), hero and trust strip are rebuilt from `screens/landing-d1`. The hero copy is still the agreed tagline and description, unchanged. The preview is one frame whose size follows the role (phone 280×500, admin 540×480 when the preview column is 680px or wider, and 330×420 below that). It has four role screens, tabs with a 5s fill, and Pause/Play; picking a tab or touching the frame stops auto-play, and reduced motion starts paused. Six tools sit either side of the frame, or below it in a narrow column. Their names and states come from one file, `resources/views/partials/landing-tools-data.php` (owner: never call a tool connected unless it works today). WhatsApp, Email and Calendar show plain; Slack shows "In testing", and SMS and Drive show "Planned". The background is the Ledger dot ground (literal pack values, because the landing does not load `tailwind.css`), with a few pixels of pointer parallax. Words sit on plain paper (owner): `.paper-under` puts a paper layer under the copy column and the trust strip that fades back into the dots 32px past the text (16px below 1312px, keeping an 8px dot margin at the page edge), and the preview labels get a paper halo. Deleted with it (rule 51): the vintage paper, deckle and depth layers, the device frame, the three-card deck and dots, the hero connector card, the dead legacy phone and chat CSS, `.btn-secondary`, the old hero-rotate JS and the old trust-strip CSS. The landing tests now assert the new contract.
-Next agent: the nav, hero and strip use the board's 1200px content width (`calc(var(--container) + 48px)`), and the later sections still use 1152px until PRs B to D move them. `.btn-ghost`, `.btn-dark` and `.btn-amber` are unused; PR D can delete them with the demo and footer buttons.
+
+### 2026-12-04 — Landing PR B: connectors, Toshi and How it works from landing-d1
+Three sections are rebuilt from `screens/landing-d1` (stacked on PR A).
+- **Connectors:** the copy and the tool row (`partials/landing-tools`, shared with the hero) sit beside a "Toshi · Connector Orchestration" ledger table (`.ka-table`, `.ka-badge`). On phones each row becomes a card.
+- **Toshi:**
+  - A chat demo: ask, Yes, done, one step every 2.2s while on screen. The markup ships the done state, which reduced motion keeps.
+  - A CSS orbit (`partials/landing-toshi-tower`, `.tw-*`): tools on the inner ring, models on the outer ring, light out to the role pills. Below 1280px it is scaled with `zoom`.
+  - Seven capabilities on hairlines.
+  - On phones: a small ring, then lists of the connectors and models (the orbit stays hidden on phones).
+- **How it works:**
+  - One 1120×650 stage (`#howStage`, `.hw-*`): tools feed the KlassApp core and Toshi sits on top. JS scales it to the column. Phones crop it to the core and list the tools, roles and models below.
+  - A "Runs on" row, then three role rows (01 Parent on WhatsApp, 02 Teacher on the dashboard, 03 Admin on the dashboard), with copy that is true of the live product.
+  - The old real screenshots block is removed (owner, 2026-12-07): its markup, its section CSS and the three `public/images/landing/app-*.webp` captures, which showed pre-Ledger screens. The `x-landing.app-shot` component and its frame CSS are gone too (PR D pruned them); when fresh Ledger captures return, restore the component from git history.
+- **Deleted (rule 51):** the SVG tower, the toshi cards and HITL box, all `toshi-visual` rules, the `ac-` tower and its JS, the how-step columns and their JS, the old orchestration panel and connector cards, and the PR-4 and de-box rules for these sections.
+- **Shared pieces, one definition each:** `.role-pill`, `.model-pill`, `.btn-sm`, `.ka-badge.is-warn`, `.hs-kpi-icon.is-amber`, `.hs-kpis.is-3`.
+
+- **Copy:** every line is true of the live product (owner): the board sets the layout and look, not the claims. Lines with no backing in the code were changed or dropped: Drive storage, SMS fallback, Slack alerts, pay links, weekly digest, term planning, absence follow-ups and the protocol paths. The full list with reasons is in the PR body.
+- **Tool states:** what each tool can do today lives in one file, `partials/landing-tools-data.php`. Slack is "In testing"; SMS and Drive are "Planned". Change a state there and every tool list on the page follows.
+
+Next agent: the How preview reuses the hero's `.hs-kpi`, `.hs-group`, `.hs-listrow` and `.hs-card`, and the Toshi chat bubbles (`.tc-msg`). Change those components, not copies.
 
 ### 2026-12-04 — PR 8: round-trip tests for the Excel imports and exports, and the import fixes they found
 `tests/Feature/Excel/` writes a real xlsx (or downloads one), reads it back through the class under test and compares. Covered: `HolidaysImport`, `TeachersImport`, `PromotionImport`, `MarksTemplateExport` with its two sheets and `MarksSheetReader` (download the template, fill it, upload, confirm), and `SittingSheetExport` (admin and class-teacher downloads, the same file). Fixes, each with tests that fail without it:
