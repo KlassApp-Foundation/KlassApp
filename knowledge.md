@@ -22,6 +22,9 @@
 
 Newest first. One dated entry per decision: what was decided, by whom (role, not name), and what it unblocks. Do not rewrite an old entry; add a new one that supersedes it.
 
+### 2026-12-08 — Landing sample school is Riverside School; How it works follows the 2026-12-07 board (owner)
+The landing page's sample school is "Riverside School" everywhere (it replaces "Hillcrest Primary Academy"; the honesty lines stay word for word). How it works follows the designer's redrawn board in the 2026-12-07 export: Slack's "In testing" as a badge, a protocol path per role, and Admin on Dashboard with Weekly digest and Term planning. Every claim stays true of the live product: lines that are not live carry "Stated direction. Not a live feature yet." word for word. Unblocks the landing sample-school PR.
+
 ### 2026-12-08 — Test speed, work split, KLS prefix and the 8 December log-in boards (owner)
 - **Tests:** no full suites locally unless CI cannot run. Targeted tests and browser specs locally, the full suite in CI. Several PRs may run CI at the same time. Refines the 2026-12-04 test-run policy.
 - **Work split:** PR 10 (exam sets) belongs to the landing session; other sessions do not touch its files. Screen PRs open as drafts early.
@@ -99,6 +102,9 @@ Keep the spike (teacher layout only) with the full-reload fallback.
 ## Session Log (last ~30 days)
 
 One short dated entry per merged PR: what changed, why, and what the next agent must know (rule 50). Entries older than ~30 days move to `docs/archive/knowledge/YYYY-MM.md` at the start of the next month.
+
+### 2026-12-08 — Landing: Riverside School and the redrawn How it works
+The sample school is "Riverside School" in the hero, How it works, the admin digest card and the FAQ chat. How it works follows the 2026-12-07 board: the stage shows tool states as badges (Slack "In testing" amber, SMS and Drive "Planned" quiet; the board drew SMS and Drive as plain connected tools, which they are not); the parent chat has the parent's reply; each role ends with a "Protocol path" that works today; Admin on Dashboard moves to the teacher row's two-column grid with Weekly digest and Term planning, each marked "Stated direction. Not a live feature yet.", and a weekly digest card carrying the same line. Not taken from the board because they are not live: a payment link, absentee alerts, SMS fallback, Drive storage, drafted absence follow-ups, the digest emailed or filed to Drive. `.hw-dash-note` and the centred admin rules are deleted (rule 51). `LandingPreviewV3Test` pins the new copy.
 
 ### 2026-12-07 — Landing PR D: FAQ, protocol, demo and footer from landing-d1
 The last four sections are rebuilt from `screens/landing-d1` (stacked on PR C).

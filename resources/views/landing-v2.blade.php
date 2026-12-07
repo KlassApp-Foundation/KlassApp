@@ -99,7 +99,7 @@
             <div class="hero-screen is-on" data-screen="parent">
               <div class="hs-head">
                 <x-brand.whatsapp class="hs-head-mark" />
-                <div class="hs-head-text"><span class="hs-title">Hillcrest Primary Academy</span><span class="hs-sub">School updates</span></div>
+                <div class="hs-head-text"><span class="hs-title">Riverside School</span><span class="hs-sub">School updates</span></div>
               </div>
               <div class="hs-body">
                 <div class="hs-bubble">Hello, Amina's Term 2 report card is ready.</div>
@@ -294,7 +294,7 @@
             <svg class="hw-art" viewBox="0 0 1120 650" width="1120" height="650" aria-hidden="true" focusable="false"><defs><linearGradient id="hw-tL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4ADE80"/><stop offset="1" stop-color="#22C55E"/></linearGradient><linearGradient id="hw-tR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22C55E"/><stop offset="1" stop-color="#16A34A"/></linearGradient><linearGradient id="hw-tT" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#86EFAC"/><stop offset="1" stop-color="#4ADE80"/></linearGradient><radialGradient id="hw-pool"><stop offset="0" stop-color="#4ADE80" stop-opacity=".6"/><stop offset="1" stop-color="#4ADE80" stop-opacity="0"/></radialGradient><filter id="hw-bl" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="14"/></filter></defs><g class="hw-wires"><path d="M234 112 C384 112 342 425 462 425" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 7"/><path d="M196 232 C346 232 342 442 462 442" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 7"/><path d="M196 352 C346 352 342 459 462 459" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 7"/><path d="M234 472 C384 472 342 476 462 476" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 7"/><path d="M911 342 C761 342 784 422 664 422" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 7"/><path d="M911 462 C761 462 784 446 664 446" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 7"/><path d="M356 82 C430 82 420 362 488 362" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 7"/><path d="M890 212 C800 212 746 360 636 360" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 7"/><circle cx="462" cy="425" r="3.5" fill="#94A3B8"/><circle cx="462" cy="442" r="3.5" fill="#94A3B8"/><circle cx="462" cy="459" r="3.5" fill="#94A3B8"/><circle cx="462" cy="476" r="3.5" fill="#94A3B8"/><circle cx="664" cy="422" r="3.5" fill="#94A3B8"/><circle cx="664" cy="446" r="3.5" fill="#94A3B8"/><circle cx="488" cy="362" r="3.5" fill="#94A3B8"/><circle cx="636" cy="360" r="3.5" fill="#94A3B8"/></g><path d="M560 538 L560 586" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 7"/><circle cx="560" cy="538" r="3.5" fill="#94A3B8"/><ellipse cx="560" cy="494" rx="170" ry="46" fill="#0F172A" opacity=".30" filter="url(#hw-bl)"/><polygon points="450,400 560,455 560,535 450,480" fill="#1E293B"/><polygon points="670,400 560,455 560,535 670,480" fill="#0F172A"/><polygon points="560,345 670,400 560,455 450,400" fill="#243044"/><ellipse cx="560" cy="400" rx="92" ry="46" fill="url(#hw-pool)"/><g fill="none" stroke="#22C55E" stroke-opacity=".8" stroke-width="1.2" stroke-linejoin="round"><polygon points="450,400 560,455 560,535 450,480"/><polygon points="670,400 560,455 560,535 670,480"/><polygon points="560,345 670,400 560,455 450,400"/></g><polygon points="480,330 560,370 560,440 480,400" fill="url(#hw-tL)"/><polygon points="640,330 560,370 560,440 640,400" fill="url(#hw-tR)"/><polygon points="560,290 640,330 560,370 480,330" fill="url(#hw-tT)" stroke="#FFFFFF" stroke-opacity=".9" stroke-width="1.6" stroke-linejoin="round"/><g transform="matrix(1 .5 0 1 480 330)"><rect x="14" y="12" width="52" height="42" rx="6" fill="#FFFFFF" opacity=".96"/><g class="hw-mg is-first" style="--d:0s" transform="translate(40 33) scale(1.15) translate(-12 -12)"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5L4.2 16.5" fill="none" stroke="#166534" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g><g class="hw-mg" style="--d:4s" transform="translate(40 33) scale(1.15) translate(-12 -12)"><path d="M12 2c1 6 4 9 10 10-6 1-9 4-10 10-1-6-4-9-10-10 6-1 9-4 10-10z" fill="#166534" stroke="none"/></g><g class="hw-mg" style="--d:8s" transform="translate(40 33) scale(1.15) translate(-12 -12)"><path d="M8 5v14M8 12l8-7M10.5 10.5L17 19" fill="none" stroke="#166534" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g></g><g transform="matrix(1 -.5 0 1 560 370)"><rect x="14" y="12" width="52" height="42" rx="6" fill="#FFFFFF" opacity=".96"/><g class="hw-mg is-first" style="--d:0s" transform="translate(40 33) scale(1.15) translate(-12 -12)"><path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9zM12 9l3 1.7v3.6L12 16l-3-1.7v-3.6z" fill="none" stroke="#166534" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g><g class="hw-mg" style="--d:4s" transform="translate(40 33) scale(1.15) translate(-12 -12)"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM7 17L17 7" fill="none" stroke="#166534" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g><g class="hw-mg" style="--d:8s" transform="translate(40 33) scale(1.15) translate(-12 -12)"><path d="M6 6h12L6 18h12" fill="none" stroke="#166534" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g></g><ellipse class="hw-sw" cx="560" cy="330" rx="150" ry="75" fill="none" stroke="#4ADE80" stroke-width="3"/><ellipse class="hw-sw is-b" cx="560" cy="330" rx="150" ry="75" fill="none" stroke="#86EFAC" stroke-width="2"/></svg>
             @php $hwAt = ['whatsapp' => [160, 112], 'email' => [122, 232], 'slack' => [122, 352], 'sms' => [160, 472], 'drive' => [985, 342], 'calendar' => [985, 462]]; @endphp
             @foreach (require resource_path('views/partials/landing-tools-data.php') as $tool)
-              <div class="hw-ch{{ $tool['state'] ? ' is-later' : '' }}" style="left:{{ $hwAt[$tool['key']][0] }}px;top:{{ $hwAt[$tool['key']][1] }}px">@include('partials.landing-tool-icon', ['tool' => $tool['key']])<span>{{ $tool['name'] }}</span>@if ($tool['state'])<span class="tool-state">{{ $tool['state'] }}</span>@endif</div>
+              <div class="hw-ch{{ $tool['state'] ? ' is-later' : '' }}" style="left:{{ $hwAt[$tool['key']][0] }}px;top:{{ $hwAt[$tool['key']][1] }}px">@include('partials.landing-tool-icon', ['tool' => $tool['key']])<span>{{ $tool['name'] }}</span>@if ($tool['state'])<span class="tool-state{{ $tool['state'] === 'In testing' ? ' is-testing' : '' }}">{{ $tool['state'] }}</span>@endif</div>
             @endforeach
             @foreach ([['Parent', 330, 62], ['Teacher', 940, 212], ['Admin', 560, 606]] as [$role, $x, $y])
               <div class="role-pill hw-rl" style="left:{{ $x }}px;top:{{ $y }}px">{!! $hwRoleIcon !!}{{ $role }}</div>
@@ -333,15 +333,16 @@
     <article class="hw-role is-parent">
       <h3 class="hw-role-title"><span>01</span>Parent on WhatsApp</h3>
       <div class="hw-preview" aria-hidden="true">
-        <div class="chat-head"><x-brand.whatsapp /><span>Hillcrest Primary Academy</span></div>
-        <div class="tc-msg"><b>Fee payment reminder</b><br>Amina · Primary Five<br>Tuition: 120<br>Contact the school finance office for payment details.</div>
-        <div class="tc-msg is-me">Report card</div>
+        <div class="chat-head"><x-brand.whatsapp /><span>Riverside School</span></div>
+        <div class="tc-msg"><b>Fee reminder</b><br>Hello, Amina's Term 2 fees are 120. Please contact the school finance office to pay.</div>
+        <div class="tc-msg is-me">Thank you. Can I also have her Term 2 report card?</div>
         <div class="tc-msg"><b>Report card</b><br>Amina's Term 2 report card is attached.<span class="hw-doc">Report card, Term 2</span></div>
       </div>
       <p class="hw-sample">Illustrative of real product capability. Not sourced from a named school.</p>
       <ul class="hw-points paper-under">
         <li><h4>Fee reminder</h4><p>Each week, and daily once fees are overdue, KlassApp sends linked parents a WhatsApp reminder that lists the term's fees and points them to the finance office.</p></li>
         <li><h4>Report card on request</h4><p>A parent asks on WhatsApp and receives the child's report card as a PDF. Fees and attendance are one message away too.</p></li>
+        <li><h4>Protocol path</h4><p class="hw-path">One connected flow: WhatsApp message → KlassApp core → the school's own records → reply on WhatsApp.</p></li>
       </ul>
     </article>
 
@@ -350,9 +351,10 @@
       <ul class="hw-points paper-under">
         <li><h4>Attendance register</h4><p>Teachers take the class register on the dashboard: present or absent, one tap per learner.</p></li>
         <li><h4>Report cards from approved marks</h4><p>Subject teachers enter marks, the class teacher approves each subject or sends it back with a note, and report cards are built from the approved marks.</p></li>
+        <li><h4>Protocol path</h4><p class="hw-path">One connected flow: marks on the dashboard → class teacher approval → report card → parent on WhatsApp, on request.</p></li>
       </ul>
       <div class="hw-preview" aria-hidden="true">
-        <span class="hw-preview-title">Primary Four · B</span>
+        <span class="hw-preview-title">Primary Four Attendance</span>
         <div class="hs-kpis is-3">
           <div class="hs-kpi"><span class="hs-kpi-icon is-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z"/></svg></span><b>38</b><span>Present</span></div>
           <div class="hs-kpi"><span class="hs-kpi-icon is-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg></span><b>3</b><span>Absent</span></div>
@@ -371,19 +373,26 @@
 
     <article class="hw-role is-admin">
       <h3 class="hw-role-title"><span>03</span>Admin on Dashboard</h3>
+      <ul class="hw-points paper-under">
+        <li><h4>Weekly digest</h4><p>A weekly school summary of attendance, fees and parent messages, prepared by Toshi for the school's leadership.</p><p class="hw-direction">Stated direction. Not a live feature yet.</p></li>
+        <li><h4>Term planning</h4><p>Before each term, enrolment, staffing and fee figures drawn from past terms, ready to review on the dashboard.</p><p class="hw-direction">Stated direction. Not a live feature yet.</p></li>
+        <li><h4>Protocol path</h4><p class="hw-path">One connected flow today: attendance, fees and marks → dashboard summary → Toshi answers in plain language, with a Yes before every write. A Slack route for admins is in testing.</p></li>
+      </ul>
       <div class="hw-preview" aria-hidden="true">
         <div class="hs-card hw-dash">
-          <span class="hw-dash-title">Dashboard · This week</span>
-          @foreach ([['Fee collection', '86%', 86], ['Attendance', '94%', 94], ['Report cards ready', '83%', 83]] as [$label, $value, $pct])
+          <div class="hw-digest-head"><span class="hw-digest-mark"><img src="{{ asset('images/klassapp-icon-reversed.svg') }}" alt="" width="18" height="18"></span><div><span class="hw-dash-title">Admin · Weekly digest</span><span class="hw-digest-meta">School summary · Week 12 · Riverside School</span></div><span class="ka-badge is-ok">Toshi · Ready</span></div>
+          <div class="hs-kpis is-3">
+            <div class="hs-kpi"><span class="hs-kpi-icon is-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z"/></svg></span><b>94%</b><span>Attendance</span></div>
+            <div class="hs-kpi"><span class="hs-kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span><b>72%</b><span>Fees</span></div>
+            <div class="hs-kpi"><span class="hs-kpi-icon is-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg></span><b>1.2k</b><span>Messages</span></div>
+          </div>
+          @foreach ([['Attendance', '94%', 94], ['Fee collection', '72%', 72]] as [$label, $value, $pct])
             <div class="hw-meter"><div><span>{{ $label }}</span><b>{{ $value }}</b></div><span class="hw-bar"><i style="width:{{ $pct }}%"></i></span></div>
           @endforeach
-          <span class="hw-dash-note">Marks desk: 2 submissions waiting for review</span>
+          <div class="hw-digest-plan"><b>Term planning pack</b><span>Enrolment and staffing draft · Slack ping <span class="ka-badge is-warn">In testing</span></span></div>
         </div>
       </div>
-      <ul class="hw-points paper-under">
-        <li><h4>School at a glance</h4><p>The dashboard shows fee collection, this week's attendance against last week, and how many report cards are ready.</p></li>
-        <li><h4>Ask Toshi</h4><p>An admin asks Toshi for a school summary, or to add, record or update records, with a Yes before every write.</p></li>
-      </ul>
+      <p class="hw-sample">Stated direction. Not a live feature yet.</p>
     </article>
   </div>
 </section>
@@ -503,7 +512,7 @@
     <div class="faq-head paper-under">
       <h2>FAQ</h2>
       <div class="faq-chat" aria-hidden="true">
-        <div class="chat-head"><x-brand.whatsapp /><span>Hillcrest Primary Academy</span></div>
+        <div class="chat-head"><x-brand.whatsapp /><span>Riverside School</span></div>
         <div class="tc-msg">Hello, Amina's Term 2 report card is ready.</div>
         <div class="tc-msg is-me">Thank you!</div>
       </div>
