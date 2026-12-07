@@ -21,6 +21,15 @@
 
 Newest first. One dated entry per decision: what was decided, by whom (role, not name), and what it unblocks. Do not rewrite an old entry; add a new one that supersedes it.
 
+### 2026-12-07 — Release, parent report, exam sets and log in rules after the designer's 7 December boards (owner)
+- **Release (PR 3):** marks lock as soon as a release is scheduled. For a past sitting the WhatsApp message is off by default.
+- **No partial release (PR 3, PR 4):** reaffirms 2026-12-04. The new parent report board's State 2 ("One subject pending") is not built. "Pending" shows only in the teacher preview, and a parent gets a report only when every subject is approved.
+- **Exam sets (PR 10):** overlapping dates are blocked only when two sets share a class. A set can be removed only before any mark is entered in it. This lifts the 2026-12-04 hold: build from boards X1 and X2.
+- **Log in:** the field uses `autocomplete="username"`. The server normalises phone numbers before matching. The wrong-details message is "Those details don't match our records."
+- **Learner registration number:** check and report what the app calls it before changing any label.
+- **Order:** PR 3 and PR 4 from boards R7 and the teacher preview, then PR 5 (dashboards), then PR 10. Screen PRs merge only on the owner's approval.
+- The boards are kept outside this repo (`_inbox/design-2026-12-07/`).
+
 ### 2026-12-07 — Landing intro line: admins work in the dashboard, Slack is in testing (owner)
 The Slack connection for admins is in testing, not live, so on the landing page only the Slack clause of the agreed Description changes; every other word stays. Hero paragraph (PR A): "Admins manage school operations in Slack" became "Admins manage school operations in the dashboard (Slack is in testing)". Meta, OG and Twitter descriptions (PR D): "Admins work in Slack" became "Admins work in the dashboard (Slack is in testing)". `LandingPreviewV3Test` pins the hero line and `PositioningCopyTest` the meta line. Other surfaces that carry the Description (README, `composer.json`, `package.json`, `AGENTS.md`, the shared landing layout, Toshi and WhatsApp intro text, design docs) are unchanged until the owner decides. Unblocks landing PRs A and D.
 
@@ -42,7 +51,7 @@ Parents see nothing until every counted subject is approved and released. "Pendi
 ### 2026-12-04 — One password rule everywhere (owner)
 At least 8 characters plus `Password::uncompromised()`; no forced symbols, mixed case or numbers. It applies everywhere, including `ForceChangePasswordController`. If the breach-check service is unreachable, sign-up and password change still work and the failure is logged. Tests fake the HTTP client and never call the service. Unblocks PR 7 (account screens).
 
-### 2026-12-04 — Exam sets wait for a Ledger redraw (owner)
+### 2026-12-04 — Exam sets wait for a Ledger redraw (owner) — superseded 2026-12-07, boards X1 and X2 delivered
 PR 10 (Exam sets) is not built until the designer redraws the boards in Ledger; the current canvas is in the old style. The expected behaviour is recorded in the owner's Exam sets spec, kept outside this repo (`_inbox/exam-sets-spec.md`).
 
 ### 2026-12-03 — No feature flags for design adoption; supersedes the two dashboard-flag entries below (owner)
@@ -94,6 +103,18 @@ Two sections are rebuilt from `screens/landing-d1` (stacked on PR B).
 - **What we address:** the header beside one shared `.ka-table` (Before / After). On phones each row becomes a card, with a down arrow between before and after. The honesty line "Illustrative of real product capability. Not sourced from a named school." is kept word for word.
 - **Copy rule, as in PR B:** every line must be true of the live product. Dropped: "teachers see only their own classes", "from a single classroom to an entire district", "email, or Telegram", "results the moment marks are finalized" and "through any connected channel". "Scalable / Grows with your school" became "Managed / No server to run". The full kept/changed/dropped list is in the PR body.
 - The old trust, pillar and compare-band CSS and markup are deleted (rule 51).
+
+### 2026-12-07 — One change-password page for every role
+`/admin`, `/teacher`, `/student`, `/accountant` and `/receptionist` `/changepassword` now redirect (GET and POST) to `/account/password`, the account change-password screen. Deleted with them (rule 51): the five old views, the `ChangePassword` and `updateChangePassword` methods in the five role `UserProfileController`s, and the three `ChangePassword.vue` components with their `app.js` registrations. The superadmin change password (Livewire) is separate and unchanged. `OneChangePasswordPageTest`.
+
+### 2026-12-07 — Make log in errors consistent
+Web log in (`AuthenticatesUsers`) and the parent and teacher app log ins (`LoginRequest`, `TeacherLoginRequest`) check the password first. Until it matches, every failure reads the same ("That email and password don't match." on the web, "That phone number and password don't match." in the apps), and an unknown address or number costs the same one hash check as a wrong password. The suspended, exited, school and login-switch messages are shown only after the right password. Web log in still finds the account by exact email only, as before. `LogInErrorsAreConsistentTest`.
+
+### 2026-12-07 — Remove the unused register view
+`resources/views/auth/register.blade.php` is deleted: `RegisterController` renders `auth.preview.register`, and nothing else named the old view except a test, now pointed at the live view only (`RegistrationSwitchTest`).
+
+### 2026-12-07 — Keep one attendance row per student and day in Toshi's class tool
+`RecordBulkAttendanceTool` keeps one row per student, date and session (forenoon): it updates the existing row instead of adding a second, and takes the class from the student's enrolment in the current academic year (`attendances.date` is a datetime, so it matches with `whereDate`). A different mark already there (a teacher's "absent", say) is never changed silently: the confirm card names it, the card's arguments carry the marks it showed, and if the marks found at write time differ, Toshi asks again. The card now stores the names as given, not the resolved students, so pressing Confirm on a bulk card works (it failed before with "missing a name"). `BulkAttendanceOneRowPerDayTest`.
 
 ### 2026-12-07 — "You've logged out" page
 Logging out now lands on `/logged-out` ("You've logged out", one Log in button, on `layouts/account`) instead of the landing page. `LoginController::loggedOut` flashes `logged_out` into the fresh session; without it `/logged-out` goes to log in, so the page shows once and a reload does not repeat it. The page is `no-store`. Copy from the account access notes, system pages, "Signed out". `LoggedOutPageTest`; `e2e/polish/account-access.spec.cjs` logs in and out for real when `KA_DEMO_EMAIL` and `KA_DEMO_PASSWORD` are set.

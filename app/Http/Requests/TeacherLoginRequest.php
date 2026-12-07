@@ -76,27 +76,18 @@ class TeacherLoginRequest extends FormRequest
             }
         });
 
-        Validator::extend('check_user', function ($attribute, $value, $parameters, $validator) 
-        { 
-            $user = $this->user;
-            if(is_null($user))
-            {       
-                return false;
-            }
-            return true; 
-        });
+        // The password is checked first, and an unknown number costs the same one hash check, so
+        // the reply and its timing say nothing about whether the number has an account. The
+        // account's state (school, exited, suspended) is only told after the password matched.
+        Validator::extend('check_password', function ($attribute, $value, $parameters, $validator)
+        {
+            static $unusable = null;
+            $unusable ??= Hash::make(\Illuminate\Support\Str::random(40));
+            $plain = (string) request('password');
+            $usable = $this->user !== null && $plain !== '' && ! \App\Support\PendingPassword::isUnset($this->user);
+            $matches = Hash::check($plain, $usable ? (string) $this->user->password : $unusable);
 
-        Validator::extend('check_password', function ($attribute, $value, $parameters, $validator) 
-        { 
-            $user = $this->user;
-            if ($user!=null) 
-            {
-                if (Hash::check(request('password'), $user->password)) 
-                {
-                    return true;
-                }
-                return false;
-            }
+            return $usable && $matches;
         });
 
         Validator::extend('check_usergroup_id', function ($attribute, $value, $parameters, $validator) 
@@ -126,7 +117,7 @@ class TeacherLoginRequest extends FormRequest
 
         $rules =
         [
-             'email'     => 'bail|check_user|check_school|check_exit|check_status|check_password|check_usergroup_id|required',
+             'email'     => 'bail|required|check_password|check_school|check_exit|check_status|check_usergroup_id',
             'password'  => 'required',
             //'device_id' =>'required|check_device_id',
         ];
@@ -139,10 +130,9 @@ class TeacherLoginRequest extends FormRequest
         $messages =
         [
             'email.check_school'            =>  'Contact School for more Details',
-            'email.check_user'              =>  'Mobile  number is not registered.Contact School for more Details',
             'email.check_status'            =>  'User Account Suspended. Please Contact School',
             'email.check_exit'              =>  'You have exited this school',
-            'email.check_password'          =>  'Incorrect Password',
+            'email.check_password'          =>  "That phone number and password don't match.",
             'email.check_usergroup_id'      =>  'Invalid Usergroup',
             'password.required'             =>  'Password is required',
             'device_id.check_device_id'     =>  'Your account is currently logged onto another device. Please log out of the other device or contact your administrator ',
