@@ -75,7 +75,7 @@ class AccountMenuConsistencyTest extends TestCase
                 ->assertSee('data-testid="account-profile"', false)
                 ->assertSee($user->email);
             $this->actingAs($user)->get('/account/password')->assertOk()
-                ->assertSee('data-testid="account-password"', false)
+                ->assertSee('data-testid="change-password-form"', false)
                 ->assertSee('id="oldpassword"', false);
         }
     }

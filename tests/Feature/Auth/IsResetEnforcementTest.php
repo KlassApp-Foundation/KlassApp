@@ -139,9 +139,8 @@ class IsResetEnforcementTest extends TestCase
         $response = $this->actingAs($user)->get('/password/force-change');
 
         $response->assertOk();
-        // The live route renders the redesigned preview-namespace view
-        // (cutover in 0b794479).
-        $response->assertViewIs('auth.preview.force-change-password');
+        $response->assertViewIs('auth.change-password');
+        $response->assertViewHas('forced', true);
     }
 
     public function test_force_change_form_redirects_when_is_reset_zero(): void

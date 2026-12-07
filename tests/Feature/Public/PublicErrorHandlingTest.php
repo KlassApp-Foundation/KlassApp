@@ -115,7 +115,7 @@ class PublicErrorHandlingTest extends TestCase
     {
         $this->get('/whatsapp/report-files/'.self::TOKEN)
             ->assertStatus(410)
-            ->assertSee('This link has expired. Please ask the school to resend it.')
+            ->assertSee('This report card link has expired')
             ->assertDontSee('Invalid signature');
     }
 
@@ -125,7 +125,7 @@ class PublicErrorHandlingTest extends TestCase
 
         $this->get(str_replace(self::TOKEN, str_repeat('x', 40), $url))
             ->assertStatus(410)
-            ->assertSee('This link has expired')
+            ->assertSee('This report card link has expired')
             ->assertDontSee('Invalid signature');
     }
 
@@ -138,7 +138,7 @@ class PublicErrorHandlingTest extends TestCase
 
         $this->get($url)
             ->assertStatus(410)
-            ->assertSee('This link has expired')
+            ->assertSee('This report card link has expired')
             ->assertDontSee('Invalid signature');
     }
 

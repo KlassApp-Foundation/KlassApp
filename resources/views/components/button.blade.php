@@ -5,6 +5,10 @@
     'type' => 'button',
     'class' => '',
     'disabled' => false,
+    // Loading (approved gap G6): render the busy state now, or name the label the button shows
+    // while its form submits. The account layout's script swaps to it on submit.
+    'loading' => false,
+    'loadingLabel' => null,
 ])
 
 @php
@@ -23,7 +27,7 @@
         'lg' => 'ds-btn-lg',
         default => 'ds-btn-md',
     };
-    $classes = trim('ds-btn '.$variantClass.' '.$sizeClass.' '.$class);
+    $classes = trim('ds-btn '.$variantClass.' '.$sizeClass.' '.$class.($loading ? ' is-loading' : ''));
 @endphp
 
 @if($href)
@@ -31,7 +35,14 @@
         {{ $slot }}
     </a>
 @else
-    <button {{ $attributes->merge(['type' => $type])->class($classes) }} @disabled($disabled)>
-        {{ $slot }}
+    <button {{ $attributes->merge(['type' => $type])->class($classes) }} @disabled($disabled)
+        @if($loading) aria-busy="true" @endif
+        @if($loadingLabel) data-loading-label="{{ $loadingLabel }}" @endif>
+        @if($loading || $loadingLabel)
+            @if($loading)<span class="ds-btn-spinner" aria-hidden="true"></span>@endif
+            <span data-btn-label>{{ $slot }}</span>
+        @else
+            {{ $slot }}
+        @endif
     </button>
 @endif

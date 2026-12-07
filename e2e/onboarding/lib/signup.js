@@ -122,11 +122,11 @@ async function completeEmailVerification(page, data) {
     await expect(codeInput).toBeVisible({ timeout: 30_000 });
     await codeInput.fill(String(resolved.code));
     const verifyForm = page.locator('[data-testid="verify-code-form"]');
-    const confirm = verifyForm.locator('[data-testid="ap-primary-submit"]');
+    const confirm = verifyForm.locator('[data-testid="account-submit"]');
     if (await confirm.count()) {
         await confirm.click();
     } else {
-        await page.getByRole('button', { name: /confirm email/i }).click();
+        await page.getByRole('button', { name: /verify email/i }).click();
     }
     await page.waitForLoadState('load', { timeout: 90_000 }).catch(() => {});
 }

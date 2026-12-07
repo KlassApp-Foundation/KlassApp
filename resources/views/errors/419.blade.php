@@ -1,28 +1,17 @@
 {{-- SPDX-License-Identifier: MIT --}}
-{{-- Live cutover: Pass-2 / vintage error shell (was errors-preview/419). --}}
-@extends('errors-preview.layout')
+{{-- System page (Ledger account access, boards 29 and 30): one heading that says what happened, one
+     line on what to do, one button. Static words only: never the exception message, except 503's
+     maintenance note. --}}
+@extends('layouts.account')
 
-@section('code', '419')
-@section('title', __('Page Expired'))
-@section('message', __('Your session has expired. Please refresh the page and try again. Your data is safe: no changes have been lost.'))
+@section('title', 'Your session has ended')
+@section('screen', 'error-419')
+@section('eyebrow', 'Session ended')
+@section('heading', 'Your session has ended')
+@section('lede', 'For your security, KlassApp logs you out after a while with no activity. Log in to carry on.')
 
-@section('icon')
-<div class="err-icon err-icon-amber" aria-hidden="true">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="10"></circle>
-        <polyline points="12 6 12 12 16 14"></polyline>
-    </svg>
+@section('content')
+<div class="acct-wide" data-testid="error-page" data-code="419">
+  <x-button :href="route('login')" size="lg" data-testid="err-primary">Log in again</x-button>
 </div>
-@endsection
-
-@section('actions')
-<button type="button" onclick="window.location.reload()" class="err-btn err-btn-amber" data-testid="err-primary">
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <polyline points="23 4 23 10 17 10"></polyline>
-        <polyline points="1 20 1 14 7 14"></polyline>
-        <path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"></path>
-    </svg>
-    {{ __('Refresh and try again') }}
-</button>
-<a href="{{ url('/') }}" class="err-btn err-btn-secondary" data-testid="err-secondary">{{ __('Return to home') }}</a>
 @endsection

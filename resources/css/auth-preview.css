@@ -177,11 +177,6 @@
 
 .ap-card--wide { max-width: 420px; }
 
-.ap-form-shell .ap-logo,
-.ap-card .ap-logo {
-  display: none; /* logo lives in brand panel */
-}
-
 .ap-title {
   margin: 0;
   text-align: left;
@@ -236,18 +231,6 @@
 
 .ap-input::placeholder { color: #94A3B8; }
 .ap-input.is-invalid { border-color: var(--ap-error); }
-
-.ap-input--code {
-  font-size: 24px;
-  min-height: 56px;
-  text-align: center;
-  letter-spacing: 8px;
-}
-
-.ap-input--code::placeholder {
-  letter-spacing: 2px;
-  font-size: 16px;
-}
 
 .ap-password-wrap { position: relative; }
 .ap-password-wrap .ap-input { padding-right: 52px; }
@@ -311,15 +294,6 @@
   border: 1px solid var(--ap-success-border);
   color: var(--ap-success-text);
   font-weight: 600;
-}
-
-.ap-actions-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin: 4px 0 16px;
-  gap: 12px;
-  flex-wrap: wrap;
 }
 
 .ap-checkbox-row {
@@ -463,63 +437,6 @@
   text-decoration: none;
 }
 
-.ap-back {
-  display: block;
-  margin-top: 16px;
-  text-align: left;
-  color: var(--ap-muted);
-  font-size: 14px;
-  text-decoration: none;
-  font-weight: 500;
-  background: none;
-  border: none;
-  cursor: pointer;
-  font-family: 'DM Sans', sans-serif;
-  width: 100%;
-  padding: 0;
-}
-
-.ap-back:hover { color: var(--ap-primary); }
-
-.ap-requirements {
-  list-style: none;
-  margin: 0 0 16px;
-  padding: 12px 14px;
-  background: var(--ap-input-bg);
-  border: 1px solid color-mix(in srgb, var(--paper-edge) 55%, var(--ap-border));
-  border-radius: var(--ap-radius-sm);
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  backdrop-filter: blur(6px);
-}
-
-.ap-requirements-title {
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--ap-ink);
-  margin: 0 0 4px;
-}
-
-.ap-requirements li {
-  font-size: 12px;
-  color: #475569;
-  padding-left: 14px;
-  position: relative;
-  line-height: 1.4;
-}
-
-.ap-requirements li::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 6px;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: #94A3B8;
-}
-
 .ap-maintenance {
   margin-top: 20px;
   padding: 12px 16px;
@@ -545,12 +462,6 @@
 }
 
 /* ---- Invite pages: hints, notes, secondary actions, state icons ---- */
-.ap-hint {
-  margin: 6px 0 0;
-  font-size: 12.5px;
-  line-height: 1.45;
-  color: var(--ap-muted);
-}
 
 .ap-secondary {
   display: inline-flex;
@@ -577,13 +488,6 @@
   color: var(--ap-ink);
 }
 
-.ap-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-top: 20px;
-}
-
 .ap-note {
   display: flex;
   gap: 10px;
@@ -601,23 +505,6 @@
 .ap-note svg {
   flex: none;
   margin-top: 1px;
-}
-
-.err-icon {
-  width: 64px;
-  height: 64px;
-  border-radius: 16px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(255, 255, 255, 0.6);
-  border: 1px solid var(--hair);
-  margin-bottom: 20px;
-}
-
-.err-icon svg {
-  width: 28px;
-  height: 28px;
 }
 
 /* ---- Desktop: genuine two-column (not centered mobile card) ---- */
@@ -677,14 +564,5 @@
   .ap-sub {
     font-size: 0.9375rem;
     margin-bottom: 4px;
-  }
-
-  .ap-actions--row {
-    flex-direction: row;
-  }
-
-  .ap-actions--row > * {
-    width: auto;
-    flex: 1;
   }
 }

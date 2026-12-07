@@ -91,7 +91,7 @@ class TeacherInviteLinkSecurityTest extends TestCase
         $response = $this->get(route('teacher.invite.form', $token));
 
         $response->assertOk();
-        $response->assertSee('Set your password');
+        $response->assertSee('data-screen="invite-set-password"', false);
         $response->assertSee($this->school->name);
         $response->assertSee('new.teacher@invite.test');
         $response->assertSee('P.1');
@@ -107,18 +107,15 @@ class TeacherInviteLinkSecurityTest extends TestCase
             standardLink: $this->standardLink,
         );
 
-        // Both pages must build on the shared ap-* shell; the old views used
-        // auth-shell classes the stylesheet does not define (unstyled render).
+        // Both pages build on the shared account layout.
         $this->get(route('teacher.invite.form', $token))
             ->assertOk()
-            ->assertSee('ap-page', false)
-            ->assertSee('ap-card', false)
+            ->assertSee('class="acct-page"', false)
             ->assertDontSee('auth-shell', false);
 
         $this->get(route('teacher.invite.form', Str::random(64)))
             ->assertOk()
-            ->assertSee('ap-page', false)
-            ->assertSee('ap-card', false)
+            ->assertSee('class="acct-page"', false)
             ->assertDontSee('auth-shell', false);
     }
 
@@ -128,7 +125,7 @@ class TeacherInviteLinkSecurityTest extends TestCase
         $response = $this->get(route('teacher.invite.form', Str::random(64)));
 
         $response->assertOk();
-        $response->assertSee("This invite link doesn't work", false);
+        $response->assertSee("This invite link doesn't work");
     }
 
     #[Test]
@@ -148,7 +145,7 @@ class TeacherInviteLinkSecurityTest extends TestCase
         $response = $this->get(route('teacher.invite.form', $token));
 
         $response->assertOk();
-        $response->assertSee('This invite has expired');
+        $response->assertSee('This invite link has expired');
     }
 
     #[Test]
@@ -170,7 +167,7 @@ class TeacherInviteLinkSecurityTest extends TestCase
         $response = $this->get(route('teacher.invite.form', $token));
 
         $response->assertOk();
-        $response->assertSee('This invite has already been used');
+        $response->assertSee('This invite link has already been used');
     }
 
     #[Test]
@@ -302,7 +299,7 @@ class TeacherInviteLinkSecurityTest extends TestCase
     }
 
     #[Test]
-    public function password_must_contain_uppercase_lowercase_and_digit()
+    public function password_must_meet_the_one_password_rule()
     {
         ['invite' => $invite, 'token' => $token] = TeacherInviteLinkService::issue(
             school: $this->school,
@@ -310,29 +307,16 @@ class TeacherInviteLinkSecurityTest extends TestCase
             name: 'Weak Pw',
         );
 
-        // No uppercase
+        // Seven characters: below the one rule (at least 8, not in a known data leak).
         $this->post(route('teacher.invite.claim', $token), [
-            'password' => 'alllowercase1',
-            'password_confirmation' => 'alllowercase1',
-        ])->assertSessionHasErrors('password');
-
-        // No number
-        $this->post(route('teacher.invite.claim', $token), [
-            'password' => 'AllUpperCase',
-            'password_confirmation' => 'AllUpperCase',
-        ])->assertSessionHasErrors('password');
-
-        // No lowercase
-        $this->post(route('teacher.invite.claim', $token), [
-            'password' => 'ALLUPPERCASE1',
-            'password_confirmation' => 'ALLUPPERCASE1',
+            'password' => 'abcdefg',
         ])->assertSessionHasErrors('password');
 
         $this->assertDatabaseMissing('users', ['email' => 'weak@invite.test']);
     }
 
     #[Test]
-    public function password_confirmation_must_match()
+    public function the_form_needs_no_confirmation_field()
     {
         ['invite' => $invite, 'token' => $token] = TeacherInviteLinkService::issue(
             school: $this->school,
@@ -340,13 +324,13 @@ class TeacherInviteLinkSecurityTest extends TestCase
             name: 'Mismatch',
         );
 
-        $response = $this->post(route('teacher.invite.claim', $token), [
-            'password' => 'StrongP4ssw0rd',
-            'password_confirmation' => 'DifferentP4ss',
-        ]);
+        $this->get(route('teacher.invite.form', $token))->assertOk()
+            ->assertDontSee('name="password_confirmation"', false);
 
-        $response->assertSessionHasErrors('password');
-        $this->assertDatabaseMissing('users', ['email' => 'mismatch@invite.test']);
+        $this->post(route('teacher.invite.claim', $token), [
+            'password' => 'StrongP4ssw0rd',
+        ])->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('users', ['email' => 'mismatch@invite.test']);
     }
 
     #[Test]
@@ -355,7 +339,7 @@ class TeacherInviteLinkSecurityTest extends TestCase
         $crafterToken = Str::random(64);
 
         $this->get(route('teacher.invite.form', $crafterToken))
-            ->assertSee("This invite link doesn't work", false);
+            ->assertSee("This invite link doesn't work");
 
         $this->post(route('teacher.invite.claim', $crafterToken), [
             'password' => 'StrongP4ssw0rd',

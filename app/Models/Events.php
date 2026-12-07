@@ -43,6 +43,27 @@ class Events extends Model
         'deleted_at' => 'datetime',
     ];
 
+    /**
+     * A whole-school holiday on one day, not yet saved. The one place that builds a holiday row:
+     * the add-holiday form and the holiday import both use it. `batch` and `color` are
+     * required columns; a school-wide event uses an empty batch and green, as EventsController does.
+     */
+    public static function newHoliday(int $schoolId, int $academicYearId, string $title, string $day): self
+    {
+        $holiday = new self;
+        $holiday->school_id = $schoolId;
+        $holiday->academic_year_id = $academicYearId;
+        $holiday->select_type = 'school';
+        $holiday->batch = '';
+        $holiday->color = 'green';
+        $holiday->title = $title;
+        $holiday->category = 'holidays';
+        $holiday->start_date = $day;
+        $holiday->end_date = $day;
+
+        return $holiday;
+    }
+
     public function school()
     {
         return $this->belongsTo('App\Models\School','school_id');

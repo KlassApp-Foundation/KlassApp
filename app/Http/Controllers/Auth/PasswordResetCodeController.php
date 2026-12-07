@@ -15,6 +15,13 @@ use Illuminate\Support\Facades\Password;
 
 class PasswordResetCodeController extends Controller
 {
+    /** Wrong tries before a reset code stops working (the same limit as the verify-email code). */
+    public const MAX_ATTEMPTS = 5;
+
+    public const WRONG_CODE = "That code doesn't match. Check the latest email from KlassApp and try again.";
+
+    public const EXPIRED_CODE = 'That code has expired. Send a new code and use it within '.PasswordResetCodeIssuer::MINUTES.' minutes.';
+
     public function __construct()
     {
         $this->middleware('guest');
@@ -31,7 +38,7 @@ class PasswordResetCodeController extends Controller
                 ->withErrors(['email' => 'Please enter your email first.']);
         }
 
-        return view('auth.preview.reset-code', ['email' => $email]);
+        return view('auth.reset-code', ['email' => $email]);
     }
 
     /**
@@ -51,7 +58,7 @@ class PasswordResetCodeController extends Controller
                 app(TeacherAccountInviteService::class)->inviteIfNeeded($user, null);
             }
 
-            return back()->withErrors(['code' => 'Invalid or expired code. Please request a new one.']);
+            return back()->withErrors(['code' => self::WRONG_CODE]);
         }
 
         $auth = $user
@@ -63,11 +70,28 @@ class PasswordResetCodeController extends Controller
                 ->first()
             : null;
 
-        // Same response when the email is unknown and when the code is wrong,
-        // expired, or already used. A distinct message would show that the
-        // address has an account.
-        if (!$user || !$auth || $auth->token != $request->code) {
-            return back()->withErrors(['code' => 'Invalid or expired code. Please request a new one.']);
+        // Same response when the email is unknown and when the code is wrong or
+        // already used. A distinct message would show that the address has an
+        // account. Only someone holding the latest code learns that it expired.
+        if (!$user || !$auth || ! hash_equals((string) $auth->token, (string) $request->code)) {
+            // A code stops working after MAX_ATTEMPTS wrong tries. The answer stays the same,
+            // so it does not show whether the address has an account.
+            if ($auth) {
+                $auth->attempts = (int) $auth->attempts + 1;
+                if ($auth->attempts >= self::MAX_ATTEMPTS) {
+                    $auth->status = 2;
+                }
+                $auth->save();
+            }
+
+            $expired = $user && Authentication::where('user_id', $user->id)
+                ->where('type', 'password_reset')
+                ->where('status', 0)
+                ->where('expires_on', '<', Carbon::now())
+                ->where('token', (string) $request->code)
+                ->exists();
+
+            return back()->withErrors(['code' => $expired ? self::EXPIRED_CODE : self::WRONG_CODE]);
         }
 
         // Mark code as used
@@ -107,7 +131,7 @@ class PasswordResetCodeController extends Controller
             try {
                 app(PasswordResetCodeIssuer::class)->issue($user, $request->ip());
             } catch (PasswordResetDeliveryException $e) {
-                return back()->withErrors(['email' => $e->userMessage()]);
+                // Reported by the issuer. Same answer as for an unknown address.
             }
         }
 
