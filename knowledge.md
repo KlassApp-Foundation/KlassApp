@@ -72,6 +72,9 @@ Keep the spike (teacher layout only) with the full-reload fallback.
 
 One short dated entry per merged PR: what changed, why, and what the next agent must know (rule 50). Entries older than ~30 days move to `docs/archive/knowledge/YYYY-MM.md` at the start of the next month.
 
+### 2026-12-07 — Make log in errors consistent
+Web log in (`AuthenticatesUsers`) and the parent and teacher app log ins (`LoginRequest`, `TeacherLoginRequest`) check the password first. Until it matches, every failure reads the same ("That email and password don't match." on the web, "That phone number and password don't match." in the apps), and an unknown address or number costs the same one hash check as a wrong password. The suspended, exited, school and login-switch messages are shown only after the right password. Web log in still finds the account by exact email only, as before. `LogInErrorsAreConsistentTest`.
+
 ### 2026-12-07 — "You've logged out" page
 Logging out now lands on `/logged-out` ("You've logged out", one Log in button, on `layouts/account`) instead of the landing page. `LoginController::loggedOut` flashes `logged_out` into the fresh session; without it `/logged-out` goes to log in, so the page shows once and a reload does not repeat it. The page is `no-store`. Copy from the account access notes, system pages, "Signed out". `LoggedOutPageTest`; `e2e/polish/account-access.spec.cjs` logs in and out for real when `KA_DEMO_EMAIL` and `KA_DEMO_PASSWORD` are set.
 
