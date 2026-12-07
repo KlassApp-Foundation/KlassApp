@@ -78,6 +78,9 @@ Keep the spike (teacher layout only) with the full-reload fallback.
 
 One short dated entry per merged PR: what changed, why, and what the next agent must know (rule 50). Entries older than ~30 days move to `docs/archive/knowledge/YYYY-MM.md` at the start of the next month.
 
+### 2026-12-07 — Keep one attendance row per student and day in Toshi's class tool
+`RecordBulkAttendanceTool` keeps one row per student, date and session (forenoon): it updates the existing row instead of adding a second, and takes the class from the student's enrolment in the current academic year (`attendances.date` is a datetime, so it matches with `whereDate`). A different mark already there (a teacher's "absent", say) is never changed silently: the confirm card names it, the card's arguments carry the marks it showed, and if the marks found at write time differ, Toshi asks again. The card now stores the names as given, not the resolved students, so pressing Confirm on a bulk card works (it failed before with "missing a name"). `BulkAttendanceOneRowPerDayTest`.
+
 ### 2026-12-07 — "You've logged out" page
 Logging out now lands on `/logged-out` ("You've logged out", one Log in button, on `layouts/account`) instead of the landing page. `LoginController::loggedOut` flashes `logged_out` into the fresh session; without it `/logged-out` goes to log in, so the page shows once and a reload does not repeat it. The page is `no-store`. Copy from the account access notes, system pages, "Signed out". `LoggedOutPageTest`; `e2e/polish/account-access.spec.cjs` logs in and out for real when `KA_DEMO_EMAIL` and `KA_DEMO_PASSWORD` are set.
 
