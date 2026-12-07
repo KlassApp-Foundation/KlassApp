@@ -41,6 +41,17 @@ class StudentIdGeneratorService
      */
     public const HTML_PATTERN = 'KLS(?:\d{7}|\d{11})';
 
+    /**
+     * The digits a person typed for a KLS number. Forms show "KLS" as a fixed prefix, so the
+     * person types digits only; spaces and a typed or pasted "KLS" at the start are removed.
+     */
+    public static function typedDigits(?string $input): string
+    {
+        $value = (string) preg_replace('/\s+/', '', (string) $input);
+
+        return (string) preg_replace('/^KLS/i', '', $value);
+    }
+
     public static function isValid(?string $value): bool
     {
         return $value !== null && $value !== '' && preg_match(self::PATTERN, $value) === 1;

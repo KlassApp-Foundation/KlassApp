@@ -112,7 +112,7 @@
                                 v-model="checkedNames"
                             />
                             <label for="admission_number"
-                                >Admission Number</label
+                                >KLS number</label
                             ><br />
                             <input
                                 type="checkbox"

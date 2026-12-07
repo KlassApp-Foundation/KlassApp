@@ -70,7 +70,7 @@
                                             <p class="text-gray-700">Admisson Number</p>
                                         </div>
                                         <div class="advanced_search_option_container my-1 w-full lg:w-3/5 md:w-2/5">
-                                            <input class="filter-form-control my-2 lg:my-0 md:my-0" name="admission_number" v-model="admission_number" id="admission_number" type="text" placeholder="Admission Number">       
+                                            <input class="filter-form-control my-2 lg:my-0 md:my-0" name="admission_number" v-model="admission_number" id="admission_number" type="text" placeholder="KLS number">       
                                         </div>  
                                     </div> 
                                 

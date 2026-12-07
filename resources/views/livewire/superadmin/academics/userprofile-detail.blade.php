@@ -161,7 +161,7 @@
 
         <div class="flex flex-col lg:flex-row md:flex-row px-2 py-2">
             <div class="font-bold text-sm lg:w-1/4 md:w-1/4">
-                <p>Registration Number</p>
+                <p>KLS number</p>
             </div>
             <div class="text-sm lg:w-3/4 md:w-3/4">
                 <p class="leading-loose txt-gray-light">{{ $userprofileDetail->registration_number }}</p>

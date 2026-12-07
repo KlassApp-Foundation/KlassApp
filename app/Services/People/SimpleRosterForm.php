@@ -9,6 +9,7 @@ use App\Models\StudentParentLink;
 use App\Models\User;
 use App\Models\Userprofile;
 use App\Services\OnboardingEngine;
+use App\Services\StudentIdGeneratorService;
 use App\Support\PhoneCountry;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -65,6 +66,7 @@ final class SimpleRosterForm
         $parentPhoneRaw = trim((string) ($input['parent_phone'] ?? ''));
 
         $errors = [];
+        $kls = $this->typedKls($student, $input, $errors);
         if ($name === '') {
             $errors['name'] = 'Enter the student\'s name.';
         }
@@ -85,12 +87,12 @@ final class SimpleRosterForm
             ]);
         }
 
-        DB::transaction(function () use ($student, $school, $year, $name, $gender, $dob, $link, $parentName, $parentPhoneRaw): void {
+        DB::transaction(function () use ($student, $school, $year, $name, $gender, $dob, $link, $parentName, $parentPhoneRaw, $kls): void {
             $this->rename($student, $name, $gender, $dob);
 
             $academic = $this->academic($student);
             if ($academic === null) {
-                StudentAcademic::create([
+                $academic = StudentAcademic::create([
                     'school_id' => $school->id,
                     'academic_year_id' => $year->id,
                     'user_id' => $student->id,
@@ -99,6 +101,10 @@ final class SimpleRosterForm
             } else {
                 $academic->standardLink_id = $link->id;
                 $academic->save();
+            }
+
+            if ($kls !== null) {
+                $this->storeKls($student, $academic, $kls);
             }
 
             if ($parentName !== '' || $parentPhoneRaw !== '') {
@@ -242,6 +248,51 @@ final class SimpleRosterForm
             $profile->date_of_birth = $dob;
         }
         $profile->save();
+    }
+
+    /**
+     * The KLS number typed on the form, as stored ("KLS" plus the digits), or null when the form
+     * sent none or it matches the stored one. A student keeps a KLS number once it is given.
+     *
+     * @param  array<string, mixed>  $input
+     * @param  array<string, string>  $errors
+     */
+    private function typedKls(User $student, array $input, array &$errors): ?string
+    {
+        if (! array_key_exists('registration_number', $input)) {
+            return null;
+        }
+        $digits = StudentIdGeneratorService::typedDigits((string) ($input['registration_number'] ?? ''));
+        if ($digits === '') {
+            return null;
+        }
+        if (! ctype_digit($digits)) {
+            $errors['registration_number'] = 'Type the number only. KLS is added for you.';
+
+            return null;
+        }
+        $kls = 'KLS'.$digits;
+        $current = trim((string) $student->registration_number);
+        if ($current !== '' && strcasecmp($current, $kls) === 0) {
+            return null;
+        }
+        if (! StudentIdGeneratorService::isValid($kls)) {
+            $errors['registration_number'] = 'A KLS number has 7 or 11 digits.';
+        } elseif ($current !== '') {
+            $errors['registration_number'] = 'This student already has a KLS number, and it cannot be changed here.';
+        } elseif (User::query()->where('school_id', $student->school_id)->where('registration_number', $kls)->exists()) {
+            $errors['registration_number'] = 'That KLS number belongs to another student.';
+        }
+
+        return isset($errors['registration_number']) ? null : $kls;
+    }
+
+    /** The KLS number is stored on the user, the profile and the year's record, as everywhere else. */
+    private function storeKls(User $student, StudentAcademic $academic, string $kls): void
+    {
+        $student->forceFill(['registration_number' => $kls])->save();
+        $student->userprofile?->forceFill(['registration_number' => $kls])->save();
+        $academic->forceFill(['klassapp_student_id' => $kls])->save();
     }
 
     private function academic(User $student): ?StudentAcademic
