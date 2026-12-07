@@ -1,6 +1,6 @@
 {
   "../KlassApp-design/node_modules/quill/quill.js": {
-    "file": "assets/quill-CXtdLe0g.js",
+    "file": "assets/quill-BQq64BwT.js",
     "name": "quill",
     "src": "../KlassApp-design/node_modules/quill/quill.js",
     "isDynamicEntry": true,
@@ -9,7 +9,7 @@
     ]
   },
   "resources/assets/js/app.js": {
-    "file": "assets/app-D4wTXFe-.js",
+    "file": "assets/app-0h3o-qwh.js",
     "name": "app",
     "src": "resources/assets/js/app.js",
     "isEntry": true,

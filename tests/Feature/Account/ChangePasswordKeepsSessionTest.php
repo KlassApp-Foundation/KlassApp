@@ -107,23 +107,6 @@ class ChangePasswordKeepsSessionTest extends TestCase
         $this->withUnencryptedCookie($recaller, $oldCookie)->get('/account/profile')->assertRedirect('/login');
     }
 
-    public function test_the_existing_per_role_change_password_endpoints_behave_the_same(): void
-    {
-        foreach ([5 => '/teacher/changepassword', 6 => '/student/changepassword'] as $group => $url) {
-            $this->flushSession();
-            $this->app['auth']->forgetGuards();
-            $user = $this->userFor($group);
-            $this->post('/login', ['email' => $user->email, 'password' => 'old-pass-123']);
-
-            $this->change($url, json: true)->assertOk()
-                ->assertJson(['message' => AccountPasswordService::SUCCESS_MESSAGE]);
-
-            $this->assertTrue(Hash::check(self::NEW, $user->fresh()->password), self::ROLES[$group]);
-            $this->get('/account/profile')->assertOk();
-            Auth::logout();
-        }
-    }
-
     public function test_a_wrong_current_password_changes_nothing(): void
     {
         $user = $this->userFor(5);

@@ -78,6 +78,9 @@ Keep the spike (teacher layout only) with the full-reload fallback.
 
 One short dated entry per merged PR: what changed, why, and what the next agent must know (rule 50). Entries older than ~30 days move to `docs/archive/knowledge/YYYY-MM.md` at the start of the next month.
 
+### 2026-12-07 — One change-password page for every role
+`/admin`, `/teacher`, `/student`, `/accountant` and `/receptionist` `/changepassword` now redirect (GET and POST) to `/account/password`, the account change-password screen. Deleted with them (rule 51): the five old views, the `ChangePassword` and `updateChangePassword` methods in the five role `UserProfileController`s, and the three `ChangePassword.vue` components with their `app.js` registrations. The superadmin change password (Livewire) is separate and unchanged. `OneChangePasswordPageTest`.
+
 ### 2026-12-07 — Make log in errors consistent
 Web log in (`AuthenticatesUsers`) and the parent and teacher app log ins (`LoginRequest`, `TeacherLoginRequest`) check the password first. Until it matches, every failure reads the same ("That email and password don't match." on the web, "That phone number and password don't match." in the apps), and an unknown address or number costs the same one hash check as a wrong password. The suspended, exited, school and login-switch messages are shown only after the right password. Web log in still finds the account by exact email only, as before. `LogInErrorsAreConsistentTest`.
 
