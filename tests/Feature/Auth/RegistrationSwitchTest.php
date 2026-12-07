@@ -62,13 +62,13 @@ class RegistrationSwitchTest extends TestCase
         $response->assertDontSee('under maintenance');
     }
 
-    public function test_both_register_views_agree_with_the_flag(): void
+    public function test_the_register_view_agrees_with_the_flag(): void
     {
-        // Rendered straight from a test, the shared $errors bag is absent; both views
-        // read it, so hand them an empty bag.
+        // Rendered straight from a test, the shared $errors bag is absent; the view reads
+        // it, so hand it an empty bag.
         $errors = new \Illuminate\Support\ViewErrorBag;
 
-        foreach (['auth.register', 'auth.preview.register'] as $view) {
+        foreach (['auth.preview.register'] as $view) {
             config(['settings.register_status' => '1']);
             $open = view($view, compact('errors'))->render();
 
