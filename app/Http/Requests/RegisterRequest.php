@@ -50,7 +50,7 @@ class RegisterRequest extends FormRequest
                     }
                 },
             ],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'password' => ['required', 'string', 'confirmed', \Illuminate\Validation\Rules\Password::defaults()],
             'termsandcondn' => ['required', 'accepted'],
             // The register select posts countries.name. Also accept a real id
             // or short/ISO code so a value that is in the table is not rejected
