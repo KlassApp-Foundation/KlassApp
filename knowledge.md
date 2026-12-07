@@ -75,6 +75,15 @@ Keep the spike (teacher layout only) with the full-reload fallback.
 
 One short dated entry per merged PR: what changed, why, and what the next agent must know (rule 50). Entries older than ~30 days move to `docs/archive/knowledge/YYYY-MM.md` at the start of the next month.
 
+### 2026-12-07 — Landing PR D: FAQ, protocol, demo and footer from landing-d1
+The last four sections are rebuilt from `screens/landing-d1` (stacked on PR C).
+- **FAQ:** the heading and a sample WhatsApp chat (with "Illustrative of real product capability. Not sourced from a named school." word for word) beside a divider list. The list is native `<details name="faq">`, so one answer is open at a time with no JS; the first starts open.
+- **Protocol:** three cards on the shared `.hs-card`. "Open Source" says the source is public under MIT and supported self-hosting opens after an independent security review. "MCP connectors" says Toshi connects to tools through MCP (KlassApp is an MCP client; Slack is the first connector, in testing).
+- **Book a demo:** the same form, posting to `/demo-request` with the same field names, test ids, honeypot and sales mode, laid out as one column of form groups. The sample KPIs and Toshi line carry the honesty line.
+- **Footer:** dark, with the dark dot ground (`.ledger-dots-dark-edge`/`-foot`, renamed from `trust-dots-*` so the trust band and the footer share them). The giant wordmark is gone. The logo is `public/images/landing/klassapp-horizontal-reversed.svg`, the same artwork as `klassapp-horizontal-transparent.svg` with its viewBox cropped to the mark (the original's padding made it render at a quarter of its height).
+- **Removed:** `resources/css/landing.css` and its `vite.config.js` input (no Blade loaded it; a full `npm run build` passes without it), along with every old FAQ, protocol, demo, footer, community, mesh and mock-UI rule, and `.btn-ghost`, `.btn-dark` and `.btn-amber`. `hw-chat-head` became the shared `.chat-head`.
+- **Copy rule:** every line must be true of the live product. "Teachers see only their own students" stays out until the scoping fix ships (see the follow-up list in the landing report). The full kept/changed/dropped list is in the PR body.
+
 ### 2026-12-04 — Landing PR C: Protocol Cores and What we address from landing-d1
 Two sections are rebuilt from `screens/landing-d1` (stacked on PR B).
 - **Protocol Cores:** the one dark band. Four pillars, each a `#1E293B` card with a small decorative picture, then the dashed amber Provable box with "Stated direction. Not a live feature yet." word for word. The Interoperable marks come from `partials/landing-tools-data.php`, so their states stay in step with the rest of the page.

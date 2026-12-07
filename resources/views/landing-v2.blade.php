@@ -333,7 +333,7 @@
     <article class="hw-role is-parent">
       <h3 class="hw-role-title"><span>01</span>Parent on WhatsApp</h3>
       <div class="hw-preview" aria-hidden="true">
-        <div class="hw-chat-head"><x-brand.whatsapp /><span>Hillcrest Primary Academy</span></div>
+        <div class="chat-head"><x-brand.whatsapp /><span>Hillcrest Primary Academy</span></div>
         <div class="tc-msg"><b>Fee payment reminder</b><br>Amina · Primary Five<br>Tuition: 120<br>Contact the school finance office for payment details.</div>
         <div class="tc-msg is-me">Report card</div>
         <div class="tc-msg"><b>Report card</b><br>Amina's Term 2 report card is attached.<span class="hw-doc">Report card, Term 2</span></div>
@@ -416,8 +416,8 @@
 
 
 <section class="trust" id="trust">
-  <div class="ledger-dots trust-dots-edge" aria-hidden="true"></div>
-  <div class="ledger-dots trust-dots-foot" aria-hidden="true"></div>
+  <div class="ledger-dots ledger-dots-dark-edge" aria-hidden="true"></div>
+  <div class="ledger-dots ledger-dots-dark-foot" aria-hidden="true"></div>
   <div class="container trust-inner">
     <div class="trust-head">
       <span class="trust-kicker">Protocol Cores</span>
@@ -523,92 +523,116 @@
 
 
 <section class="faq" id="faq">
-  <div class="container">
-    <div class="faq-header reveal">
+  <div class="ledger-dots ledger-dots-edge" aria-hidden="true"></div>
+  <div class="ledger-dots ledger-dots-foot" aria-hidden="true"></div>
+  <div class="container faq-inner">
+    <div class="faq-head paper-under">
       <h2>FAQ</h2>
+      <div class="faq-chat" aria-hidden="true">
+        <div class="chat-head"><x-brand.whatsapp /><span>Hillcrest Primary Academy</span></div>
+        <div class="tc-msg">Hello, Amina's Term 2 report card is ready.</div>
+        <div class="tc-msg is-me">Thank you!</div>
+      </div>
+      <p class="faq-sample">Illustrative of real product capability. Not sourced from a named school.</p>
     </div>
+    @php
+      $faqs = [
+        ['Do parents need to download an app?', 'No. Parents use WhatsApp, which most families already have: fee reminders arrive there, and they can ask for fees, attendance and report cards. A parent portal also works in any browser.'],
+        ['What if our school doesn\'t have separate class streams?', 'KlassApp works the same way whether your school has one class per grade or several streams. Streams are entirely optional.'],
+        ['Is our students\' data safe?', 'Yes. Access is limited by design. Parents see only their own children, and each school\'s records stay with that school.'],
+        ['Can we try it before committing?', 'Yes. KlassApp has a free plan, and setup starts on it, so you can see how it works before choosing a paid plan.'],
+      ];
+    @endphp
     <div class="faq-list">
-      <details class="faq-item reveal">
-        <summary>Do parents need to download an app?<svg class="faq-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
-        <p>No. Everything works through WhatsApp, a tool most families already use every day.</p>
-      </details>
-      <details class="faq-item reveal reveal-delay-1">
-        <summary>What if our school doesn't have separate class streams?<svg class="faq-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
-        <p>KlassApp works the same way whether your school has one class per grade or several streams. Streams are entirely optional.</p>
-      </details>
-      <details class="faq-item reveal reveal-delay-2">
-        <summary>Is our students' data safe?<svg class="faq-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
-        <p>Yes. Access is limited by design. Parents see only their own children, teachers see only their own students.</p>
-      </details>
-      <details class="faq-item reveal reveal-delay-3">
-        <summary>Can we try it before committing?<svg class="faq-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
-        <p>Yes. KlassApp has a free tier so you can set up your school and see how it works before choosing a paid plan.</p>
-      </details>
+      @foreach ($faqs as $i => [$q, $a])
+        <details class="faq-item" name="faq" @if ($i === 0) open @endif>
+          <summary><h3>{{ $q }}</h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 9l-7 7-7-7"/></svg></summary>
+          <p>{{ $a }}</p>
+        </details>
+      @endforeach
     </div>
   </div>
 </section>
 
 <section class="protocol" id="protocol">
-  <div class="container">
-    <div class="protocol-layout">
-      <div class="protocol-left">
-        <div class="protocol-header reveal">
-          <h2>Not just software. A protocol.</h2>
-          <p>KlassApp is open infrastructure: designed to be extended, self-hosted when we open source, and shaped by the education community.</p>
+  <div class="ledger-dots ledger-dots-edge" aria-hidden="true"></div>
+  <div class="ledger-dots ledger-dots-foot" aria-hidden="true"></div>
+  <div class="container protocol-inner">
+    <div class="protocol-head paper-under">
+      <h2>Not just software. A protocol.</h2>
+      <p>KlassApp is open infrastructure: MIT licensed, designed to be extended, and open to contributions from the education community.</p>
+    </div>
+    @php $pIcon = fn ($d) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'.$d.'"/></svg>'; @endphp
+    <div class="protocol-cards">
+      <article class="hs-card protocol-card">
+        <div class="protocol-art is-lines" aria-hidden="true"><i></i><i></i><i></i><span class="ka-badge is-ok">MIT</span></div>
+        <h3><span class="protocol-icon">{!! $pIcon('M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4') !!}</span>Open Source</h3>
+        <p>MIT licensed, and the source is public on GitHub. Supported self-hosting opens after an independent security review.</p>
+      </article>
+      <article class="hs-card protocol-card">
+        <div class="protocol-art" aria-hidden="true">
+          @foreach ([['anthropic', 'Anthropic'], ['openai', 'OpenAI'], ['google-gemini', 'Gemini'], ['xai-grok', 'Grok']] as [$file, $name])
+            <span class="model-pill"><img src="{{ asset('images/brand/models/'.$file.'-mark.svg') }}" alt="" width="16" height="16">{{ $name }}</span>
+          @endforeach
         </div>
-      </div>
-      <div class="protocol-grid">
-        <div class="protocol-card protocol-blue reveal reveal-delay-1"><div class="protocol-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div><div class="protocol-card-body"><h3>Open Source</h3><p>MIT licensed. Source and self-hosting will open publicly after an independent security review. No vendor lock-in.</p></div></div>
-        <div class="protocol-card protocol-violet reveal reveal-delay-2"><div class="protocol-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a6 6 0 01-12 0V8z"/></svg></div><div class="protocol-card-body"><h3>MCP Compatible</h3><p>Model Context Protocol support means any MCP-compatible AI can connect. Bring your own models.</p></div></div>
-        <div class="protocol-card protocol-amber reveal reveal-delay-3"><div class="protocol-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg></div><div class="protocol-card-body"><h3>Community-Driven</h3><p>Built by educators and engineers. Contributions welcome: connectors, translations, features.</p></div></div>
-      </div>
+        <h3><span class="protocol-icon">{!! $pIcon('M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1') !!}</span>MCP connectors</h3>
+        <p>Toshi connects to other tools through the Model Context Protocol (MCP). Slack is the first connector, in testing. Toshi can run on models from several providers.</p>
+      </article>
+      <article class="hs-card protocol-card">
+        <div class="protocol-art" aria-hidden="true"><span class="protocol-tag">Connectors</span><span class="protocol-tag">Translations</span><span class="protocol-tag">Features</span></div>
+        <h3><span class="protocol-icon">{!! $pIcon('M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z') !!}</span>Community-Driven</h3>
+        <p>Contributions are welcome: connectors, translations and features. The contributing guide on GitHub explains how.</p>
+      </article>
     </div>
   </div>
 </section>
 
-
 @php
   $isSalesLead = request('source') === 'sales';
   $demoSourcePage = $isSalesLead ? 'sales' : 'landing-v2#demo';
+  $tickIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>';
 @endphp
 <section class="demo-section" id="demo">
-  <div class="container">
-    <div class="demo-layout">
-      <div class="demo-header reveal">
-        <h2>{{ $isSalesLead ? 'Talk to sales' : 'Book a demo' }}</h2>
-        <p>{{ $isSalesLead
+  <div class="ledger-dots ledger-dots-edge" aria-hidden="true"></div>
+  <div class="ledger-dots ledger-dots-foot" aria-hidden="true"></div>
+  <div class="container demo-inner">
+    <div class="demo-copy paper-under">
+      <h2>{{ $isSalesLead ? 'Talk to sales' : 'Book a demo' }}</h2>
+      <p>{{ $isSalesLead
           ? 'Tell us about your school and we will follow up with pricing and next steps. Our team replies within one working day.'
           : 'See KlassApp in action with a short walkthrough for your school. Our team replies within one working day.' }}</p>
-        <ul class="demo-checks">
-          <li>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8.5 12.5l2.5 2.5 4.5-6"/></svg>
-            <span>A walkthrough of the dashboard, WhatsApp flows and Toshi</span>
-          </li>
-          <li>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8.5 12.5l2.5 2.5 4.5-6"/></svg>
-            <span>Setup guidance for classes, staff and parent invites</span>
-          </li>
-          <li>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8.5 12.5l2.5 2.5 4.5-6"/></svg>
-            <span>Straight answers on data access, hosting and pricing</span>
-          </li>
-        </ul>
+      <ul class="demo-checks">
+        <li><span class="demo-check">{!! $tickIcon !!}</span>A walkthrough of the dashboard, WhatsApp flows and Toshi</li>
+        <li><span class="demo-check">{!! $tickIcon !!}</span>Setup guidance for classes, staff and parent invites</li>
+        <li><span class="demo-check">{!! $tickIcon !!}</span>Straight answers on data access, hosting and pricing</li>
+      </ul>
+      <div class="demo-preview" aria-hidden="true">
+        <div class="hs-kpis">
+          <div class="hs-kpi"><span class="hs-kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg></span><b>412</b><span>Learners</span></div>
+          <div class="hs-kpi"><span class="hs-kpi-icon is-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg></span><b>7</b><span>Absent today</span></div>
+        </div>
+        <div class="tc-row"><span class="tc-av is-lg"><img src="{{ asset('images/klassapp-icon.svg') }}" alt="" width="20" height="20"></span><div class="tc-msg">Seven learners are absent today, across three classes.</div></div>
       </div>
+      <p class="demo-sample">Illustrative of real product capability. Not sourced from a named school.</p>
+    </div>
 
-      <div class="demo-panel">
-        @if(session('demo_request_success'))
-        <div class="demo-success" data-testid="demo-success">
-          <h3>Thank you, we have your request.</h3>
-          <p>Our team will reach out shortly to arrange a walkthrough for your school.</p>
+    <div class="demo-panel">
+      @if(session('demo_request_success'))
+        <div class="demo-success" data-testid="demo-success" role="status">
+          <div class="demo-success-banner">
+            <span class="demo-check">{!! $tickIcon !!}</span>
+            <div>
+              <h3>Thank you, we have your request.</h3>
+              <p>Our team will reach out shortly to arrange a walkthrough for your school.</p>
+            </div>
+          </div>
           @if(config('services.demo.booking_url'))
-          <p>
-            <a href="{{ config('services.demo.booking_url') }}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" data-testid="demo-booking-button">Pick a time for a call</a>
-          </p>
+            <a href="{{ config('services.demo.booking_url') }}" target="_blank" rel="noopener noreferrer" class="btn btn-primary demo-btn" data-testid="demo-booking-button">Pick a time for a call</a>
           @else
-          <p>We will email you with next steps.</p>
+            <p class="demo-note">We will email you with next steps.</p>
           @endif
         </div>
-        @else
+      @else
         <form class="demo-form" method="POST" action="{{ url('/demo-request') }}" data-testid="demo-form">
           @csrf
           <input type="hidden" name="source_page" value="{{ $demoSourcePage }}">
@@ -616,57 +640,38 @@
             <label for="demo-website">Website</label>
             <input type="text" id="demo-website" name="website" tabindex="-1" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other">
           </div>
-          <div class="demo-grid">
+          @foreach ([
+            ['school', 'school_name', 'text', 'School name', true, 'organization'],
+            ['name', 'contact_name', 'text', 'Your name', true, 'name'],
+            ['email', 'email', 'email', 'Email', true, 'email'],
+            ['phone', 'phone', 'tel', 'Phone', true, 'tel'],
+            ['district', 'district', 'text', 'Region or district', false, 'address-level2'],
+          ] as [$id, $field, $type, $label, $required, $auto])
             <div class="demo-field">
-              <label for="demo-school">School name</label>
-              <input id="demo-school" type="text" name="school_name" value="{{ old('school_name') }}" required>
-              @error('school_name')<p class="demo-err">{{ $message }}</p>@enderror
+              <label for="demo-{{ $id }}">{{ $label }}@unless ($required) <span class="demo-optional">(optional)</span>@endunless</label>
+              <input id="demo-{{ $id }}" type="{{ $type }}" name="{{ $field }}" value="{{ old($field) }}" autocomplete="{{ $auto }}" @if ($required) required @endif @error($field) aria-invalid="true" aria-describedby="demo-{{ $id }}-err" @enderror>
+              @error($field)<p class="demo-err" id="demo-{{ $id }}-err">{{ $message }}</p>@enderror
             </div>
-            <div class="demo-field">
-              <label for="demo-name">Your name</label>
-              <input id="demo-name" type="text" name="contact_name" value="{{ old('contact_name') }}" required>
-              @error('contact_name')<p class="demo-err">{{ $message }}</p>@enderror
-            </div>
-            <div class="demo-field">
-              <label for="demo-email">Email</label>
-              <input id="demo-email" type="email" name="email" value="{{ old('email') }}" required>
-              @error('email')<p class="demo-err">{{ $message }}</p>@enderror
-            </div>
-            <div class="demo-field">
-              <label for="demo-phone">Phone</label>
-              <input id="demo-phone" type="tel" name="phone" value="{{ old('phone') }}" required>
-              @error('phone')<p class="demo-err">{{ $message }}</p>@enderror
-            </div>
-            <div class="demo-field demo-field-full">
-              <label for="demo-district">District <span class="demo-optional">(optional)</span></label>
-              <input id="demo-district" type="text" name="district" value="{{ old('district') }}">
-            </div>
-            <div class="demo-field demo-field-full">
-              <label for="demo-message">Anything we should know? <span class="demo-optional">(optional)</span></label>
-              <textarea id="demo-message" name="message" rows="3">{{ old('message') }}</textarea>
-            </div>
+          @endforeach
+          <div class="demo-field">
+            <label for="demo-message">Anything we should know? <span class="demo-optional">(optional)</span></label>
+            <textarea id="demo-message" name="message" rows="3">{{ old('message') }}</textarea>
           </div>
-          <div class="demo-actions">
-            <button type="submit" class="btn btn-primary" data-testid="demo-submit">Request a demo</button>
-            <span class="demo-note">We only use this to arrange your demo.</span>
-          </div>
+          <button type="submit" class="btn btn-primary demo-btn" data-testid="demo-submit">Request a demo</button>
+          <span class="demo-note">We only use this to arrange your demo.</span>
         </form>
-        @endif
-      </div>
+      @endif
     </div>
   </div>
 </section>
 
-
-{{-- Production footer block from resources/views/landing.blade.php (footer only; no Stay-in-the-loop newsletter). --}}
 <footer class="site-footer">
-  <div class="site-footer-wordmark" aria-hidden="true">KlassApp</div>
+  <div class="ledger-dots ledger-dots-dark-edge" aria-hidden="true"></div>
+  <div class="ledger-dots ledger-dots-dark-foot" aria-hidden="true"></div>
   <div class="container site-footer-inner">
     <div class="site-footer-row">
       <div class="site-footer-brand">
-        <a href="{{ url('/') }}" aria-label="KlassApp home">
-          <img src="{{ asset('images/klassapp-logo-primary.svg') }}" alt="KlassApp" class="site-footer-logo" width="56" height="56" />
-        </a>
+        <a href="{{ url('/') }}" class="site-footer-home" aria-label="KlassApp home"><img src="{{ asset('images/landing/klassapp-horizontal-reversed.svg') }}" alt="" class="site-footer-logo" width="181" height="36"></a>
         <p class="site-footer-tagline">An open education protocol for humans and agents.</p>
       </div>
       <nav class="site-footer-links" aria-label="Footer">
@@ -676,12 +681,13 @@
         <a href="{{ url('/') }}#demo">Contact</a>
       </nav>
       <div class="site-footer-socials">
-        <a href="https://x.com/Klass_App" class="site-footer-social" aria-label="KlassApp on X" rel="noopener noreferrer" target="_blank">𝕏</a>
-        <a href="https://github.com/KlassApp-Foundation" class="site-footer-social" aria-label="KlassApp on GitHub" rel="noopener noreferrer" target="_blank">GH</a>
-        <a href="{{ url('/') }}#demo" class="site-footer-social" aria-label="Contact KlassApp">✉</a>
+        <a href="https://x.com/Klass_App" class="site-footer-social" aria-label="KlassApp on X" rel="noopener noreferrer" target="_blank"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></a>
+        <a href="https://github.com/KlassApp-Foundation" class="site-footer-social" aria-label="KlassApp on GitHub" rel="noopener noreferrer" target="_blank"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 007.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 015.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0023.5 12C23.5 5.65 18.35.5 12 .5z"/></svg></a>
+        <a href="{{ url('/') }}#demo" class="site-footer-social" aria-label="Contact KlassApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg></a>
       </div>
     </div>
-    <div class="site-footer-copy">&copy; {{ date('Y') }} KlassApp. All rights reserved.</div>
+    <hr class="site-footer-rule">
+    <p class="site-footer-copy">&copy; {{ date('Y') }} KlassApp. All rights reserved.</p>
   </div>
 </footer>
 

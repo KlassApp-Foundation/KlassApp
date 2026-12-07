@@ -106,7 +106,19 @@ class LandingPreviewV3Test extends TestCase
         $response->assertSee('The source is public on GitHub; supported self-hosting opens after an independent security review', false);
         $response->assertSee("An open education protocol for humans and agents.", false);
         $response->assertSee('site-footer', false);
-        $response->assertSee('site-footer-wordmark', false);
+        $response->assertDontSee('site-footer-wordmark', false);
+        // PR D (landing-d1 S7 to S10): every line true of the live product; dropped claims stay out.
+        $response->assertSee('name="faq"', false);
+        $response->assertSee('class="hs-card protocol-card"', false);
+        $response->assertSee('MIT licensed, and the source is public on GitHub. Supported self-hosting opens after an independent security review.', false);
+        $response->assertDontSee('self-hosted when we open source', false);
+        $response->assertDontSee('any MCP-compatible AI can connect', false);
+        $response->assertDontSee('teachers see only their own students', false);
+        $response->assertDontSee('Built by educators and engineers', false);
+        $response->assertSee('Parents see only their own children, and each school', false);
+        $response->assertSee('data-testid="demo-form"', false);
+        $response->assertSee('class="demo-sample">Illustrative of real product capability. Not sourced from a named school.</p>', false);
+        $response->assertSee('class="faq-sample">Illustrative of real product capability. Not sourced from a named school.</p>', false);
         $response->assertDontSee('Stay in the loop', false);
         $response->assertDontSee('footer-columns', false);
         $response->assertSee('build/assets/landing-preview-', false);
