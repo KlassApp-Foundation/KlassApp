@@ -627,6 +627,20 @@ class ToshiActionService
         return $value;
     }
 
+    /** Words a person may use for a session, mapped to the values the attendances table accepts. */
+    public const ATTENDANCE_SESSIONS = [
+        'forenoon' => 'forenoon', 'morning' => 'forenoon', 'am' => 'forenoon',
+        'afternoon' => 'afternoon', 'pm' => 'afternoon',
+    ];
+
+    /** The stored session for a requested one: none means the forenoon, an unknown word means null. */
+    public static function attendanceSession(?string $requested): ?string
+    {
+        $word = strtolower(trim((string) $requested));
+
+        return $word === '' ? 'forenoon' : (self::ATTENDANCE_SESSIONS[$word] ?? null);
+    }
+
     /**
      * Record attendance for a student on a given date.
      */
@@ -661,6 +675,11 @@ class ToshiActionService
 
         $statusInt = self::attendanceStatusValue($status);
 
+        $session = self::attendanceSession($data['session'] ?? null);
+        if ($session === null) {
+            return self::result(false, 'Session must be morning or afternoon.');
+        }
+
         $academicYear = SiteHelper::getAcademicYear($schoolId);
         if (!$academicYear) {
             return self::result(false, 'No academic year configured.');
@@ -680,23 +699,24 @@ class ToshiActionService
             return self::result(false, 'Student academic record not found.');
         }
 
-        // Upsert attendance
+        // One row per student, date and session. `date` is a datetime column, so match on the day.
         try {
-            Attendance::updateOrCreate(
-                [
-                    'school_id'  => $schoolId,
-                    'user_id'    => $studentUser->id,
-                    'date'       => $date,
-                    'session'    => $data['session'] ?? 'morning',
-                ],
-                [
-                    'academic_year_id'  => $academicYear->id,
-                    'standardLink_id'   => $studentAcademic->standardLink_id,
-                    'status'            => $statusInt,
-                    'recorded_by'       => $admin->id,
-                    'remarks'           => $data['remarks'] ?? null,
-                ]
-            );
+            $attendance = Attendance::where('school_id', $schoolId)
+                ->where('user_id', $studentUser->id)
+                ->whereDate('date', $date)
+                ->where('session', $session)
+                ->first() ?? new Attendance;
+            $attendance->forceFill([
+                'school_id'         => $schoolId,
+                'user_id'           => $studentUser->id,
+                'date'              => $date,
+                'session'           => $session,
+                'academic_year_id'  => $academicYear->id,
+                'standardLink_id'   => $studentAcademic->standardLink_id,
+                'status'            => $statusInt,
+                'recorded_by'       => $admin->id,
+                'remarks'           => $data['remarks'] ?? null,
+            ])->save();
 
             return self::result(true, "Attendance marked as **{$status}** for **{$studentUser->name}** on {$date}.");
         } catch (\Exception $e) {
@@ -723,7 +743,7 @@ class ToshiActionService
 
         foreach ($students as $item) {
             $item['date'] = $data['date'] ?? now()->toDateString();
-            $item['session'] = $data['session'] ?? 'morning';
+            $item['session'] = $data['session'] ?? null;
             $result = self::recordAttendance($admin, $item);
             if ($result['success']) {
                 $results['success']++;
