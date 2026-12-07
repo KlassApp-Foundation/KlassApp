@@ -33,7 +33,7 @@ T1 and T2 together give every phone and tablet one quiet way into Toshi, in **pr
 - **Toshi never opens by itself:** not on first login, not after setup, not on errors, not on any page load. Remove any auto-open code you find (the `onboarding-reminder` partial was already marked for deletion in profiles Part C).
 - **Toshi off** (`Toshi::enabled()` false): no launcher, no "Set up with Toshi", no sheet markup, no `toshi-ui.css`. The admin MVP's quiet "coming soon" line is for this case only. With Toshi on, the launcher replaces it.
 - **The agreed description is used only on the preview card, word for word:**
-  > KlassApp is an education protocol that runs in the tools educationists already use. Admins manage school operations in Slack, teachers enter marks from spreadsheets, and parents receive their children's school updates on WhatsApp, all by chatting in natural language with Toshi, your school's AI assistant.
+  > KlassApp is an education protocol that runs in the tools educationists already use. Admins manage school operations in the dashboard (Slack is in testing), teachers enter marks from spreadsheets, and parents receive their children's school updates on WhatsApp, all by chatting in natural language with Toshi, your school's AI assistant.
 - **"Early access"** appears only in assistant mode: the launcher pill and the sheet header pill.
 - **No features that aren't live:** no copy describes them. Example prompts and chips must only name tools that exist.
 - **Targets and contrast:** every target is at least 44px tall, and text is at least 4.5:1.

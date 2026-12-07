@@ -13,7 +13,7 @@
 const Q=new URLSearchParams(location.search);
 const ST={la:Q.get('la')||'A',sheet:Q.get('sheet')||'closed',mode:Q.get('mode')||'preview',view:Q.get('view')||'chat',state:Q.get('state')||'normal',page:Q.get('page')||'dashboard',zone:Q.get('zone')==='1',menu:false,hid:false};
 const K='../../assets/brand/klassapp-icon.svg';
-const DESC='KlassApp is an education protocol that runs in the tools educationists already use. Admins manage school operations in Slack, teachers enter marks from spreadsheets, and parents receive their children\u2019s school updates on WhatsApp, all by chatting in natural language with Toshi, your school\u2019s AI assistant.';
+const DESC='KlassApp is an education protocol that runs in the tools educationists already use. Admins manage school operations in the dashboard (Slack is in testing), teachers enter marks from spreadsheets, and parents receive their children\u2019s school updates on WhatsApp, all by chatting in natural language with Toshi, your school\u2019s AI assistant.';
 const ic=(n,c='ic')=>`<i data-lucide="${n}" class="${c}" aria-hidden="true"></i>`;
 const MODE={preview:['Preview','m-prev'],setup:['Setup guide','m-setup'],assistant:['Early access','m-ea']};
 function launcher(){

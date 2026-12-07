@@ -66,6 +66,8 @@ class SoftLaunchHelpTest extends TestCase
 
         $this->assertSame('unrecognized_prompt', $captured['flowType']);
         $this->assertStringContainsString('soft launch', $captured['message']);
+        $this->assertStringContainsString('Admins manage school operations in the dashboard (Slack is in testing), teachers enter marks from spreadsheets', $captured['message']);
+        $this->assertStringNotContainsString('Admins manage school operations in Slack', $captured['message']);
         $this->assertStringContainsString('Want your school to join? Reply JOIN.', $captured['message']);
         $this->assertStringContainsString('https://klassapp.xyz', $captured['message']);
         $this->assertStringContainsString('https://klassapp.xyz/help', $captured['message']);
