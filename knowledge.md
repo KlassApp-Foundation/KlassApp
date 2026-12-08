@@ -106,6 +106,12 @@ Keep the spike (teacher layout only) with the full-reload fallback.
 
 One short dated entry per merged PR: what changed, why, and what the next agent must know (rule 50). Entries older than ~30 days move to `docs/archive/knowledge/YYYY-MM.md` at the start of the next month.
 
+### 2026-12-08 — Parent Marks: each earlier released sitting opens to its full table (P5)
+- The parent and learner Marks page showed earlier released sittings as one "Earlier released results" list, with no table.
+- Each earlier sitting is now its own closed card, newest first, showing its name and average. Tapping it opens the same marks block as the latest sitting: division, aggregate, table, and phone rows.
+- The marks block lives once, in `portal/partials/family-sitting-marks.blade.php`. Only the latest sitting carries the `family-division`, `family-aggregate` and `parent-marks-phone` test hooks.
+- Tests: `ParentEarlierSittingsTest::test_P5_*` and `e2e/polish/parent-earlier-sittings.spec.cjs` (Chromium and WebKit, 390 and 1280).
+
 ### 2026-12-08 — Promotion only from the final sitting of the last term
 Owner decision (8 December): promotion is offered and allowed only after the last sitting of the year's final term is released for that class, never from an earlier sitting such as Mid Term III. The term's sittings and their order (earliest scheduled date first, undated last, ties by type) now live in `App\Services\Marks\TermSittings`, which the marks sheet's tabs and `ClassPromotion` both use; the last one is the final sitting. `ClassPromotion::offeredFor` decides the sheet's promotion panel and `promote()` refuses any other sitting on the server ("Promotion runs from End of Term, the last sitting of Third Term."). Test: `ClassPromotionTest::test_promotion_waits_for_the_final_sitting_of_the_last_term_not_mid_term`.
 
