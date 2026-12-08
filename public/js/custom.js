@@ -62,6 +62,12 @@ $(document).ready(function(){
       }
       // The menu is never narrower than 224px, so "Change password" stays on one line.
       cardWidth = Math.max(224, cardWidth);
+      // A menu wider than the card grows leftwards from the card's right edge, so it never
+      // runs past the sidebar into the page (A13).
+      if (cardLeft + cardWidth > sideRight) {
+        cardLeft = Math.max(Math.round(side.left) + 8, Math.round(box.right) - cardWidth, 0);
+        cardWidth = Math.min(cardWidth, sideRight - cardLeft);
+      }
       style.left = cardLeft + 'px';
       style.width = cardWidth + 'px';
       style.minWidth = cardWidth + 'px';
