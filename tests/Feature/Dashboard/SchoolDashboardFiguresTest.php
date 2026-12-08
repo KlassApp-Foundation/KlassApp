@@ -152,6 +152,8 @@ class SchoolDashboardFiguresTest extends TestCase
             $this->assertStringContainsString('data-testid="legend-'.$key.'">'.$n.'</b>', $html);
         }
         $this->assertMatchesRegularExpression('/data-testid="kpi-learners"[\s\S]*?<p class="ka-kpi__value">4<\/p>/', $html);
+        // Board D1-HT has no year picker: the dashboard always shows the current year.
+        $this->assertStringNotContainsString('data-testid="dashboard-ay-selector"', $html);
     }
 
     private function build(): void

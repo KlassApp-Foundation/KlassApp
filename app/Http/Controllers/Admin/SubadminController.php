@@ -20,6 +20,7 @@ class SubadminController extends Controller
             $figures = null; // the page shows its error state
         }
 
-        return view('admin.subadmin.dashboard', ['figures' => $figures]);
+        // The dashboard always shows the current year and term (board D1-HT): no year picker.
+        return view('admin.subadmin.dashboard', ['figures' => $figures, 'navShowAcademicYear' => false]);
     }
 }
