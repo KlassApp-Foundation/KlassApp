@@ -92,7 +92,7 @@
                     @endif
                     <div class="ka-action-row">
                         <a href="{{ route('admin.marks.submissions.show', $submission->exam_id) }}" class="ds-btn ds-btn-outline" style="min-height:44px">View marks</a>
-                        @if($submission->isApprovable())
+                        @if($submission->isApprovable() && empty($held[$submission->id]))
                             <button type="button" class="ds-btn ds-btn-outline" style="min-height:44px" data-ka-toggle="return-{{ $submission->id }}">Return</button>
                             <form action="{{ route('admin.marks.submissions.approve', $submission->exam_id) }}" method="POST" data-testid="marks-approve-form">
                                 @csrf
@@ -101,10 +101,13 @@
                                 <button type="submit" class="ds-btn ds-btn-primary" style="min-height:44px">Approve</button>
                             </form>
                         @endif
-                        @if($canReopen && ($submission->isLocked() || $submission->isApproved()))
+                        @if(empty($held[$submission->id]) && $canReopen && ($submission->isLocked() || $submission->isApproved()))
                             <button type="button" class="ds-btn ds-btn-outline" style="min-height:44px" data-ka-toggle="reopen-{{ $submission->id }}">Reopen</button>
                         @endif
                     </div>
+                    @if(!empty($held[$submission->id]))
+                        <p class="text-sm text-gray-600" data-testid="held-by-release">{{ $held[$submission->id]['status'] === 'scheduled' ? 'Locked: the release is scheduled. Cancel the schedule to change these marks.' : 'Locked: released. To correct these marks, open the release and choose Reopen.' }} <a href="{{ route('admin.marks.releases.show', $held[$submission->id]['release_id']) }}">Open the release</a></p>
+                    @endif
                     @if($submission->isApprovable())
                         <form id="return-{{ $submission->id }}" action="{{ route('admin.marks.submissions.reject', $submission->exam_id) }}" method="POST" class="ka-return-box" @unless($returnOpen) hidden @endunless data-testid="marks-return-form">
                             @csrf
@@ -122,7 +125,7 @@
                             </div>
                         </form>
                     @endif
-                    @if($canReopen && ($submission->isLocked() || $submission->isApproved()))
+                    @if(empty($held[$submission->id]) && $canReopen && ($submission->isLocked() || $submission->isApproved()))
                         {{-- design review: head teachers (usergroup 4) see Reopen; MarksSubmissionService still allows only usergroups 1, 2 and 3 --}}
                         <form id="reopen-{{ $submission->id }}" action="{{ route('admin.marks.submissions.reopen', $submission->exam_id) }}" method="POST" class="ka-return-box" @unless($reopenOpen) hidden @endunless data-testid="marks-reopen-form">
                             @csrf

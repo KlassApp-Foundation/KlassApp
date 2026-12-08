@@ -100,6 +100,9 @@ Keep the spike (teacher layout only) with the full-reload fallback.
 
 One short dated entry per merged PR: what changed, why, and what the next agent must know (rule 50). Entries older than ~30 days move to `docs/archive/knowledge/YYYY-MM.md` at the start of the next month.
 
+### 2026-12-08 — Marks held by a release stay locked on Mark submissions
+New `App\Services\Marks\SittingReleaseLock::holding()` finds a scheduled, sending or released release for a sitting (exam type and term) and class (or school-wide). `MarksSubmissionService::returnToTeacher()` and `reopen()` refuse held marks, and the admin Mark submissions list and detail pages show no Return or Reopen for them, only a link to the release. The one way to change held marks is the correction on the release (`MarksReleaseController::reopen`), which passes its release id to `reopen()` so that release stops holding them. Cancelling a schedule is still missing (#1468). Test: `tests/Feature/Marks/HeldMarksStayLockedTest.php`.
+
 ### 2026-12-08 — Parent Marks page: division and aggregate are each sitting's own
 `ParentPortalService::releasedResults()` took the division from the whole term's sheet (`termDivision()`), so a released Mid Term showed the division of an End of Term that was not released yet. Each exam group now gets `division` and `aggregate` from `sittingResult()`: `ResultsService::sheet()` with that sitting's `examTypeId`, and a group exists only for released exams. The family Marks partial (`portal/partials/family-marks`, parent and student) shows "Aggregate N" under the division. Test: `tests/Feature/Parent/ParentDivisionIsTheSittingsOwnTest.php`.
 
