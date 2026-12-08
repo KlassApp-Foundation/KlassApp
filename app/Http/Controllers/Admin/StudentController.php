@@ -304,6 +304,7 @@ class StudentController extends Controller
       return view('admin.students.simple-edit', [
         'user' => $user,
         'fields' => $form->studentForm($user),
+        'canChangeKls' => in_array((int) Auth::user()->usergroup_id, [3, 4], true),
       ]);
     }
 
@@ -337,7 +338,8 @@ class StudentController extends Controller
         abort(403);
       }
 
-      $form->updateStudent($user, $request->all());
+      // A school admin may change a KLS number; a teacher (whose update comes through here) may only fill in a missing one.
+      $form->updateStudent($user, $request->all(), in_array((int) Auth::user()->usergroup_id, [3, 4], true));
 
       $message = trans('messages.update_success_msg', ['module' => 'Student']);
       $this->doActivityLog(

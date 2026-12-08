@@ -362,6 +362,7 @@ class DemoSeniorSchoolSeeder extends Seeder
                     ],
                     [
                         'standardLink_id' => $link->id,
+                        'klassapp_student_id' => $klsNumber,
                         'academic_status' => 'pass',
                         'lin' => $n % 3 === 0 ? 'UG-SEN-LIN-' . str_pad((string) $n, 4, '0', STR_PAD_LEFT) : null,
                     ]
