@@ -10,6 +10,7 @@ use App\Models\Academics\Marks;
 use App\Models\Academics\ExamType;
 use App\Models\StandardLink;
 use App\Models\User;
+use App\Services\Marks\MarksSubmissionService;
 use App\Services\Results\ResultsPolicy;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
@@ -39,7 +40,8 @@ final class SchoolDashboardFigures
      *   term: ?AcademicTerm, sitting: ?ExamType, subLine: string,
      *   learners: int, streams: int,
      *   results: array{approved: int, waiting: int, entering: int, none: int, total: int},
-     *   oldestWaiting: ?array{subject: string, stream: string, since: ?CarbonInterface},
+     *   waitingForApproval: int,
+ *   oldestWaiting: ?array{subject: string, stream: string, since: ?CarbonInterface},
      *   noClassTeacher: list<array{stream: string, learners: int}>,
      *   noResultStreams: list<string>,
      *   lowAverages: list<array{stream: string, count: int}>,
@@ -88,7 +90,9 @@ final class SchoolDashboardFigures
             'learners' => array_sum($learnerRows),
             'streams' => $links->count(),
             'results' => $results,
-            'oldestWaiting' => $this->oldestWaiting($schoolId, $exams, $sectionNames),
+            // The Approvals list's own count and order, so the two never differ.
+            'waitingForApproval' => app(MarksSubmissionService::class)->pendingCount($schoolId),
+            'oldestWaiting' => $this->oldestWaiting($schoolId),
             'noClassTeacher' => $links->filter(fn (StandardLink $l) => empty($l->class_teacher_id))
                 ->map(fn (StandardLink $l) => ['stream' => $sectionNames[(int) $l->section_id] ?? 'Stream', 'learners' => (int) ($learnerRows[(int) $l->id] ?? 0)])
                 ->values()->all(),
@@ -177,25 +181,20 @@ final class SchoolDashboardFigures
             ->all();
     }
 
-    private function oldestWaiting(int $schoolId, Collection $exams, Collection $sectionNames): ?array
+    /** The submission that has waited longest in the Approvals list. */
+    private function oldestWaiting(int $schoolId): ?array
     {
-        if ($exams->isEmpty()) {
-            return null;
-        }
-        $row = ExamMarksSubmission::query()->where('school_id', $schoolId)
-            ->whereIn('exam_id', $exams->pluck('id')->all())
-            ->whereIn('status', ['submitted', 'locked'])
-            ->where(fn ($q) => $q->where('approval_status', 'pending')->orWhereNull('approval_status'))
-            ->orderBy('submitted_at')->orderBy('id')
+        $row = app(MarksSubmissionService::class)->awaitingReview($schoolId)
+            ->reorder()->orderBy('submitted_at')->orderBy('id')
+            ->with(['subject:id,name', 'class:id,name'])
             ->first();
         if ($row === null) {
             return null;
         }
-        $exam = $exams->firstWhere('id', $row->exam_id);
 
         return [
-            'subject' => (string) ($exam?->subject?->name ?? 'A subject'),
-            'stream' => (string) ($sectionNames[(int) $row->class_id] ?? 'Stream'),
+            'subject' => (string) ($row->subject?->name ?? 'A subject'),
+            'stream' => (string) ($row->class?->name ?? 'Stream'),
             'since' => $row->submitted_at,
         ];
     }

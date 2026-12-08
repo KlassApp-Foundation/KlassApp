@@ -88,7 +88,7 @@ class SetupRoutingTest extends TestCase
 
         $this->assertSame(
             1,
-            preg_match('#data-testid="dashboard-v2-setup-bar"(.*?)data-testid="dashboard-v2-(?:actions|kpis)"#s', $html, $bar),
+            preg_match('#data-testid="dashboard-v2-setup-bar"(.*?)data-testid="dashboard-kpis"#s', $html, $bar),
             'The setup bar should be present on an unfinished school.',
         );
         $setupBar = $bar[1];

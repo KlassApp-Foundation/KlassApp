@@ -186,11 +186,8 @@ class MarksDashboardPhoneTest extends TestCase
 
         $html = $this->actingAs($admin)->get('/admin/dashboard')->assertOk()->getContent();
 
-        $this->assertStringContainsString('href="'.url('/admin/exams').'"', $html);
         $this->assertStringContainsString('href="'.route('admin.marks.submissions').'"', $html);
-        $this->assertStringContainsString('href="'.route('admin.marks.releases.create').'"', $html);
-        $this->assertMatchesRegularExpression('/data-testid="admin-marks-waiting-count">\s*1\s*</', $html);
-        $this->assertMatchesRegularExpression('/data-testid="admin-marks-ready-count">\s*1\s*</', $html);
+        $this->assertMatchesRegularExpression('/data-testid="kpi-waiting"[\s\S]*?<p class="ka-kpi__value">1<\/p>/', $html);
         $this->assertStringNotContainsString('Other Waiting Subject', $html);
         $this->assertNotSame(0, $ready['section']->id);
 

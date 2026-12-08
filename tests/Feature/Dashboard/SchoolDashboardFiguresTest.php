@@ -80,6 +80,8 @@ class SchoolDashboardFiguresTest extends TestCase
         $this->assertSame($f['results']['approved'], ExamMarksSubmission::query()->whereIn('exam_id', $examIds)->where('approval_status', 'approved')->count());
         $this->assertSame($f['results']['waiting'], ExamMarksSubmission::query()->whereIn('exam_id', $examIds)->where('approval_status', 'pending')->count());
         $this->assertSame(count($examIds), $f['results']['total']);
+        $this->assertSame(app(\App\Services\Marks\MarksSubmissionService::class)->pendingCount($this->school->id), $f['waitingForApproval']);
+        $this->assertSame(1, $f['waitingForApproval']);
     }
 
     public function test_learners_streams_and_class_teachers_match_the_records(): void

@@ -96,11 +96,11 @@
             :state="$hasResults ? ($r['approved'] === $r['total'] ? 'ok' : 'info') : null"
             :state-text="$hasResults ? ($r['approved'] === $r['total'] ? 'All approved' : ($r['total'] - $r['approved']).' not approved yet') : null"
             :href="route('admin.marks.submissions')" link="View results" />
-        <x-ka-kpi label="Waiting for approval" :value="$hasResults ? $r['waiting'] : null" testid="kpi-waiting"
+        <x-ka-kpi label="Waiting for approval" :value="($hasResults || $f['waitingForApproval'] > 0) ? $f['waitingForApproval'] : null" testid="kpi-waiting"
             :context="$f['oldestWaiting'] ? $f['oldestWaiting']['subject'].', '.$f['oldestWaiting']['stream'] : ($hasResults ? 'Nothing waiting' : null)"
             :state="$f['oldestWaiting'] && $f['oldestWaiting']['since'] ? 'warn' : null"
             :state-text="$f['oldestWaiting'] && $f['oldestWaiting']['since'] ? 'Waiting since '.$f['oldestWaiting']['since']->format('j F') : null"
-            :href="$r['waiting'] > 0 ? route('admin.marks.submissions') : null" link="Open" />
+            :href="$f['waitingForApproval'] > 0 ? route('admin.marks.submissions') : null" link="Open" />
         <x-ka-kpi label="Streams without a class teacher" :value="$f['streams'] ? count($f['noClassTeacher']) : null" testid="kpi-no-class-teacher"
             :context="$f['noClassTeacher'] ? implode(', ', array_column(array_slice($f['noClassTeacher'], 0, 2), 'stream')) : ($f['streams'] ? 'Every stream has one' : null)"
             :state="$f['noClassTeacher'] ? 'err' : ($f['streams'] ? 'ok' : null)"
