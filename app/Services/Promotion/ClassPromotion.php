@@ -11,6 +11,7 @@ use App\Models\StandardLink;
 use App\Models\StudentAcademic;
 use App\Models\StudentPromotionRules;
 use App\Services\Marks\SittingReleaseLock;
+use App\Services\Marks\TermSittings;
 use App\Services\Results\ResultsQuery;
 use App\Services\Results\ResultsService;
 use App\Services\Results\ResultStudent;
@@ -21,7 +22,9 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Promotes one class at the end of its academic year, from a released sitting of the year's last term.
+ * Promotes one class at the end of its academic year, from the released final sitting of the year's
+ * last term (TermSittings: the term's last sitting for that class, such as End of Term III, never an
+ * earlier one such as Mid Term III).
  *
  * Every learner of the class in that year moves to the next academic year: to the next class
  * (ClassLevelOrder: Baby, Middle, Top Class, P.1 to P.7, S.1 to S.6) when they meet the class's
@@ -37,6 +40,7 @@ class ClassPromotion
     public function __construct(
         private ResultsService $results,
         private SittingReleaseLock $releases,
+        private TermSittings $sittings,
     ) {
     }
 
@@ -49,6 +53,13 @@ class ClassPromotion
 
         if (! $this->isLastTerm($term)) {
             $this->refuse("Promotion runs from the last term of the year. {$term->name} is not the last term of {$year->name}.");
+        }
+
+        $final = $this->sittings->last($schoolId, $term, $section);
+        if ($final === null || (int) $final->id !== $examTypeId) {
+            $this->refuse($final === null
+                ? "{$section->name} has no sitting in {$term->name} to promote from."
+                : "Promotion runs from {$final->name}, the last sitting of {$term->name}. Release {$final->name} for {$section->name}, then promote from it.");
         }
 
         $nextYear = $this->nextYear($year);
@@ -154,6 +165,17 @@ class ClassPromotion
 
                 return $group === $wanted[0] && $rank === $wanted[1];
             });
+    }
+
+    /** Whether the sheet for this sitting offers promotion: the last term's final sitting only. */
+    public function offeredFor(AcademicTerm $term, ?Section $section, int $examTypeId): bool
+    {
+        if ($section === null || ! $this->isLastTerm($term)) {
+            return false;
+        }
+        $final = $this->sittings->last((int) $term->school_id, $term, $section);
+
+        return $final !== null && (int) $final->id === $examTypeId;
     }
 
     public function isLastTerm(AcademicTerm $term): bool
