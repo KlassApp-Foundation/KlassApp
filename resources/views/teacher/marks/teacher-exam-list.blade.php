@@ -7,10 +7,7 @@
     <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;align-items:flex-start">
         <div>
             <h1 class="ka-h1">Your exams to mark</h1>
-            @php
-                $firstTerm = $exams->first()?->academicTerm;
-            @endphp
-            <p class="ka-sub">@if($firstTerm){{ $firstTerm->name }} · @endif The exams assigned to you, by class and subject.</p>
+            <p class="ka-sub" data-testid="teacher-exams-term">@if($currentTerm ?? null){{ $currentTerm->name }} · @endif The exams assigned to you, by class and subject.</p>
         </div>
         @include('marks-releases._button', ['area' => 'teacher', 'class' => 'ds-btn ds-btn-outline', 'style' => 'white-space:nowrap;min-height:44px'])
     </div>
@@ -75,7 +72,7 @@
                         <div class="ka-row">
                             <div style="flex:2 1 220px">
                                 <div style="font-weight:700">{{ $exam->subject->name ?? 'Exam' }} · {{ $exam->examType->name ?? 'Exam' }}</div>
-                                <div style="font-size:.8rem;color:#64748B">{{ $exam->section->name ?? 'Class' }} · {{ (int) ($exam->marks_entered ?? 0) }} marks entered</div>
+                                <div style="font-size:.8rem;color:#64748B" data-testid="exam-card-meta">{{ $exam->section->name ?? 'Class' }}@if($exam->academicTerm) · {{ $exam->academicTerm->name }}@endif · {{ (int) ($exam->marks_entered ?? 0) }} marks entered</div>
                             </div>
                             <span class="{{ $pill }}" data-testid="exam-submission-state">{{ $label === 'Not started' && (int) ($exam->marks_entered ?? 0) > 0 ? 'In progress' : $label }}</span>
                             @if($label === 'Returned' && filled($exam->return_note ?? null))

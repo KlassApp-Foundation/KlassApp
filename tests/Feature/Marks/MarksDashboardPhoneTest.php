@@ -133,6 +133,35 @@ class MarksDashboardPhoneTest extends TestCase
         $this->assertSame(ToshiMode::Preview, $school->toshi_mode);
     }
 
+    public function test_P6_the_exam_list_names_the_current_term_and_each_card_its_term(): void
+    {
+        $school = $this->school('Fictional Term Heading');
+        $year = $this->year($school);
+        $current = $this->term($school, $year); // Term 3, current
+        $earlier = AcademicTerm::create([
+            'school_id' => $school->id, 'academic_year_id' => $year->id, 'name' => 'Term 2',
+            'status' => 'last', 'starts_on' => '2026-05-01', 'ends_on' => '2026-08-01',
+        ]);
+        $standard = Standard::create(['school_id' => $school->id, 'name' => 'primary', 'order' => 1, 'status' => 1]);
+        $section = Section::create(['school_id' => $school->id, 'name' => 'P.5', 'status' => 1]);
+        StandardLink::create([
+            'school_id' => $school->id, 'academic_year_id' => $year->id, 'standard_id' => $standard->id,
+            'section_id' => $section->id, 'status' => 1,
+        ]);
+        $teacher = $this->user($school, 5, 'Amina Okello');
+        $subject = $this->subject($school, $year, $standard, $section, 'English', 'ENG');
+        $mid = $this->examType('Mid Term', 'MID');
+        $this->exam($school, $year, $current, $standard, $section, $subject, $teacher, $mid);
+        $this->travel(1)->minutes();
+        $this->exam($school, $year, $earlier, $standard, $section, $subject, $teacher, $mid); // newest, so listed first
+
+        $html = $this->actingAs($teacher)->get(route('teacher.exam.marks'))->assertOk()->getContent();
+
+        $this->assertMatchesRegularExpression('/data-testid="teacher-exams-term">\s*Term 3 ·/', $html, 'the heading names the current term');
+        $this->assertMatchesRegularExpression('/data-testid="exam-card-meta">\s*P\.5 · Term 3 ·/', $html);
+        $this->assertMatchesRegularExpression('/data-testid="exam-card-meta">\s*P\.5 · Term 2 ·/', $html);
+    }
+
     public function test_admin_waiting_count_is_only_this_schools_submissions(): void
     {
         $school = $this->school('Fictional Approval School');
