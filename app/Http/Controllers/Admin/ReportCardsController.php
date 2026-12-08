@@ -238,6 +238,9 @@ class ReportCardsController extends Controller
         $termId = $this->requestedTermId($schoolId);
         $exam = $this->resolveExam($schoolId, $stdLink, $termId);
         if (!$exam) return back()->with('failmessage', 'No exam set found for this class.');
+        if (! app(StudentReportCardService::class)->hasReleasedSet($schoolId, $stdLink, $exam)) {
+            return back()->with('failmessage', 'No marks are released for this class and term yet. Report cards are built from released marks only.');
+        }
 
         $learners = app(StudentReportCardService::class)->reportLearners($schoolId, $stdLink, $termId);
         if ($learners->isEmpty()) return back()->with('failmessage', 'No learners in this class.');
@@ -359,6 +362,9 @@ class ReportCardsController extends Controller
             $termId = $this->requestedTermId($schoolId);
             $exam = $reports->resolveExam($schoolId, $stdLink, $termId);
             if (!$exam) return back()->with('failmessage', 'No exam set found for this class.');
+            if (! $reports->hasReleasedSet($schoolId, $stdLink, $exam)) {
+                return back()->with('failmessage', 'No marks are released for this class and term yet. Report cards are built from released marks only.');
+            }
 
             $pdfContent = $reports->pdfForStudent($schoolId, $stdLink, $learner, null, $termId);
 

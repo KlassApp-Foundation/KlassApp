@@ -36,6 +36,10 @@ class ReportRolesTest extends TestCase
         $this->withoutMiddleware([VerifyCsrfToken::class, MustBePrivilege::class]);
         $this->class = SyntheticClass::build(['learners' => 3, 'counting_sets' => [1]]);
         $this->learner = array_values($this->class->learners)[0];
+        // Report cards are built from released marks only.
+        foreach ($this->class->exams as $perSubject) {
+            \Tests\Support\ReleasedExam::release(reset($perSubject));
+        }
 
         DB::table('usergroups')->insertOrIgnore([
             ['id' => 3, 'name' => 'SchoolAdmin', 'created_at' => now(), 'updated_at' => now()],
