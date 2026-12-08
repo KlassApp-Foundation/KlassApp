@@ -2,6 +2,7 @@
 
 namespace App\Services\Results;
 
+use App\Services\Marks\LateEnrolment;
 use App\Contracts\Results\DivisionRule;
 use App\Contracts\Results\GradingScale;
 use App\Models\AcademicTerm;
@@ -601,55 +602,27 @@ final class ResultsService
     }
 
     /**
-     * A sitting that was released keeps the learners it was released with: a learner enrolled in the
-     * class after every sitting in view was released, with no mark on it, is left out, so their
-     * "not entered (0)" does not change a released average or position. Enrolment is the learner's
-     * academic row's created_at; released_at is the earliest release of each sitting for this class.
+     * Leaves out learners enrolled after every sitting in view was released, with no mark on it
+     * (LateEnrolment holds the rule, shared with the teacher's marks sheet).
      *
      * @param  Collection<int, StudentAcademic>  $current
      * @return Collection<int, StudentAcademic>
      */
     private function withoutLateEnrolments(ResultsQuery $query, Collection $current, Collection $exams): Collection
     {
-        $typeIds = $exams->pluck('exam_type_id')->filter()->map(fn ($id) => (int) $id)->unique()->values();
-        if ($current->isEmpty() || $typeIds->isEmpty()) {
+        if ($current->isEmpty()) {
             return $current;
         }
-
-        $releasedAt = [];
-        $releases = MarksRelease::query()
-            ->with(['standardLink', 'exam'])
-            ->where('school_id', $query->schoolId)
-            ->whereIn('status', [MarksRelease::STATUS_RELEASED, MarksRelease::STATUS_REOPENED])
-            ->whereNotNull('released_at')
-            ->whereHas('exam', fn ($sitting) => $sitting
-                ->where('school_id', $query->schoolId)
-                ->where('academic_term_id', $query->academicTermId)
-                ->whereIn('exam_type_id', $typeIds->all()))
-            ->get()
-            ->filter(fn (MarksRelease $release) => $release->scope === 'school'
-                || (int) ($release->standardLink?->section_id ?: $release->exam?->section_id) === $query->sectionId);
-        foreach ($releases as $release) {
-            $typeId = (int) $release->exam->exam_type_id;
-            if (! isset($releasedAt[$typeId]) || $release->released_at->lessThan($releasedAt[$typeId])) {
-                $releasedAt[$typeId] = $release->released_at;
-            }
+        $late = app(LateEnrolment::class);
+        $cutoff = $late->cutoff($query->schoolId, $query->sectionId, $query->academicTermId, $exams->pluck('exam_type_id')->all());
+        if ($cutoff === null) {
+            return $current;
         }
-        if (count($releasedAt) < $typeIds->count()) {
-            return $current; // a sitting in view is not released: everyone enrolled now belongs on it
-        }
+        $marked = $late->marked($query->schoolId, $exams->pluck('id')->all());
 
-        $lastRelease = collect($releasedAt)->max();
-        $marked = Marks::query()
-            ->where('school_id', $query->schoolId)
-            ->whereIn('exam_id', $exams->pluck('id')->filter()->all())
-            ->pluck('student_id')
-            ->map(fn ($id) => (int) $id)
-            ->flip();
-
-        return $current->reject(fn (StudentAcademic $academic) => ! $marked->has((int) $academic->user_id)
-            && $academic->created_at !== null
-            && $academic->created_at->greaterThan($lastRelease))->values();
+        return $current->reject(fn (StudentAcademic $academic) => $late->isLate(
+            $academic->created_at, isset($marked[(int) $academic->user_id]), $cutoff,
+        ))->values();
     }
 
     /**
