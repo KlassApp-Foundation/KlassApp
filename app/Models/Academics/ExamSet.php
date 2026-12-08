@@ -11,7 +11,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * One run of "create this term's exam set". The exams it created point here.
+ * One sitting of a term: one exam type (Mid Term, End of Term) with its dates. The exams of that
+ * type in that term belong to it. Rows from before 8 December 2026 have no exam type: they were one
+ * run of the old "create this term's exams" action and are not listed.
  */
 class ExamSet extends Model
 {
@@ -19,8 +21,21 @@ class ExamSet extends Model
         'school_id',
         'academic_year_id',
         'academic_term_id',
+        'exam_type_id',
+        'starts_on',
+        'ends_on',
         'created_by',
     ];
+
+    protected $casts = [
+        'starts_on' => 'date',
+        'ends_on' => 'date',
+    ];
+
+    public function examType(): BelongsTo
+    {
+        return $this->belongsTo(ExamType::class, 'exam_type_id');
+    }
 
     public function school(): BelongsTo
     {

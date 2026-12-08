@@ -930,8 +930,11 @@ Route::delete('/exams/{examId}/archive', 'ExamController@archive')->name('admin.
 Route::get('/exams/sets', [\App\Http\Controllers\Admin\ExamSetController::class, 'index'])->name('admin.exam-sets.index');
 Route::get('/exams/sets/create', [\App\Http\Controllers\Admin\ExamSetController::class, 'create'])->name('admin.exam-sets.create');
 Route::post('/exams/sets', [\App\Http\Controllers\Admin\ExamSetController::class, 'store'])->name('admin.exam-sets.store');
-Route::get('/exams/sets/{batch}', [\App\Http\Controllers\Admin\ExamSetController::class, 'show'])->whereNumber('batch')->name('admin.exam-sets.show');
-Route::delete('/exams/sets/{batch}/exams/{exam}', [\App\Http\Controllers\Admin\ExamSetController::class, 'destroyExam'])->whereNumber('batch')->whereNumber('exam')->name('admin.exam-sets.exams.destroy');
+// One exam set is one exam type in one term (boards X1 and X2). /exams/sets/{batch} is kept for older links.
+Route::get('/exams/sets/{term}/{type}', [\App\Http\Controllers\Admin\ExamSetController::class, 'show'])->whereNumber('term')->whereNumber('type')->name('admin.exam-sets.show');
+Route::patch('/exams/sets/{term}/{type}/dates', [\App\Http\Controllers\Admin\ExamSetController::class, 'updateDates'])->whereNumber('term')->whereNumber('type')->name('admin.exam-sets.dates');
+Route::delete('/exams/sets/{term}/{type}', [\App\Http\Controllers\Admin\ExamSetController::class, 'destroy'])->whereNumber('term')->whereNumber('type')->name('admin.exam-sets.destroy');
+Route::get('/exams/sets/{batch}', [\App\Http\Controllers\Admin\ExamSetController::class, 'legacyShow'])->whereNumber('batch')->name('admin.exam-sets.legacy');
 
 Route::get('/marks', 'MarksController@classExamOverview')->name('admin.marks');
 Route::get('/marks/filter', 'MarksController@classExamOverview')->name('admin.marks.filter');

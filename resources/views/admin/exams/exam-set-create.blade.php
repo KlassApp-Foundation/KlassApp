@@ -6,11 +6,11 @@
     @include('partials.message')
     <main class="ka-main">
     <nav class="ka-crumb" aria-label="Breadcrumb">
-        <a href="{{ $isTeacher ? route('teacher.exam-sets.index') : route('admin.exam-sets.index') }}">Exam sets</a><span aria-hidden="true">/</span><span>New set</span>
+        <a href="{{ $isTeacher ? route('teacher.exam-sets.index') : route('admin.exam-sets.index') }}">Exam sets</a><span aria-hidden="true">/</span><span>Add exam set</span>
     </nav>
     <div>
-        <h1 class="ka-h1">New exam set</h1>
-        <p class="ka-sub">Create this term's exam set. One set creates every exam for the term, class by class. Teachers then enter marks under Marks.</p>
+        <h1 class="ka-h1">Add exam set</h1>
+        <p class="ka-sub">Choose the sittings and the classes. Each exam type becomes one exam set for the term, with an exam for every subject in each class. Teachers then enter marks under Marks.</p>
     </div>
     @if($errors->any())
         <div class="ka-alert ka-alert-error" role="alert" data-testid="exam-set-error">
