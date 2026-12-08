@@ -246,7 +246,8 @@ class MarksReleaseQueueTest extends TestCase
             ->assertSee('data-testid="release-failed">1<', false)
             ->assertSee('data-testid="release-failure"', false)
             ->assertSee('Not delivered: Service temporarily unavailable')
-            ->assertSee('To try the failed numbers again, release this exam again');
+            ->assertSee('data-testid="release-retry"', false)
+            ->assertDontSee('To try the failed numbers again, release this exam again');
 
         // Releasing again re-sends only to the failed number.
         $this->graphWithFailures(0);
@@ -290,6 +291,101 @@ class MarksReleaseQueueTest extends TestCase
         config(['services.whatsapp.replies_enabled' => false]);
         $this->releaseNow($this->admin2());
         $this->assertSame([], $this->outbound());
+    }
+
+    /** Release to three numbers and let the FAILING one use up its three tries. */
+    private function releaseWithOneFailed(User $admin): array
+    {
+        $numbers = $this->bindNumbers(3);
+        WhatsAppUser::where('phone', '+' . $numbers[2])->update(['phone' => '+' . self::FAILING]);
+        $this->graphWithFailures(99);
+        $this->releaseNow($admin)->assertRedirect();
+        $this->work();
+        Carbon::setTestNow(now()->addSeconds(31));
+        $this->work();
+        Carbon::setTestNow(now()->addSeconds(121));
+        $this->work();
+        $this->assertSame('failed', $this->entryFor(self::FAILING)['status']);
+
+        return $numbers;
+    }
+
+    public function test_try_again_sends_one_failed_message_once_more(): void
+    {
+        $admin = $this->admin();
+        $numbers = $this->releaseWithOneFailed($admin);
+        $release = MarksRelease::sole();
+        $key = $this->entryFor(self::FAILING)['key'];
+        $this->graphWithFailures(0); // also starts a fresh record of outbound messages
+
+        $this->actingAs($admin)->post('/admin/marks/releases/' . $release->id . '/retry', ['key' => $key])
+            ->assertRedirect('/admin/marks/releases/' . $release->id)
+            ->assertSessionHas('status', 'Trying that message again. Refresh this page in a moment.');
+        $this->assertSame('queued', $this->entryFor(self::FAILING)['status']);
+        $this->work();
+
+        $this->assertSame('sent', $this->entryFor(self::FAILING)['status']);
+        $this->assertSame(1, count(array_keys(array_column($this->outbound(), 'to'), self::FAILING)), 'one more message to the failed number');
+        $this->assertSame(0, (int) MarksRelease::sole()->result['failed']);
+        $this->assertSame(3, (int) MarksRelease::sole()->result['sent']);
+        $this->assertSame([], array_values(array_filter(array_column($this->outbound(), 'to'), fn ($to) => in_array($to, [$numbers[0], $numbers[1]], true))), 'nobody else is messaged again');
+        $this->assertDatabaseHas('activity_log', ['log_name' => 'marks_release', 'description' => 'marks_release_message_retried']);
+    }
+
+    public function test_try_again_is_refused_for_another_schools_release(): void
+    {
+        $this->releaseWithOneFailed($this->admin());
+        $release = MarksRelease::sole();
+        $key = $this->entryFor(self::FAILING)['key'];
+        $school = $this->fx['real']['school'];
+        $other = User::create(['school_id' => $school->id, 'usergroup_id' => 3, 'name' => 'Other admin', 'email' => 'other-admin.com', 'password' => bcrypt('x'), 'status' => 'active', 'email_verified' => 1]);
+        Userprofile::create(['user_id' => $other->id, 'school_id' => $school->id, 'usergroup_id' => 3, 'firstname' => 'Other', 'lastname' => 'Admin', 'status' => 'active']);
+
+        $this->actingAs($other)->post('/admin/marks/releases/' . $release->id . '/retry', ['key' => $key])->assertNotFound();
+        $this->assertSame('failed', $this->entryFor(self::FAILING)['status']);
+        $this->assertSame(0, DB::table('jobs')->count());
+    }
+
+    public function test_try_again_is_refused_for_a_teacher_whose_class_it_is_not(): void
+    {
+        $this->releaseWithOneFailed($this->admin());
+        $release = MarksRelease::sole();
+        $key = $this->entryFor(self::FAILING)['key'];
+        $school = $this->fx['demo']['school'];
+        $teacher = User::create(['school_id' => $school->id, 'usergroup_id' => 5, 'name' => 'Other teacher', 'email' => 'other-teacher.com', 'password' => bcrypt('x'), 'status' => 'active', 'email_verified' => 1]);
+        Userprofile::create(['user_id' => $teacher->id, 'school_id' => $school->id, 'usergroup_id' => 5, 'firstname' => 'Other', 'lastname' => 'Teacher', 'status' => 'active']);
+
+        $this->actingAs($teacher)->post('/teacher/marks/releases/' . $release->id . '/retry', ['key' => $key])->assertForbidden();
+        $this->assertSame('failed', $this->entryFor(self::FAILING)['status']);
+        $this->assertSame(0, DB::table('jobs')->count());
+    }
+
+    public function test_try_again_refuses_a_message_that_did_not_fail(): void
+    {
+        $admin = $this->admin();
+        $numbers = $this->releaseWithOneFailed($admin);
+        $release = MarksRelease::sole();
+        $sentKey = $this->entryFor($numbers[0])['key'];
+
+        $this->actingAs($admin)->post('/admin/marks/releases/' . $release->id . '/retry', ['key' => $sentKey])
+            ->assertSessionHasErrors(['release' => 'Only a failed message can be tried again.']);
+        $this->assertSame('sent', $this->entryFor($numbers[0])['status']);
+        $this->assertSame(0, DB::table('jobs')->count());
+    }
+
+    public function test_the_release_form_the_dashboard_and_the_send_use_one_whatsapp_count(): void
+    {
+        $this->bindNumbers(3);
+        $school = $this->fx['demo']['school'];
+        $admin = $this->admin();
+        $service = app(\App\Services\MarksRelease\MarksReleaseService::class);
+
+        $form = $service->audienceSummary($admin, $this->examId(), null)['whatsapp'];
+        $dashboard = $service->schoolReach((int) $school->id);
+        $this->assertSame(3, $form);
+        $this->assertSame($form, $dashboard, 'the dashboard counts the same people as the release form');
+
+        $this->releaseNow($admin)->assertSessionHas('status', 'Queued 3 messages. Refresh this page to see each one sent.');
     }
 
     private function admin2(): User

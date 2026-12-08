@@ -137,11 +137,11 @@ class DashboardController extends Controller
             );
         }
 
-        // Connected tools: the real number of linked WhatsApp numbers (not the
-        // seeded parents' flags), waiting link requests, and whether Google Drive is connected.
+        // Connected tools: how many WhatsApp numbers a release would message, by the release's own
+        // rule (one count everywhere), waiting link requests, and whether Google Drive is connected.
         $linkBoard = app(\App\Services\WhatsApp\LinkRequestBoard::class);
         $connectedTools = [
-            'whatsappLinked' => $school_id ? $linkBoard->linkedNumberCount((int) $school_id) : 0,
+            'whatsappLinked' => $school_id ? app(\App\Services\MarksRelease\MarksReleaseService::class)->schoolReach((int) $school_id) : 0,
             'whatsappPending' => $school_id ? $linkBoard->pendingCount((int) $school_id) : 0,
             'driveConnected' => $school_id ? \App\Models\SchoolMcpConnector::query()
                 ->forSchool((int) $school_id)

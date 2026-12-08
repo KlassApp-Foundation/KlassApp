@@ -281,6 +281,16 @@ class MarksReleaseController extends Controller
             ->with('status', 'Schedule cancelled. Nothing was sent, and the marks can be changed again.');
     }
 
+    /** "Try again" for one failed WhatsApp message. */
+    public function retryMessage(Request $request, int $release): RedirectResponse
+    {
+        $this->releases->retryMessage($this->user(), $release, (string) $request->input('key', ''));
+
+        return redirect()
+            ->route($this->area($request).'.marks.releases.show', $release)
+            ->with('status', 'Trying that message again. Refresh this page in a moment.');
+    }
+
     /** Move a scheduled release to a new time, or to now. */
     public function changeSchedule(Request $request, int $release): RedirectResponse
     {

@@ -103,11 +103,21 @@
         @if($failedRows !== [])
             <div class="ka-release-banner is-error ka-release-failure" role="alert" data-testid="release-failure">
                 <strong>{{ count($failedRows) === 1 ? '1 message failed.' : count($failedRows).' messages failed.' }}</strong>
-                @foreach($failedRows as $m)
-                    {{ \App\Support\DisplayName::proper($m['name'] ?? $m['student']) }}'s parent: {{ $m['reason'] ?? 'not delivered' }}.
-                @endforeach
                 They can still see the report card in the app.
-                <span data-testid="release-resend-hint">To try the failed numbers again, release this exam again: numbers already sent are skipped.</span>
+                <ul class="ka-release-failed-list">
+                    @foreach($failedRows as $m)
+                        <li data-testid="release-failed-row">
+                            <span>{{ \App\Support\DisplayName::proper($m['name'] ?? $m['student']) }}'s parent · {{ $phone($m) }}: {{ $m['reason'] ?? 'not delivered' }}</span>
+                            @if(!empty($m['key']) && !empty($m['send']))
+                                <form method="POST" action="{{ route($area.'.marks.releases.retry', $release) }}">
+                                    @csrf
+                                    <input type="hidden" name="key" value="{{ $m['key'] }}">
+                                    <button type="submit" class="ds-btn ds-btn-outline ds-btn-sm" data-testid="release-retry">Try again</button>
+                                </form>
+                            @endif
+                        </li>
+                    @endforeach
+                </ul>
             </div>
         @endif
 

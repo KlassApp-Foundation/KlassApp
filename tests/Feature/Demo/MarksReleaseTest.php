@@ -355,7 +355,7 @@ class MarksReleaseTest extends TestCase
         // Phase 6b: a class teacher releases only once the school allows it.
         $this->allowTeachersToRelease('demo');
 
-        $this->actingAs($teacher)->get('/teacher/marks/releases/new')->assertOk()->assertSee('Marks Release');
+        $this->actingAs($teacher)->get('/teacher/marks/releases/new')->assertOk()->assertSee('Release report cards');
         $this->releaseNow($teacher, $this->link()->id, 'teacher')->assertRedirect();
 
         $this->assertSame([self::BOUND], array_column($this->outbound(), 'to'));
@@ -473,13 +473,15 @@ class MarksReleaseTest extends TestCase
 
         $this->assertStringContainsString('data-testid="marks-release-controls"', $html);
         $this->assertStringContainsString('data-testid="release-aside"', $html);
-        $this->assertStringContainsString('.mr-page { display: grid;', $html);
-        $this->assertStringContainsString('minmax(0, 1fr) minmax(240px, 340px)', $html);
-        $this->assertStringNotContainsString('flex-wrap: nowrap', $html);
-        $this->assertMatchesRegularExpression(
-            '/@media \(max-width: 767px\) \{\s*\.mr-page \{ grid-template-columns: minmax\(0, 1fr\);/',
-            $html,
-        );
+        $this->assertStringContainsString('class="ka-rel-page"', $html);
+        // One definition, in the shared screen stylesheet: no page-level style block (rule 51).
+        foreach (["create", "index", "show"] as $view) {
+            $this->assertStringNotContainsString('<style', (string) file_get_contents(resource_path("views/marks-releases/{$view}.blade.php")), $view);
+        }
+        $this->assertFileDoesNotExist(resource_path('views/marks-releases/_styles.blade.php'));
+        $css = (string) file_get_contents(public_path('css/ka-screen.css'));
+        $this->assertStringContainsString('.ka-rel-page{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,340px)', $css);
+        $this->assertMatchesRegularExpression('/@media \(max-width:767px\)\{\s*\.ka-rel-page\{grid-template-columns:minmax\(0,1fr\)/', $css);
     }
 
     public function test_task9_result_view_lists_sent_and_skipped_with_reasons_and_masked_numbers(): void
