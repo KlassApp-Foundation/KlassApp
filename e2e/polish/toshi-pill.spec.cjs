@@ -88,7 +88,7 @@ async function measure(page, name) {
   const tab = await page.locator('#toshi-toggle').evaluate((el) => el.tabIndex);
   const pad = await page.locator('.dashboard-content-area').evaluate((el) => getComputedStyle(el).paddingBottom);
   assert(pill.display !== 'none' && pill.height === 44, name + ' pill ' + JSON.stringify(pill));
-  assert(handle.width === 36 && handle.height === 96, name + ' handle ' + JSON.stringify(handle));
+  assert(handle.width === 36 && handle.height === 188, name + ' handle ' + JSON.stringify(handle));
   assert(mark === 'rgb(21, 128, 61)', name + ' K colour ' + mark);
   assert(label.size === '14px' && label.weight === '700' && label.color === 'rgb(15, 23, 42)', name + ' label ' + JSON.stringify(label));
   assert(tab === -1, name + ' handle is in the tab order while the pill shows');
@@ -138,7 +138,8 @@ async function run(browser, name) {
   const phonePill = await box(page, '#toshi-entry-pill');
   const phoneHandle = await box(page, '#toshi-toggle');
   assert(phonePill.display === 'none' || phonePill.width === 0, name + ' pill below 1280');
-  assert(phoneHandle.display === 'none' || phoneHandle.width === 0, name + ' handle below 1280');
+  // The handle is the collapsed edge tab at every width (#1110): below 1280 it stays, at 36x188.
+  assert(phoneHandle.display === 'flex' && phoneHandle.width === 36 && phoneHandle.height === 188, name + ' handle below 1280 ' + JSON.stringify(phoneHandle));
 
   await page.setViewportSize({ width: 1280, height: 680 });
   await page.evaluate(() => { document.getElementById('form-bar').hidden = true; window.toshiSyncLauncher(); });

@@ -12,7 +12,7 @@
 - **Ledger queue**: PR 3 (release and preview) and PR 4 wait for the designer's release extras; PR 7 part one (account access screens) is next, as a draft.
 - **Follow-up (old promotion page)**: `admin/promotion/create` (linked from no menu, Vue `promotion/Create.vue`) now only downloads a class list; its import step went with the removed route. Deleting the rest of the page is an owner call. A click-through of real promotion (`admin/promotion`, `MarksController@promoteStudents`) before and after is left for Mucu: no seeded demo admin has a public login.
 - **Follow-up (owner, 2026-12-04): times in the school's own timezone.** Approval, submission and other times are stored and shown in the server's local time (`config('app.timezone')`, from `TIMEZONE`). A local run on a Kampala clock showed an approval at 20:44 in the review banner. KlassApp serves schools in any country, so these times should be shown in each school's own timezone. Not part of the Ledger PRs.
-- **Follow-up (browser spec red on `main`)**: `e2e/polish/toshi-pill.spec.cjs` fails "chromium preview 1280 handle" (the spec expects a 96px handle; the CSS has 188px since #1110). CI runs no browser specs, so nothing else reports it. The `register` A13 failure is fixed (Session Log, 2026-12-08).
+- **Browser specs**: every `e2e/polish` spec passes on `main` except `account-access`, which needs its own server (not run in this check). The `register` A13 and `toshi-pill` failures were fixed on 2026-12-08 (Session Log). CI runs no browser specs.
 - **Flaky tests (for the flaky-test work)**: `EarlyAccessExistingAccountTest::test_new_and_existing_emails_get_the_same_response_body` failed once in a related-tests run on 2026-12-07 and passed 3 times out of 3 alone, so it is likely order- or timing-dependent. `ProgressiveHeadingsTest::test_two_counting_sets_keep_the_weighted_combined_total` failed once in a full run and passes alone (see the clock-faking entry in the Session Log).
 - **Stack**: PHP constraint `^8.4`; run on 8.4, not 8.5 (PhpSpreadsheet 1.30.8 still requires PHP below 8.5). Laravel 13.44.1. Details in Verified Stack below.
 - **Tests**: run the full suite with `bash scripts/test-guard.sh` (rule 31). A PHP CLI with the default 128 MB `memory_limit` crashes the suite part-way and the guard then reports "phpunit did not produce" a junit file. Set `memory_limit=1G` for the CLI before running it.
@@ -105,6 +105,9 @@ Keep the spike (teacher layout only) with the full-reload fallback.
 ## Session Log (last ~30 days)
 
 One short dated entry per merged PR: what changed, why, and what the next agent must know (rule 50). Entries older than ~30 days move to `docs/archive/knowledge/YYYY-MM.md` at the start of the next month.
+
+### 2026-12-08 — The toshi-pill spec follows the 36×188 handle
+`e2e/polish/toshi-pill.spec.cjs` still expected the 36×96 handle from #1099 and a handle hidden below 1280. #1110 made the collapsed handle a 36×188 edge tab that stays at every width (`ToshiHandleContractTest` holds the 188px). The spec was out of date, not the app: it now expects 36×188, also below 1280. `marks-entry` passes on `main` (four runs); it needed no change.
 
 ### 2026-12-08 — The account menu stays inside the sidebar (A13)
 The account menu under the sidebar's account card took the card's left edge and a minimum width of 224px. The real card is narrower (184px from 56px in a 248px sidebar), so the menu ran to 280px, past the sidebar into the page. A menu wider than its card now grows leftwards from the card's right edge and never passes the sidebar (`public/js/custom.js`). `e2e/polish/register.spec.cjs` A13 now opens the menu from a wide card and from a card of the real size, and fails without the fix.
