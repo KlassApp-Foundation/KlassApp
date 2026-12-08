@@ -106,6 +106,14 @@ Keep the spike (teacher layout only) with the full-reload fallback.
 
 One short dated entry per merged PR: what changed, why, and what the next agent must know (rule 50). Entries older than ~30 days move to `docs/archive/knowledge/YYYY-MM.md` at the start of the next month.
 
+### 2026-12-08 — P8: Add Holidays opens with one empty row; Replace class teacher fits a phone
+- Add Holidays (`resources/assets/js/components/academic/holiday/Create.vue`) used to open with five rows dated today, which could not be saved once today fell outside the academic year. It now opens with one empty row, and Add New adds another empty row.
+- The vuejs-datetimepicker field wrote to its own prop and logged "'set' on proxy: trap returned falsish". It is replaced by a native date input; other forms still use the picker.
+- The red `.btn-times` bars are replaced by a `ds-btn ds-btn-ghost ds-btn-sm` icon button with a 16px icon. The rows wrap on a phone instead of sitting in a table.
+- Replace class teacher scrolled sideways at 390 once there was a pending invite with a long email. The pending invites are now a wrapping list. `public/build` was rebuilt.
+- Browser spec: `e2e/polish/holiday-form-and-invite.spec.cjs` (Chromium). It mounts the real bundle and renders the real invite view inside a stand-in layout.
+- `GET /admin/holiday/add/list` is no longer called by the form.
+
 ### 2026-12-08 — Promotion only from the final sitting of the last term
 Owner decision (8 December): promotion is offered and allowed only after the last sitting of the year's final term is released for that class, never from an earlier sitting such as Mid Term III. The term's sittings and their order (earliest scheduled date first, undated last, ties by type) now live in `App\Services\Marks\TermSittings`, which the marks sheet's tabs and `ClassPromotion` both use; the last one is the final sitting. `ClassPromotion::offeredFor` decides the sheet's promotion panel and `promote()` refuses any other sitting on the server ("Promotion runs from End of Term, the last sitting of Third Term."). Test: `ClassPromotionTest::test_promotion_waits_for_the_final_sitting_of_the_last_term_not_mid_term`.
 
