@@ -241,6 +241,81 @@ final class MarksReleaseService
         return $release;
     }
 
+    // ── Scheduled releases: cancel or change ─────────────────────
+
+    /**
+     * Cancel a release that is still waiting for its time. Cancelling frees the sitting's marks
+     * (SittingReleaseLock holds them only while a release is scheduled, sending or released).
+     */
+    public function cancelSchedule(User $user, int $releaseId): MarksRelease
+    {
+        $release = $this->scheduledReleaseFor($user, $releaseId);
+
+        $changed = MarksRelease::query()
+            ->whereKey($release->id)
+            ->where('status', MarksRelease::STATUS_SCHEDULED)
+            ->update(['status' => MarksRelease::STATUS_CANCELLED, 'updated_at' => now()]);
+        if ($changed !== 1) {
+            throw ValidationException::withMessages(['release' => 'This release has already started, so it cannot be cancelled.']);
+        }
+
+        $release->refresh();
+        activity('marks_release')->performedOn($release)->causedBy($user)
+            ->withProperties(['scheduled_at_utc' => $release->scheduled_at?->format('Y-m-d H:i:s')])
+            ->log('Marks release schedule cancelled');
+
+        return $release;
+    }
+
+    /**
+     * Move a scheduled release to a new time, or to now (an empty time). The marks stay locked.
+     *
+     * @param  string|null  $localWhen  "Y-m-d\TH:i" in the release's timezone, or null for now
+     */
+    public function changeSchedule(User $user, int $releaseId, ?string $localWhen): MarksRelease
+    {
+        $release = $this->scheduledReleaseFor($user, $releaseId);
+        $timezone = $this->timezone($release->timezone);
+        $when = $this->scheduledAt($localWhen, $timezone);
+        $before = $release->scheduled_at?->format('Y-m-d H:i:s');
+
+        $changed = MarksRelease::query()
+            ->whereKey($release->id)
+            ->where('status', MarksRelease::STATUS_SCHEDULED)
+            ->update(['scheduled_at' => $when->format('Y-m-d H:i:s'), 'updated_at' => now()]);
+        if ($changed !== 1) {
+            throw ValidationException::withMessages(['release' => 'This release has already started, so its time cannot be changed.']);
+        }
+
+        $release->refresh();
+        activity('marks_release')->performedOn($release)->causedBy($user)
+            ->withProperties(['from_utc' => $before, 'to_utc' => $when->format('Y-m-d H:i:s'), 'timezone' => $timezone])
+            ->log('Marks release schedule changed');
+
+        return $release;
+    }
+
+    /** A scheduled release this user may manage: an admin for any of the school's, a class teacher for their class. */
+    private function scheduledReleaseFor(User $user, int $releaseId): MarksRelease
+    {
+        $release = MarksRelease::query()->where('school_id', $user->school_id)->find($releaseId);
+        if ($release === null) {
+            throw new HttpException(404);
+        }
+        if (! $this->isSchoolAdmin($user)) {
+            $mine = $release->standard_link_id !== null
+                && $this->links($user)->contains(fn ($link) => (int) $link->id === (int) $release->standard_link_id);
+            if (! $mine) {
+                throw new HttpException(403, 'You can change releases only for your own class.');
+            }
+        }
+        if ($release->status !== MarksRelease::STATUS_SCHEDULED) {
+            throw ValidationException::withMessages(['release' => 'Only a scheduled release can be cancelled or changed.']);
+        }
+
+        return $release;
+    }
+
     /**
      * Approval state for each subject in the release. A missing row is
      * "not_submitted". School scope is every class this user may release.

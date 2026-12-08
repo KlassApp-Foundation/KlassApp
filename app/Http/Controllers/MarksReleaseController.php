@@ -263,6 +263,33 @@ class MarksReleaseController extends Controller
             ->with('status', 'Reopened. Families keep seeing the released results until you release again.');
     }
 
+    /** Cancel a scheduled release (R7 state 3). The sitting's marks unlock. */
+    public function cancelSchedule(Request $request, int $release): RedirectResponse
+    {
+        $row = $this->releases->cancelSchedule($this->user(), $release);
+
+        return redirect()
+            ->route($this->area($request).'.marks.releases.show', $row)
+            ->with('status', 'Schedule cancelled. Nothing was sent, and the marks can be changed again.');
+    }
+
+    /** Move a scheduled release to a new time, or to now. */
+    public function changeSchedule(Request $request, int $release): RedirectResponse
+    {
+        $when = $request->input('when') === 'now' ? null : (string) $request->input('scheduled_for', '');
+        if ($when !== null && trim($when) === '') {
+            throw ValidationException::withMessages(['scheduled_for' => 'Enter a date and time.']);
+        }
+        $row = $this->releases->changeSchedule($this->user(), $release, $when);
+        if ($when === null) {
+            $this->releases->run((int) $row->id);
+        }
+
+        return redirect()
+            ->route($this->area($request).'.marks.releases.show', $row)
+            ->with('status', $when === null ? 'Released.' : 'Schedule changed.');
+    }
+
     /**
      * @return array{exam_id:int, standard_link_id:int|null, class:string, stream:string, when:string, scheduled_for:string|null, timezone:string|null, confirm_past:bool, whatsapp_send:bool, pilot:string, pilot_learners:list<int>, pilot_parents:list<string>, pilot_recipients:list<array{student_id:int, parent_id:int|null}>|null, pilot_confirmed:bool, release_reason:string}
      */
