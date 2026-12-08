@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Promotion;
 
+use App\Models\Academics\Exam;
 use App\Http\Middleware\MustBePrivilege;
 use App\Http\Middleware\VerifyCsrfToken;
 use App\Models\AcademicYear;
@@ -185,6 +186,35 @@ class ClassPromotionTest extends TestCase
         $this->assertSame($before, $after, 'this year\'s rows, and so its roster, stay as they were');
         $this->assertSame(count($before), StudentAcademic::query()->where('school_id', $this->class->school->id)
             ->where('academic_year_id', $next->id)->count(), 'each learner has one row for next year');
+    }
+
+    public function test_promotion_waits_for_the_final_sitting_of_the_last_term_not_mid_term(): void
+    {
+        $this->nextYear();
+        $this->release(); // Mid Term released
+        $mid = reset($this->class->exams[1]);
+        $eotType = DB::table('exam_types')->insertGetId([
+            'name' => 'End of Term', 'code' => 'EOTX', 'contributes_to_report_total' => 1, 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $eot = Exam::withoutEvents(fn () => Exam::create([
+            'school_id' => $mid->school_id, 'standard_id' => $mid->standard_id, 'section_id' => $mid->section_id,
+            'subject_id' => $mid->subject_id, 'teacher_id' => $mid->teacher_id, 'exam_type_id' => $eotType,
+            'academic_term_id' => $mid->academic_term_id, 'academic_year_id' => $mid->academic_year_id,
+            'scheduled_at' => '2026-11-16 09:00:00', 'status' => 'submitted',
+        ]));
+        $before = collect($this->rows())->map(fn ($row) => [$row->academic_year_id, $row->standardLink_id])->all();
+
+        $sheet = '/admin/marks/filter?'.http_build_query(['class' => $this->class->section->id, 'term' => $this->class->term->id, 'examType' => $this->typeId]);
+        $this->actingAs($this->class->admin)->get($sheet)->assertOk()
+            ->assertDontSee('data-testid="promotion-panel"', false)->assertDontSee('Finalize Promotion');
+        $this->promote()->assertSessionHas('failmessage', fn ($m) => str_contains($m, 'Promotion runs from End of Term, the last sitting of Third Term.'));
+        $this->assertSame($before, collect($this->rows())->map(fn ($row) => [$row->academic_year_id, $row->standardLink_id])->all(), 'nobody moved from Mid Term');
+
+        ReleasedExam::release($eot);
+        $this->typeId = $eotType;
+        $eotSheet = '/admin/marks/filter?'.http_build_query(['class' => $this->class->section->id, 'term' => $this->class->term->id, 'examType' => $eotType]);
+        $this->actingAs($this->class->admin)->get($eotSheet)->assertOk()->assertSee('Finalize Promotion');
+        $this->promote()->assertSessionHas('successmessage');
     }
 
     public function test_promoting_twice_moves_nobody_the_second_time(): void
