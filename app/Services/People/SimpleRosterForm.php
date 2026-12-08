@@ -2,6 +2,7 @@
 
 namespace App\Services\People;
 
+use App\Support\DisplayName;
 use App\Helpers\SiteHelper;
 use App\Models\School;
 use App\Models\StudentAcademic;
@@ -339,12 +340,16 @@ final class SimpleRosterForm
             ->first();
     }
 
+    /**
+     * The name the form starts with, as people read it elsewhere (DisplayName::proper): a profile
+     * stored in capitals (seeded and imported learners) must not be saved back in capitals.
+     */
     private function displayName(User $user): string
     {
         $profile = $user->userprofile;
         $fromProfile = trim((string) ($profile?->firstname ?? '').' '.(string) ($profile?->lastname ?? ''));
 
-        return $fromProfile !== '' ? $fromProfile : trim((string) $user->name);
+        return DisplayName::proper($fromProfile !== '' ? $fromProfile : trim((string) $user->name));
     }
 
     /**

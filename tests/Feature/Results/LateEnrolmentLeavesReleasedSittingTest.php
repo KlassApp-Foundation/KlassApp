@@ -5,6 +5,7 @@ namespace Tests\Feature\Results;
 use App\Models\Academics\Marks;
 use App\Models\StudentAcademic;
 use App\Models\User;
+use App\Services\Marks\MarkEntrySheet;
 use App\Services\Results\ResultsQuery;
 use App\Services\Results\ResultsService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -83,6 +84,25 @@ class LateEnrolmentLeavesReleasedSittingTest extends TestCase
         $this->assertSame($released['summary'], $after['summary']);
 
         $this->assertContains($late->id, $this->sitting(0)['ids'], 'a sitting not yet released lists everyone enrolled now');
+    }
+
+    public function test_P4_the_teachers_sheet_for_a_released_sitting_leaves_a_late_learner_out(): void
+    {
+        $exam = reset($this->class->exams[1]);
+        ReleasedExam::release($exam);
+        $sheet = fn () => app(MarkEntrySheet::class)->build($exam->fresh(), $this->class->teacher, null);
+        $released = $sheet();
+
+        Carbon::setTestNow(Carbon::parse('2026-12-08 09:00:00', 'Africa/Kampala'));
+        $late = $this->enrol('Late Learner');
+
+        $after = $sheet();
+        $this->assertNotContains($late->id, array_column($after['rows'], 'id'), 'not on the sheet of a sitting released before they joined');
+        $this->assertSame($released['statusLine'], $after['statusLine'], 'the counts and average stay as released');
+
+        $open = reset($this->class->exams[0]);
+        $this->assertContains($late->id, array_column(app(MarkEntrySheet::class)->build($open->fresh(), $this->class->teacher, null)['rows'], 'id'),
+            'a sitting not yet released lists everyone enrolled now');
     }
 
     public function test_a_learner_enrolled_before_release_still_counts_with_no_mark(): void
