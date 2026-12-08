@@ -3,13 +3,11 @@
 namespace Tests\Feature\Cache;
 
 use App\Helpers\SiteHelper;
-use App\Http\Controllers\Admin\NavigationController;
 use App\Models\AcademicYear;
 use App\Models\School;
 use App\Models\StudentAcademic;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
@@ -78,10 +76,10 @@ class SchoolScopedCacheKeysTest extends TestCase
         $yearB = $this->currentYear($schoolB, '2026');
 
         // School A's admin views a past year.
-        $this->actingAs($this->user($schoolA, 3, 'Admin A'));
-        app(NavigationController::class)->index(new Request(['academic_year_id' => $pastA->id]));
-
-        $this->assertSame($pastA->id, SiteHelper::getAcademicYear($schoolA->id)?->id);
+        $adminA = $this->user($schoolA, 3, 'Admin A');
+        $this->withoutMiddleware(\App\Http\Middleware\VerifyCsrfToken::class);
+        $this->actingAs($adminA)->post('/admin/academicyear/index', ['academic_year_id' => $pastA->id])->assertOk();
+        $this->actingAs($adminA)->getJson('/admin/list/academicyear')->assertJsonPath('current_year.id', $pastA->id);
 
         // School B still resolves its own current year.
         $resolvedB = SiteHelper::getAcademicYear($schoolB->id);

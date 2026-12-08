@@ -20,6 +20,9 @@
 
 ## Decisions
 
+### 2026-12-08 — The academic year switch is per person; only an admin sets the school's year
+Decided by Mucu (owner). The top-bar year switch changes only what the person using it views. The school's current year is set only by an admin, in Settings. This unblocks adding next year's terms without moving the whole school (review finding P2).
+
 Newest first. One dated entry per decision: what was decided, by whom (role, not name), and what it unblocks. Do not rewrite an old entry; add a new one that supersedes it.
 
 ### 2026-12-08 — Promotion runs only from the final sitting of the last term (owner)
@@ -105,6 +108,13 @@ Keep the spike (teacher layout only) with the full-reload fallback.
 ## Session Log (last ~30 days)
 
 One short dated entry per merged PR: what changed, why, and what the next agent must know (rule 50). Entries older than ~30 days move to `docs/archive/knowledge/YYYY-MM.md` at the start of the next month.
+
+### 2026-12-08 — The top-bar year switch is per person (P2)
+- The top-bar academic year switch used to store a school-wide cache override (`academic_year_override_{school}`). One admin switching to 2027 to add a term moved every teacher, and the holiday form's date checks, to 2027 until someone switched back.
+- The switch now stores the viewed year in the signed-in person's session (`SiteHelper::viewingYearKey`). Choosing the school's own year clears it, and it ends with the session.
+- `SiteHelper::getAcademicYear()` returns the person's viewed year when there is one, otherwise `SiteHelper::schoolCurrentYear()` (status = 1, cached per school).
+- The school's current year is still set only in Settings (`AcademicYearController::updateStatus`, full school admins), which also clears that admin's own viewed year.
+- Tests: `YearViewIsPerPersonTest::test_P2_*`. `SchoolScopedCacheKeysTest` now switches through the real route.
 
 ### 2026-12-08 — Promotion only from the final sitting of the last term
 Owner decision (8 December): promotion is offered and allowed only after the last sitting of the year's final term is released for that class, never from an earlier sitting such as Mid Term III. The term's sittings and their order (earliest scheduled date first, undated last, ties by type) now live in `App\Services\Marks\TermSittings`, which the marks sheet's tabs and `ClassPromotion` both use; the last one is the final sitting. `ClassPromotion::offeredFor` decides the sheet's promotion panel and `promote()` refuses any other sitting on the server ("Promotion runs from End of Term, the last sitting of Third Term."). Test: `ClassPromotionTest::test_promotion_waits_for_the_final_sitting_of_the_last_term_not_mid_term`.

@@ -89,7 +89,6 @@ class AcademicYearCurrentResolutionTest extends TestCase
     public function test_get_academic_year_resolves_by_status_not_description(): void
     {
         Cache::forget('academic_year_for_school_'.$this->school->id);
-        Cache::forget(SiteHelper::academicYearOverrideKey($this->school->id));
 
         $year = AcademicYear::create([
             'school_id' => $this->school->id,
@@ -109,7 +108,6 @@ class AcademicYearCurrentResolutionTest extends TestCase
 
     public function test_cached_null_is_invalidated_when_academic_year_is_created(): void
     {
-        Cache::forget(SiteHelper::academicYearOverrideKey($this->school->id));
         $cacheKey = 'academic_year_for_school_'.$this->school->id;
 
         // Stale cached miss (array/file drivers often omit true null; use an explicit sentinel).
