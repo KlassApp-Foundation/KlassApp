@@ -3,13 +3,14 @@
 namespace App\Http\Controllers\Parent;
 
 use App\Http\Controllers\Controller;
+use App\Services\Dashboard\ParentDashboardFigures;
 use App\Services\Parent\ParentPortalService;
 use App\Support\DisplayName;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
-    public function __construct(private ParentPortalService $portal) {}
+    public function __construct(private ParentPortalService $portal, private ParentDashboardFigures $figures) {}
 
     public function index(Request $request)
     {
@@ -20,13 +21,18 @@ class DashboardController extends Controller
         $selectedRow = $this->portal->selectChild($listed['children'] ?? [], $requestedChildId);
         $selected = $selectedRow ? $this->presentChild($selectedRow) : null;
 
-        $bundle = null;
+        $figures = null;
         $loading = false;
         if ($selected !== null) {
             $resolved = $this->portal->resolveChild($parent, null, (int) $selected['student_id']);
             if ($resolved['ok'] ?? false) {
-                $bundle = $this->portal->bundle($resolved['student'], (int) $selected['school_id']);
+                $bundle = $this->results($resolved['student'], (int) $selected['school_id']);
                 [$bundle, $loading] = $this->preview($request, $bundle);
+                try {
+                    $figures = $this->figures->forChild($resolved['student'], (int) $selected['school_id'], $bundle);
+                } catch (\Throwable $e) {
+                    report($e);
+                }
             }
         }
 
@@ -34,7 +40,7 @@ class DashboardController extends Controller
             'linkedChildCount' => $listed['count'] ?? 0,
             'children' => $children,
             'selectedChild' => $selected,
-            'bundle' => $bundle,
+            'figures' => $figures,
             'loading' => $loading,
             'emptyMessage' => ($listed['success'] ?? false) ? null : ($listed['message'] ?? 'No children are linked to your account. Contact the school office to link a student.'),
             'whatsappPhone' => $this->maskPhone($parent->mobile_no ?? null),
@@ -79,6 +85,22 @@ class DashboardController extends Controller
     }
 
     /**
+     * Released results only: Home shows no attendance or fee figures (board D4-PA).
+     *
+     * @return array{grades: array<string, mixed>, errors: array{marks: bool}}
+     */
+    private function results(\App\Models\User $student, int $schoolId): array
+    {
+        try {
+            return ['grades' => $this->portal->releasedResults($student, $schoolId), 'errors' => ['marks' => false]];
+        } catch (\Throwable $e) {
+            report($e);
+
+            return ['grades' => ['exam_groups' => []], 'errors' => ['marks' => true]];
+        }
+    }
+
+    /**
      * @param  array<string, mixed>  $bundle
      * @return array{0: array<string, mixed>, 1: bool}
      */
@@ -93,12 +115,10 @@ class DashboardController extends Controller
         }
         if ($state === 'empty') {
             $bundle['grades']['exam_groups'] = [];
-            $bundle['grades']['chart'] = ['labels' => [], 'scores' => []];
-            $bundle['headline'] = ['average' => null, 'label' => '', 'delta' => null, 'since' => null, 'has_unreleased' => false];
 
             return [$bundle, false];
         }
-        $bundle['errors']['fees'] = true;
+        $bundle['errors']['marks'] = true;
 
         return [$bundle, false];
     }

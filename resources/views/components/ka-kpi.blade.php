@@ -43,7 +43,7 @@
         <p class="ka-kpi__value" aria-label="No figure">–</p>
         @if($status === 'error')
             <p class="ka-kpi__state is-err"><svg viewBox="0 0 24 24" aria-hidden="true">{!! $icons['err'] !!}</svg>Couldn't load this figure.</p>
-            <button type="button" class="ds-btn ds-btn-outline ds-btn-sm ka-kpi__retry" data-ka-retry>Try again</button>
+            <a class="ds-btn ds-btn-outline ds-btn-sm ka-kpi__retry" href="{{ request()->fullUrlWithoutQuery(['state']) }}">Try again</a>
         @else
             <p class="ka-kpi__context">{{ $status === 'empty' ? $emptyText : ($context ?? $emptyText) }}</p>
         @endif

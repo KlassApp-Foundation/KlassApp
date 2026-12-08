@@ -426,15 +426,31 @@
 .ka-attention a{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;color:#1E293B;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
 .ka-attention a svg{width:14px;height:14px}
 .ka-attention__none{margin:8px 0 0;font-size:14px;color:#475569}
+/* Person card (section 11, card size): 48px avatar, Sora 16/600 name, role badge, ID, where, contact,
+   status, up to three small actions. Avatar colour comes from the person's id and carries no meaning. */
+.ka-person{background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:20px;min-width:0;color:#1E293B}
+.ka-person.is-archived{opacity:.85}
+.ka-person__top{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}
+.ka-person__avatar{flex:none;width:48px;height:48px;border-radius:999px;color:#fff;display:grid;place-items:center;font:600 16px/1 'DM Sans',system-ui,sans-serif}
+.ka-person__who{min-width:0}
+.ka-person__name{margin:0;font:600 16px/22px 'Sora',system-ui,sans-serif;color:#1E293B;overflow-wrap:anywhere}
+.ka-person__role{display:inline-flex;align-items:center;margin-top:4px;padding:2px 8px;border-radius:999px;background:#F1F5F9;color:#334155;font-size:12px;font-weight:600}
+.ka-person__line{margin:0 0 4px;font-size:13px;line-height:18px;color:#475569;overflow-wrap:anywhere}
+.ka-person__line.is-warn{display:flex;gap:6px;align-items:center;color:#92400E}
+.ka-person__status{display:flex;gap:6px;align-items:center;margin:8px 0 0;font-size:13px;font-weight:600;color:#166534}
+.ka-person__status.is-archived{color:#475569}
+.ka-person svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ka-person__actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.ka-person__actions .ds-btn{min-height:40px}
 @media (max-width:1279px){.ka-dash{padding:8px}.ka-dash-grid{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:767px){
 .ka-dash{padding:8px 0;gap:16px}
 .ka-dash-head h1{font-size:24px;line-height:30px}
-.ka-dash-grid{display:flex;flex-direction:column-reverse;gap:16px}
+.ka-dash-grid{display:flex;flex-direction:column-reverse;align-items:stretch;gap:16px}
 .ka-dash-main{gap:16px}
 .ka-hbars li{grid-template-columns:minmax(0,1fr) 72px 28px}
 .ka-hbars__name{text-align:left}
 .ka-hbars__more{display:none!important}
-.ka-attention a,.ka-chart-table summary{min-height:44px}
+.ka-attention a,.ka-chart-table summary,.ka-person__actions .ds-btn{min-height:44px}
 }
 @media print{.ka-chart-table{display:block}.ka-chart-table>*{display:block}}

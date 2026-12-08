@@ -116,7 +116,7 @@
             @if($f === null)
                 <p class="ka-chart-card__sub">Every subject in every stream.</p>
                 <p class="ka-kpi__state is-err"><svg viewBox="0 0 24 24" aria-hidden="true">{!! $icons['err'] !!}</svg>Couldn't load the results. Check your connection.</p>
-                <button type="button" class="ds-btn ds-btn-outline ds-btn-sm" data-ka-retry>Try again</button>
+                <a class="ds-btn ds-btn-outline ds-btn-sm" href="{{ request()->fullUrlWithoutQuery(['state']) }}">Try again</a>
             @elseif(! $hasResults)
                 <p class="ka-chart-card__sub">Every subject in every stream.</p>
                 <div class="ka-chart-card__empty" data-testid="chart-results-empty"><strong>No results yet</strong><span>The chart appears after the first subject is approved this term.</span></div>
