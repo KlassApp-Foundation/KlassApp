@@ -201,6 +201,8 @@ class TeacherReportCardsTest extends TestCase
             'scheduled_at' => '2026-04-01',
             'status' => 'submitted',
         ]));
+        // Report cards are built from released marks only.
+        \Tests\Support\ReleasedExam::release($this->eot);
 
         $this->student = User::factory()->create([
             'usergroup_id' => 6,

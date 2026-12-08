@@ -34,6 +34,9 @@ class ClassReportCardDownload
         if (! $exam) {
             return back()->with('failmessage', 'No exam set found for this class.');
         }
+        if (! $this->reports->hasReleasedSet($schoolId, $stdLink, $exam)) {
+            return back()->with('failmessage', 'No marks are released for this class and term yet. Report cards are built from released marks only.');
+        }
 
         $learners = $this->reports->reportLearners($schoolId, $stdLink, $termId);
         if ($learners->isEmpty()) {
