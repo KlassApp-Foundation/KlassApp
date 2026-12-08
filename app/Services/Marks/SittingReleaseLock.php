@@ -22,10 +22,22 @@ class SittingReleaseLock
     /** The release that holds this exam's marks for the class, or null when none does. */
     public function holding(Exam $exam, int $classId, ?int $exceptReleaseId = null): ?MarksRelease
     {
+        return $this->covering($exam, $classId, self::HOLDING_STATUSES, $exceptReleaseId);
+    }
+
+    /** The release that has released this exam's sitting to the class, or null when none has. */
+    public function released(Exam $exam, int $classId): ?MarksRelease
+    {
+        return $this->covering($exam, $classId, [MarksRelease::STATUS_RELEASED]);
+    }
+
+    /** @param list<string> $statuses */
+    private function covering(Exam $exam, int $classId, array $statuses, ?int $exceptReleaseId = null): ?MarksRelease
+    {
         return MarksRelease::query()
             ->with(['standardLink', 'exam'])
             ->where('school_id', (int) $exam->school_id)
-            ->whereIn('status', self::HOLDING_STATUSES)
+            ->whereIn('status', $statuses)
             ->when($exceptReleaseId !== null, fn ($query) => $query->whereKeyNot($exceptReleaseId))
             ->whereHas('exam', fn ($sitting) => $sitting
                 ->where('school_id', (int) $exam->school_id)

@@ -131,6 +131,7 @@ final class CombinedSheetPage
             'terms' => $terms,
             'examSetTabs' => [],
             'setReleased' => false,
+            'promotionOffered' => false,
             'selectedYearId' => $selectedYearId,
             'streams' => collect(),
             'subjects' => collect(),
@@ -163,9 +164,11 @@ final class CombinedSheetPage
                 abort(403);
             }
             $base['class'] = $section;
+            // The sheet's own year only: promotion creates next year's streams for the same class.
             $base['streams'] = StandardLink::query()
                 ->where('school_id', $schoolId)
                 ->where('section_id', $section->id)
+                ->when($selectedYearId !== null, fn ($query) => $query->where('academic_year_id', $selectedYearId))
                 ->orderBy('stream')
                 ->orderBy('id')
                 ->get();
@@ -278,6 +281,10 @@ final class CombinedSheetPage
             'marksSubtitle' => $marksSubtitle !== '' ? $marksSubtitle : 'Marks grid',
             'sheet' => $sheet,
             'setReleased' => $setReleased,
+            // Promotion is an admin action at the end of the year: offered on the last term's sheet,
+            // for any exam type, and enabled once that sitting is released.
+            'promotionOffered' => $filterRoute === 'admin.marks.filter'
+                && app(\App\Services\Promotion\ClassPromotion::class)->isLastTerm($term),
         ]);
     }
 

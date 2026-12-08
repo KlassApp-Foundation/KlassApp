@@ -4,19 +4,12 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Services\Results\CombinedSheetPage;
-use App\Services\StudentPromotionService;
+use App\Services\Promotion\ClassPromotion;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class MarksController extends Controller
 {
-    protected $studentPromotion;
-
-    public function __construct(StudentPromotionService $studentPromotion)
-    {
-        $this->studentPromotion = $studentPromotion;
-    }
-
     public function classExamOverview(Request $request, CombinedSheetPage $sheet)
     {
         $schoolId = (int) Auth::user()->school_id;
@@ -27,13 +20,25 @@ class MarksController extends Controller
         return view('admin.marks.filter', $data);
     }
 
-    public function promoteStudents(Request $request)
+    public function promoteStudents(Request $request, ClassPromotion $promotion)
     {
-        $schoolId = Auth::user()->school_id;
-        $sectionId = $request->sectionId;
-        $this->studentPromotion->finalizePromotions($schoolId, $sectionId);
+        $data = $request->validate([
+            'sectionId' => ['required', 'integer'],
+            'termId' => ['required', 'integer'],
+            'examTypeId' => ['required', 'integer'],
+        ]);
+        $schoolId = (int) Auth::user()->school_id;
+        $back = redirect()->route('admin.marks.filter', [
+            'class' => $data['sectionId'], 'term' => $data['termId'], 'examType' => $data['examTypeId'],
+        ]);
 
-        return redirect()->route('admin.marks.filter')->with('successmessage', 'Success, Learners have been promoted to the next class!');
+        try {
+            $result = $promotion->promote($schoolId, (int) $data['sectionId'], (int) $data['termId'], (int) $data['examTypeId']);
+        } catch (\Illuminate\Validation\ValidationException $refused) {
+            return $back->with('failmessage', collect($refused->errors())->flatten()->first());
+        }
+
+        return $back->with($result->moved() > 0 ? 'successmessage' : 'failmessage', $result->summary());
     }
 
     public function demoteStudent()

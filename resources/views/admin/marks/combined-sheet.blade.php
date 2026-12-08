@@ -179,14 +179,13 @@
                 <div data-testid="exams-marks-grid">
                     @include('admin.marks.results-table2')
                 </div>
-                @if(($type->name ?? '') === 'End Of Year')
-                    <div class="px-4 py-4 flex items-center justify-end gap-2 flex-wrap">
-                        <div class="flex items-center gap-1">
-                            <span class="text-red-400 underline font-semibold">NOTE:</span>
-                            <p class="text-sm">Download student report cards before finalizing promotion.</p>
-                        </div>
-                        @if($class)
+                @if(($promotionOffered ?? false) && $class)
+                    <div class="px-4 py-4 flex items-center justify-end gap-2 flex-wrap" data-testid="promotion-panel">
+                        @if($setReleased)
+                            <p class="text-sm">Download report cards before promoting. Promotion moves {{ $class->name }} into next year's classes.</p>
                             @include('admin.marks.promotion')
+                        @else
+                            <p class="text-sm" data-testid="promotion-needs-release">Release these marks to promote {{ $class->name }}.</p>
                         @endif
                     </div>
                 @endif
