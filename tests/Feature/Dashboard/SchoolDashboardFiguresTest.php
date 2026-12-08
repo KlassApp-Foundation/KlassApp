@@ -93,7 +93,7 @@ class SchoolDashboardFiguresTest extends TestCase
         $this->assertSame(2, $f['streams']);
         $this->assertSame([['stream' => 'Primary Four B', 'learners' => 1]], $f['noClassTeacher']);
         $this->assertSame(['Primary Four B'], $f['noResultStreams']);
-        $this->assertSame(['subject' => 'SCIENCE', 'stream' => 'Primary Four A'], array_slice($f['oldestWaiting'], 0, 2));
+        $this->assertSame(['subject' => 'Science', 'stream' => 'Primary Four A'], array_slice($f['oldestWaiting'], 0, 2));
         $this->assertSame(1, $f['parentsWithoutPhone']);
     }
 
@@ -112,7 +112,7 @@ class SchoolDashboardFiguresTest extends TestCase
 
         $this->assertMatchesRegularExpression('/data-testid="kpi-learners"[\s\S]*?<p class="ka-kpi__value">4<\/p>\s*<p class="ka-kpi__context">in 2 streams, /', $html);
         $this->assertMatchesRegularExpression('/data-testid="kpi-results-approved"[\s\S]*?<p class="ka-kpi__value">2<\/p>\s*<p class="ka-kpi__context">of 6 subject results, Mid Term<\/p>/', $html);
-        $this->assertMatchesRegularExpression('/data-testid="kpi-waiting"[\s\S]*?<p class="ka-kpi__value">1<\/p>\s*<p class="ka-kpi__context">SCIENCE, Primary Four A<\/p>/', $html);
+        $this->assertMatchesRegularExpression('/data-testid="kpi-waiting"[\s\S]*?<p class="ka-kpi__value">1<\/p>\s*<p class="ka-kpi__context">Science, Primary Four A<\/p>/', $html);
         $this->assertMatchesRegularExpression('/data-testid="kpi-no-class-teacher"[\s\S]*?<p class="ka-kpi__value">1<\/p>/', $html);
         foreach (['approved' => 2, 'waiting' => 1, 'entering' => 1, 'none' => 2] as $key => $n) {
             $this->assertStringContainsString('data-testid="legend-'.$key.'">'.$n.'</b>', $html);

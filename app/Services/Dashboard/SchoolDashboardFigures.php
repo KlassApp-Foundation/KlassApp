@@ -102,7 +102,7 @@ final class SchoolDashboardFigures
         ];
     }
 
-    private function currentTerm(int $schoolId, int $yearId, CarbonInterface $today): ?AcademicTerm
+    public function currentTerm(int $schoolId, int $yearId, CarbonInterface $today): ?AcademicTerm
     {
         return AcademicTerm::query()->where('school_id', $schoolId)->where('academic_year_id', $yearId)
             ->where('status', 'current')->orderByDesc('id')->first()
@@ -133,7 +133,7 @@ final class SchoolDashboardFigures
     }
 
     /** @return array<int, string> exam id => status */
-    private function statuses(int $schoolId, Collection $exams): array
+    public function statuses(int $schoolId, Collection $exams): array
     {
         if ($exams->isEmpty()) {
             return [];
@@ -193,7 +193,7 @@ final class SchoolDashboardFigures
         }
 
         return [
-            'subject' => (string) ($row->subject?->name ?? 'A subject'),
+            'subject' => \App\Support\DisplayName::proper((string) ($row->subject?->name ?? 'A subject')),
             'stream' => (string) ($row->class?->name ?? 'Stream'),
             'since' => $row->submitted_at,
         ];

@@ -54,7 +54,7 @@
         }
         if ($f['parentsWithoutPhone'] > 0) {
             $n = $f['parentsWithoutPhone'];
-            $attention[] = ['state' => 'warn', 'word' => 'No phone', 'title' => $n.' '.$plural($n, 'parent has', 'parents have').' no phone number',
+            $attention[] = ['state' => 'phone', 'word' => 'No phone', 'title' => $n.' '.$plural($n, 'parent has', 'parents have').' no phone number',
                 'detail' => 'They won\'t get messages.',
                 'href' => url('/admin/parents'), 'link' => 'Add in Parents'];
         }
@@ -168,25 +168,5 @@
         </section>
     </div>
 
-    <section class="ka-attention" data-testid="needs-attention" aria-labelledby="needs-attention-title">
-        <h3 id="needs-attention-title">Needs attention</h3>
-        @if($f === null)
-            <p class="ka-attention__none">Not loaded.</p>
-        @elseif($attention === [])
-            <p class="ka-attention__none">Nothing needs attention.</p>
-        @else
-            <ul>
-                @foreach($attention as $item)
-                    <li class="is-{{ $item['state'] }}" data-testid="attention-item" @if(! empty($item['testid'])) data-item="{{ $item['testid'] }}" @endif>
-                        <svg viewBox="0 0 24 24" aria-hidden="true">{!! $icons[$item['state']] !!}</svg>
-                        <div>
-                            <p class="ka-attention__title"><span class="ka-attention__word">{{ $item['word'] }}:</span> {{ $item['title'] }}</p>
-                            <p class="ka-attention__detail">{{ $item['detail'] }}</p>
-                            <a href="{{ $item['href'] }}">{{ $item['link'] }}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-                        </div>
-                    </li>
-                @endforeach
-            </ul>
-        @endif
-    </section>
+    @include('dashboards._attention', ['items' => $attention, 'loaded' => $f !== null])
 </div>

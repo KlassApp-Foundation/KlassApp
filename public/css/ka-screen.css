@@ -191,26 +191,6 @@
 .ka-mark{width:76px;height:48px;min-height:48px;border:1px solid #CBD5E1;border-radius:10px;text-align:center;font-weight:700;color:#1E293B;background:#FFFFFF;box-sizing:border-box}
 .ka-mark.is-blank{border:1px dashed #CBD5E1}
 .ka-mark.is-invalid{border:2px solid #B91C1C}
-/* Marks on the teacher and admin dashboards. Phone layout is the default. */
-.ka-marks-groups{display:flex;flex-direction:column;gap:10px;min-width:0;max-width:100%;overflow-x:hidden}
-.ka-marks-row{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:12px 14px;border:1px solid #E2E8F0;border-radius:14px;background:#FFFFFF;min-width:0;max-width:100%}
-.ka-marks-copy{min-width:0;flex:1 1 auto}
-.ka-marks-copy h3{margin:0;font-size:.95rem;color:#1E293B;overflow-wrap:anywhere}
-.ka-marks-detail{margin:4px 0 0;font-size:.8rem;color:#475569}
-.ka-marks-note{margin:4px 0 0;font-size:.8rem;color:#7F1D1D}
-.ka-marks-row a{min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:0 14px;border-radius:10px;text-decoration:none;font-weight:600;box-sizing:border-box;width:100%}
-.ka-marks-desk{display:flex;flex-direction:column;gap:10px;min-width:0;max-width:100%;overflow-x:hidden;margin:0 0 16px}
-.ka-marks-desk h2{margin:0;font:600 1rem 'Sora',system-ui,sans-serif;color:#1E293B}
-.ka-marks-desk-cards{display:flex;flex-direction:column;gap:10px;min-width:0}
-.ka-marks-desk-card{display:flex;flex-direction:column;justify-content:center;gap:4px;min-height:44px;padding:12px 14px;border:1px solid #E2E8F0;border-radius:14px;background:#FFFFFF;color:#1E293B;text-decoration:none;box-sizing:border-box;width:100%}
-.ka-marks-desk-card strong{font:700 1.3rem 'Sora',system-ui,sans-serif;color:#1E293B}
-.ka-marks-desk-card span{font-size:.8rem;color:#475569}
-@media (min-width:768px){
-  .ka-marks-row{flex-direction:row;flex-wrap:wrap;align-items:center}
-  .ka-marks-row a{width:auto}
-  .ka-marks-desk-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-}
-
 .ka-phone-cards{overflow-x:hidden}
 .ka-learner-meta{font-size:.78rem;color:#475569}
 .ka-learner-card{border:1px solid #E2E8F0;border-radius:14px;background:#fff;padding:12px 14px;display:flex;flex-direction:column;gap:8px;max-width:100%}
@@ -392,6 +372,8 @@
 .ka-dash-head p{margin:4px 0 0;font-size:14px;line-height:20px;color:#475569}
 .ka-dash-error{padding:12px 16px;border-radius:12px;background:#FFFBEB;border:1px solid #FDE68A;color:#92400E;font-size:14px}
 .ka-dash-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px;align-items:start}
+.ka-dash-grid--single{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+.ka-dash-side{display:flex;flex-direction:column;gap:24px;min-width:0}
 .ka-dash-main{display:flex;flex-direction:column;gap:24px;min-width:0}
 .ka-chart-card,.ka-attention{background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:20px;min-width:0}
 .ka-chart-card h3,.ka-attention h3{margin:0;font:600 16px/22px 'Sora',system-ui,sans-serif;color:#1E293B}
@@ -423,6 +405,21 @@
 .ka-attention li.is-err>svg{color:#B91C1C}
 .ka-attention li.is-warn>svg{color:#B45309}
 .ka-attention li.is-neutral>svg{color:#475569}
+.ka-attention li.is-pencil>svg{color:#1E6FD9}
+.ka-attention li.is-phone>svg{color:#B45309}
+/* Grade spread: one vertical bar per grade, value above, grade below. */
+.ka-vbars{display:flex;align-items:flex-end;gap:10px;height:180px;margin:16px 0 0;padding:0 0 0 4px;list-style:none;border-bottom:1px solid #CBD5E1}
+.ka-vbars li{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.ka-vbars b{font:600 13px/16px 'DM Sans',system-ui,sans-serif;color:#1E293B;margin-bottom:4px}
+.ka-vbars span.ka-vbars__bar{display:block;width:100%;max-width:40px;background:#1E6FD9;border-radius:4px 4px 0 0}
+.ka-vbars-labels{display:flex;gap:10px;margin:6px 0 0;padding:0 0 0 4px;list-style:none}
+.ka-vbars-labels li{flex:1 1 0;text-align:center;font-size:13px;color:#475569;min-width:0}
+/* Lowest averages: initials, name, average. */
+.ka-lowest ul{list-style:none;margin:8px 0 0;padding:0}
+.ka-lowest li{display:flex;gap:12px;align-items:flex-start;padding:10px 0}
+.ka-lowest__avatar{flex:none;width:36px;height:36px;border-radius:999px;background:#1E6FD9;color:#fff;display:grid;place-items:center;font:600 13px/1 'DM Sans',system-ui,sans-serif}
+.ka-lowest__name{margin:0;font-weight:600;color:#1E293B}
+.ka-lowest__detail{margin:2px 0 0;font-size:13px;line-height:18px;color:#475569}
 .ka-attention__title{margin:0;font-weight:600;font-size:14px;line-height:20px}
 .ka-attention__word{color:#475569;font-weight:600}
 .ka-attention__detail{margin:2px 0 6px;font-size:13px;line-height:18px;color:#475569}
