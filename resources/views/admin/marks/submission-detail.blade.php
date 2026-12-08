@@ -119,6 +119,9 @@
                             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium {{ $colorClass }}" data-testid="marks-row-state">
                                 {{ $statusLabel }}
                             </span>
+                            @if(!empty($held[$submission->id]))
+                                <p class="text-sm text-gray-600" data-testid="held-by-release">{{ $held[$submission->id]['status'] === 'scheduled' ? 'Locked: the release is scheduled. Cancel the schedule to change these marks.' : 'Locked: released. To correct these marks, open the release and choose Reopen.' }} <a href="{{ route('admin.marks.releases.show', $held[$submission->id]['release_id']) }}">Open the release</a></p>
+                            @endif
                             @if(!empty($releaseLocks[$submission->id]))
                                 <div style="margin-top:8px">@include('partials.ka-released-lock', ['lock' => $releaseLocks[$submission->id]])</div>
                             @endif
@@ -180,7 +183,7 @@
                                     </form>
                                 @endif
 
-                                @if(in_array($submission->status, ['submitted', 'locked'], true) || $submission->isApproved())
+                                @if(empty($held[$submission->id]) && (in_array($submission->status, ['submitted', 'locked'], true) || $submission->isApproved()))
                                     <button type="button"
                                             class="ds-btn ds-btn-sm ds-btn-danger"
                                             onclick="document.getElementById('return-{{ $submission->id }}').classList.toggle('hidden')">
@@ -203,7 +206,7 @@
                                     </form>
                                 @endif
 
-                                @if($canReopen && ($submission->isLocked() || $submission->isApproved()))
+                                @if(empty($held[$submission->id]) && $canReopen && ($submission->isLocked() || $submission->isApproved()))
                                     {{-- design review: head teachers (usergroup 4) see Reopen; MarksSubmissionService still allows only usergroups 1, 2 and 3 --}}
                                     <button type="button"
                                             class="ds-btn ds-btn-sm ds-btn-warning"
@@ -214,7 +217,7 @@
                                 @endif
                             </div>
 
-                            @if(in_array($submission->status, ['submitted', 'locked'], true) || $submission->isApproved())
+                            @if(empty($held[$submission->id]) && (in_array($submission->status, ['submitted', 'locked'], true) || $submission->isApproved()))
                                 <form id="return-{{ $submission->id }}"
                                       action="{{ route('admin.marks.submissions.reject', $exam->id) }}"
                                       method="POST"
@@ -240,7 +243,7 @@
                                 </form>
                             @endif
 
-                            @if($canReopen && ($submission->isLocked() || $submission->isApproved()))
+                            @if(empty($held[$submission->id]) && $canReopen && ($submission->isLocked() || $submission->isApproved()))
                                 <form id="reopen-{{ $submission->id }}"
                                       action="{{ route('admin.marks.submissions.reopen', $exam->id) }}"
                                       method="POST"

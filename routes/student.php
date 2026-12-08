@@ -62,8 +62,8 @@ Route::get( '/homework/show/{id}', 'HomeworkController@show' );
 Route::delete( '/homework/delete/{id}', 'HomeworkController@destroy' );
 
 //password and avatar
-Route::get( '/changepassword', 'UserProfileController@ChangePassword' );
-Route::post( '/changepassword', 'UserProfileController@updateChangePassword' );
+// One change-password page for every role: /account/password.
+Route::redirect('/changepassword', '/account/password');
 //holiday
 Route::get( '/holidays/list', 'HolidaysController@list' );
 Route::get('/holidays','HolidaysController@index');

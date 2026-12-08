@@ -7,7 +7,7 @@
     @include('layouts.partials.page-header', [
         'title' => 'Academic Terms',
         'subtitle' => 'Manage academic terms for ' . ($academic_year->name ?? 'current year'),
-        'actions' => '<a href="' . route('admin.academic-term.create') . '" class="ds-btn ds-btn-primary ds-btn-sm"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> Add Term</a>'
+        'actions' => '<a href="' . route('admin.academic-term.create', array_filter(['year' => $academic_year?->id])) . '" class="ds-btn ds-btn-primary ds-btn-sm"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> Add Term</a>'
     ])
 
     @include('partials.message')

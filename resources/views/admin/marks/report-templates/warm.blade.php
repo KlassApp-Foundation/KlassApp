@@ -273,7 +273,7 @@
             </td>
             <td style="width:35%;">
                 <div class="pill pill-kls">
-                    <div class="pill-label">KLS ID</div>
+                    <div class="pill-label">KLS number</div>
                     <div class="pill-value">{{ $learner->registration_number ?: '—' }}</div>
                 </div>
             </td>

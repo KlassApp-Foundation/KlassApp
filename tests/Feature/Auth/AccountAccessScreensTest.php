@@ -75,8 +75,8 @@ class AccountAccessScreensTest extends TestCase
             ->getContent();
 
         $this->assertStringContainsString('data-testid="login-error"', $page);
-        $this->assertStringContainsString(e("That email and password don't match."), $page);
-        $this->assertStringContainsString('Check both and try again, or use Forgot password.', $page);
+        $this->assertStringContainsString(e("Those details don't match our records."), $page);
+        $this->assertStringContainsString('Check them and try again, or use Forgot password.', $page);
         $this->assertLessThan(strpos($page, 'data-testid="account-submit"'), strpos($page, 'data-testid="login-error"'));
         $this->assertStringNotContainsString('aria-invalid="true"', $page, 'The message never says which field was wrong.');
     }

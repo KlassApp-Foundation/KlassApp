@@ -103,8 +103,8 @@ Route::get( '/activity', 'ActivityLogController@index' );
 
 //password and avatar
 
-Route::get( '/changepassword', 'UserProfileController@ChangePassword' );
-Route::post( '/changepassword', 'UserProfileController@updateChangePassword' );
+// One change-password page for every role: /account/password.
+Route::redirect('/changepassword', '/account/password');
 
 Route::get( '/changeavatar', 'UserProfileController@changeavatar' );
 Route::post( '/changeavatar', 'UserProfileController@updatechangeavatar' );

@@ -174,6 +174,43 @@ class ClassTeacherInviteControllerTest extends TestCase
         $this->assertSame($teacher->id, $link->class_teacher_id);
     }
 
+    public function test_an_existing_teacher_picked_from_the_list_needs_no_email_or_name(): void
+    {
+        $admin = $this->admin();
+        $teacher = User::factory()->create([
+            'school_id'    => $admin->school_id,
+            'usergroup_id' => 5,
+            'email'        => 'picked@school.ug',
+            'status'       => 'active',
+        ]);
+        $link = $this->stream($admin->school_id);
+
+        $this->actingAs($admin)->post(
+            route('admin.class-teacher-invite.store', $link),
+            ['email' => '', 'name' => '', 'existing_teacher_id' => $teacher->id, 'confirmed' => '1']
+        )->assertSessionHasNoErrors()
+            ->assertRedirect(route('admin.classes.index'))
+            ->assertSessionHas('successmessage');
+
+        $this->assertSame($teacher->id, $link->fresh()->class_teacher_id);
+
+        // The form does not ask for an email up front: it is required only for a new teacher.
+        $html = $this->actingAs($admin)->get(route('admin.class-teacher-invite.create', $link->section_id))->assertOk()->getContent();
+        $this->assertMatchesRegularExpression('/class="mb-4 js-new-teacher-fields">\s*<label[^>]*>Email<\/label>/', $html);
+        $this->assertDoesNotMatchRegularExpression('/<input type="email" name="email"[^>]*required/', $html);
+    }
+
+    public function test_a_new_teacher_still_needs_an_email(): void
+    {
+        $admin = $this->admin();
+        $link = $this->stream($admin->school_id);
+
+        $this->actingAs($admin)->post(
+            route('admin.class-teacher-invite.store', $link),
+            ['email' => '', 'name' => 'New Teacher', 'confirmed' => '1']
+        )->assertSessionHasErrors('email');
+    }
+
     private function admin(): User
     {
         $school = School::create([

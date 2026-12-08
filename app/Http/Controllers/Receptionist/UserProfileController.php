@@ -6,7 +6,6 @@
 namespace App\Http\Controllers\Receptionist;
 
 use App\Http\Requests\TeacherAvatarAddRequest;
-use App\Http\Requests\ChangePasswordRequest;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
@@ -23,35 +22,7 @@ class UserProfileController extends Controller
     use Common;
     use LogActivity;
 
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function ChangePassword()
-    {
-        //return view('/receptionist/changepassword');
-        return view('/reception/changepassword');
-    }
- 
-    /**
-     * Updates the password of the specified user.
-     * 
-     * @param \Illuminate\Http\Request $request 
-     * 
-     * @return \Illuminate\Http\Response
-     */
-    public function updateChangePassword(ChangePasswordRequest $request)
-    {
-        // One implementation for every role (App\Services\AccountPasswordService): the new password
-        // is saved, this device stays signed in, every other device is signed out.
-        if (Auth::user()->password != '') {
-            app(\App\Services\AccountPasswordService::class)->change(Auth::user(), (string) $request->newpassword);
-        }
-
-        $res['message']=__('admin_userprofile.password_update');
-        return $res;
-    }  
+   
 
     /**
      * Display a listing of the resource.

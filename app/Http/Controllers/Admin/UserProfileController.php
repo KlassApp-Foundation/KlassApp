@@ -5,7 +5,6 @@
  */
 namespace App\Http\Controllers\Admin;
 
-use App\Http\Requests\ChangePasswordRequest;
 use App\Http\Requests\ChangeAvatarRequest;
 use App\Http\Requests\CredentialsUpdateRequest;
 use Illuminate\Support\Facades\Auth;
@@ -31,29 +30,7 @@ class UserProfileController extends Controller
     use Common;
     use LogActivity;
 
-    public function ChangePassword()
-    {
-        return view('/admin/changepassword');
-    }
       
-    /**
-     * Updates the password of the specified user.
-     * 
-     * @param \Illuminate\Http\Request $request 
-     * 
-     * @return \Illuminate\Http\Response
-     */
-    public function updateChangePassword(ChangePasswordRequest $request)
-    {
-        // One implementation for every role (App\Services\AccountPasswordService): the new password
-        // is saved, this device stays signed in, every other device is signed out.
-        if (Auth::user()->password != '') {
-            app(\App\Services\AccountPasswordService::class)->change(Auth::user(), (string) $request->newpassword);
-        }
-
-        $res['message']=__('admin_userprofile.password_update');
-        return $res;
-    }
 
     public function changeavatar(Request $request)
     {   

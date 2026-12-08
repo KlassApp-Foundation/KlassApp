@@ -72,7 +72,7 @@ class ClassTeacherInviteController extends Controller
         abort_if((int) $standardLink->status !== 1, 404, 'Class not found.');
 
         $validated = $request->validate([
-            'email'               => 'required|email',
+            'email'               => 'nullable|required_without:existing_teacher_id|email',
             'name'                => 'nullable|string|min:3',
             'phone'               => 'nullable|string',
             'existing_teacher_id' => 'nullable|integer|min:1',

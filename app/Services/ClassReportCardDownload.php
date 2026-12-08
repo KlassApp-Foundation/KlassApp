@@ -32,12 +32,15 @@ class ClassReportCardDownload
         $termId = $this->requestedTermId($schoolId);
         $exam = $this->reports->resolveExam($schoolId, $stdLink, $termId);
         if (! $exam) {
-            return back()->with('failmessage', 'No exam set found for this class.');
+            return redirect($pendingRedirect)->with('failmessage', 'No exam set found for this class.');
+        }
+        if (! $this->reports->hasReleasedSet($schoolId, $stdLink, $exam)) {
+            return redirect($pendingRedirect)->with('failmessage', 'No marks are released for this class and term yet. Report cards are built from released marks only.');
         }
 
         $learners = $this->reports->reportLearners($schoolId, $stdLink, $termId);
         if ($learners->isEmpty()) {
-            return back()->with('failmessage', 'No learners in this class.');
+            return redirect($pendingRedirect)->with('failmessage', 'No learners in this class.');
         }
 
         if ($learners->count() <= StudentReportCardService::CLASS_PDF_DIRECT_MAX) {

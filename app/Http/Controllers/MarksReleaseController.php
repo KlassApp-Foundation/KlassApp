@@ -249,7 +249,7 @@ class MarksReleaseController extends Controller
             if ($exam === null) {
                 continue;
             }
-            $submissions->reopen($user, $exam, (int) $submission->class_id, (int) $submission->subject_id, $reason);
+            $submissions->reopen($user, $exam, (int) $submission->class_id, (int) $submission->subject_id, $reason, (int) $row->id);
         }
 
         // Unlock editing. The frozen mix and the released time stay, so families

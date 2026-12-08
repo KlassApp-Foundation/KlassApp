@@ -52,7 +52,6 @@ import SearchFilter from './components/student/Filter.vue';
 import CreateMember from './components/student/Create.vue';
 import EditMember from './components/student/Edit.vue';
 import CreateMedicalHistory from './components/student/CreateMedicalHistory.vue';
-import ChangePasswordStudent from './components/student/ChangePassword.vue';
 import CreateBulletin from './components/bulletin/Create.vue';
 import ParentList from './components/parent/List.vue';
 import ParentSearchFilter from './components/parent/Filter.vue';
@@ -67,7 +66,6 @@ import EditTeacher from './components/teacher/Edit.vue';
 import AddressTab from './components/teacher/Address.vue';
 import NotesTab from './components/teacher/Notes.vue';
 import AddTabTeacher from './components/teacher/addTab.vue';
-import ChangePasswordTeacher from './components/teacher/ChangePassword.vue';
 import ChangeAvatarTeacher from './components/teacher/ChangeAvatar.vue';
 import StaffList from './components/staff/List.vue';
 import StaffFilter from './components/staff/Filter.vue';
@@ -151,7 +149,6 @@ import ShowEvent from './components/event/show.vue';
 import EventPopup from './components/event/Popup.vue';
 import EventTab from './components/event/details/EventTab.vue';
 import EditProfile from './components/admin/EditProfile.vue';
-import ChangePassword from './components/admin/ChangePassword.vue';
 import ChangeAvatar from './components/admin/ChangeAvatar.vue';
 import ChangeCredential from './components/admin/ChangeCredential.vue';
 import Showimage from './components/event/details/ShowImage.vue';
@@ -277,7 +274,6 @@ Vue.component('create-member', CreateMember);
 Vue.component('edit-member', EditMember);
 Vue.component('create-medical-history', CreateMedicalHistory);
 
-Vue.component('change-password-student', ChangePasswordStudent);
 
 //Bulletin
 Vue.component('create-bulletin', CreateBulletin);
@@ -303,7 +299,6 @@ Vue.component('address-tab', AddressTab);
 Vue.component('notes-tab', NotesTab);
 Vue.component('add-tab-teacher', AddTabTeacher);
 
-Vue.component('change-password-teacher', ChangePasswordTeacher);
 Vue.component('change-avatar-teacher', ChangeAvatarTeacher);
 
 //Staff
@@ -458,7 +453,6 @@ Vue.component('event-tab', EventTab);
 
 //Edit Userprofile
 Vue.component('edit-profile', EditProfile);
-Vue.component('change-password', ChangePassword);
 Vue.component('change-avatar', ChangeAvatar);
 Vue.component('change-credential', ChangeCredential);
 

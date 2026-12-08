@@ -317,7 +317,7 @@
                 <div class="part-value-sm">{{ $class_name }}</div>
             </td>
             <td style="width:35%;">
-                <div class="part-label">KLS ID</div>
+                <div class="part-label">KLS number</div>
                 <div class="part-value-sm">{{ $learner->registration_number ?: '—' }}</div>
             </td>
         </tr>

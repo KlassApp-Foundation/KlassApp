@@ -518,15 +518,22 @@ class ParentPortalService
             $examQuery->where('academic_year_id', $selected);
         }
 
-        $exams = $examQuery->get()->sortBy(function (Exam $exam) {
+        // Within a term, sittings follow the exam type's place in the term (Beginning, Mid, End,
+        // End of Year), not the order the exams were created in, so the latest sitting is the
+        // one the table shows and the last point on the chart.
+        $typeOrder = array_flip(array_column(\App\Reference\ExamTypeCatalog::all(), 'code'));
+        $exams = $examQuery->get()->sortBy(function (Exam $exam) use ($typeOrder) {
             $yearStart = (string) ($exam->academicYear?->start_date ?? '');
             $termStart = (string) ($exam->academicTerm?->starts_on ?? '');
+            $place = $typeOrder[(string) ($exam->examType?->code ?? '')] ?? count($typeOrder);
 
-            return $yearStart.'|'.$termStart.'|'.str_pad((string) $exam->id, 10, '0', STR_PAD_LEFT);
+            return $yearStart.'|'.$termStart.'|'.str_pad((string) $place, 3, '0', STR_PAD_LEFT)
+                .'|'.str_pad((string) ($exam->exam_type_id ?? 0), 10, '0', STR_PAD_LEFT)
+                .'|'.str_pad((string) $exam->id, 10, '0', STR_PAD_LEFT);
         })->values();
 
         $examGroups = [];
-        $divisionByTerm = [];
+        $resultBySitting = [];
         foreach ($exams->groupBy(function (Exam $exam) {
             return implode('|', [
                 (string) ($exam->academic_year_id ?? ''),
@@ -565,18 +572,23 @@ class ParentPortalService
                 ? 0.0
                 : ResultsPolicy::roundTo(array_sum($wholes) / count($wholes));
 
-            $termKey = ((int) ($first->academic_term_id ?? 0)).'|'.((int) ($first->section_id ?? 0));
+            // Division and aggregate come from this sitting's own marks, which are released (the
+            // group exists only for released exams), never from the whole term.
+            $sittingKey = implode('|', [(int) ($first->academic_term_id ?? 0), (int) ($first->section_id ?? 0), (int) ($first->exam_type_id ?? 0)]);
+            $sitting = $resultBySitting[$sittingKey] ??= $this->sittingResult(
+                $schoolId,
+                (int) ($first->section_id ?? 0),
+                (int) ($first->academic_term_id ?? 0),
+                (int) ($first->exam_type_id ?? 0),
+                (int) $student->id,
+            );
             $examGroups[] = [
                 'exam_type' => $label !== '' ? $label : 'Exam',
                 'year_id' => $first->academic_year_id ? (int) $first->academic_year_id : null,
                 'subjects' => $subjects,
                 'average' => $average,
-                'division' => $divisionByTerm[$termKey] ??= $this->termDivision(
-                    $schoolId,
-                    (int) ($first->section_id ?? 0),
-                    (int) ($first->academic_term_id ?? 0),
-                    (int) $student->id,
-                ),
+                'division' => $sitting['division'],
+                'aggregate' => $sitting['aggregate'],
             ];
         }
 
@@ -590,22 +602,26 @@ class ParentPortalService
     }
 
     /**
-     * The term division from the same table as the progressive card.
+     * Division and aggregate of one sitting (exam type in a term and class), from the same
+     * results table as the report card, limited to that sitting.
+     *
+     * @return array{division: ?string, aggregate: int|float|null}
      */
-    private function termDivision(int $schoolId, int $sectionId, int $termId, int $studentId): ?string
+    private function sittingResult(int $schoolId, int $sectionId, int $termId, int $examTypeId, int $studentId): array
     {
-        if ($sectionId < 1 || $termId < 1) {
-            return null;
+        if ($sectionId < 1 || $termId < 1 || $examTypeId < 1) {
+            return ['division' => null, 'aggregate' => null];
         }
 
-        $sheet = app(\App\Services\Results\ResultsService::class)->sheet(new \App\Services\Results\ResultsQuery(
+        $row = app(\App\Services\Results\ResultsService::class)->sheet(new \App\Services\Results\ResultsQuery(
             schoolId: $schoolId,
             sectionId: $sectionId,
             academicTermId: $termId,
+            examTypeId: $examTypeId,
             studentId: $studentId,
-        ));
+        ))->student($studentId);
 
-        return $sheet->student($studentId)?->division;
+        return ['division' => $row?->division, 'aggregate' => $row?->aggregate];
     }
 
     /**

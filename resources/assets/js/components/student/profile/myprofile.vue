@@ -101,7 +101,7 @@
                             </g>
                         </svg>
                         <span class="text-gray-700 font-medium mx-2"
-                            >Admission Number :
+                            >KLS number :
                         </span>
                     </div>
                     <div>

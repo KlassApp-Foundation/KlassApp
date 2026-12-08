@@ -7,6 +7,7 @@ use App\Models\Academics\Exam;
 use App\Models\Academics\ExamMarksSubmission;
 use App\Models\Academics\Marks;
 use App\Models\MarksRelease;
+use App\Services\Marks\SittingReleaseLock;
 use App\Models\Section;
 use App\Models\User;
 use App\Helpers\SiteHelper;
@@ -54,6 +55,7 @@ class ExamMarksSubmissionController extends Controller
             ->get();
         $markStats = $this->markStats($schoolId, $submissions->getCollection());
         $releaseLocks = $this->releaseLocks($schoolId, $submissions->getCollection());
+        $held = $this->heldByRelease($submissions->getCollection());
         $canReopen = $this->canReopen($actor);
         $view = (int) $actor->usergroup_id === 5 ? 'teacher.marks.approvals' : 'admin.marks.submissions';
 
@@ -64,6 +66,7 @@ class ExamMarksSubmissionController extends Controller
             'examOptions',
             'markStats',
             'releaseLocks',
+            'held',
             'canReopen',
         ));
     }
@@ -108,9 +111,10 @@ class ExamMarksSubmissionController extends Controller
             ->get();
 
         $releaseLocks = $this->releaseLocks((int) $exam->school_id, $submissions);
+        $held = $this->heldByRelease($submissions);
         $canReopen = $this->canReopen($actor);
 
-        return view('admin.marks.submission-detail', compact('exam', 'submissions', 'releaseLocks', 'canReopen'));
+        return view('admin.marks.submission-detail', compact('exam', 'submissions', 'releaseLocks', 'held', 'canReopen'));
     }
 
     public function lock(Request $request, Exam $exam)
@@ -290,6 +294,31 @@ class ExamMarksSubmissionController extends Controller
         }
 
         return $stats;
+    }
+
+    /**
+     * Submissions whose sitting has a scheduled, sending or released release: they get no Return
+     * or Reopen here, only a link to the release, where the correction is made.
+     *
+     * @param  Collection<int, ExamMarksSubmission>  $submissions
+     * @return array<int, array{status:string, release_id:int}>
+     */
+    private function heldByRelease(Collection $submissions): array
+    {
+        $lock = app(SittingReleaseLock::class);
+        $held = [];
+        foreach ($submissions as $submission) {
+            $exam = $submission->exam ?? Exam::query()->whereKey($submission->exam_id)->first();
+            if ($exam === null) {
+                continue;
+            }
+            $release = $lock->holding($exam, (int) $submission->class_id);
+            if ($release !== null) {
+                $held[(int) $submission->id] = ['status' => (string) $release->status, 'release_id' => (int) $release->id];
+            }
+        }
+
+        return $held;
     }
 
     /**

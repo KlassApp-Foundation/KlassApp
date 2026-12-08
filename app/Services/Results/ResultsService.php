@@ -2,6 +2,7 @@
 
 namespace App\Services\Results;
 
+use App\Services\Marks\LateEnrolment;
 use App\Contracts\Results\DivisionRule;
 use App\Contracts\Results\GradingScale;
 use App\Models\AcademicTerm;
@@ -12,6 +13,7 @@ use App\Models\Academics\Marks;
 use App\Models\School;
 use App\Models\Section;
 use App\Models\StandardLink;
+use App\Models\Promotion;
 use App\Models\StudentAcademic;
 use App\Models\Subject;
 use App\Models\User;
@@ -464,8 +466,8 @@ final class ResultsService
 
     /**
      * Learners enrolled in this class for the term's year, plus learners
-     * who have a mark on this sitting even after an in-place promotion
-     * moved their academic row to another class.
+     * who have a mark on this sitting or were promoted out of this class
+     * and year, after an in-place promotion moved their academic row.
      *
      * @return Collection<int, array{user: User, linkId: int, standardId: int, stream: string}>
      */
@@ -486,6 +488,8 @@ final class ResultsService
             ->orderBy('id')
             ->get()
             ->unique('user_id');
+
+        $current = $this->withoutLateEnrolments($query, $current, $exams);
 
         $entries = [];
         foreach ($current as $academic) {
@@ -509,10 +513,19 @@ final class ResultsService
             return collect(array_values($entries));
         }
 
+        // Learners promoted out of this class's year keep their place on its sittings even with no
+        // mark (ClassPromotion records where each learner was): released results do not change.
+        $promotedIds = Promotion::query()
+            ->where('school_id', $query->schoolId)
+            ->where('current_section_id', $query->sectionId)
+            ->where('current_academic_year_id', $academicYearId)
+            ->pluck('user_id');
+
         $sitterIds = Marks::query()
             ->where('school_id', $query->schoolId)
             ->whereIn('exam_id', $examIds)
             ->pluck('student_id')
+            ->concat($promotedIds)
             ->map(fn ($id) => (int) $id)
             ->unique()
             ->reject(fn (int $id) => isset($entries[$id]))
@@ -586,6 +599,30 @@ final class ResultsService
         ksort($entries);
 
         return collect(array_values($entries));
+    }
+
+    /**
+     * Leaves out learners enrolled after every sitting in view was released, with no mark on it
+     * (LateEnrolment holds the rule, shared with the teacher's marks sheet).
+     *
+     * @param  Collection<int, StudentAcademic>  $current
+     * @return Collection<int, StudentAcademic>
+     */
+    private function withoutLateEnrolments(ResultsQuery $query, Collection $current, Collection $exams): Collection
+    {
+        if ($current->isEmpty()) {
+            return $current;
+        }
+        $late = app(LateEnrolment::class);
+        $cutoff = $late->cutoff($query->schoolId, $query->sectionId, $query->academicTermId, $exams->pluck('exam_type_id')->all());
+        if ($cutoff === null) {
+            return $current;
+        }
+        $marked = $late->marked($query->schoolId, $exams->pluck('id')->all());
+
+        return $current->reject(fn (StudentAcademic $academic) => $late->isLate(
+            $academic->created_at, isset($marked[(int) $academic->user_id]), $cutoff,
+        ))->values();
     }
 
     /**

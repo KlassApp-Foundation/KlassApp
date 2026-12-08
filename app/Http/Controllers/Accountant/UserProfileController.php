@@ -6,7 +6,6 @@
 namespace App\Http\Controllers\Accountant;
 
 use App\Http\Requests\TeacherAvatarAddRequest;
-use App\Http\Requests\ChangePasswordRequest;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
@@ -23,42 +22,7 @@ class UserProfileController extends Controller
     use LogActivity;
     use Common;
 
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function ChangePassword()
-    {
-        return view('/accountant/changepassword');
-    }
- 
-    /**
-     * Updates the password of the specified user.
-     * 
-     * @param \Illuminate\Http\Request $request 
-     * 
-     * @return \Illuminate\Http\Response
-     */
-    public function updateChangePassword(ChangePasswordRequest $request)
-    {
-        try
-        {
-            // One implementation for every role (App\Services\AccountPasswordService): the new password
-            // is saved, this device stays signed in, every other device is signed out.
-            if (Auth::user()->password != '') {
-                app(\App\Services\AccountPasswordService::class)->change(Auth::user(), (string) $request->newpassword);
-            }
-
-            $res['message']=__('admin_userprofile.password_update');
-            return $res;
-        }
-        catch(Exception $e)
-        {
-            Log::info($e->getMessage());
-            //dd($e->getMessage());
-        }
-    }  
+   
 
     /**
      * Display a listing of the resource.

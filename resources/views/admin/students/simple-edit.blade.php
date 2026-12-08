@@ -5,7 +5,7 @@
 <div class="family-page" data-testid="student-simple-edit">
     <main class="family-main">
         <h1>Edit student</h1>
-        <p>Name, class, stream, gender, date of birth, and the parent's name and phone. The phone is saved on the parent.</p>
+        <p>Name, KLS number, class, stream, gender, date of birth, and the parent's name and phone. The phone is saved on the parent.</p>
         @include('partials.message')
         <form method="POST" action="{{ url('/admin/student/edit/'.$user->name) }}" class="roster-simple-form">
             @csrf
@@ -13,6 +13,13 @@
                 <input class="ds-input" name="name" value="{{ old('name', $fields['name']) }}" required maxlength="120" autocomplete="name">
             </label>
             @error('name')<p class="roster-simple-error" role="alert">{{ $message }}</p>@enderror
+            <label for="kls-digits">KLS number</label>
+            <div class="flex items-stretch" data-testid="kls-field">
+                <span class="inline-flex items-center rounded-l-md border border-r-0 border-slate-300 bg-slate-100 px-3 font-mono font-semibold text-slate-700" aria-hidden="true">KLS</span>
+                <input id="kls-digits" class="ds-input rounded-l-none font-mono" name="registration_number" value="{{ old('registration_number', $fields['kls_digits']) }}" inputmode="numeric" pattern="\d{7}|\d{11}" maxlength="11" aria-describedby="kls-hint" autocomplete="off" @readonly(! $canChangeKls && $fields['kls_digits'] !== '')>
+            </div>
+            <p id="kls-hint" class="text-sm text-slate-500">Type the 7 or 11 digits only. KLS is added for you.</p>
+            @error('registration_number')<p class="roster-simple-error" role="alert">{{ $message }}</p>@enderror
             <label>Class
                 <input class="ds-input" name="class" value="{{ old('class', $fields['class']) }}" required maxlength="80">
             </label>
