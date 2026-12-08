@@ -169,6 +169,24 @@ class ClassPromotionTest extends TestCase
         $this->assertSame($before, $shape());
     }
 
+    public function test_P1_promotion_keeps_this_years_class_and_adds_next_years(): void
+    {
+        $next = $this->nextYear();
+        $this->release();
+        $year = (int) $this->class->year->id;
+        $before = StudentAcademic::query()->where('school_id', $this->class->school->id)->where('academic_year_id', $year)
+            ->orderBy('user_id')->get(['id', 'user_id', 'standardLink_id'])->toArray();
+        $this->assertNotEmpty($before);
+
+        $this->promote()->assertSessionHas('successmessage');
+
+        $after = StudentAcademic::query()->where('school_id', $this->class->school->id)->where('academic_year_id', $year)
+            ->orderBy('user_id')->get(['id', 'user_id', 'standardLink_id'])->toArray();
+        $this->assertSame($before, $after, 'this year\'s rows, and so its roster, stay as they were');
+        $this->assertSame(count($before), StudentAcademic::query()->where('school_id', $this->class->school->id)
+            ->where('academic_year_id', $next->id)->count(), 'each learner has one row for next year');
+    }
+
     public function test_promoting_twice_moves_nobody_the_second_time(): void
     {
         $this->nextYear();
