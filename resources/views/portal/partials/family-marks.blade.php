@@ -9,6 +9,7 @@
         'label' => $group['exam_type'],
         'average' => \App\Services\Results\ResultsPolicy::printWhole((float) $group['average']),
         'division' => $group['division'] ?? null,
+        'aggregate' => $group['aggregate'] ?? null,
         'scores' => array_map(fn ($subject) => [$subject['name'], $subject['display'] ?? $subject['score']], $group['subjects']),
     ], $groups);
 @endphp
@@ -29,7 +30,11 @@
         @include('portal.partials.performance-chart', ['grades' => $bundle['grades']])
         <section class="family-table-card" data-testid="parent-marks-card">
             <h2>{{ $latest['exam_type'] }}</h2>
+            {{-- Division and aggregate are this sitting's own, from its released marks. --}}
             <p data-testid="family-division">Division {{ $latest['division'] ?? '—' }}</p>
+            @if(($latest['aggregate'] ?? null) !== null)
+                <p data-testid="family-aggregate">Aggregate {{ \App\Services\Results\ResultsPolicy::printWhole((float) $latest['aggregate']) }}</p>
+            @endif
             <div class="ka-sheet-table">
                 <table>
                     <thead>
