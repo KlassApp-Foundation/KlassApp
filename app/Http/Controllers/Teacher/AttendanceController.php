@@ -49,9 +49,12 @@ class AttendanceController extends Controller
     {
         $schoolId = (int) Auth::user()->school_id;
         $teacherId = (int) Auth::id();
-        $academicYear = SiteHelper::getAcademicYear($schoolId);
+        // The history covers exactly the streams this teacher can take the register for, so
+        // every register they save reads back here (class heads see every stream of the class).
+        $scope = $this->registerScope($schoolId, $teacherId);
+        $academicYear = $scope['year'];
 
-        $links = SiteHelper::attendanceScopeStandardLinks($schoolId, $teacherId);
+        $links = $scope['streams'];
         $linkIds = $links->pluck('id')->map(fn ($id) => (int) $id)->all();
 
         $sections = $links->pluck('section')->filter()->unique('id')->sortBy('name')->values();
@@ -67,7 +70,7 @@ class AttendanceController extends Controller
                 ->where('school_id', $schoolId)
                 ->where('academic_year_id', $academicYear->id)
                 ->whereIn('standardLink_id', $linkIds)
-                ->where('date', $selectedDate)
+                ->whereDate('date', $selectedDate)
                 ->when($selectedSection, function ($q) use ($selectedSection) {
                     $q->whereHas('standardLink', fn ($s) => $s->where('section_id', $selectedSection));
                 })

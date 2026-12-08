@@ -97,7 +97,7 @@
                                                 {{ $studentAcademic->user?->name ?: 'Unnamed student' }}
                                             @endif
                                         </td>
-                                        <td class="px-3 py-3 font-mono text-xs text-slate-600">{{ $studentAcademic->klassapp_student_id ?: '—' }}</td>
+                                        <td class="px-3 py-3 font-mono text-xs text-slate-600">{{ $studentAcademic->klassapp_student_id ?: ($studentAcademic->user?->registration_number ?: '—') }}</td>
                                         <td class="px-3 py-3"><span class="rounded-full bg-emerald-50 px-2 py-1 text-xs font-semibold text-emerald-700">{{ ucfirst($studentAcademic->user?->status ?: 'unknown') }}</span></td>
                                         @if($fullStudentDetail)
                                             <td class="px-3 py-3 text-slate-500">{{ ucfirst($studentAcademic->academic_status ?: 'Not recorded') }}</td>

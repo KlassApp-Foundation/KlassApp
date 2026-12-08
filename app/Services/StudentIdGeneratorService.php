@@ -128,6 +128,19 @@ class StudentIdGeneratorService
         return sprintf('KLS%05d%06d', $schoolId, $sequence);
     }
 
+    /**
+     * Whether a KLS number already belongs to a student other than this one, in any school.
+     * KLS numbers are unique across schools, like the generated ones.
+     */
+    public static function isTakenByAnother(string $id, int $userId): bool
+    {
+        if (DB::table('users')->where('registration_number', $id)->where('id', '!=', $userId)->exists()) {
+            return true;
+        }
+
+        return DB::table('student_academics')->where('klassapp_student_id', $id)->where('user_id', '!=', $userId)->exists();
+    }
+
     private static function isTaken(string $id): bool
     {
         if (DB::table('users')->where('registration_number', $id)->exists()) {

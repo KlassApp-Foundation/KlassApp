@@ -396,6 +396,7 @@ class DemoJuniorSchoolSeeder extends Seeder
                     ],
                     [
                         'standardLink_id' => $link->id,
+                        'klassapp_student_id' => $klsNumber,
                         'academic_status' => 'pass',
                         'lin' => $n % 3 === 0 ? $this->learnerLin($n) : null,
                     ]
