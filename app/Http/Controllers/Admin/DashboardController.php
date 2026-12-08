@@ -121,27 +121,27 @@ class DashboardController extends Controller
                 ->count()
             : 0;
 
-        // ── Fee Collection Trend (default: monthly, last 6 periods) ──
-        $trendPeriod = in_array($request->period, ['day', 'week', 'month']) ? $request->period : 'month';
-        $feeTrend = $setupIncomplete
-            ? ['labels' => [], 'values' => []]
-            : $this->computeFeeTrend($school_id, $trendPeriod, 6);
-
         $dashboardView = '/admin/dashboard/dashboard_v2';
 
         $v2Data = null;
+        $figures = null;
         if ($school_id) {
             $v2Data = app(\App\Services\DashboardV2DataService::class)->build(
                 Auth::user()->school,
                 Auth::user(),
             );
+            try {
+                $figures = app(\App\Services\Dashboard\SchoolDashboardFigures::class)->forSchool((int) $school_id);
+            } catch (\Throwable $e) {
+                report($e);
+                $figures = null; // the page shows its error state
+            }
         }
 
-        // Connected tools: the real number of linked WhatsApp numbers (not the
-        // seeded parents' flags), waiting link requests, and whether Google Drive is connected.
+        // Connected tools: waiting WhatsApp link requests (a Needs attention item) and whether
+        // Google Drive is connected.
         $linkBoard = app(\App\Services\WhatsApp\LinkRequestBoard::class);
         $connectedTools = [
-            'whatsappLinked' => $school_id ? $linkBoard->linkedNumberCount((int) $school_id) : 0,
             'whatsappPending' => $school_id ? $linkBoard->pendingCount((int) $school_id) : 0,
             'driveConnected' => $school_id ? \App\Models\SchoolMcpConnector::query()
                 ->forSchool((int) $school_id)
@@ -153,8 +153,9 @@ class DashboardController extends Controller
         return view( $dashboardView, [
             'connectedTools' => $connectedTools,
             'v2Data' => $v2Data,
-            // Dashboard v2 renders its own year control; the top-bar picker would duplicate it.
-            'navShowAcademicYear' => $dashboardView !== '/admin/dashboard/dashboard_v2',
+            'figures' => $figures,
+            // The dashboard always shows the current year and term (board D1-HT): no year picker.
+            'navShowAcademicYear' => false,
             'dashboard' => $dashboard,
             'standardLink' => $standardLink,
             'selected_teacher' => $selected_teacher,
@@ -165,16 +166,7 @@ class DashboardController extends Controller
             'onboardingSteps' => $onboardingSteps,
             'setupIncomplete' => $setupIncomplete,
             'openToshiOnboarding' => $openToshiOnboarding,
-            'feeTrend' => $feeTrend,
-            'trendPeriod' => $trendPeriod,
             'greeting' => $this->dashboardGreeting(Auth::user()),
-            'dashboardContextLine' => $this->dashboardContextLine(
-                $school_id,
-                (int) ($dashboard['studentCount'] ?? 0)
-            ),
-            'eotKpis' => $school_id
-                ? \App\Http\Controllers\Admin\ReportCardsController::computeEotKpis($school_id)
-                : ['perClass' => [], 'perSubject' => [], 'perGender' => []],
         ] );
     }
 
@@ -191,47 +183,6 @@ class DashboardController extends Controller
     /**
      * Kit subtitle: academic year / current term / enrollment pulse.
      */
-    private function dashboardContextLine(?int $schoolId, int $studentCount): string
-    {
-        $parts = [];
-
-        if ($schoolId) {
-            $year = SiteHelper::getAcademicYear($schoolId);
-            if ($year) {
-                $parts[] = $year->name ?: ($year->description ?: null);
-            }
-
-            if ($year) {
-                $term = \App\Models\AcademicTerm::query()
-                    ->where('school_id', $schoolId)
-                    ->where('academic_year_id', $year->id)
-                    ->where('status', 'current')
-                    ->orderByDesc('id')
-                    ->first();
-
-                if (! $term) {
-                    $today = now()->toDateString();
-                    $term = \App\Models\AcademicTerm::query()
-                        ->where('school_id', $schoolId)
-                        ->where('academic_year_id', $year->id)
-                        ->whereDate('starts_on', '<=', $today)
-                        ->whereDate('ends_on', '>=', $today)
-                        ->orderByDesc('id')
-                        ->first();
-                }
-
-                if ($term && $term->name) {
-                    $parts[] = $term->name;
-                }
-            }
-        }
-
-        $parts = array_values(array_filter($parts));
-        $prefix = $parts !== [] ? implode(' · ', $parts) : 'School overview';
-
-        return $prefix.' · '.number_format($studentCount).' students enrolled';
-    }
-
     public function list(Request $request,$task_flag)
     {
         //

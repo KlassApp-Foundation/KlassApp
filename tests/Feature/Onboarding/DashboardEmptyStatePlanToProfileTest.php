@@ -92,7 +92,7 @@ class DashboardEmptyStatePlanToProfileTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('data-testid="dashboard-v2-shell"', false);
-        $response->assertSee('data-testid="dashboard-v2-empty-students"', false);
+        $response->assertSee('data-testid="chart-results-empty"', false)->assertSee('Nothing needs attention.', false);
 
         $response->assertDontSee('data-testid="plan-usage-banner"', false);
         $response->assertDontSee('Freemium Plan', false);
@@ -105,7 +105,7 @@ class DashboardEmptyStatePlanToProfileTest extends TestCase
     {
         $this->assertFileDoesNotExist(resource_path('views/admin/dashboard/dashboard.blade.php'));
         $v2 = file_get_contents(resource_path('views/admin/dashboard/dashboard_v2.blade.php'));
-        $this->assertStringContainsString('Students', $v2);
+        $this->assertStringContainsString("@include('dashboards._school'", $v2);
         $this->assertStringNotContainsString('empty-state-product-demo', $v2);
         $this->assertStringNotContainsString('data-testid="plan-usage-banner"', $v2);
         $this->assertStringNotContainsString('data-testid="setup-banner"', $v2);

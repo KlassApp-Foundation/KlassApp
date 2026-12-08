@@ -175,7 +175,8 @@ class RoleCrawlNitsTest extends TestCase
 
         $html = $this->actingAs($this->head)->get('/subadmin/dashboard')->assertOk()->getContent();
 
-        $this->assertMatchesRegularExpression('/<p class="ds-kpi-value">3<\/p>\s*<p class="ds-kpi-label">Classes<\/p>/', $html);
+        $this->assertMatchesRegularExpression('/data-testid="kpi-learners"[\s\S]*?<p class="ka-kpi__context">in 3 streams, /', $html);
+        $this->assertMatchesRegularExpression('/data-testid="kpi-no-class-teacher"[\s\S]*?<p class="ka-kpi__value">3<\/p>/', $html);
     }
 
     public function test_admin_dashboard_still_shows_settings_and_classes_links(): void

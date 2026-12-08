@@ -7,10 +7,32 @@
 .ka-h2{margin:0;font:600 1rem 'Sora',sans-serif;color:#1E293B}
 .ka-crumb{font-size:.8rem;color:#64748B;display:flex;gap:6px;flex-wrap:wrap}
 .ka-crumb a{color:#1D4ED8;text-decoration:none}
-.ka-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
-.ka-kpi{border:1px solid #E2E8F0;border-radius:14px;padding:16px;display:flex;gap:12px;align-items:center;background:#fff}
-.ka-kpi b{font:700 1.3rem 'Sora',sans-serif;display:block}
-.ka-kpi span{font-size:.78rem;color:#64748B}
+/* KPI card (Ledger handoff section 10): the one KPI card. Label, value, context, optional state and link. */
+.ka-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+.ka-kpi{background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:20px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;color:#1E293B;font-family:'DM Sans',system-ui,sans-serif}
+.ka-kpi__label{margin:0;font:600 14px/20px 'DM Sans',system-ui,sans-serif;color:#475569}
+.ka-kpi__value{margin:4px 0 0;font:700 32px/36px 'Sora',system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#1E293B}
+.ka-kpi__context{margin:0;font-size:14px;line-height:20px;color:#475569;overflow-wrap:anywhere}
+.ka-kpi__state{margin:4px 0 0;display:inline-flex;align-items:flex-start;gap:6px;font:600 14px/20px 'DM Sans',system-ui,sans-serif}
+.ka-kpi__state svg,.ka-kpi__link svg{width:16px;height:16px;flex:none;margin-top:2px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ka-kpi__state.is-ok{color:#166534}
+.ka-kpi__state.is-warn{color:#92400E}
+.ka-kpi__state.is-err{color:#B91C1C}
+.ka-kpi__state.is-info{color:#1D4ED8}
+.ka-kpi__state.is-neutral{color:#475569}
+.ka-kpi__link{align-self:flex-start;margin-top:auto;padding-top:12px;display:inline-flex;align-items:center;gap:6px;min-height:24px;font:600 14px/20px 'DM Sans',system-ui,sans-serif;color:#1E293B;text-decoration:underline;text-underline-offset:3px}
+.ka-kpi__retry{margin-top:8px}
+.ka-skel{background:#F1F5F9;border-radius:6px}
+.ka-skel--value{width:96px;height:32px;margin:6px 0 4px}
+.ka-skel--line{width:100%;height:12px;margin-top:8px}
+.ka-skel--short{width:60%}
+@media (max-width:1279px){.ka-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}
+@media (max-width:767px){
+.ka-kpis{gap:12px}
+.ka-kpi{padding:16px;min-height:132px}
+.ka-kpi__value{font-size:28px;line-height:32px}
+.ka-kpi__link{min-height:44px}
+}
 .ka-card{border:1px solid #E2E8F0;border-radius:14px;background:#fff;overflow:hidden}
 .ka-card-pad{padding:18px 20px}
 .ka-pill{display:inline-block;padding:4px 10px;border-radius:999px;font-size:.75rem;font-weight:700;white-space:nowrap}
@@ -361,3 +383,61 @@
 .ka-own h2{margin:0 0 4px;font:600 .95rem 'Sora',sans-serif;color:#1E293B}
 .ka-own-row{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 0;border-bottom:1px solid #E2E8F0;font-size:.84rem;color:#1E293B}
 .ka-own-row strong{flex:1;min-width:0}
+/* Dashboards (Ledger handoff section 9) and the chart card (section 12). 1440: KPIs in a row of four,
+   then a 2:1 grid (charts left, Needs attention right). 1024: KPIs two by two, cards stacked. Phone:
+   Needs attention first, then the charts. */
+/* The content area already pads 16px each side, so these add up to the board's 32, 24 and 16px. */
+.ka-dash{display:flex;flex-direction:column;gap:24px;padding:16px;color:#1E293B;font-family:'DM Sans',system-ui,sans-serif}
+.ka-dash-head h1{margin:0;font:700 28px/34px 'Sora',system-ui,sans-serif;letter-spacing:-0.02em;color:#1E293B}
+.ka-dash-head p{margin:4px 0 0;font-size:14px;line-height:20px;color:#475569}
+.ka-dash-error{padding:12px 16px;border-radius:12px;background:#FFFBEB;border:1px solid #FDE68A;color:#92400E;font-size:14px}
+.ka-dash-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px;align-items:start}
+.ka-dash-main{display:flex;flex-direction:column;gap:24px;min-width:0}
+.ka-chart-card,.ka-attention{background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:20px;min-width:0}
+.ka-chart-card h3,.ka-attention h3{margin:0;font:600 16px/22px 'Sora',system-ui,sans-serif;color:#1E293B}
+.ka-chart-card__sub{margin:4px 0 16px;font-size:14px;line-height:20px;color:#475569}
+.ka-chart-card__note{margin:8px 0 0;font-size:13px;color:#475569}
+.ka-chart-card__empty{display:flex;flex-direction:column;align-items:center;gap:4px;padding:24px 8px;text-align:center;font-size:14px;color:#475569}
+.ka-chart-card__empty strong{color:#1E293B}
+.ka-seg{display:flex;height:16px;border-radius:4px;overflow:hidden;gap:2px}
+.ka-seg span{min-width:6px}
+.ka-seg-legend{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px 20px;font-size:13px}
+.ka-seg-legend li{display:inline-flex;align-items:center;gap:6px}
+.ka-seg-legend li span{color:#475569}
+.ka-seg-legend svg,.ka-attention svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ka-chart-table{margin-top:16px}
+.ka-chart-table summary{list-style:none;display:inline-flex;align-items:center;box-sizing:border-box;min-height:36px;cursor:pointer}
+.ka-chart-table summary::-webkit-details-marker{display:none}
+.ka-chart-table[open] summary{margin-bottom:12px}
+.ka-chart-table .ka-table{width:100%;min-width:0}
+.ka-hbars{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:13px}
+.ka-hbars li{display:grid;grid-template-columns:minmax(96px,180px) minmax(0,1fr) 32px;align-items:center;gap:10px}
+.ka-hbars__name{text-align:right;color:#1E293B;overflow-wrap:anywhere}
+.ka-hbars__track{height:14px;background:#F1F5F9;border-radius:3px;overflow:hidden}
+.ka-hbars__track span{display:block;height:100%;background:#1E6FD9;border-radius:3px}
+.ka-hbars b{font-variant-numeric:tabular-nums}
+.ka-attention ul{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column}
+.ka-attention li{display:flex;gap:10px;padding:14px 0;border-top:1px solid #E2E8F0}
+.ka-attention li:first-child{border-top:0;padding-top:4px}
+.ka-attention li>svg{margin-top:2px}
+.ka-attention li.is-err>svg{color:#B91C1C}
+.ka-attention li.is-warn>svg{color:#B45309}
+.ka-attention li.is-neutral>svg{color:#475569}
+.ka-attention__title{margin:0;font-weight:600;font-size:14px;line-height:20px}
+.ka-attention__word{color:#475569;font-weight:600}
+.ka-attention__detail{margin:2px 0 6px;font-size:13px;line-height:18px;color:#475569}
+.ka-attention a{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;color:#1E293B;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.ka-attention a svg{width:14px;height:14px}
+.ka-attention__none{margin:8px 0 0;font-size:14px;color:#475569}
+@media (max-width:1279px){.ka-dash{padding:8px}.ka-dash-grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:767px){
+.ka-dash{padding:8px 0;gap:16px}
+.ka-dash-head h1{font-size:24px;line-height:30px}
+.ka-dash-grid{display:flex;flex-direction:column-reverse;gap:16px}
+.ka-dash-main{gap:16px}
+.ka-hbars li{grid-template-columns:minmax(0,1fr) 72px 28px}
+.ka-hbars__name{text-align:left}
+.ka-hbars__more{display:none!important}
+.ka-attention a,.ka-chart-table summary{min-height:44px}
+}
+@media print{.ka-chart-table{display:block}.ka-chart-table>*{display:block}}
