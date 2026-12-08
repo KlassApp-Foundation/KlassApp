@@ -134,7 +134,11 @@ public function teacherExamMarksList()
         $exam->return_note = $this->returnedNoteForTeacher($row, $exam, $teacher);
     }
 
-    return view('teacher.marks.teacher-exam-list', compact('exams', 'examsByClass', 'assignedStdLinks', 'canCreateExams'));
+    // The heading names the school's current term, not whichever exam happens to come first.
+    $currentTermId = app(\App\Services\StudentFeeResolver::class)->currentTermId((int) $schoolId);
+    $currentTerm = $currentTermId ? \App\Models\AcademicTerm::query()->where('school_id', $schoolId)->find($currentTermId) : null;
+
+    return view('teacher.marks.teacher-exam-list', compact('exams', 'examsByClass', 'assignedStdLinks', 'canCreateExams', 'currentTerm'));
 }
 
 public function submitMarks(Exam $exam, MarksSubmissionService $submissions)

@@ -25,7 +25,7 @@
     @endif
 
     <x-card padding="lg" shadow="md" class="max-w-xl">
-        <form action="{{ $new_term ? route('admin.academic-term.update', $new_term->id) : route('admin.academic-term.store') }}" method="POST">
+        <form action="{{ $new_term ? route('admin.academic-term.update', $new_term->id) : route('admin.academic-term.store') }}" method="POST" data-term-form data-year-url="{{ route('admin.academic-term.create') }}">
             @csrf
             @if ($new_term !== null)
                 @method('PATCH')
@@ -79,4 +79,17 @@
         </form>
     </x-card>
 </div>
+@if ($new_term === null)
+<script>
+    // Choosing another year reloads the form with that year's free term names, so the top-bar year switch is not needed.
+    (function () {
+        var form = document.querySelector('[data-term-form]');
+        var year = form && form.querySelector('select[name="academic_year_id"]');
+        if (!year) { return; }
+        year.addEventListener('change', function () {
+            window.location.href = form.dataset.yearUrl + '?year=' + encodeURIComponent(year.value);
+        });
+    })();
+</script>
+@endif
 @endsection

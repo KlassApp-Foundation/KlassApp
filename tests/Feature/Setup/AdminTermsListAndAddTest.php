@@ -62,6 +62,22 @@ class AdminTermsListAndAddTest extends TestCase
         $this->assertSame(['Term I', 'Term II', 'Term III'], $this->actingAs($this->admin)->get('/admin/academic-term/create?year='.$this->next->id)->viewData('terms'));
     }
 
+    public function test_P7_add_term_carries_the_year_reload_hooks(): void
+    {
+        $html = $this->actingAs($this->admin)->get('/admin/academic-term/create')->assertOk()->getContent();
+
+        $this->assertStringContainsString('data-term-form', $html);
+        $this->assertStringContainsString('data-year-url="'.route('admin.academic-term.create').'"', $html);
+        $this->assertMatchesRegularExpression('/<select name="academic_year_id"/', $html);
+    }
+
+    public function test_P7_an_end_date_before_the_start_date_is_refused_in_plain_words(): void
+    {
+        $this->actingAs($this->admin)->from('/admin/academic-term/create')->post('/admin/academic-term/store', [
+            'academic_year_id' => $this->next->id, 'name' => 'Term I', 'starts_on' => '2027-04-30', 'ends_on' => '2027-02-01',
+        ])->assertSessionHasErrors(['ends_on' => 'The end date must be on or after the start date.']);
+    }
+
     public function test_the_admin_adds_a_term_to_the_current_year(): void
     {
         $this->actingAs($this->admin)->post('/admin/academic-term/store', [

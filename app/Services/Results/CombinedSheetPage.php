@@ -184,7 +184,7 @@ final class CombinedSheetPage
         $base['filterLaunch'] = $this->filterLaunch($section, $streamName);
         $base['examSetTabs'] = $this->withStatus(
             $schoolId,
-            $this->examSets($schoolId, $requestedTerm, $section),
+            app(\App\Services\Marks\TermSittings::class)->inOrder($schoolId, $requestedTerm, $section),
             $requestedTerm,
             $section,
         );
@@ -284,76 +284,10 @@ final class CombinedSheetPage
             // Promotion is an admin action at the end of the year: offered on the last term's sheet,
             // for any exam type, and enabled once that sitting is released.
             'promotionOffered' => $filterRoute === 'admin.marks.filter'
-                && app(\App\Services\Promotion\ClassPromotion::class)->isLastTerm($term),
+                && app(\App\Services\Promotion\ClassPromotion::class)->offeredFor($term, $section, (int) ($type?->id ?? 0)),
         ]);
     }
 
-    /**
-     * Every exam set that has a sitting in this term, earliest date first.
-     * A type with no sitting this term is not a tab.
-     *
-     * @return list<ExamType>
-     */
-    private function examSets(int $schoolId, ?AcademicTerm $term, ?Section $section): array
-    {
-        if ($term === null) {
-            return [];
-        }
-
-        $exams = Exam::query()
-            ->where('school_id', $schoolId)
-            ->where('academic_term_id', $term->id)
-            ->when($section !== null, fn ($query) => $query->where('section_id', $section->id))
-            ->whereNull('deleted_at')
-            ->whereNotNull('exam_type_id')
-            ->get(['id', 'exam_type_id', 'scheduled_at']);
-
-        if ($exams->isEmpty()) {
-            return [];
-        }
-
-        $types = ExamType::query()
-            ->visibleToSchool($schoolId)
-            ->whereIn('id', $exams->pluck('exam_type_id')->unique()->all())
-            ->get()
-            ->keyBy(fn (ExamType $type): int => (int) $type->id);
-
-        $earliest = [];
-        foreach ($exams as $exam) {
-            $typeId = (int) $exam->exam_type_id;
-            if (! $types->has($typeId)) {
-                continue;
-            }
-            $when = $exam->scheduled_at?->getTimestamp();
-            $known = array_key_exists($typeId, $earliest);
-            if (! $known || ($when !== null && ($earliest[$typeId] === null || $when < $earliest[$typeId]))) {
-                $earliest[$typeId] = $when;
-            }
-        }
-
-        uksort($earliest, function (int $left, int $right) use ($earliest): int {
-            $leftWhen = $earliest[$left];
-            $rightWhen = $earliest[$right];
-            if ($leftWhen === $rightWhen) {
-                return $left <=> $right;
-            }
-            if ($leftWhen === null) {
-                return 1;
-            }
-            if ($rightWhen === null) {
-                return -1;
-            }
-
-            return $leftWhen <=> $rightWhen;
-        });
-
-        $tabs = [];
-        foreach (array_keys($earliest) as $typeId) {
-            $tabs[] = $types->get($typeId);
-        }
-
-        return $tabs;
-    }
 
     private function filterLaunch(?Section $section, ?string $streamName): string
     {
