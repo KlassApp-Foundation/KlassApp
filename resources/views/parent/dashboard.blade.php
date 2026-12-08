@@ -25,7 +25,8 @@
                 @endif
                 <section class="family-whatsapp">
                     <strong>You also get these on WhatsApp.</strong>
-                    Released results, a weekly attendance summary and fee receipts come to {{ $whatsappPhone ?: 'your WhatsApp number' }}.
+                    {{-- Only what is really sent: results the school releases with WhatsApp on, and payment receipts. No weekly attendance message exists. --}}
+                    When your school sends them, released results and fee receipts come to {{ $whatsappPhone ?: 'your WhatsApp number' }}.
                 </section>
             @endif
         @endif
