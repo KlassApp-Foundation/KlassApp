@@ -180,9 +180,17 @@ class MarksReleaseController extends Controller
                 ->value('name');
         }
 
+        $classTeacherId = (int) ($row->standardLink?->class_teacher_id ?: $row->standardLink?->section?->class_teacher_id ?: 0);
+        $classTeacher = $classTeacherId > 0
+            ? User::query()->where('school_id', $user->school_id)->whereKey($classTeacherId)->value('name')
+            : null;
+
         return view('marks-releases.show', $this->shared($request) + [
             'release' => $row,
             'releasedBy' => $releasedBy,
+            'classTeacher' => $classTeacher,
+            'canManageSchedule' => $this->releases->isSchoolAdmin($user)
+                || ($row->scope === 'class' && $this->releases->links($user)->contains('id', $row->standard_link_id)),
             'canReopen' => $this->canReopenSitting($user)
                 && $row->status === MarksRelease::STATUS_RELEASED
                 && $row->released_at !== null,

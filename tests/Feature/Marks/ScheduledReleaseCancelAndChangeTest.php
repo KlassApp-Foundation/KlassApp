@@ -197,4 +197,40 @@ class ScheduledReleaseCancelAndChangeTest extends TestCase
         $this->actingAs($outsider)->post(route('admin.marks.releases.schedule', $release->id), ['when' => 'now'])->assertNotFound();
         $this->assertSame(MarksRelease::STATUS_SCHEDULED, $release->fresh()->status);
     }
+
+    public function test_the_scheduled_page_offers_cancel_and_change(): void
+    {
+        $release = $this->release(MarksRelease::STATUS_SCHEDULED);
+
+        $this->actingAs($this->admin)->get(route('admin.marks.releases.show', $release->id))
+            ->assertOk()
+            ->assertSee('Release scheduled for')
+            ->assertSee('Marks are locked until then')
+            ->assertSee('data-testid="release-cancel"', false)
+            ->assertSee('data-testid="release-change"', false)
+            ->assertSee(route('admin.marks.releases.cancel', $release->id), false);
+    }
+
+    /** Finding 8: an immediate release shows when it was released, and nothing about a schedule. */
+    public function test_an_immediate_release_shows_its_release_time_and_no_schedule(): void
+    {
+        $release = $this->release(MarksRelease::STATUS_RELEASED);
+        $release->forceFill([
+            'scheduled_at' => \Carbon\CarbonImmutable::parse('2026-10-28 08:15:00', 'UTC'), 'released_at' => \Carbon\CarbonImmutable::parse('2026-10-28 08:15:00', 'UTC'),
+            'result' => ['sent' => 0, 'skipped' => 3, 'messages' => [
+                ['student' => 'A1', 'name' => 'Amina Pupil', 'class' => 'P.1', 'to' => null, 'status' => 'skipped', 'reason' => 'No number is following this student'],
+            ], 'reasons' => ['No number is following this student' => 3]],
+        ])->save();
+
+        $page = $this->actingAs($this->admin)->get(route('admin.marks.releases.show', $release->id))->assertOk()->getContent();
+
+        $this->assertStringContainsString('Released at 11:15 on Wednesday 28 October', $page);
+        $this->assertStringNotContainsString('Scheduled', $page);
+        $this->assertStringNotContainsString('data-testid="release-cancel"', $page);
+        // Finding 5: WhatsApp was off and nothing was sent, so the page says nothing about messages.
+        $this->assertStringContainsString('data-testid="release-whatsapp">WhatsApp off<', $page);
+        $this->assertStringNotContainsString('No number is following this student', $page);
+        $this->assertStringNotContainsString('Amina Pupil', $page);
+        $this->assertStringNotContainsString('more</', $page);
+    }
 }

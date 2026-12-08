@@ -361,3 +361,33 @@
 .ka-own h2{margin:0 0 4px;font:600 .95rem 'Sora',sans-serif;color:#1E293B}
 .ka-own-row{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 0;border-bottom:1px solid #E2E8F0;font-size:.84rem;color:#1E293B}
 .ka-own-row strong{flex:1;min-width:0}
+/* Report card release page (R7): state banner, summary line, learner table and action footer. */
+.ka-release{display:flex;flex-direction:column;gap:14px;min-width:0;padding-bottom:32px;color:#1E293B}
+.ka-release-head{display:flex;flex-direction:column;gap:2px}
+.ka-release-banner{margin:0;border-radius:12px;padding:12px 16px;font-size:.88rem;line-height:1.45;border:1px solid}
+.ka-release-banner.is-info{background:#EFF6FF;border-color:#BFDBFE;color:#1E3A8A}
+.ka-release-banner.is-done{background:#F0FDF4;border-color:#BBF7D0;color:#14532D}
+.ka-release-banner.is-warn{background:#FFFBEB;border-color:#FDE68A;color:#78350F}
+.ka-release-banner.is-muted{background:#F8FAFC;border-color:#E2E8F0;color:#334155}
+.ka-release-banner.is-error{background:#FEF2F2;border-color:#FECACA;color:#7F1D1D}
+.ka-release-card{display:flex;flex-direction:column}
+.ka-release-line{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid #E2E8F0;font-size:.9rem}
+.ka-release-line p{margin:0;color:#334155}
+.ka-release-note{margin:0;padding:10px 16px;font-size:.85rem;color:#475569;border-bottom:1px solid #E2E8F0}
+.ka-release-failure{margin:12px 16px}
+.ka-release-table{border:0;border-radius:0}
+.ka-release-table .ka-table{min-width:0}
+.ka-release-class{display:block;font-size:.75rem;font-weight:400;color:#64748B}
+.ka-release-foot{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 16px;border-top:2px solid #1E293B;margin-top:auto}
+.ka-release-foot p{margin:0;flex:1 1 280px;font-size:.9rem}
+.ka-release-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start}
+.ka-release-actions .ds-btn,.ka-release-foot>.ds-btn{min-height:44px;display:inline-flex;align-items:center}
+.ka-release-change summary{list-style:none;cursor:pointer}
+.ka-release-change summary::-webkit-details-marker{display:none}
+.ka-release-change-form{display:flex;flex-direction:column;gap:8px;margin-top:8px;padding:12px;border:1px solid #E2E8F0;border-radius:12px;background:#fff;min-width:min(100%,280px)}
+.ka-release-change-form label{font-weight:600;font-size:.85rem}
+@media (max-width:767px){
+  .ka-release-foot .ds-btn,.ka-release-actions,.ka-release-actions form,.ka-release-change{width:100%}
+  .ka-release-actions .ds-btn{justify-content:center}
+  .ka-release .ka-phone-cards{padding:12px 16px}
+}

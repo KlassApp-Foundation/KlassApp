@@ -244,7 +244,8 @@ class MarksReleaseQueueTest extends TestCase
 
         $this->actingAs($admin)->get('/admin/marks/releases/' . $release->id)
             ->assertSee('data-testid="release-failed">1<', false)
-            ->assertSee('Failed: Not delivered: Service temporarily unavailable')
+            ->assertSee('data-testid="release-failure"', false)
+            ->assertSee('Not delivered: Service temporarily unavailable')
             ->assertSee('To try the failed numbers again, release this exam again');
 
         // Releasing again re-sends only to the failed number.

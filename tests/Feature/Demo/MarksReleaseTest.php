@@ -492,7 +492,7 @@ class MarksReleaseTest extends TestCase
         $response->assertOk()
             ->assertSee('data-testid="release-sent">1<', false)
             ->assertSee('data-testid="release-skipped">2<', false)
-            ->assertSee('No number is following this student: 2')
+            ->assertSee('No number is following this student')
             ->assertSee('•••201')
             ->assertSee('data-testid="release-student-name"', false)
             ->assertSee('Amina Nakato')
