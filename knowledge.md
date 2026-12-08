@@ -106,6 +106,9 @@ Keep the spike (teacher layout only) with the full-reload fallback.
 
 One short dated entry per merged PR: what changed, why, and what the next agent must know (rule 50). Entries older than ~30 days move to `docs/archive/knowledge/YYYY-MM.md` at the start of the next month.
 
+### 2026-12-08 — Parent chart labels stay inside the chart
+The parent Marks chart centred every axis label on its point, so the first and last labels ("2026 · Term II · Mid Term") ran past the chart's edges and were cut off. The first label now starts at the left edge and the last ends at the right edge. Browser spec: `e2e/polish/parent-chart-labels.spec.cjs` renders the real partial through PHP and measures each label's box in WebKit at 375 and 1280. Still open from the same finding (P5): earlier released sittings show only in a collapsed list without a table, which needs a screen decision.
+
 ### 2026-12-08 — The teacher's exam list names the current term
 The "Your exams to mark" heading took its term from whichever exam came first (the newest), so it read "Term II" while Term III was current, and the cards did not name a term, so a class showed two "English · Mid Term" cards. The heading now names the school's current term (`StudentFeeResolver::currentTermId`: the term marked current, else the one containing today) and each card names its own term. Test: `MarksDashboardPhoneTest::test_P6_the_exam_list_names_the_current_term_and_each_card_its_term`.
 
