@@ -99,6 +99,14 @@ class ParentWebAuthShellTest extends TestCase
             ->assertDontSee('weekly attendance summary');
     }
 
+    public function test_the_parent_dashboard_has_exactly_one_h1(): void
+    {
+        $html = $this->actingAs($this->parent)->get(route('parent.dashboard'))->assertOk()->getContent();
+
+        $this->assertSame(1, preg_match_all('/<h1[\s>]/', $html), 'one page heading');
+        $this->assertMatchesRegularExpression('/<h1>Home<\/h1>/', $html);
+    }
+
     public function test_teacher_cannot_access_parent_dashboard(): void
     {
         $teacher = User::factory()->create([
