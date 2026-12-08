@@ -1,7 +1,7 @@
 {{-- SPDX-License-Identifier: MIT --}}
 {{--
   KPI card (Ledger handoff, section 10): label, value, context, optional state, optional link.
-  The one KPI card in the app; it replaces ds-kpi-card and dv2-kpi (AGENTS rule 51).
+  The one KPI card in the app (AGENTS rule 51).
 
   <x-ka-kpi label="Learners" :value="1215" context="in 21 streams, Term 2 2026"
             :href="route('admin.students.index')" link="View students" />

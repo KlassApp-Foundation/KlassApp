@@ -133,7 +133,7 @@ class AccountantFeeBalanceTest extends TestCase
             ->assertOk()
             ->assertSee('Collected this term')
             ->assertSee('Outstanding')
-            ->assertSee('Students in arrears')
+            ->assertSee('Learners in arrears')
             ->assertSee('Collection rate')
             ->assertSee('accountant-fees-kpi-grid', false);
     }

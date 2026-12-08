@@ -23,11 +23,10 @@ class DashboardHomeShellContractTest extends TestCase
         // badge — see the tombstone comment in dashboard-refresh.css.)
     }
 
-    public function test_pulse_toshi_css_still_greens_kpi_values_and_blurs_ledger_thead(): void
+    public function test_pulse_toshi_css_still_blurs_ledger_thead(): void
     {
         $css = file_get_contents(public_path('vendor/toshi-ui/toshi-ui.css'));
 
-        $this->assertStringContainsString('.ds-kpi-card .ds-kpi-value', $css);
         $this->assertStringContainsString('color: #22C55E', $css);
         $this->assertStringContainsString('.ds-table-ledger thead', $css);
         $this->assertStringContainsString('backdrop-filter: blur(12px)', $css);

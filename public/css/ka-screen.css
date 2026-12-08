@@ -9,6 +9,9 @@
 .ka-crumb a{color:#1D4ED8;text-decoration:none}
 /* KPI card (Ledger handoff section 10): the one KPI card. Label, value, context, optional state and link. */
 .ka-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+.ka-kpis--three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ka-kpis--six{grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
+@media (max-width:1279px){.ka-kpis--six{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .ka-kpi{background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:20px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;color:#1E293B;font-family:'DM Sans',system-ui,sans-serif}
 .ka-kpi__label{margin:0;font:600 14px/20px 'DM Sans',system-ui,sans-serif;color:#475569}
 .ka-kpi__value{margin:4px 0 0;font:700 32px/36px 'Sora',system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#1E293B}
@@ -29,6 +32,7 @@
 @media (max-width:1279px){.ka-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}
 @media (max-width:767px){
 .ka-kpis{gap:12px}
+.ka-kpis--three,.ka-kpis--six{grid-template-columns:repeat(2,minmax(0,1fr))}
 .ka-kpi{padding:16px;min-height:132px}
 .ka-kpi__value{font-size:28px;line-height:32px}
 .ka-kpi__link{min-height:44px}
@@ -454,3 +458,13 @@
 .ka-attention a,.ka-chart-table summary,.ka-person__actions .ds-btn{min-height:44px}
 }
 @media print{.ka-chart-table{display:block}.ka-chart-table>*{display:block}}
+/* Setup chip above the sidebar account trigger (layouts/partials/dashboard-v2-chip). */
+.dv2-chip{display:flex;flex-direction:column;gap:6px;padding:10px 12px;min-height:44px;border:1px solid var(--d-border,#E2E8F0);border-radius:12px;background:#fff;text-decoration:none;color:#0F172A;margin:0 0 10px}
+.dv2-chip:hover{border-color:var(--d-border-strong,#CBD5E1)}
+.dv2-chip-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.dv2-chip-row b{font-size:14px}
+.dv2-chip-pill{background:#DCFCE7;color:#14532D;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:700}
+.dv2-chip-next{color:#64748B;font-size:12.5px}
+.dv2-chip-bar{position:relative;height:4px;background:#DCFCE7;border-radius:999px;overflow:hidden;display:block}
+.dv2-chip-bar i{position:absolute;inset:0 auto 0 0;background:#14532D;border-radius:999px}
+body.sidebar-collapsed .dv2-chip{display:none}

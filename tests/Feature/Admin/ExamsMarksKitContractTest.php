@@ -28,7 +28,7 @@ class ExamsMarksKitContractTest extends TestCase
         $this->assertStringContainsString('ds-page-head', $blade);
         $this->assertStringContainsString('ds-reminder-banner', $blade);
         $this->assertStringContainsString('exams-marks-grid', $blade);
-        $this->assertStringContainsString('x-ds-kpi-card', $blade);
+        $this->assertStringContainsString('<x-ka-kpi', $blade);
         $this->assertStringContainsString('ds-grid-marks', $grid);
         $this->assertStringContainsString('gm-subject-code', $grid);
         $this->assertStringContainsString('/100', $grid);
@@ -107,11 +107,10 @@ class ExamsMarksKitContractTest extends TestCase
         $this->assertStringContainsString('ds-page-head-title', $html);
     }
 
-    public function test_pulse_toshi_css_still_greens_kpi_and_blurs_ledger(): void
+    public function test_pulse_toshi_css_still_blurs_ledger(): void
     {
         $css = file_get_contents(public_path('vendor/toshi-ui/toshi-ui.css'));
 
-        $this->assertStringContainsString('.ds-kpi-card .ds-kpi-value', $css);
         $this->assertStringContainsString('color: #22C55E', $css);
         $this->assertStringContainsString('.ds-table-ledger thead', $css);
         $this->assertStringContainsString('backdrop-filter: blur(12px)', $css);

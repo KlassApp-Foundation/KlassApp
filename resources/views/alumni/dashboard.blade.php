@@ -11,35 +11,11 @@
     @include('partials.message')
 
     {{-- Stats KPI Cards --}}
-    <div class="dashboard-kpi-grid">
-        <div class="ds-kpi-card">
-            <div class="ds-kpi-icon-wrap" style="background: rgba(30,111,217,0.10);">
-                <svg class="w-6 h-6" style="color: var(--d-blue);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>
-            </div>
-            <p class="ds-kpi-value">{{ $stats['total_marks'] }}</p>
-            <p class="ds-kpi-label">Exam Records</p>
-        </div>
-        <div class="ds-kpi-card">
-            <div class="ds-kpi-icon-wrap" style="background: rgba(34,197,94,0.10);">
-                <svg class="w-6 h-6" style="color: var(--d-green);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
-            </div>
-            <p class="ds-kpi-value">{{ $stats['subjects'] }}</p>
-            <p class="ds-kpi-label">Subjects Taken</p>
-        </div>
-        <div class="ds-kpi-card">
-            <div class="ds-kpi-icon-wrap" style="background: rgba(217,119,6,0.10);">
-                <svg class="w-6 h-6" style="color: var(--d-amber);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            </div>
-            <p class="ds-kpi-value">{{ $stats['grad_year'] }}</p>
-            <p class="ds-kpi-label">Graduation Year</p>
-        </div>
-        <a href="{{ url('/alumni/directory') }}" class="ds-kpi-card" style="cursor: pointer;">
-            <div class="ds-kpi-icon-wrap" style="background: rgba(139,92,246,0.10);">
-                <svg class="w-6 h-6" style="color: #8B5CF6;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-            </div>
-            <p class="ds-kpi-value">{{ $stats['alumni_count'] }}</p>
-            <p class="ds-kpi-label">Alumni Network</p>
-        </a>
+    <div class="ka-kpis">
+        <x-ka-kpi label="Exam records" :value="$stats['total_marks']" context="from your school years" />
+        <x-ka-kpi label="Subjects taken" :value="$stats['subjects']" context="across your classes" />
+        <x-ka-kpi label="Graduation year" :value="$stats['grad_year']" context="the year you finished" />
+        <x-ka-kpi label="Alumni network" :value="$stats['alumni_count']" context="former learners" :href="url('/alumni/directory')" link="Open the directory" />
     </div>
 
     {{-- Main grid: Recent Marks + Directory Preview --}}
