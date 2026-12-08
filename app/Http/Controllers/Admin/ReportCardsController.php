@@ -237,13 +237,13 @@ class ReportCardsController extends Controller
 
         $termId = $this->requestedTermId($schoolId);
         $exam = $this->resolveExam($schoolId, $stdLink, $termId);
-        if (!$exam) return back()->with('failmessage', 'No exam set found for this class.');
+        if (!$exam) return $this->refuse('No exam set found for this class.');
         if (! app(StudentReportCardService::class)->hasReleasedSet($schoolId, $stdLink, $exam)) {
-            return back()->with('failmessage', 'No marks are released for this class and term yet. Report cards are built from released marks only.');
+            return $this->refuse('No marks are released for this class and term yet. Report cards are built from released marks only.');
         }
 
         $learners = app(StudentReportCardService::class)->reportLearners($schoolId, $stdLink, $termId);
-        if ($learners->isEmpty()) return back()->with('failmessage', 'No learners in this class.');
+        if ($learners->isEmpty()) return $this->refuse('No learners in this class.');
 
         $className = Section::find($stdLink->section_id)->name ?? 'class';
 
@@ -361,9 +361,9 @@ class ReportCardsController extends Controller
             $reports = app(StudentReportCardService::class);
             $termId = $this->requestedTermId($schoolId);
             $exam = $reports->resolveExam($schoolId, $stdLink, $termId);
-            if (!$exam) return back()->with('failmessage', 'No exam set found for this class.');
+            if (!$exam) return $this->refuse('No exam set found for this class.');
             if (! $reports->hasReleasedSet($schoolId, $stdLink, $exam)) {
-                return back()->with('failmessage', 'No marks are released for this class and term yet. Report cards are built from released marks only.');
+                return $this->refuse('No marks are released for this class and term yet. Report cards are built from released marks only.');
             }
 
             $pdfContent = $reports->pdfForStudent($schoolId, $stdLink, $learner, null, $termId);
@@ -382,8 +382,18 @@ class ReportCardsController extends Controller
                 'schoolId' => Auth::user()?->school_id,
                 'error' => $e->getMessage(),
             ]);
-            return back()->with('failmessage', 'Failed to generate report. Please try again.');
+            return $this->refuse('Failed to generate report. Please try again.');
         }
+    }
+
+    /**
+     * A refused report-card request goes to the Report cards page, never back(). A URL opened directly
+     * has no previous page, so back() would send the request to itself and loop.
+     */
+    private function refuse(string $message)
+    {
+        return redirect()->route('admin.reports.cards.index', array_filter(['term' => request('term')]))
+            ->with('failmessage', $message);
     }
 
     private function resolveExam(int $schoolId, StandardLink $stdLink, ?int $academicTermId = null): ?Exam
