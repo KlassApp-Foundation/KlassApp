@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
-/** The old promotion file import and the unused question import are gone; promotion goes through StudentPromotionService. */
+/** The old promotion file import and the unused question import are gone; promotion goes through ClassPromotion. */
 class UnusedImportsRemovedTest extends TestCase
 {
     use RefreshDatabase;
