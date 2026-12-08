@@ -103,6 +103,9 @@ Keep the spike (teacher layout only) with the full-reload fallback.
 
 One short dated entry per merged PR: what changed, why, and what the next agent must know (rule 50). Entries older than ~30 days move to `docs/archive/knowledge/YYYY-MM.md` at the start of the next month.
 
+### 2026-12-08 — The teacher's sheet keeps a released sitting's learners
+After #1477 the results left out a learner enrolled after a sitting was released (with no mark on it), but the teacher's marks sheet still listed them as "not entered (count as 0)" and changed its average. The rule now lives once in `App\Services\Marks\LateEnrolment` and both `ResultsService` and `BaseClassExamRoster` (the teacher's sheet, review and marks view) use it. Test: `LateEnrolmentLeavesReleasedSittingTest::test_P4_the_teachers_sheet_for_a_released_sitting_leaves_a_late_learner_out`.
+
 ### 2026-12-08 — Add subject works without the page script
 Add subject failed with "The standard id field is required." The class's grade band went in a hidden `standard_id` field that only the page's script filled from a class-to-band map, so a save without it failed. `CreateUgSubjectRequest` and `UpdateUgSubjectRequest` now set `standard_id` on the server from the class's stream (the current year's, else its latest; scoped to the school), with "This class has no stream yet. Add a stream to the class in Classes first." when there is none; the hidden field and the script are gone. A subject name is unique within one class (the database key is school, section, name; rule 5), not across a band. The year is the current year (`SiteHelper::getAcademicYear`), not the school's first year row. The class must belong to the school. Edit accepted only types the form never offers; it now takes core or elective. The page's missing back icon is an inline SVG. Test: `tests/Feature/Admin/AddSubjectToClassTest.php`.
 

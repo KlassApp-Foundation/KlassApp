@@ -8,6 +8,7 @@ use App\Models\Teacherlink;
 use App\Models\User;
 use App\Services\ClassStructureService;
 use App\Services\ExamAuthorization;
+use App\Services\Marks\LateEnrolment;
 use Illuminate\Support\Collection;
 
 /**
@@ -26,6 +27,7 @@ class BaseClassExamRoster
     public function __construct(
         private ClassStructureService $classes,
         private ExamAuthorization $authorization,
+        private LateEnrolment $lateEnrolment,
     ) {
     }
 
@@ -94,7 +96,7 @@ class BaseClassExamRoster
     public function students(Exam $exam, User $actor, ?int $streamSectionId = null): Collection
     {
         if (! $this->coversStreams($exam)) {
-            return $this->legacyRoster($exam, (int) $exam->school_id);
+            return $this->withoutLateEnrolments($exam, $this->legacyRoster($exam, (int) $exam->school_id));
         }
 
         $this->assertCanEnter($actor, $exam);
@@ -112,7 +114,7 @@ class BaseClassExamRoster
 
         $sectionIds = $streamSectionId !== null ? [$streamSectionId] : $allowed;
 
-        return $this->studentsOnSections($exam, $sectionIds, (string) $structure['base']->name);
+        return $this->withoutLateEnrolments($exam, $this->studentsOnSections($exam, $sectionIds, (string) $structure['base']->name));
     }
 
     /**
@@ -149,7 +151,7 @@ class BaseClassExamRoster
     public function everyStudent(Exam $exam): Collection
     {
         if (! $this->coversStreams($exam)) {
-            return $this->legacyRoster($exam, (int) $exam->school_id);
+            return $this->withoutLateEnrolments($exam, $this->legacyRoster($exam, (int) $exam->school_id));
         }
 
         $structure = $this->structure($exam);
@@ -158,7 +160,44 @@ class BaseClassExamRoster
             $structure['streams']->pluck('id')->map(fn ($id) => (int) $id)->all(),
         )));
 
-        return $this->studentsOnSections($exam, $sectionIds, (string) $structure['base']->name);
+        return $this->withoutLateEnrolments($exam, $this->studentsOnSections($exam, $sectionIds, (string) $structure['base']->name));
+    }
+
+    /**
+     * A released sitting keeps the learners it was released with (LateEnrolment, shared with the
+     * results): a learner enrolled after the release, with no mark on the sitting, is left off the sheet.
+     *
+     * @param  Collection<int, User>  $students
+     * @return Collection<int, User>
+     */
+    private function withoutLateEnrolments(Exam $exam, Collection $students): Collection
+    {
+        if ($students->isEmpty() || ! $exam->academic_term_id || ! $exam->exam_type_id) {
+            return $students;
+        }
+        $schoolId = (int) $exam->school_id;
+        $cutoff = $this->lateEnrolment->cutoff($schoolId, (int) $exam->section_id, (int) $exam->academic_term_id, [(int) $exam->exam_type_id]);
+        if ($cutoff === null) {
+            return $students;
+        }
+        $sitting = Exam::query()
+            ->where('school_id', $schoolId)
+            ->where('academic_term_id', $exam->academic_term_id)
+            ->where('exam_type_id', $exam->exam_type_id)
+            ->where('section_id', $exam->section_id)
+            ->pluck('id')
+            ->all();
+        $marked = $this->lateEnrolment->marked($schoolId, $sitting);
+
+        return $students->reject(function (User $student) use ($exam, $schoolId, $marked, $cutoff) {
+            $academic = $student->studentAcademic
+                ->filter(fn ($row) => (int) $row->school_id === $schoolId
+                    && (! $exam->academic_year_id || (int) $row->academic_year_id === (int) $exam->academic_year_id))
+                ->sortBy('created_at')
+                ->first();
+
+            return $this->lateEnrolment->isLate($academic?->created_at, isset($marked[(int) $student->id]), $cutoff);
+        })->values();
     }
 
     /**
