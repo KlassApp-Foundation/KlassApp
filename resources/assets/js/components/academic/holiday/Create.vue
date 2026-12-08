@@ -16,39 +16,27 @@
       </div>
     </div>
 
-    <div class="tw-form-group custom-table">
-      <table class="w-full lg:w-3/4 md:w-3/4 border">
-        <thead class="bg-gray-400">
-          <tr>
-            <th class="tw-form-label">Date<span class="text-red-500">*</span></th>
-            <th class="tw-form-label">Title<span class="text-red-500">*</span></th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="(input, index) in inputs">
-            <td class="py-3 px-2" style="border-style: none; text-align: center;">
-              <datetime format="YYYY-MM-DD" name="date" v-model="input.date" id="date"></datetime>
-              <span v-if="errors['date'+index]" class="text-red-500 text-xs font-semibold">{{errors['date'+index][0]}}</span>
-            </td>
-            <td class="" style="border-style: none;">
-              <div class="flex items-center">
-                <input type="text" name="title" v-model="input.title" class="tw-form-control w-3/4" id="title" placeholder="Enter Title" @keyup='remaincharCount(25)' :maxlength="25">
-                <div class="text-gray-700 text-xs my-1 mx-2" v-text="(25 - input.title.length)+'/'+25" style="text-align: right"></div>
-              </div>               
-              <span v-if="errors['title'+index]" class="text-red-500 text-xs font-semibold">{{errors['title'+index][0]}}</span>
-            </td>
-
-            <td class="" style="border-style: none;">
-              <a href="#" class="btn-times" @click="deleteRow(index)" title="Delete">
-                <svg data-v-689010ab="" version="1.1" id="Capa_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 512 512" xml:space="preserve" class="w-4 h-4 fill-current text-black-500"><g data-v-689010ab=""><g data-v-689010ab=""><g data-v-689010ab=""><polygon data-v-689010ab="" points="353.574,176.526 313.496,175.056 304.807,412.34 344.885,413.804"></polygon> <rect data-v-689010ab="" x="235.948" y="175.791" width="40.104" height="237.285"></rect> <polygon data-v-689010ab="" points="207.186,412.334 198.497,175.049 158.419,176.52 167.109,413.804"></polygon> <path data-v-689010ab="" d="M17.379,76.867v40.104h41.789L92.32,493.706C93.229,504.059,101.899,512,112.292,512h286.74 c10.394,0,19.07-7.947,19.972-18.301l33.153-376.728h42.464V76.867H17.379z M380.665,471.896H130.654L99.426,116.971h312.474 L380.665,471.896z"></path></g></g></g> <g data-v-689010ab=""><g data-v-689010ab=""><path data-v-689010ab="" d="M321.504,0H190.496c-18.428,0-33.42,14.992-33.42,33.42v63.499h40.104V40.104h117.64v56.815h40.104V33.42 C354.924,14.992,339.932,0,321.504,0z"></path></g></g></svg>
-              </a>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+    <div class="tw-form-group" data-testid="holiday-rows">
+      <div v-for="(input, index) in inputs" :key="index" class="flex flex-wrap items-start gap-3 py-3 border-b border-gray-200" data-testid="holiday-row">
+        <div class="w-full sm:w-48">
+          <label class="tw-form-label" :for="'date'+index">Date<span class="text-red-500">*</span></label>
+          <input type="date" name="date" v-model="input.date" class="tw-form-control w-full" :id="'date'+index" data-testid="holiday-date">
+          <span v-if="errors['date'+index]" class="text-red-500 text-xs font-semibold">{{errors['date'+index][0]}}</span>
+        </div>
+        <div class="flex-1 min-w-0">
+          <label class="tw-form-label" :for="'title'+index">Title<span class="text-red-500">*</span></label>
+          <div class="flex items-center gap-2">
+            <input type="text" name="title" v-model="input.title" class="tw-form-control w-full min-w-0" :id="'title'+index" placeholder="Enter Title" :maxlength="25" data-testid="holiday-title">
+            <span class="text-gray-700 text-xs whitespace-nowrap" v-text="(25 - input.title.length)+'/'+25"></span>
+            <button type="button" class="ds-btn ds-btn-ghost ds-btn-sm" @click="deleteRow(index)" title="Delete" aria-label="Delete row" data-testid="holiday-delete">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="M19 6l-1 14H6L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>
+            </button>
+          </div>
+          <span v-if="errors['title'+index]" class="text-red-500 text-xs font-semibold">{{errors['title'+index][0]}}</span>
+        </div>
+      </div>
     </div>
-     
+
     <div class="py-3">
       <a href="#" dusk="submit-btn" class="btn btn-primary submit-btn" @click="addHoliday()">Submit</a>
     </div>
@@ -56,13 +44,10 @@
 </template>
 
 <script> 
-import datetime from 'vuejs-datetimepicker';
   export default {
     props:['url'],
-    components: { datetime},
     data(){
       return {
-        start_date:'',
         date:'',
         title:'',
         errors:[],
@@ -76,34 +61,10 @@ import datetime from 'vuejs-datetimepicker';
 
     methods:
     {
-      getData()
-      {
-        axios.get('/admin/holiday/add/list').then(response => {
-          this.start_date = response.data.start_date;
-          this.inputs.splice(0,1);
-          for(var i =0 ; i < 5 ; i++)
-          {
-            this.inputs.push({
-              date:this.start_date,
-              title:'',
-            });
-          }
-        });
-      },
-
-      remaincharCount(len)
-      {
-        var maxLength = len;
-        $('textarea').keyup(function() {
-          var textlen = maxLength - $(this).val().length+'/'+maxLength;
-          $('#rchars').text(textlen);
-        });
-      },
-
       addRow()
       {
         this.inputs.push({
-          date:this.start_date,
+          date:'',
           title:'',
         });
       },
@@ -151,11 +112,7 @@ import datetime from 'vuejs-datetimepicker';
         this.inputs.splice(index,1);
       }
     },
-    
-    created()
-    {
-      this.getData();
-    }
+
   }
 
 </script>
