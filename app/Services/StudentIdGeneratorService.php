@@ -41,6 +41,17 @@ class StudentIdGeneratorService
      */
     public const HTML_PATTERN = 'KLS(?:\d{7}|\d{11})';
 
+    /**
+     * The digits a person typed for a KLS number. Forms show "KLS" as a fixed prefix, so the
+     * person types digits only; spaces and a typed or pasted "KLS" at the start are removed.
+     */
+    public static function typedDigits(?string $input): string
+    {
+        $value = (string) preg_replace('/\s+/', '', (string) $input);
+
+        return (string) preg_replace('/^KLS/i', '', $value);
+    }
+
     public static function isValid(?string $value): bool
     {
         return $value !== null && $value !== '' && preg_match(self::PATTERN, $value) === 1;
@@ -115,6 +126,19 @@ class StudentIdGeneratorService
         }
 
         return sprintf('KLS%05d%06d', $schoolId, $sequence);
+    }
+
+    /**
+     * Whether a KLS number already belongs to a student other than this one, in any school.
+     * KLS numbers are unique across schools, like the generated ones.
+     */
+    public static function isTakenByAnother(string $id, int $userId): bool
+    {
+        if (DB::table('users')->where('registration_number', $id)->where('id', '!=', $userId)->exists()) {
+            return true;
+        }
+
+        return DB::table('student_academics')->where('klassapp_student_id', $id)->where('user_id', '!=', $userId)->exists();
     }
 
     private static function isTaken(string $id): bool

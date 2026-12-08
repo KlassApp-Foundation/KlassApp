@@ -218,6 +218,8 @@ class WholeClassReportCardPdfTest extends TestCase
             'scheduled_at' => '2026-04-01',
             'status' => 'submitted',
         ]));
+        // Report cards are built from released marks only.
+        \Tests\Support\ReleasedExam::release($this->eot);
 
         $this->fee($standard, $this->baseSection, 'Primary One class fee', 100000);
         $this->fee($standard, $this->streamSection, 'Stream A fee', 5000);

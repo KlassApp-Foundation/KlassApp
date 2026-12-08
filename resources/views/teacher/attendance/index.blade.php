@@ -58,7 +58,7 @@
             <div class="overflow-x-auto">
                 <table class="w-full min-w-[680px] text-left">
                     <thead class="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                        <tr><th class="px-3 py-3">Student ID</th><th class="px-3 py-3">Name</th><th class="px-3 py-3">Class</th><th class="px-3 py-3">Stream</th><th class="px-3 py-3">Session</th><th class="px-3 py-3">Status</th></tr>
+                        <tr><th class="px-3 py-3">KLS number</th><th class="px-3 py-3">Name</th><th class="px-3 py-3">Class</th><th class="px-3 py-3">Stream</th><th class="px-3 py-3">Session</th><th class="px-3 py-3">Status</th></tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
                         @foreach($records as $record)

@@ -79,13 +79,15 @@ class ClassTeacherAssignmentService
         }
 
         $email = mb_strtolower(trim((string) ($data['email'] ?? '')));
-        if ($email === '' || ! filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            return $this->result(false, 'A valid email address is required.');
-        }
 
+        // A teacher picked from the list needs no email: it is only checked when one is typed.
         $existingTeacherId = isset($data['existing_teacher_id']) ? (int) $data['existing_teacher_id'] : 0;
         if ($existingTeacherId > 0) {
             return $this->assignExisting($actor, $standardLink, $section, $existingTeacherId, $email);
+        }
+
+        if ($email === '' || ! filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return $this->result(false, 'A valid email address is required.');
         }
 
         $name = trim((string) ($data['name'] ?? ''));
@@ -496,7 +498,7 @@ class ClassTeacherAssignmentService
             return $this->result(false, 'Teacher not found or not in your school.');
         }
 
-        if ($teacher->email !== $email) {
+        if ($email !== '' && mb_strtolower((string) $teacher->email) !== $email) {
             return $this->result(false, 'The email does not match the selected teacher.');
         }
 

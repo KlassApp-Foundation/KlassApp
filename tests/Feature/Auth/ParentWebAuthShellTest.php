@@ -90,6 +90,15 @@ class ParentWebAuthShellTest extends TestCase
         $dashboard->assertSee('Children');
     }
 
+    /** The WhatsApp line promises only messages that are sent: there is no weekly attendance message. */
+    public function test_dashboard_whatsapp_line_promises_only_what_is_sent(): void
+    {
+        $this->actingAs($this->parent)->get(route('parent.dashboard'))
+            ->assertOk()
+            ->assertSee('When your school sends them, released results and fee receipts come to')
+            ->assertDontSee('weekly attendance summary');
+    }
+
     public function test_teacher_cannot_access_parent_dashboard(): void
     {
         $teacher = User::factory()->create([

@@ -19,9 +19,6 @@
                 </div>
             @endif
 
-            <input type="hidden" name="standard_id" id="standard_id"
-                   value="{{ old('standard_id', $subject?->standard_id) }}">
-
             <div class="grid grid-cols-2 gap-4">
                 <x-form-group label="Class" name="section_id" type="select" required
                     :options="$sections->pluck('name', 'id')->prepend('Select Class', '')->toArray()"
@@ -51,20 +48,3 @@
         </form>
     </x-card>
 </div>
-
-@push('scripts')
-<script>
-    var sectionStandardMap = @json($sectionStandardMap ?? []);
-    document.getElementById('section_id')?.addEventListener('change', function() {
-        var stdId = sectionStandardMap[this.value] || '';
-        document.getElementById('standard_id').value = stdId;
-    });
-    (function() {
-        var sel = document.getElementById('section_id');
-        if (sel) {
-            var stdId = sectionStandardMap[sel.value] || '';
-            document.getElementById('standard_id').value = stdId;
-        }
-    })();
-</script>
-@endpush

@@ -147,6 +147,35 @@ class StudentReportCardService
         return null;
     }
 
+    /**
+     * Whether any set of this class's term is released. A report card is built from released marks
+     * only, so with nothing released there is no card to download yet.
+     */
+    public function hasReleasedSet(int $schoolId, StandardLink $stdLink, Exam $exam): bool
+    {
+        $own = app(\App\Services\ReportCards\EndOfTermCompositionLine::class)->ownReports(
+            $schoolId,
+            $this->reportSectionIds($schoolId, $stdLink, $exam),
+            (int) $exam->academic_term_id,
+        );
+
+        return collect($own)->contains(fn (array $row): bool => ! empty($row['released']));
+    }
+
+    /** @return list<int> the class, the exam's class and their base classes */
+    private function reportSectionIds(int $schoolId, StandardLink $stdLink, Exam $exam): array
+    {
+        $ids = array_values(array_unique(array_filter([
+            (int) ($stdLink->section_id ?? 0),
+            (int) ($exam->section_id ?? 0),
+        ])));
+        foreach (Section::query()->where('school_id', $schoolId)->whereIn('id', $ids === [] ? [0] : $ids)->get() as $section) {
+            $ids[] = (int) app(\App\Services\ClassStructureService::class)->resolveBaseSection($section)->id;
+        }
+
+        return $ids;
+    }
+
     public function studentHasContributingMark(Exam $anchor, int $studentId): bool
     {
         $examIds = $this->contributingExamIds($anchor);
@@ -801,13 +830,7 @@ class StudentReportCardService
             $composition->compositionFor($schoolId, (int) $exam->id),
         );
         $compositionLine = $composition->lineFor($schoolId, $countsOnCombined, (int) $exam->id);
-        $reportSectionIds = array_values(array_unique(array_filter([
-            (int) ($stdLink->section_id ?? 0),
-            (int) ($exam->section_id ?? 0),
-        ])));
-        foreach (Section::query()->where('school_id', $schoolId)->whereIn('id', $reportSectionIds === [] ? [0] : $reportSectionIds)->get() as $reportSection) {
-            $reportSectionIds[] = (int) app(\App\Services\ClassStructureService::class)->resolveBaseSection($reportSection)->id;
-        }
+        $reportSectionIds = $this->reportSectionIds($schoolId, $stdLink, $exam);
         $ownReports = app(\App\Services\ReportCards\EndOfTermCompositionLine::class)->ownReports(
             $schoolId,
             $reportSectionIds,

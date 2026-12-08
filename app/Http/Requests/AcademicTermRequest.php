@@ -27,9 +27,10 @@ class AcademicTermRequest extends FormRequest
        if(auth()->check()){
           $this->merge([
             "school_id" => auth()->user()->school_id,
-            "academic_year_id" => AcademicYear::where("school_id", auth()->user()->school_id)
-                              ->where("description", "Current Academic Year")
-                              ->value("id")
+            // The form's year, else the current year (status 1), never a description text.
+            "academic_year_id" => $this->filled("academic_year_id")
+                ? (int) $this->input("academic_year_id")
+                : \App\Helpers\SiteHelper::getAcademicYear(auth()->user()->school_id)?->id,
           ]);
        }
     }
@@ -41,12 +42,16 @@ class AcademicTermRequest extends FormRequest
                 "required",
                 "string",
                 "max:255",
-                Rule::unique("academic_terms")->where(function ($query){
-                    return $query->where("school_id", auth()->user()->school_id);
-                })
+                // A name is unique within one year: 2027 has its own Term I.
+                Rule::unique("academic_terms")->where(fn ($query) => $query
+                    ->where("school_id", auth()->user()->school_id)
+                    ->where("academic_year_id", $this->input("academic_year_id"))),
             ],
             "school_id" => "required|exists:schools,id",
-            "academic_year_id" => "required|exists:academic_years,id",
+            "academic_year_id" => [
+                "required",
+                Rule::exists("academic_years", "id")->where(fn ($query) => $query->where("school_id", auth()->user()->school_id)),
+            ],
             "starts_on"  =>"nullable|date",
             "ends_on"    =>"nullable|date|after_or_equal:starts_on"
         ];

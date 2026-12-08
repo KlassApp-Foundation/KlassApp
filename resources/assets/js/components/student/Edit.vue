@@ -644,20 +644,29 @@
                 <div class="lg:mr-8 md:mr-8">
                     <div class="mb-2">
                         <label for="registration_number" class="tw-form-label">
-                            Admission Number
+                            KLS number
                             <!-- <span class="text-red-500">*</span> -->
                         </label>
                     </div>
-                    <div class="mb-2">
+                    <div class="mb-2 flex items-stretch" data-testid="kls-number-field">
+                        <span
+                            class="tw-form-control w-auto flex-none rounded-r-none border-r-0 bg-gray-100 text-gray-600 select-none"
+                            aria-hidden="true"
+                            >KLS</span
+                        >
                         <input
                             type="text"
+                            inputmode="numeric"
                             v-model="registration_number"
                             name="registration_number"
                             id="registration_number"
-                            class="tw-form-control w-full"
-                            placeholder="Registration Number"
+                            class="tw-form-control w-full rounded-l-none"
+                            aria-describedby="registration_number_hint"
                         />
                     </div>
+                    <p id="registration_number_hint" class="text-xs text-gray-500 mb-1">
+                        Type the number only. KLS is added for you.
+                    </p>
                     <span
                         v-if="errors.registration_number"
                         class="text-red-500 text-xs font-semibold"
@@ -932,7 +941,7 @@ export default {
                 this.pincode = this.user.pincode;
                 this.avatar_display = this.user.avatar;
                 this.notes = this.user.notes;
-                this.registration_number = this.user.registration_number;
+                this.registration_number = String(this.user.registration_number || '').replace(/^KLS/i, '');
                 this.lin = this.user.lin;
                 this.joining_date = this.user.joining_date;
 

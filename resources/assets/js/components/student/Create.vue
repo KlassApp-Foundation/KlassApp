@@ -257,13 +257,13 @@
             </div>
         </div>
 
-        <!-- Admission Number - Commented Out -->
+        <!-- KLS number - Commented Out -->
         <!--
         <div class="tw-form-group w-full lg:w-1/3">
             <div class="lg:mr-8 md:mr-8">
                 <div class="mb-2">
                     <label for="registration_number" class="tw-form-label">
-                        Admission Number
+                        KLS number
                     </label>
                 </div>
                 <div class="mb-2">
@@ -273,7 +273,7 @@
                         name="registration_number"
                         id="registration_number"
                         class="tw-form-control w-full"
-                        placeholder="Admission Number"
+                        placeholder="KLS number"
                     />
                 </div>
                 <span

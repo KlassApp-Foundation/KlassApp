@@ -112,6 +112,9 @@ class HolidaysController extends Controller
                 );
             } 
  
+            // The form reloads the page after saving, so the message is kept for that page.
+            $message = $request->count == 1 ? '1 holiday added.' : ((int) $request->count).' holidays added.';
+            session()->flash('successmessage', $message);
             $res['success']= $message;
             return $res;
         }

@@ -99,7 +99,7 @@
                     @endif
                 </div>
                 <div class="leading-relaxed">
-                    <p class="text-lg text-gray-700 font-semibold">Admission No: {{ $user->admissionNumber() ?? \App\Support\DateOfBirth::NOT_RECORDED }}</p>
+                    <p class="text-lg text-gray-700 font-semibold">KLS number: {{ $user->admissionNumber() ?? \App\Support\DateOfBirth::NOT_RECORDED }}</p>
                 </div>
                 <div class="bg-white shadow my-5">
                     <profile-tab url="{{ url('/') }}" entity_id="{{ $user->id }}" school_id="{{ $user->school_id }}" name="{{ $user->name }}" mode="teacher"></profile-tab>

@@ -82,7 +82,7 @@ async function testLogin(page, size) {
     return e && { text: e.textContent.trim(), focused: document.activeElement === e, above: e.getBoundingClientRect().bottom <= b.getBoundingClientRect().top };
   });
   assert(err, 'the form error shows after a failed log in');
-  assert(err.text.startsWith("That email and password don't match."), `form error words: ${err.text}`);
+  assert(err.text.startsWith("Those details don't match our records."), `form error words: ${err.text}`);
   assert(err.focused, 'the form error takes focus');
   assert(err.above, 'the form error sits above the button');
 }

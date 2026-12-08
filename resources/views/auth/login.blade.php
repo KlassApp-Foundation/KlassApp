@@ -7,7 +7,7 @@
 @section('screen', 'login')
 @section('eyebrow', 'Log in')
 @section('heading', 'Log in to KlassApp')
-@section('lede', 'Use the email your school added you with.')
+@section('lede', 'Use the email or phone number your school has for you.')
 
 @section('content')
 @php
@@ -22,14 +22,14 @@
 @endif
 <form method="POST" action="{{ url('/login') }}" class="acct-form" aria-label="Log in" data-testid="login-form" novalidate>
   @csrf
-  <x-form-group label="Email, phone or registration number" name="email" type="text" input-class="acct-input" autocomplete="username"
+  <x-form-group label="Email or phone number" name="email" type="text" input-class="acct-input" autocomplete="username"
       autocapitalize="none" spellcheck="false" required />
   <x-form-group label="Password" name="password" type="password" input-class="acct-input"
       autocomplete="current-password" :reveal="true" required>
     <x-slot:aside><a href="{{ route('password.email') }}" class="acct-link acct-link--aside">Forgot password</a></x-slot:aside>
   </x-form-group>
   @if ($loginError)
-    <x-account.form-error :title="$loginError" data-testid="login-error">@if ($loginError === trans('auth.failed'))Check both and try again, or use Forgot password.@endif</x-account.form-error>
+    <x-account.form-error :title="$loginError" data-testid="login-error">@if ($loginError === trans('auth.failed'))Check them and try again, or use Forgot password.@endif</x-account.form-error>
   @elseif ($flashError)
     <x-account.form-error :title="$flashError" data-testid="auth-flash-error" />
   @endif

@@ -54,7 +54,7 @@
                     <div class="sp-sub" data-testid="person-status">{{ $page['status_label'] }} student · {{ $page['whatsapp_line'] }}</div>
                 </div>
                 <dl data-testid="person-facts">
-                    <div><dt>Student number</dt><dd data-testid="student-kls">{{ $page['kls'] ?: 'No KLS number' }}</dd></div>
+                    <div><dt>KLS number</dt><dd data-testid="student-kls">{{ $page['kls'] ?: 'No KLS number' }}</dd></div>
                     <div><dt>Class and stream</dt><dd>{{ $page['class_name'] ?: 'No class' }}</dd></div>
                     <div><dt>Gender</dt><dd>{{ $page['gender'] }}</dd></div>
                     <div><dt>Date of birth</dt><dd>{{ $page['date_of_birth'] }}@if($page['age_label']) · {{ $page['age_label'] }}@endif</dd></div>

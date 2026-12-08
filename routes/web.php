@@ -110,6 +110,12 @@ Route::get('/terms-of-service', $redirectKeepingQuery('/terms'));
 Route::get('/schools/{slug}', [App\Http\Controllers\SchoolPageController::class, 'show']);
 
 Auth::routes();
+// After the password matched, a phone number that belongs to accounts in more than one school
+// asks which school to log in to (owner decision 2026-12-08).
+Route::middleware(['guest', 'throttle:10,1'])->group(function () {
+    Route::get('/login/school', [\App\Http\Controllers\Auth\LoginController::class, 'showSchoolChoice'])->name('login.choose-school');
+    Route::post('/login/school', [\App\Http\Controllers\Auth\LoginController::class, 'chooseSchool']);
+});
 
 // Early access (shown at /register too while SIGNUP_ENABLED=false).
 Route::get('/early-access', [App\Http\Controllers\EarlyAccessController::class, 'show'])
