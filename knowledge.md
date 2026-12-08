@@ -106,6 +106,9 @@ Keep the spike (teacher layout only) with the full-reload fallback.
 
 One short dated entry per merged PR: what changed, why, and what the next agent must know (rule 50). Entries older than ~30 days move to `docs/archive/knowledge/YYYY-MM.md` at the start of the next month.
 
+### 2026-12-08 — The teacher's exam list names the current term
+The "Your exams to mark" heading took its term from whichever exam came first (the newest), so it read "Term II" while Term III was current, and the cards did not name a term, so a class showed two "English · Mid Term" cards. The heading now names the school's current term (`StudentFeeResolver::currentTermId`: the term marked current, else the one containing today) and each card names its own term. Test: `MarksDashboardPhoneTest::test_P6_the_exam_list_names_the_current_term_and_each_card_its_term`.
+
 ### 2026-12-08 — P8: Add Holidays opens with one empty row; Replace class teacher fits a phone
 - Add Holidays (`resources/assets/js/components/academic/holiday/Create.vue`) used to open with five rows dated today, which could not be saved once today fell outside the academic year. It now opens with one empty row, and Add New adds another empty row.
 - The vuejs-datetimepicker field wrote to its own prop and logged "'set' on proxy: trap returned falsish". It is replaced by a native date input; other forms still use the picker.
