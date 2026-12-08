@@ -41,13 +41,22 @@ final class SimpleRosterForm
             'date_of_birth' => $this->dobValue($student->userprofile?->date_of_birth),
             'parent_name' => $parent ? $this->displayName($parent) : '',
             'parent_phone' => (string) ($parent?->mobile_no ?? ''),
+            'kls_digits' => StudentIdGeneratorService::typedDigits($this->klsNumber($student, $academic)),
         ];
+    }
+
+    /** The student's KLS number: the year's record first, then the user (seeded learners carry it there). */
+    public function klsNumber(User $student, ?StudentAcademic $academic = null): string
+    {
+        $academic ??= $this->academic($student);
+
+        return trim((string) ($academic?->klassapp_student_id ?: $student->registration_number ?: ''));
     }
 
     /**
      * @param  array<string, mixed>  $input
      */
-    public function updateStudent(User $student, array $input): void
+    public function updateStudent(User $student, array $input, bool $mayChangeKls = false): void
     {
         $school = School::query()->findOrFail((int) $student->school_id);
         $year = SiteHelper::getAcademicYear((int) $school->id);
@@ -66,7 +75,7 @@ final class SimpleRosterForm
         $parentPhoneRaw = trim((string) ($input['parent_phone'] ?? ''));
 
         $errors = [];
-        $kls = $this->typedKls($student, $input, $errors);
+        $kls = $this->typedKls($student, $input, $errors, $mayChangeKls);
         if ($name === '') {
             $errors['name'] = 'Enter the student\'s name.';
         }
@@ -257,7 +266,11 @@ final class SimpleRosterForm
      * @param  array<string, mixed>  $input
      * @param  array<string, string>  $errors
      */
-    private function typedKls(User $student, array $input, array &$errors): ?string
+    /**
+     * A typed KLS number: digits only, after the fixed "KLS" prefix, 7 or 11 of them, not another
+     * student's. A teacher may only fill in a missing number; a school admin may also change one.
+     */
+    private function typedKls(User $student, array $input, array &$errors, bool $mayChangeKls = false): ?string
     {
         if (! array_key_exists('registration_number', $input)) {
             return null;
@@ -272,15 +285,15 @@ final class SimpleRosterForm
             return null;
         }
         $kls = 'KLS'.$digits;
-        $current = trim((string) $student->registration_number);
+        $current = $this->klsNumber($student);
         if ($current !== '' && strcasecmp($current, $kls) === 0) {
             return null;
         }
         if (! StudentIdGeneratorService::isValid($kls)) {
             $errors['registration_number'] = 'A KLS number has 7 or 11 digits.';
-        } elseif ($current !== '') {
+        } elseif ($current !== '' && ! $mayChangeKls) {
             $errors['registration_number'] = 'This student already has a KLS number, and it cannot be changed here.';
-        } elseif (User::query()->where('school_id', $student->school_id)->where('registration_number', $kls)->exists()) {
+        } elseif (StudentIdGeneratorService::isTakenByAnother($kls, (int) $student->id)) {
             $errors['registration_number'] = 'That KLS number belongs to another student.';
         }
 

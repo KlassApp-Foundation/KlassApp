@@ -38,10 +38,13 @@ class UpdateAcademicTermRequest extends FormRequest
                 "max:255",
                 Rule::unique("academic_terms")
                 ->ignore($termId)
-                ->where(fn($query) => $query->where("school_id", auth()->user()->school_id))
+                ->where(fn($query) => $query
+                    ->where("school_id", auth()->user()->school_id)
+                    ->where("academic_year_id", \App\Models\AcademicTerm::query()
+                        ->where("school_id", auth()->user()->school_id)->whereKey($termId)->value("academic_year_id")))
             ],
             "school_id" => "sometimes|nullable|exists:schools,id",
-            "academic_year_id" => "sometimes|nullable|exists:academic_years,id",
+            "academic_year_id" => ["sometimes", "nullable", Rule::exists("academic_years", "id")->where(fn ($query) => $query->where("school_id", auth()->user()->school_id))],
             "starts_on"  =>"sometimes|nullable|date",
             "ends_on"    =>"sometimes|nullable|date|after_or_equal:starts_on"
         ];
