@@ -12,6 +12,7 @@ use App\Models\Academics\Marks;
 use App\Models\School;
 use App\Models\Section;
 use App\Models\StandardLink;
+use App\Models\Promotion;
 use App\Models\StudentAcademic;
 use App\Models\Subject;
 use App\Models\User;
@@ -464,8 +465,8 @@ final class ResultsService
 
     /**
      * Learners enrolled in this class for the term's year, plus learners
-     * who have a mark on this sitting even after an in-place promotion
-     * moved their academic row to another class.
+     * who have a mark on this sitting or were promoted out of this class
+     * and year, after an in-place promotion moved their academic row.
      *
      * @return Collection<int, array{user: User, linkId: int, standardId: int, stream: string}>
      */
@@ -509,10 +510,19 @@ final class ResultsService
             return collect(array_values($entries));
         }
 
+        // Learners promoted out of this class's year keep their place on its sittings even with no
+        // mark (ClassPromotion records where each learner was): released results do not change.
+        $promotedIds = Promotion::query()
+            ->where('school_id', $query->schoolId)
+            ->where('current_section_id', $query->sectionId)
+            ->where('current_academic_year_id', $academicYearId)
+            ->pluck('user_id');
+
         $sitterIds = Marks::query()
             ->where('school_id', $query->schoolId)
             ->whereIn('exam_id', $examIds)
             ->pluck('student_id')
+            ->concat($promotedIds)
             ->map(fn ($id) => (int) $id)
             ->unique()
             ->reject(fn (int $id) => isset($entries[$id]))
