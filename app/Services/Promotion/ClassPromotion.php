@@ -11,6 +11,7 @@ use App\Models\StandardLink;
 use App\Models\StudentAcademic;
 use App\Models\StudentPromotionRules;
 use App\Services\Marks\SittingReleaseLock;
+use App\Services\Marks\TermSittings;
 use App\Services\Results\ResultsQuery;
 use App\Services\Results\ResultsService;
 use App\Services\Results\ResultStudent;
@@ -21,14 +22,17 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Promotes one class at the end of its academic year, from a released sitting of the year's last term.
+ * Promotes one class at the end of its academic year, from the released final sitting of the year's
+ * last term (TermSittings: the term's last sitting for that class, such as End of Term III, never an
+ * earlier one such as Mid Term III).
  *
  * Every learner of the class in that year moves to the next academic year: to the next class
  * (ClassLevelOrder: Baby, Middle, Top Class, P.1 to P.7, S.1 to S.6) when they meet the class's
  * promotion rule, or into the same class again when they do not. With no rule, every learner is
  * promoted. A learner who cannot be placed (top class, or no result to check against the rule) is
- * not moved and is named in the result. The learner's academic row moves in place; released
- * results of the old year keep the learner because they have marks there (ResultsService::roster).
+ * not moved and is named in the result. The learner gets a new academic row for the next year;
+ * the old year's row stays, so this year's rosters, sheets, released results and the parent's page
+ * are unchanged. A learner who already has a next-year row is not promoted again.
  * The next year's stream is created when it does not exist yet, with the same stream name.
  */
 class ClassPromotion
@@ -36,6 +40,7 @@ class ClassPromotion
     public function __construct(
         private ResultsService $results,
         private SittingReleaseLock $releases,
+        private TermSittings $sittings,
     ) {
     }
 
@@ -48,6 +53,13 @@ class ClassPromotion
 
         if (! $this->isLastTerm($term)) {
             $this->refuse("Promotion runs from the last term of the year. {$term->name} is not the last term of {$year->name}.");
+        }
+
+        $final = $this->sittings->last($schoolId, $term, $section);
+        if ($final === null || (int) $final->id !== $examTypeId) {
+            $this->refuse($final === null
+                ? "{$section->name} has no sitting in {$term->name} to promote from."
+                : "Promotion runs from {$final->name}, the last sitting of {$term->name}. Release {$final->name} for {$section->name}, then promote from it.");
         }
 
         $nextYear = $this->nextYear($year);
@@ -72,6 +84,11 @@ class ClassPromotion
             ->where('academic_year_id', $year->id)
             ->whereHas('standardLink', fn ($link) => $link->where('school_id', $schoolId)->where('section_id', $section->id))
             ->whereHas('user', fn ($user) => $user->where('status', 'active')->where('usergroup_id', 6))
+            ->whereNotExists(fn ($placed) => $placed->selectRaw('1')->from('student_academics as placed')
+                ->whereColumn('placed.user_id', 'student_academics.user_id')
+                ->where('placed.school_id', $schoolId)
+                ->where('placed.academic_year_id', $nextYear->id)
+                ->whereNull('placed.deleted_at'))
             ->with(['user', 'standardLink'])
             ->orderBy('id')
             ->get()
@@ -113,7 +130,7 @@ class ClassPromotion
                 }
 
                 $this->record($academic, $schoolId, $section, $year, $nextYear, $link, $exam, $promoted);
-                $academic->forceFill(['academic_year_id' => $nextYear->id, 'standardLink_id' => $link->id])->save();
+                $this->placeInNextYear($academic, $schoolId, $nextYear, $link);
                 $promoted ? $result->promoted() : $result->repeated();
             }
         });
@@ -148,6 +165,17 @@ class ClassPromotion
 
                 return $group === $wanted[0] && $rank === $wanted[1];
             });
+    }
+
+    /** Whether the sheet for this sitting offers promotion: the last term's final sitting only. */
+    public function offeredFor(AcademicTerm $term, ?Section $section, int $examTypeId): bool
+    {
+        if ($section === null || ! $this->isLastTerm($term)) {
+            return false;
+        }
+        $final = $this->sittings->last((int) $term->school_id, $term, $section);
+
+        return $final !== null && (int) $final->id === $examTypeId;
     }
 
     public function isLastTerm(AcademicTerm $term): bool
@@ -195,6 +223,22 @@ class ClassPromotion
             'points' => $rule->min_points !== null && $points >= (int) $rule->min_points,
             default => false,
         });
+    }
+
+    /** The learner's next-year row, created from this year's, which is left as it is. */
+    private function placeInNextYear(StudentAcademic $academic, int $schoolId, AcademicYear $nextYear, StandardLink $link): void
+    {
+        $next = StudentAcademic::query()
+            ->where('school_id', $schoolId)
+            ->where('user_id', $academic->user_id)
+            ->where('academic_year_id', $nextYear->id)
+            ->first();
+        if ($next === null) {
+            $next = $academic->replicate(['id', 'created_at', 'updated_at']);
+            $next->academic_year_id = $nextYear->id;
+        }
+        $next->standardLink_id = $link->id;
+        $next->save();
     }
 
     /** The next year's stream of the target class with the learner's stream name, created when missing. */

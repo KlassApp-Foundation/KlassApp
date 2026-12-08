@@ -35,6 +35,18 @@ class AcademicTermRequest extends FormRequest
        }
     }
 
+    /** @return array<string, string> */
+    public function attributes(): array
+    {
+        return ['starts_on' => 'start date', 'ends_on' => 'end date', 'academic_year_id' => 'academic year'];
+    }
+
+    /** @return array<string, string> */
+    public function messages(): array
+    {
+        return ['ends_on.after_or_equal' => 'The end date must be on or after the start date.'];
+    }
+
     public function rules(): array
     {
         return [

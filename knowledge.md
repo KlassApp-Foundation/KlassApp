@@ -22,6 +22,9 @@
 
 Newest first. One dated entry per decision: what was decided, by whom (role, not name), and what it unblocks. Do not rewrite an old entry; add a new one that supersedes it.
 
+### 2026-12-08 — Promotion runs only from the final sitting of the last term (owner)
+Mucu: promotion is offered and allowed only after the last sitting of the year's final term is released for that class (not from Mid Term III), and the server refuses it too. Replaces the earlier "any released sitting of the last term" rule from #1475.
+
 ### 2026-12-08 — The admin can edit a KLS number (owner)
 - KLS numbers show in the student list and class roster for seeded learners, and the school admin can edit one: a fixed "KLS" prefix, with the same rules as the teacher form (digits only, 7 or 11 of them, not another student's). A teacher still only fills in a missing number. This supersedes the earlier "never replaces a student's existing number" for school admins only.
 
@@ -103,6 +106,21 @@ Keep the spike (teacher layout only) with the full-reload fallback.
 
 One short dated entry per merged PR: what changed, why, and what the next agent must know (rule 50). Entries older than ~30 days move to `docs/archive/knowledge/YYYY-MM.md` at the start of the next month.
 
+### 2026-12-08 — Promotion only from the final sitting of the last term
+Owner decision (8 December): promotion is offered and allowed only after the last sitting of the year's final term is released for that class, never from an earlier sitting such as Mid Term III. The term's sittings and their order (earliest scheduled date first, undated last, ties by type) now live in `App\Services\Marks\TermSittings`, which the marks sheet's tabs and `ClassPromotion` both use; the last one is the final sitting. `ClassPromotion::offeredFor` decides the sheet's promotion panel and `promote()` refuses any other sitting on the server ("Promotion runs from End of Term, the last sitting of Third Term."). Test: `ClassPromotionTest::test_promotion_waits_for_the_final_sitting_of_the_last_term_not_mid_term`.
+
+### 2026-12-08 — Add Term: choosing a year shows that year's term names
+On Add Term the year field did not change the offered term names: the form opened on the current year ("This year already has all three terms") and the only way to reach next year's names was the top-bar year switch, which changes the year for the whole school. Choosing a year now reloads the form for that year (`?year=`, already read by `AcademicTermController::chosenYear`). The date error now reads "The end date must be on or after the start date." Tests: `AdminTermsListAndAddTest::test_P7_*` and the browser spec `e2e/polish/add-term-year.spec.cjs` (WebKit: Chromium is not installed for Playwright on the build machine).
+
+### 2026-12-08 — Edit student no longer saves names in capitals
+The Edit student form filled Name and Parent name from the profile, where seeded and imported names are stored in capitals, so saving the form unchanged wrote the capitals into the learner's and parent's names (and from there into the marks template, release list and roster). `SimpleRosterForm` now fills both through `DisplayName::proper`. Test: `SimpleRosterFormTest::test_P3_saving_the_form_unchanged_does_not_write_names_in_capitals`. Edit student still opens by the learner's name in the URL (finding E, open).
+
+### 2026-12-08 — The teacher's sheet keeps a released sitting's learners
+After #1477 the results left out a learner enrolled after a sitting was released (with no mark on it), but the teacher's marks sheet still listed them as "not entered (count as 0)" and changed its average. The rule now lives once in `App\Services\Marks\LateEnrolment` and both `ResultsService` and `BaseClassExamRoster` (the teacher's sheet, review and marks view) use it. Test: `LateEnrolmentLeavesReleasedSittingTest::test_P4_the_teachers_sheet_for_a_released_sitting_leaves_a_late_learner_out`.
+
+### 2026-12-08 — Promotion keeps this year's class
+Promotion moved each learner's academic row into the next year in place, so this year's roster went to 0, the student list showed "No class", the class's end-of-term sheet said it had no learners and the parent's page lost this year's results. `ClassPromotion` now leaves this year's row as it is and creates the learner's next-year row from it (same identifiers, the next class's stream); a learner who already has a next-year row is not promoted again. Test: `ClassPromotionTest::test_P1_promotion_keeps_this_years_class_and_adds_next_years`.
+
 ### 2026-12-08 — Add subject works without the page script
 Add subject failed with "The standard id field is required." The class's grade band went in a hidden `standard_id` field that only the page's script filled from a class-to-band map, so a save without it failed. `CreateUgSubjectRequest` and `UpdateUgSubjectRequest` now set `standard_id` on the server from the class's stream (the current year's, else its latest; scoped to the school), with "This class has no stream yet. Add a stream to the class in Classes first." when there is none; the hidden field and the script are gone. A subject name is unique within one class (the database key is school, section, name; rule 5), not across a band. The year is the current year (`SiteHelper::getAcademicYear`), not the school's first year row. The class must belong to the school. Edit accepted only types the form never offers; it now takes core or elective. The page's missing back icon is an inline SVG. Test: `tests/Feature/Admin/AddSubjectToClassTest.php`.
 
@@ -176,6 +194,9 @@ Two sections are rebuilt from `screens/landing-d1` (stacked on PR B).
 - **What we address:** the header beside one shared `.ka-table` (Before / After). On phones each row becomes a card, with a down arrow between before and after. The honesty line "Illustrative of real product capability. Not sourced from a named school." is kept word for word.
 - **Copy rule, as in PR B:** every line must be true of the live product. Dropped: "teachers see only their own classes", "from a single classroom to an entire district", "email, or Telegram", "results the moment marks are finalized" and "through any connected channel". "Scalable / Grows with your school" became "Managed / No server to run". The full kept/changed/dropped list is in the PR body.
 - The old trust, pillar and compare-band CSS and markup are deleted (rule 51).
+
+### 2026-12-08 — Parent Marks page: the table shows the term's latest sitting
+The parent and student Marks page ordered a term's released sittings by exam id, so when End of Term's exams were made before Mid Term's, Mid Term counted as the latest: the table showed Mid Term while the chart also listed End of Term, and End of Term's marks sat under "Earlier released results". `ParentPortalService::releasedResults()` now orders a term's sittings by the exam type's place in `ExamTypeCatalog` (Beginning, Mid, End, End of Year), then by exam id. Test: `tests/Feature/Parent/ParentMarksLatestSittingTest.php`.
 
 ### 2026-12-08 — Toshi single-student attendance saves a valid session
 `ToshiActionService::recordAttendance` wrote `session` as "morning", which the `attendances.session` enum (forenoon, afternoon) refuses, so every single-student mark from Toshi failed: the "mark … absent" one-shot, `RecordAttendanceTool`, and the service's own bulk path. New `ToshiActionService::attendanceSession()` maps morning, am and forenoon to forenoon, and afternoon and pm to afternoon. No session means forenoon, and an unknown word is refused. The write also finds the day's row with `whereDate`, because `date` is a datetime column, so recording a day twice changes the one row instead of adding a second. Test: `SingleAttendanceSessionTest` (5 tests, all fail without the fix). The older `ToshiE2EVerificationTest::confirm_yes_executes_pending_tool` passed throughout because it only checks that a message was shown.
