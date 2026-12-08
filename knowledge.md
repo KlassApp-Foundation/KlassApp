@@ -100,6 +100,18 @@ Keep the spike (teacher layout only) with the full-reload fallback.
 
 One short dated entry per merged PR: what changed, why, and what the next agent must know (rule 50). Entries older than ~30 days move to `docs/archive/knowledge/YYYY-MM.md` at the start of the next month.
 
+### 2026-12-08 — Add-holiday form says what happened; a class teacher can be picked from the list
+**Holidays.** The add-holiday form (`academic/holiday/Create.vue`) reloads the page after every answer, because `bootstrap.js` sets `axios.defaults.validateStatus = null`, so every status counts as success. A refused save looked exactly like a good one, and the success text was lost in the reload. Without changing the bundle, the server now keeps the outcome for the reloaded page:
+- `HolidaysController::store` flashes "N holiday(s) added.".
+- `HolidayAddRequest::failedValidation` flashes "Nothing was saved. Row N: …", using the year's dates ("Choose a date in this academic year (02 Feb 2026 to 04 Dec 2026).").
+- A form with no rows is refused ("Add at least one holiday.").
+
+Locally, Laravel Boost's browser logger (dev only) posts between the save and the reload and uses up the flash. Set `BOOST_BROWSER_LOGS_WATCHER=false` to see the message locally.
+
+**Class teacher.** Replacing a class teacher with an existing teacher needed their email and name typed in. The page's toggle script attached to the select before the app re-rendered the page, so it never ran on a change. It now listens on the document. The email sits with the new-teacher fields and is required only for a new teacher, on the server too (`required_without:existing_teacher_id`). A typed email for an existing teacher is still checked against them.
+
+Tests: `HolidayFormSavesTest`, `ClassTeacherInviteControllerTest`.
+
 ### 2026-12-08 — Released sittings keep the learners they were released with
 Learners enrolled after a sitting was released counted as "not entered (0)" on it, so a released average, "out of" and positions changed (review item K: "2 not entered · average across 8" on a released Term II sheet). `ResultsService::withoutLateEnrolments()` leaves out of the roster a learner with no mark on the sittings in view whose `student_academics.created_at` is after every one of those sittings' first release for the class (`released` or `reopened`, school or class scope). A sitting not yet released still lists everyone enrolled now, a learner enrolled before the release still counts as 0, and a late learner with a mark counts. The sheet, report cards and parent pages all read this roster. Limit: a learner moved into the class from another class keeps the row's original created_at, so a move after release is not detected. Test: `tests/Feature/Results/LateEnrolmentLeavesReleasedSittingTest.php`.
 
