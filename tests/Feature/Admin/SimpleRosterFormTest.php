@@ -153,6 +153,26 @@ class SimpleRosterFormTest extends TestCase
         $this->assertSame('Parent lane', $this->parent->userprofile->fresh()->address);
     }
 
+    public function test_P3_saving_the_form_unchanged_does_not_write_names_in_capitals(): void
+    {
+        $this->student->update(['name' => 'Fiona Ndagire']);
+        $this->student->userprofile->forceFill(['firstname' => 'FIONA', 'lastname' => 'NDAGIRE'])->save();
+        $this->parent->update(['name' => 'Peninah Nabukenya']);
+        $this->parent->userprofile->forceFill(['firstname' => 'PENINAH', 'lastname' => 'NABUKENYA'])->save();
+
+        $form = app(\App\Services\People\SimpleRosterForm::class)->studentForm($this->student->fresh());
+        $this->assertSame('Fiona Ndagire', $form['name']);
+        $this->assertSame('Peninah Nabukenya', $form['parent_name']);
+
+        $this->actingAs($this->admin)->post('/admin/student/edit/'.$this->student->name, [
+            'name' => $form['name'], 'class' => 'P.5 A', 'stream' => 'A', 'gender' => $form['gender'],
+            'date_of_birth' => $form['date_of_birth'], 'parent_name' => $form['parent_name'], 'parent_phone' => $form['parent_phone'],
+        ])->assertRedirect('/admin/students/'.$this->student->id);
+
+        $this->assertSame('Fiona Ndagire', $this->student->fresh()->name);
+        $this->assertSame('Peninah Nabukenya', $this->parent->fresh()->name);
+    }
+
     public function test_an_unknown_class_is_rejected_and_another_school_cannot_edit(): void
     {
         $this->actingAs($this->admin)->post('/admin/student/edit/'.$this->student->name, [

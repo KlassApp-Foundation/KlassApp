@@ -103,6 +103,9 @@ Keep the spike (teacher layout only) with the full-reload fallback.
 
 One short dated entry per merged PR: what changed, why, and what the next agent must know (rule 50). Entries older than ~30 days move to `docs/archive/knowledge/YYYY-MM.md` at the start of the next month.
 
+### 2026-12-08 — Edit student no longer saves names in capitals
+The Edit student form filled Name and Parent name from the profile, where seeded and imported names are stored in capitals, so saving the form unchanged wrote the capitals into the learner's and parent's names (and from there into the marks template, release list and roster). `SimpleRosterForm` now fills both through `DisplayName::proper`. Test: `SimpleRosterFormTest::test_P3_saving_the_form_unchanged_does_not_write_names_in_capitals`. Edit student still opens by the learner's name in the URL (finding E, open).
+
 ### 2026-12-08 — Add subject works without the page script
 Add subject failed with "The standard id field is required." The class's grade band went in a hidden `standard_id` field that only the page's script filled from a class-to-band map, so a save without it failed. `CreateUgSubjectRequest` and `UpdateUgSubjectRequest` now set `standard_id` on the server from the class's stream (the current year's, else its latest; scoped to the school), with "This class has no stream yet. Add a stream to the class in Classes first." when there is none; the hidden field and the script are gone. A subject name is unique within one class (the database key is school, section, name; rule 5), not across a band. The year is the current year (`SiteHelper::getAcademicYear`), not the school's first year row. The class must belong to the school. Edit accepted only types the form never offers; it now takes core or elective. The page's missing back icon is an inline SVG. Test: `tests/Feature/Admin/AddSubjectToClassTest.php`.
 
