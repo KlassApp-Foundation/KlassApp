@@ -26,11 +26,11 @@
          <form method="POST" action="{{ route('admin.class-teacher-invite.store', $standardLink) }}">
             @csrf
 
-            <div class="mb-4">
+            <div class="mb-4 js-new-teacher-fields">
                <label class="block text-sm font-semibold mb-1">Email</label>
                <input type="email" name="email" value="{{ old('email') }}"
                       class="form-control w-full @error('email') border-red-500 @enderror"
-                      placeholder="teacher@school.ug" required>
+                      placeholder="teacher@school.ug">
                @error('email')
                   <p class="text-red-600 text-xs mt-1">{{ $message }}</p>
                @enderror
@@ -132,26 +132,38 @@
 @push('scripts')
 <script>
 (function () {
-    const select = document.querySelector('select[name="existing_teacher_id"]');
-    const newFields = document.querySelectorAll('.js-new-teacher-fields');
-    const nameInput = document.querySelector('input[name="name"]');
+    // The page is re-rendered when the app mounts, so the fields are looked up on each change and
+    // the listener sits on the document: a listener on the first select would be lost.
+    const selector = 'select[name="existing_teacher_id"]';
 
     function toggle() {
+        const select = document.querySelector(selector);
+        if (!select) {
+            return;
+        }
         const isExisting = select.value !== '';
 
-        newFields.forEach(el => {
+        document.querySelectorAll('.js-new-teacher-fields').forEach(el => {
             el.style.display = isExisting ? 'none' : 'block';
         });
 
-        // Only the teacher name is required for a new teacher.
-        // Phone stays optional, matching its label and the server-side rules.
-        if (nameInput) {
-            nameInput.required = !isExisting;
-        }
+        // A teacher picked from the list needs nothing typed. A new teacher needs an email and a name;
+        // phone stays optional, matching its label and the server-side rules.
+        ['name', 'email'].forEach(field => {
+            const input = document.querySelector('input[name="' + field + '"]');
+            if (input) {
+                input.required = !isExisting;
+            }
+        });
     }
 
-    select.addEventListener('change', toggle);
+    document.addEventListener('change', function (event) {
+        if (event.target instanceof Element && event.target.matches(selector)) {
+            toggle();
+        }
+    });
     toggle();
+    window.addEventListener('load', toggle);
 })();
 </script>
 @endpush
