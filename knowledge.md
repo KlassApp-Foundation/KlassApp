@@ -103,6 +103,9 @@ Keep the spike (teacher layout only) with the full-reload fallback.
 
 One short dated entry per merged PR: what changed, why, and what the next agent must know (rule 50). Entries older than ~30 days move to `docs/archive/knowledge/YYYY-MM.md` at the start of the next month.
 
+### 2026-12-08 — Parent chart labels stay inside the chart
+The parent Marks chart centred every axis label on its point, so the first and last labels ("2026 · Term II · Mid Term") ran past the chart's edges and were cut off. The first label now starts at the left edge and the last ends at the right edge. Browser spec: `e2e/polish/parent-chart-labels.spec.cjs` renders the real partial through PHP and measures each label's box in WebKit at 375 and 1280. Still open from the same finding (P5): earlier released sittings show only in a collapsed list without a table, which needs a screen decision.
+
 ### 2026-12-08 — Promotion keeps this year's class
 Promotion moved each learner's academic row into the next year in place, so this year's roster went to 0, the student list showed "No class", the class's end-of-term sheet said it had no learners and the parent's page lost this year's results. `ClassPromotion` now leaves this year's row as it is and creates the learner's next-year row from it (same identifiers, the next class's stream); a learner who already has a next-year row is not promoted again. Test: `ClassPromotionTest::test_P1_promotion_keeps_this_years_class_and_adds_next_years`.
 
