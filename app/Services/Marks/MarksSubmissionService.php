@@ -191,6 +191,7 @@ final class MarksSubmissionService
 
         $this->assertClassAndSubject($exam, $classId, $subjectId);
         $reason = $this->reason($reason, 'return_reason');
+        $this->assertNotHeldByRelease($exam, $classId);
 
         $row = $this->find($exam, $classId, $subjectId);
         if ($row === null) {
@@ -261,11 +262,16 @@ final class MarksSubmissionService
         return $this->applyLock($row, $actor, 'locked');
     }
 
-    public function reopen(User $actor, Exam $exam, int $classId, int $subjectId, string $reason): ExamMarksSubmission
+    /**
+     * $correctionReleaseId is set only by the correction on a released set
+     * (MarksReleaseController::reopen); that release then stops holding the marks.
+     */
+    public function reopen(User $actor, Exam $exam, int $classId, int $subjectId, string $reason, ?int $correctionReleaseId = null): ExamMarksSubmission
     {
         $this->assertCanReopen($actor, $exam);
         $this->assertClassAndSubject($exam, $classId, $subjectId);
         $reason = $this->reason($reason, 'reopen_reason');
+        $this->assertNotHeldByRelease($exam, $classId, $correctionReleaseId);
 
         $row = $this->find($exam, $classId, $subjectId);
         if ($row === null) {
@@ -481,6 +487,20 @@ final class MarksSubmissionService
         if (! in_array((int) $actor->usergroup_id, self::REOPEN_GROUPS, true)) {
             abort(403, 'Only an admin or a head teacher can reopen released marks.');
         }
+    }
+
+    private function assertNotHeldByRelease(Exam $exam, int $classId, ?int $exceptReleaseId = null): void
+    {
+        $release = app(SittingReleaseLock::class)->holding($exam, $classId, $exceptReleaseId);
+        if ($release === null) {
+            return;
+        }
+
+        throw ValidationException::withMessages([
+            'submission' => $release->status === \App\Models\MarksRelease::STATUS_SCHEDULED
+                ? 'These marks are locked because their release is scheduled. Cancel the schedule to change them.'
+                : 'These marks are released and locked. Open the release and choose Reopen to correct them.',
+        ]);
     }
 
     private function assertClassAndSubject(Exam $exam, int $classId, int $subjectId): void
