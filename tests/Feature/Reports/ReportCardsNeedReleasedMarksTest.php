@@ -63,6 +63,20 @@ class ReportCardsNeedReleasedMarksTest extends TestCase
         $this->assertSame(0, ReportGeneration::query()->count(), 'no class zip is queued');
     }
 
+    public function test_a_refusal_opened_directly_lands_on_the_report_cards_page_and_does_not_loop(): void
+    {
+        foreach ($this->urls() as $name => $url) {
+            // Opened from the address bar: no referrer. The second open has the same URL as the session's
+            // previous page, which is where a back() redirect would send it again.
+            foreach ([1, 2] as $open) {
+                $response = $this->actingAs($this->admin)->get($url);
+                $response->assertRedirect('/admin/reports/cards');
+                $this->assertNotSame(url($url), $response->headers->get('Location'), "{$name} open {$open} redirects to itself");
+                $response->assertSessionHas('failmessage', 'No marks are released for this class and term yet. Report cards are built from released marks only.');
+            }
+        }
+    }
+
     public function test_the_card_prints_once_a_set_is_released(): void
     {
         foreach ($this->class->exams as $perSubject) {
