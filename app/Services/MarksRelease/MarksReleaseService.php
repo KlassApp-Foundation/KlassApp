@@ -1832,11 +1832,6 @@ final class MarksReleaseService
     }
 
     /**
-     * The approved, linked, opted-in parents of one student.
-     *
-     * @return array{0: Collection<int, WhatsAppUser>, 1: array<int, array{0: WhatsAppUser, 1: string}>}
-     */
-    /**
      * Who a release messages for one learner. This is the one rule behind every WhatsApp count: the
      * release form, the pilot list, the preview, the send and the admin dashboard. A demo school
      * messages the numbers following the learner in the demo; any other school messages approved,
@@ -1885,6 +1880,11 @@ final class MarksReleaseService
         return (int) (School::query()->whereKey($schoolId)->value('is_demo') ?? 0) === 1;
     }
 
+    /**
+     * The approved, linked, opted-in parents of one student.
+     *
+     * @return array{0: Collection<int, WhatsAppUser>, 1: array<int, array{0: WhatsAppUser, 1: string}>}
+     */
     private function parentRecipients(int $schoolId, int $studentId): array
     {
         $links = StudentParentLink::query()

@@ -148,7 +148,11 @@ class MarksReleaseController extends Controller
             if ($data['when'] === 'schedule') {
                 return $redirect;
             }
-            $queued = $this->releases->queuedCount($created[0]->fresh());
+            $fresh = $created[0]->fresh();
+            if (! (bool) $fresh->whatsapp_send && ! $this->releases->isDemoSchool((int) $fresh->school_id)) {
+                return $redirect->with('status', 'Released. Families see the marks in KlassApp.');
+            }
+            $queued = $this->releases->queuedCount($fresh);
 
             return $redirect->with('status', 'Queued ' . $queued . ' ' . ($queued === 1 ? 'message' : 'messages') . '. Refresh this page to see each one sent.');
         }
