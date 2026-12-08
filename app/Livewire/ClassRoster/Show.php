@@ -2,6 +2,7 @@
 
 namespace App\Livewire\ClassRoster;
 
+use App\Support\ClassRosterYear;
 use App\Models\AcademicYear;
 use App\Models\Section;
 use App\Models\StandardLink;
@@ -36,7 +37,7 @@ class Show extends Component
         $this->sectionId = $sectionId;
         $schoolId = (int) $this->actor()->school_id;
         $this->selectedAcademicYearId = $academicYearId
-            ?? AcademicYear::query()->where('school_id', $schoolId)->orderByDesc('id')->value('id');
+            ?? ClassRosterYear::default($schoolId);
 
         if ($this->selectedAcademicYearId === null) {
             abort(404, 'Academic year not found.');
