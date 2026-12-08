@@ -33,7 +33,9 @@
             @foreach($points as $point)
                 <circle cx="{{ $point[0] }}" cy="{{ $point[1] }}" r="5" fill="#1E6FD9"></circle>
                 <text x="{{ $point[0] }}" y="{{ $point[1] - 10 }}" text-anchor="middle" font-size="12" font-weight="700" fill="#1E293B">{{ $point[2] }}</text>
-                <text x="{{ $point[0] }}" y="{{ $height - 8 }}" text-anchor="middle" font-size="10" fill="#475569">{{ $point[3] }}</text>
+                {{-- The first and last labels sit at the chart's edges: anchor them inward so they are not cut off. --}}
+                @php $anchor = $count > 1 && $loop->first ? 'start' : ($count > 1 && $loop->last ? 'end' : 'middle'); @endphp
+                <text x="{{ $anchor === 'start' ? 0 : ($anchor === 'end' ? $width : $point[0]) }}" y="{{ $height - 8 }}" text-anchor="{{ $anchor }}" font-size="10" fill="#475569">{{ $point[3] }}</text>
             @endforeach
         </svg>
     @endif
