@@ -518,11 +518,18 @@ class ParentPortalService
             $examQuery->where('academic_year_id', $selected);
         }
 
-        $exams = $examQuery->get()->sortBy(function (Exam $exam) {
+        // Within a term, sittings follow the exam type's place in the term (Beginning, Mid, End,
+        // End of Year), not the order the exams were created in, so the latest sitting is the
+        // one the table shows and the last point on the chart.
+        $typeOrder = array_flip(array_column(\App\Reference\ExamTypeCatalog::all(), 'code'));
+        $exams = $examQuery->get()->sortBy(function (Exam $exam) use ($typeOrder) {
             $yearStart = (string) ($exam->academicYear?->start_date ?? '');
             $termStart = (string) ($exam->academicTerm?->starts_on ?? '');
+            $place = $typeOrder[(string) ($exam->examType?->code ?? '')] ?? count($typeOrder);
 
-            return $yearStart.'|'.$termStart.'|'.str_pad((string) $exam->id, 10, '0', STR_PAD_LEFT);
+            return $yearStart.'|'.$termStart.'|'.str_pad((string) $place, 3, '0', STR_PAD_LEFT)
+                .'|'.str_pad((string) ($exam->exam_type_id ?? 0), 10, '0', STR_PAD_LEFT)
+                .'|'.str_pad((string) $exam->id, 10, '0', STR_PAD_LEFT);
         })->values();
 
         $examGroups = [];
