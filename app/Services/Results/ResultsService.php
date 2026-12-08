@@ -488,6 +488,8 @@ final class ResultsService
             ->get()
             ->unique('user_id');
 
+        $current = $this->withoutLateEnrolments($query, $current, $exams);
+
         $entries = [];
         foreach ($current as $academic) {
             $user = $academic->user;
@@ -596,6 +598,58 @@ final class ResultsService
         ksort($entries);
 
         return collect(array_values($entries));
+    }
+
+    /**
+     * A sitting that was released keeps the learners it was released with: a learner enrolled in the
+     * class after every sitting in view was released, with no mark on it, is left out, so their
+     * "not entered (0)" does not change a released average or position. Enrolment is the learner's
+     * academic row's created_at; released_at is the earliest release of each sitting for this class.
+     *
+     * @param  Collection<int, StudentAcademic>  $current
+     * @return Collection<int, StudentAcademic>
+     */
+    private function withoutLateEnrolments(ResultsQuery $query, Collection $current, Collection $exams): Collection
+    {
+        $typeIds = $exams->pluck('exam_type_id')->filter()->map(fn ($id) => (int) $id)->unique()->values();
+        if ($current->isEmpty() || $typeIds->isEmpty()) {
+            return $current;
+        }
+
+        $releasedAt = [];
+        $releases = MarksRelease::query()
+            ->with(['standardLink', 'exam'])
+            ->where('school_id', $query->schoolId)
+            ->whereIn('status', [MarksRelease::STATUS_RELEASED, MarksRelease::STATUS_REOPENED])
+            ->whereNotNull('released_at')
+            ->whereHas('exam', fn ($sitting) => $sitting
+                ->where('school_id', $query->schoolId)
+                ->where('academic_term_id', $query->academicTermId)
+                ->whereIn('exam_type_id', $typeIds->all()))
+            ->get()
+            ->filter(fn (MarksRelease $release) => $release->scope === 'school'
+                || (int) ($release->standardLink?->section_id ?: $release->exam?->section_id) === $query->sectionId);
+        foreach ($releases as $release) {
+            $typeId = (int) $release->exam->exam_type_id;
+            if (! isset($releasedAt[$typeId]) || $release->released_at->lessThan($releasedAt[$typeId])) {
+                $releasedAt[$typeId] = $release->released_at;
+            }
+        }
+        if (count($releasedAt) < $typeIds->count()) {
+            return $current; // a sitting in view is not released: everyone enrolled now belongs on it
+        }
+
+        $lastRelease = collect($releasedAt)->max();
+        $marked = Marks::query()
+            ->where('school_id', $query->schoolId)
+            ->whereIn('exam_id', $exams->pluck('id')->filter()->all())
+            ->pluck('student_id')
+            ->map(fn ($id) => (int) $id)
+            ->flip();
+
+        return $current->reject(fn (StudentAcademic $academic) => ! $marked->has((int) $academic->user_id)
+            && $academic->created_at !== null
+            && $academic->created_at->greaterThan($lastRelease))->values();
     }
 
     /**
