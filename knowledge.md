@@ -22,6 +22,9 @@
 
 Newest first. One dated entry per decision: what was decided, by whom (role, not name), and what it unblocks. Do not rewrite an old entry; add a new one that supersedes it.
 
+### 2026-12-08 — Promotion runs only from the final sitting of the last term (owner)
+Mucu: promotion is offered and allowed only after the last sitting of the year's final term is released for that class (not from Mid Term III), and the server refuses it too. Replaces the earlier "any released sitting of the last term" rule from #1475.
+
 ### 2026-12-08 — The admin can edit a KLS number (owner)
 - KLS numbers show in the student list and class roster for seeded learners, and the school admin can edit one: a fixed "KLS" prefix, with the same rules as the teacher form (digits only, 7 or 11 of them, not another student's). A teacher still only fills in a missing number. This supersedes the earlier "never replaces a student's existing number" for school admins only.
 
@@ -105,6 +108,20 @@ One short dated entry per merged PR: what changed, why, and what the next agent 
 
 ### 2026-12-08 — The teacher's exam list names the current term
 The "Your exams to mark" heading took its term from whichever exam came first (the newest), so it read "Term II" while Term III was current, and the cards did not name a term, so a class showed two "English · Mid Term" cards. The heading now names the school's current term (`StudentFeeResolver::currentTermId`: the term marked current, else the one containing today) and each card names its own term. Test: `MarksDashboardPhoneTest::test_P6_the_exam_list_names_the_current_term_and_each_card_its_term`.
+
+### 2026-12-08 — P8: Add Holidays opens with one empty row; Replace class teacher fits a phone
+- Add Holidays (`resources/assets/js/components/academic/holiday/Create.vue`) used to open with five rows dated today, which could not be saved once today fell outside the academic year. It now opens with one empty row, and Add New adds another empty row.
+- The vuejs-datetimepicker field wrote to its own prop and logged "'set' on proxy: trap returned falsish". It is replaced by a native date input; other forms still use the picker.
+- The red `.btn-times` bars are replaced by a `ds-btn ds-btn-ghost ds-btn-sm` icon button with a 16px icon. The rows wrap on a phone instead of sitting in a table.
+- Replace class teacher scrolled sideways at 390 once there was a pending invite with a long email. The pending invites are now a wrapping list. `public/build` was rebuilt.
+- Browser spec: `e2e/polish/holiday-form-and-invite.spec.cjs` (Chromium). It mounts the real bundle and renders the real invite view inside a stand-in layout.
+- `GET /admin/holiday/add/list` is no longer called by the form.
+
+### 2026-12-08 — Promotion only from the final sitting of the last term
+Owner decision (8 December): promotion is offered and allowed only after the last sitting of the year's final term is released for that class, never from an earlier sitting such as Mid Term III. The term's sittings and their order (earliest scheduled date first, undated last, ties by type) now live in `App\Services\Marks\TermSittings`, which the marks sheet's tabs and `ClassPromotion` both use; the last one is the final sitting. `ClassPromotion::offeredFor` decides the sheet's promotion panel and `promote()` refuses any other sitting on the server ("Promotion runs from End of Term, the last sitting of Third Term."). Test: `ClassPromotionTest::test_promotion_waits_for_the_final_sitting_of_the_last_term_not_mid_term`.
+
+### 2026-12-08 — Add Term: choosing a year shows that year's term names
+On Add Term the year field did not change the offered term names: the form opened on the current year ("This year already has all three terms") and the only way to reach next year's names was the top-bar year switch, which changes the year for the whole school. Choosing a year now reloads the form for that year (`?year=`, already read by `AcademicTermController::chosenYear`). The date error now reads "The end date must be on or after the start date." Tests: `AdminTermsListAndAddTest::test_P7_*` and the browser spec `e2e/polish/add-term-year.spec.cjs` (WebKit: Chromium is not installed for Playwright on the build machine).
 
 ### 2026-12-08 — Edit student no longer saves names in capitals
 The Edit student form filled Name and Parent name from the profile, where seeded and imported names are stored in capitals, so saving the form unchanged wrote the capitals into the learner's and parent's names (and from there into the marks template, release list and roster). `SimpleRosterForm` now fills both through `DisplayName::proper`. Test: `SimpleRosterFormTest::test_P3_saving_the_form_unchanged_does_not_write_names_in_capitals`. Edit student still opens by the learner's name in the URL (finding E, open).
