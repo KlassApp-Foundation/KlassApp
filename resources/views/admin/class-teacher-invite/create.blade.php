@@ -7,7 +7,7 @@
          <div class="">
             <h1 class="admin-h1 my-3">Invite Class Teacher</h1>
          </div>
-         <div class="relative flex items-center w-1/4 lg:justify-end">
+         <div class="relative flex items-center lg:justify-end">
             <div class="flex items-center">
                <a href="{{ route('admin.classes.index') }}" class="ds-btn ds-btn-ghost ds-btn-sm">
                   ← Back to Classes
@@ -91,37 +91,29 @@
       @if($pendingInvites->isNotEmpty())
       <div class="ds-card ds-card-body max-w-2xl mt-6" data-testid="pending-invites">
          <h2 class="text-sm font-semibold mb-3">Pending invites</h2>
-         <table class="w-full text-sm">
-            <thead>
-               <tr class="text-left text-gray-500">
-                  <th class="py-1">Email</th>
-                  <th class="py-1">Name</th>
-                  <th class="py-1">Status</th>
-                  <th class="py-1 text-right">Link</th>
-               </tr>
-            </thead>
-            <tbody>
-               @foreach($pendingInvites as $invite)
-               <tr class="border-t">
-                  <td class="py-2">{{ $invite->email }}</td>
-                  <td class="py-2">{{ $invite->name }}</td>
-                  <td class="py-2">
-                     @if($invite->isExpired())
-                     <span class="text-amber-600">Expired</span>
-                     @else
-                     <span class="text-green-700">Pending</span>
-                     @endif
-                  </td>
-                  <td class="py-2 text-right">
-                     <form method="POST" action="{{ route('admin.class-teacher-invite.resend', $invite) }}">
-                        @csrf
-                        <button type="submit" class="ds-btn ds-btn-ghost ds-btn-sm">Resend</button>
-                     </form>
-                  </td>
-               </tr>
-               @endforeach
-            </tbody>
-         </table>
+         <ul class="text-sm" data-testid="pending-invite-list">
+            @foreach($pendingInvites as $invite)
+            <li class="border-t py-2 flex flex-wrap items-center justify-between gap-2" data-testid="pending-invite">
+               <div class="min-w-0" style="overflow-wrap: anywhere;">
+                  <div>{{ $invite->email }}</div>
+                  @if($invite->name)
+                  <div class="text-gray-500">{{ $invite->name }}</div>
+                  @endif
+               </div>
+               <div class="flex items-center gap-3">
+                  @if($invite->isExpired())
+                  <span class="text-amber-600">Expired</span>
+                  @else
+                  <span class="text-green-700">Pending</span>
+                  @endif
+                  <form method="POST" action="{{ route('admin.class-teacher-invite.resend', $invite) }}">
+                     @csrf
+                     <button type="submit" class="ds-btn ds-btn-ghost ds-btn-sm">Resend</button>
+                  </form>
+               </div>
+            </li>
+            @endforeach
+         </ul>
          <p class="text-gray-500 text-xs mt-2">Resending sends a fresh link and replaces the previous one.</p>
       </div>
       @endif
