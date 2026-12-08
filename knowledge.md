@@ -103,6 +103,9 @@ Keep the spike (teacher layout only) with the full-reload fallback.
 
 One short dated entry per merged PR: what changed, why, and what the next agent must know (rule 50). Entries older than ~30 days move to `docs/archive/knowledge/YYYY-MM.md` at the start of the next month.
 
+### 2026-12-08 — Add Term: choosing a year shows that year's term names
+On Add Term the year field did not change the offered term names: the form opened on the current year ("This year already has all three terms") and the only way to reach next year's names was the top-bar year switch, which changes the year for the whole school. Choosing a year now reloads the form for that year (`?year=`, already read by `AcademicTermController::chosenYear`). The date error now reads "The end date must be on or after the start date." Tests: `AdminTermsListAndAddTest::test_P7_*` and the browser spec `e2e/polish/add-term-year.spec.cjs` (WebKit: Chromium is not installed for Playwright on the build machine).
+
 ### 2026-12-08 — Edit student no longer saves names in capitals
 The Edit student form filled Name and Parent name from the profile, where seeded and imported names are stored in capitals, so saving the form unchanged wrote the capitals into the learner's and parent's names (and from there into the marks template, release list and roster). `SimpleRosterForm` now fills both through `DisplayName::proper`. Test: `SimpleRosterFormTest::test_P3_saving_the_form_unchanged_does_not_write_names_in_capitals`. Edit student still opens by the learner's name in the URL (finding E, open).
 
