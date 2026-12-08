@@ -370,6 +370,43 @@ class AttendanceRegisterTest extends TestCase
         $this->assertStringNotContainsString('CAROL NANSUBUGA', $html);
     }
 
+    public function test_saved_register_shows_in_attendance_history_for_that_day(): void
+    {
+        $today = now()->toDateString();
+        $this->actingAs($this->classHead)->post(route('teacher.attendance.register.save'), [
+            'section_id' => $this->section->id,
+            'date' => $today,
+            'session' => 'forenoon',
+            'rows' => [
+                $this->students['amina']->id => ['status' => '1', 'comment' => ''],
+                $this->students['brian']->id => ['status' => '1', 'comment' => ''],
+                $this->students['carol']->id => ['status' => '0', 'comment' => ''],
+            ],
+        ])->assertSessionHas('successmessage');
+
+        // The column is a datetime: a saved day reads back as "Y-m-d 00:00:00".
+        $this->assertStringStartsWith($today, (string) DB::table('attendances')->value('date'));
+
+        $this->actingAs($this->classHead)
+            ->get(route('teacher.attendance.index', ['date' => $today]))
+            ->assertOk()
+            ->assertSee('3 record(s) on')
+            ->assertSee('Amina Nakato')
+            ->assertSee('Carol Nansubuga');
+
+        $this->actingAs($this->classHead)
+            ->get(route('teacher.attendance.index', ['date' => $today, 'section_id' => $this->section->id, 'stream' => 'B']))
+            ->assertOk()
+            ->assertSee('1 record(s) on')
+            ->assertSee('Carol Nansubuga')
+            ->assertDontSee('Amina Nakato');
+
+        $this->actingAs($this->classHead)
+            ->get(route('teacher.attendance.index', ['date' => now()->subDay()->toDateString()]))
+            ->assertOk()
+            ->assertSee('0 record(s) on');
+    }
+
     private function teacher(string $name): User
     {
         return User::factory()->create([
