@@ -3,6 +3,7 @@
 namespace App\Livewire\ClassRoster;
 
 use App\Models\AcademicYear;
+use App\Support\ClassRosterYear;
 use App\Models\Standard;
 use App\Models\User;
 use App\Services\RosterScopeService;
@@ -35,10 +36,8 @@ class Index extends Component
     {
         $schoolId = (int) $this->actor()->school_id;
 
-        $this->selectedAcademicYearId = AcademicYear::query()
-            ->where('school_id', $schoolId)
-            ->orderByDesc('id')
-            ->value('id');
+        // Opens on the current year (status 1), not on a newer year added for next year.
+        $this->selectedAcademicYearId ??= ClassRosterYear::default($schoolId);
     }
 
     public function updatingClassId(): void

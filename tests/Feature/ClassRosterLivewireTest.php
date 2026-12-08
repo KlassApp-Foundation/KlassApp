@@ -219,6 +219,36 @@ class ClassRosterLivewireTest extends TestCase
             ->assertSee('KLS8880021');
     }
 
+    /** After a year is promoted into, the newer year exists but the current one is still in session. */
+    public function test_J_classes_open_on_the_current_year_not_the_newest(): void
+    {
+        $school = $this->school('current-year');
+        $current = $this->year($school);
+        $next = AcademicYear::create([
+            'school_id' => $school->id,
+            'name' => '2027',
+            'description' => 'Next year',
+            'start_date' => '2027-01-01',
+            'end_date' => '2027-12-31',
+            'status' => 2,
+        ]);
+        $admin = $this->admin($school);
+        $section = $this->section($school, 'P2');
+        $this->stream($school, $current, $this->standard($school), $section, null, 'A');
+
+        Livewire::actingAs($admin)->test(Index::class)
+            ->assertSet('selectedAcademicYearId', $current->id);
+        Livewire::actingAs($admin)->test(Show::class, ['sectionId' => $section->id])
+            ->assertSet('selectedAcademicYearId', $current->id);
+
+        // A year chosen on the page is still kept.
+        Livewire::withQueryParams(['academic_year_id' => $next->id])
+            ->actingAs($admin)->test(Index::class)
+            ->assertSet('selectedAcademicYearId', $next->id);
+        Livewire::actingAs($admin)->test(Show::class, ['sectionId' => $section->id, 'academicYearId' => $next->id])
+            ->assertSet('selectedAcademicYearId', $next->id);
+    }
+
     private function school(string $suffix): School
     {
         return School::create([
