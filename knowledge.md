@@ -22,6 +22,9 @@
 
 Newest first. One dated entry per decision: what was decided, by whom (role, not name), and what it unblocks. Do not rewrite an old entry; add a new one that supersedes it.
 
+### 2026-12-08 — The admin can edit a KLS number (owner)
+- KLS numbers show in the student list and class roster for seeded learners, and the school admin can edit one: a fixed "KLS" prefix, with the same rules as the teacher form (digits only, 7 or 11 of them, not another student's). A teacher still only fills in a missing number. This supersedes the earlier "never replaces a student's existing number" for school admins only.
+
 ### 2026-12-08 — Test speed, work split, KLS prefix and the 8 December log-in boards (owner)
 - **Tests:** no full suites locally unless CI cannot run. Targeted tests and browser specs locally, the full suite in CI. Several PRs may run CI at the same time. Refines the 2026-12-04 test-run policy.
 - **Work split:** PR 10 (exam sets) belongs to the landing session; other sessions do not touch its files. Screen PRs open as drafts early.
@@ -123,6 +126,9 @@ With nothing released for a class and term, `StudentReportCardService::printable
 
 ### 2026-12-08 — Marks held by a release stay locked on Mark submissions
 New `App\Services\Marks\SittingReleaseLock::holding()` finds a scheduled, sending or released release for a sitting (exam type and term) and class (or school-wide). `MarksSubmissionService::returnToTeacher()` and `reopen()` refuse held marks, and the admin Mark submissions list and detail pages show no Return or Reopen for them, only a link to the release. The one way to change held marks is the correction on the release (`MarksReleaseController::reopen`), which passes its release id to `reopen()` so that release stops holding them. Cancelling a schedule is still missing (#1468). Test: `tests/Feature/Marks/HeldMarksStayLockedTest.php`.
+
+### 2026-12-08 — KLS numbers show for seeded learners, and the admin can edit one
+The All students list and the class roster showed "—" for every seeded learner. The demo junior and senior seeders reserved a KLS number on the user (`users.registration_number`) but never stored it on the year's record (`student_academics.klassapp_student_id`), and both lists read only the record. The seeders now store it on both. The list (`PeopleListQuery`, and its search) and the roster fall back to the user's number, so existing data shows too. The admin Edit student form has a KLS number field with a fixed "KLS" prefix. It saves through `SimpleRosterForm::updateStudent`, which is the same path and rules as the teacher form. A school admin (usergroup 3 or 4) may change a given number; a teacher may only fill in a missing one. A number is refused when another student in any school has it (`StudentIdGeneratorService::isTakenByAnother`, the same uniqueness as generated numbers); before, the check covered only the school. Tests: `KlsNumberTypedOnStudentFormTest`.
 
 ### 2026-12-08 — Parent Marks page: division and aggregate are each sitting's own
 `ParentPortalService::releasedResults()` took the division from the whole term's sheet (`termDivision()`), so a released Mid Term showed the division of an End of Term that was not released yet. Each exam group now gets `division` and `aggregate` from `sittingResult()`: `ResultsService::sheet()` with that sitting's `examTypeId`, and a group exists only for released exams. The family Marks partial (`portal/partials/family-marks`, parent and student) shows "Aggregate N" under the division. Test: `tests/Feature/Parent/ParentDivisionIsTheSittingsOwnTest.php`.

@@ -165,14 +165,67 @@ class KlsNumberTypedOnStudentFormTest extends TestCase
             ->assertJsonValidationErrors(['registration_number' => 'Type the number only. KLS is added for you.']);
     }
 
-    public function test_the_shown_number_saves_unchanged_and_a_given_number_is_not_replaced(): void
+    public function test_an_admin_changes_a_given_number_on_every_record(): void
     {
         $this->student->forceFill(['registration_number' => 'KLS0090007'])->save();
 
         $this->save(['registration_number' => '0090007'])->assertSessionHasNoErrors();
-        $this->save(['registration_number' => '0090008'])->assertSessionHasErrors(['registration_number' => 'This student already has a KLS number, and it cannot be changed here.']);
+        $this->save(['registration_number' => '0090008'])->assertSessionHasNoErrors();
 
-        $this->assertSame('KLS0090007', $this->student->fresh()->registration_number);
+        $this->assertSame(['KLS0090008', 'KLS0090008', 'KLS0090008'], $this->storedKls());
+    }
+
+    public function test_a_teacher_fills_in_a_missing_number_but_cannot_change_a_given_one(): void
+    {
+        $form = app(\App\Services\People\SimpleRosterForm::class);
+        $fields = ['name' => $this->student->name, 'class' => 'P.5 A', 'stream' => 'A'];
+
+        $form->updateStudent($this->student->fresh(), $fields + ['registration_number' => '0090011']);
+        $this->assertSame('KLS0090011', $this->student->fresh()->registration_number);
+
+        try {
+            $form->updateStudent($this->student->fresh(), $fields + ['registration_number' => '0090012']);
+            $this->fail('A teacher changed a given KLS number.');
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            $this->assertSame('This student already has a KLS number, and it cannot be changed here.', $e->errors()['registration_number'][0]);
+        }
+        $this->assertSame('KLS0090011', $this->student->fresh()->registration_number);
+    }
+
+    public function test_another_schools_number_is_refused(): void
+    {
+        $otherSchool = School::create([
+            'name' => 'Other KLS School', 'slug' => 'other-kls-'.uniqid(), 'email' => 'other-kls-'.uniqid().'@t.sch.ug',
+            'phone' => '+256704'.random_int(100000, 999999), 'status' => 1, 'registration_country' => 'Uganda',
+        ]);
+        $this->person(6, 'Elsewhere Pupil', 'elsewhere.pupil@roster.test', ['registration_number' => 'KLS0090021'], $otherSchool);
+
+        $this->save(['registration_number' => '0090021'])->assertSessionHasErrors(['registration_number' => 'That KLS number belongs to another student.']);
+        $this->assertNull($this->student->fresh()->registration_number);
+    }
+
+    /** Seeded learners carry the number on the user only, not on the year's record. */
+    public function test_a_seeded_learners_number_shows_in_the_list_the_roster_and_the_edit_form(): void
+    {
+        $this->student->forceFill(['registration_number' => 'KLS0090031'])->save();
+        $this->assertNull(StudentAcademic::query()->where('user_id', $this->student->id)->value('klassapp_student_id'));
+
+        $this->actingAs($this->admin)->get('/admin/students')
+            ->assertOk()
+            ->assertSee('KLS0090031');
+        $this->actingAs($this->admin)->get('/admin/students?search=0090031')
+            ->assertOk()
+            ->assertSee('Amina Pupil');
+
+        \Livewire\Livewire::actingAs($this->admin)->test(\App\Livewire\ClassRoster\Show::class, [
+            'sectionId' => $this->stream->section_id,
+            'academicYearId' => $this->stream->academic_year_id,
+        ])->assertSee('KLS0090031');
+
+        $this->actingAs($this->admin)->get('/admin/student/edit/'.$this->student->name)
+            ->assertOk()
+            ->assertSeeInOrder(['KLS number', '>KLS</span>', 'name="registration_number" value="0090031"'], false)
+            ->assertSee('Type the 7 or 11 digits only. KLS is added for you.');
     }
 
     public function test_a_wrong_length_or_another_students_number_is_refused(): void
