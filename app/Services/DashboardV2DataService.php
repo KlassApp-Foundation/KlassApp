@@ -113,6 +113,8 @@ class DashboardV2DataService
             'next' => $next,
             'labels' => $labels,
             'incomplete' => $progress['incomplete'],
+            // "What's set up" lists the finished steps of the same progress as the count.
+            'done_labels' => array_values(array_diff_key($labels, array_flip($progress['incomplete']))),
             'routes' => $routes,
             'destination' => OnboardingEngine::setupDestination($school, (int) $user->id),
             'summary' => OnboardingProgress::for($school, (int) $user->id)['summary'],
