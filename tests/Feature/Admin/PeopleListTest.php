@@ -460,6 +460,80 @@ class PeopleListTest extends TestCase
         $this->assertStringContainsString('pointer-events: none', $css);
     }
 
+    /**
+     * The list row and the profile use one rule for "has a parent" (LearnerParents): a parent
+     * created through WhatsApp has no school of their own and still counts, an ended link does not.
+     */
+    public function test_list_row_and_profile_agree_on_whether_a_learner_has_a_parent(): void
+    {
+        $withWhatsAppParent = $this->person($this->schoolA, 6, 'Amara Pupil', 'amara.parent@people-a.test');
+        $whatsAppParent = $this->person($this->schoolA, 7, 'Wanda Parent', 'wanda.parent@people-a.test');
+        User::whereKey($whatsAppParent->id)->update(['school_id' => null]);
+        StudentParentLink::create([
+            'school_id' => $this->schoolA->id,
+            'parent_id' => $whatsAppParent->id,
+            'student_id' => $withWhatsAppParent->id,
+            'status' => 1,
+        ]);
+
+        $withEndedLink = $this->person($this->schoolA, 6, 'Bea Pupil', 'bea.parent@people-a.test');
+        $endedParent = $this->person($this->schoolA, 7, 'Edna Parent', 'edna.parent@people-a.test');
+        StudentParentLink::create([
+            'school_id' => $this->schoolA->id,
+            'parent_id' => $endedParent->id,
+            'student_id' => $withEndedLink->id,
+            'status' => 0,
+        ]);
+
+        $rows = collect(app(PeopleListQuery::class)
+            ->students($this->adminA, \Illuminate\Http\Request::create('/admin/students'))['rows'])
+            ->keyBy('id');
+
+        $this->assertSame('Wanda Parent', $rows[$withWhatsAppParent->id]['cells'][2]['text']);
+        $this->assertSame('No parent', $rows[$withEndedLink->id]['cells'][2]['text']);
+
+        $this->actingAs($this->adminA)->get('/admin/students/'.$withWhatsAppParent->id)
+            ->assertOk()->assertSee('Wanda Parent');
+        $this->actingAs($this->adminA)->get('/admin/students/'.$withEndedLink->id)
+            ->assertOk()->assertDontSee('Edna Parent');
+    }
+
+    public function test_no_parent_chip_count_matches_its_rows_and_the_row_text(): void
+    {
+        // One learner of each kind: a WhatsApp parent with no school on the user (has a parent), an
+        // ended link (no parent), an inactive parent (no parent), and no link at all (no parent).
+        $whatsApp = $this->person($this->schoolA, 6, 'Amara Pupil', 'amara.np@people-a.test');
+        $whatsAppParent = $this->person($this->schoolA, 7, 'Wanda Parent', 'wanda.np@people-a.test');
+        User::whereKey($whatsAppParent->id)->update(['school_id' => null]);
+        StudentParentLink::create(['school_id' => $this->schoolA->id, 'parent_id' => $whatsAppParent->id, 'student_id' => $whatsApp->id, 'status' => 1]);
+
+        $ended = $this->person($this->schoolA, 6, 'Bea Pupil', 'bea.np@people-a.test');
+        $endedParent = $this->person($this->schoolA, 7, 'Edna Parent', 'edna.np@people-a.test');
+        StudentParentLink::create(['school_id' => $this->schoolA->id, 'parent_id' => $endedParent->id, 'student_id' => $ended->id, 'status' => 0]);
+
+        $inactive = $this->person($this->schoolA, 6, 'Cleo Pupil', 'cleo.np@people-a.test');
+        $inactiveParent = $this->person($this->schoolA, 7, 'Ida Parent', 'ida.np@people-a.test');
+        User::whereKey($inactiveParent->id)->update(['status' => 'inactive']);
+        StudentParentLink::create(['school_id' => $this->schoolA->id, 'parent_id' => $inactiveParent->id, 'student_id' => $inactive->id, 'status' => 1]);
+
+        $none = $this->person($this->schoolA, 6, 'Dan Pupil', 'dan.np@people-a.test');
+
+        $query = app(PeopleListQuery::class);
+        $all = collect($query->students($this->adminA, \Illuminate\Http\Request::create('/admin/students'))['rows']);
+        $saysNoParent = $all->filter(fn (array $row) => $row['cells'][2]['text'] === 'No parent')->pluck('id')->sort()->values()->all();
+
+        $filtered = $query->students($this->adminA, \Illuminate\Http\Request::create('/admin/students', 'GET', ['chip' => 'noparent']));
+        $chip = collect($filtered['chips'])->firstWhere('key', 'noparent');
+        $filteredIds = collect($filtered['rows'])->pluck('id')->sort()->values()->all();
+
+        foreach ([$ended, $inactive, $none] as $learner) {
+            $this->assertContains($learner->id, $filteredIds);
+        }
+        $this->assertNotContains($whatsApp->id, $filteredIds);
+        $this->assertSame($saysNoParent, $filteredIds, 'the No parent filter lists exactly the rows that say No parent');
+        $this->assertSame(count($filteredIds), $chip['count'], 'the No parent count matches its rows');
+    }
+
     private function school(string $name): School
     {
         return School::create([
