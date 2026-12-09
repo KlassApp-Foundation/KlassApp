@@ -92,7 +92,9 @@ class DashboardController extends Controller
     private function results(\App\Models\User $student, int $schoolId): array
     {
         try {
-            return ['grades' => $this->portal->releasedResults($student, $schoolId), 'errors' => ['marks' => false]];
+            // All years: Home shows the newest released sitting. A learner promoted into next year's
+            // class keeps last year's results here until the new year has a released sitting.
+            return ['grades' => $this->portal->releasedResults($student, $schoolId, 'all'), 'errors' => ['marks' => false]];
         } catch (\Throwable $e) {
             report($e);
 
