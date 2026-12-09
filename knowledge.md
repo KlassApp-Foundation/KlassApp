@@ -15,7 +15,7 @@
 - **Follow-up (owner, 2026-12-04): times in the school's own timezone.** Approval, submission and other times are stored and shown in the server's local time (`config('app.timezone')`, from `TIMEZONE`). A local run on a Kampala clock showed an approval at 20:44 in the review banner. KlassApp serves schools in any country, so these times should be shown in each school's own timezone. Not part of the Ledger PRs.
 - **Follow-up (browser spec red on `main`)**: `e2e/polish/toshi-pill.spec.cjs` fails "chromium preview 1280 handle" (the spec expects a 96px handle; the CSS has 188px since #1110). CI runs no browser specs, so nothing else reports it. The `register` A13 failure is fixed (Session Log, 2026-12-08).
 - **Flaky tests (for the flaky-test work)**: `EarlyAccessExistingAccountTest::test_new_and_existing_emails_get_the_same_response_body` failed once in a related-tests run on 2026-12-07 and passed 3 times out of 3 alone, so it is likely order- or timing-dependent. `ProgressiveHeadingsTest::test_two_counting_sets_keep_the_weighted_combined_total` failed once in a full run and passes alone (see the clock-faking entry in the Session Log).
-- **Stack**: PHP constraint `^8.4`; runs on 8.4. PhpSpreadsheet 5.12 and Laravel Excel 4.0.7 also run on 8.5; the PHP 8.5 move is its own PR. Laravel 13.46.0. Details in Verified Stack below.
+- **Stack**: PHP `^8.5` (composer platform `8.5.0`), CI and the Dockerfile on 8.5, since 2026-12-10. Laravel Cloud has to be on PHP 8.5 before that commit is deployed. Laravel Excel 4.0.7, PhpSpreadsheet 5.12, Laravel 13.46.0. Details in Verified Stack below.
 - **Tests**: run the full suite with `bash scripts/test-guard.sh` (rule 31). A PHP CLI with the default 128 MB `memory_limit` crashes the suite part-way and the guard then reports "phpunit did not produce" a junit file. Set `memory_limit=1G` for the CLI before running it.
 - **Hosting and deploys**: Laravel Cloud (production and staging); the droplet is retired. See the Laravel Cloud and deployment sections below. Merging to `main` does not ship production.
 
@@ -109,6 +109,9 @@ Keep the spike (teacher layout only) with the full-reload fallback.
 ## Session Log (last ~30 days)
 
 One short dated entry per merged PR: what changed, why, and what the next agent must know (rule 50). Entries older than ~30 days move to `docs/archive/knowledge/YYYY-MM.md` at the start of the next month.
+
+### 2026-12-10 — PHP 8.5
+`composer.json` requires `^8.5` with `config.platform.php` `8.5.0` (the lock changed only in its platform fields; no package moved). CI (test-guard, MySQL migrations, reference seed) and the Dockerfile use 8.5; README, CONTRIBUTING and the production runbook say 8.5. The PHP 8.5 full suite and the Excel, import, export and report-card tests pass; no deprecation from our code. **Deploy order:** set PHP 8.5 in Laravel Cloud (staging, then production) first, then deploy; Composer's platform check refuses to boot this commit on 8.4. The previous commit (#1504) runs on both, so switching PHP first is safe.
 
 ### 2026-12-10 — Laravel Excel 4 and PhpSpreadsheet 5; everything else updated within its major
 Laravel Excel 3.1.70 → 4.0.7 and PhpSpreadsheet 1.30.8 → 5.12.0 (now a direct requirement, since the app calls it directly), then `composer update` within each package's current major (Laravel 13.46.0; kreait/firebase-php 8.8 brings google/cloud-storage 2.x and beste/clock 4 as transitive majors, which the app does not call). Excel 4 is fully typed: `collection()` returns `void`, `styles()` returns `?array`, and a `WithMultipleSheets` export must also implement the `Export` marker, or `Excel::download()` throws a TypeError (MarksTemplateExport and CombinedMarksheetExport). PhpSpreadsheet 5's `getSheetByName()` is case-insensitive like Excel, so a test that a sheet title is absent must check `getSheetNames()`. Still PHP 8.4; the move to 8.5 is the next PR.
@@ -649,7 +652,7 @@ The sections below are durable reference, not a log. AGENTS.md, docs and code co
 | **Redis** | 7.x | `docker-compose.yml` |
 | **Production host** | **Laravel Cloud** (`klassapp.xyz`, eu-central-1, via Composer Build + Valkey). The DigitalOcean droplet is **retired** — do not SSH it. | MCP (read) · Commands API · **Deploy POST** (see below) |
 
-> ⚠️ `composer.json` platform config says `8.3.6` but production runs **8.4.23** — verify via Cloud Commands, not SSH.
+> ⚠️ From 2026-12-10 `composer.json` requires PHP `^8.5` (platform `8.5.0`). The PHP row above is production's last verified runtime: Laravel Cloud must be set to PHP 8.5 before a commit from that date on is deployed. Verify via Cloud Commands, not SSH.
 > 🆕 Cursor rules now live in `.cursor/rules/*.mdc` — `project-context.mdc`, `frontend.mdc`, `known-pitfalls.mdc`.
 
 ## Laravel Cloud MCP (read-only inspect; not a deploy trigger)
