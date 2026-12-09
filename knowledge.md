@@ -110,6 +110,9 @@ Keep the spike (teacher layout only) with the full-reload fallback.
 
 One short dated entry per merged PR: what changed, why, and what the next agent must know (rule 50). Entries older than ~30 days move to `docs/archive/knowledge/YYYY-MM.md` at the start of the next month.
 
+### 2026-12-10 — Log-in header and labels match the account board
+At 1440 the live log in differed from board 1 (Log in, desktop) in two places: the header showed the square mark (`klassapp-logo-primary.svg`) where the board shows the horizontal lockup (`klassapp-horizontal-light.svg`, 26px, 30px on desktop), and every label carried a red required " *" that no account board shows. `layouts/account.blade.php` now uses the lockup, and the account shell's CSS (`.acct-main` in `resources/css/tailwind.css`) drops the marker; admin forms that use `x-form-group` keep it. `e2e/polish/account-access.spec.cjs` checks the lockup, its height and the labels. The foot line ("Request early access" or "Create an account") follows `klassapp.signup_enabled`; production shows the board's copy.
+
 ### 2026-12-10 — Laravel Excel 4 and PhpSpreadsheet 5; everything else updated within its major
 Laravel Excel 3.1.70 → 4.0.7 and PhpSpreadsheet 1.30.8 → 5.12.0 (now a direct requirement, since the app calls it directly), then `composer update` within each package's current major (Laravel 13.46.0; kreait/firebase-php 8.8 brings google/cloud-storage 2.x and beste/clock 4 as transitive majors, which the app does not call). Excel 4 is fully typed: `collection()` returns `void`, `styles()` returns `?array`, and a `WithMultipleSheets` export must also implement the `Export` marker, or `Excel::download()` throws a TypeError (MarksTemplateExport and CombinedMarksheetExport). PhpSpreadsheet 5's `getSheetByName()` is case-insensitive like Excel, so a test that a sheet title is absent must check `getSheetNames()`. Still PHP 8.4; the move to 8.5 is the next PR.
 

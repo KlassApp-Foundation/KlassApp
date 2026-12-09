@@ -20,7 +20,7 @@
   <div class="acct-dots acct-dots--mid acct-dots--foot" aria-hidden="true"></div>
   <div class="acct-dots acct-dots--fine acct-dots--gutters" aria-hidden="true"></div>
   <header class="acct-head">
-    <a href="{{ url('/') }}" aria-label="KlassApp home"><img src="{{ asset('images/klassapp-logo-primary.svg') }}" alt="KlassApp"></a>
+    <a href="{{ url('/') }}" aria-label="KlassApp home"><img src="{{ asset('images/klassapp-horizontal-light.svg') }}" width="1212" height="292" alt="KlassApp"></a>
   </header>
   <main class="acct-main">
     @hasSection('eyebrow')<span class="acct-eyebrow">@yield('eyebrow')</span>@endif
