@@ -25,7 +25,7 @@
     $defaultAmount = $fees['owed'] > 0 ? number_format($fees['owed']) : '';
     $genericError = $errors->first();
 @endphp
-<link rel="stylesheet" href="{{ asset('css/student-profile.css') }}?v={{ filemtime(public_path('css/student-profile.css')) }}">
+<link rel="stylesheet" href="{{ \App\Support\PublicAsset::url('css/student-profile.css') }}">
 
 <div class="sp" data-testid="student-profile" aria-busy="false" id="student-profile-root">
     <nav class="sp-crumb" aria-label="Breadcrumb">
