@@ -46,10 +46,10 @@ class SeedStudentIdSequencesTest extends TestCase
             'school_id' => $school->id,
             'academic_year_id' => 1,
             'user_id' => $student->id,
-            'klassapp_student_id' => 'KLS00001010001',
             'created_at' => now(),
             'updated_at' => now(),
         ]);
+        \App\Models\User::whereKey($student->id)->update(['registration_number' => 'KLS00001010001']);
 
         $this->artisan('students:seed-sequences', ['--dry-run' => true])
             ->expectsOutputToContain("school_id={$school->id}: next_seq would be 10002")

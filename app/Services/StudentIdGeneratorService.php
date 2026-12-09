@@ -22,8 +22,8 @@ use Illuminate\Support\Facades\DB;
  * (SELECT ... FOR UPDATE inside a transaction) to guarantee uniqueness
  * across concurrent calls, even across different processes.
  *
- * Convention: users.registration_number and student_academics.klassapp_student_id
- * share the same generated value (see BackfillRegistrationNumbers).
+ * The KLS number lives once, on users.registration_number, unique across all schools
+ * (see App\Services\Students\LearnerNumbers).
  *
  * Before first use in a production environment, the sequence table must
  * be seeded per school via SeedStudentIdSequences command — see
@@ -58,7 +58,7 @@ class StudentIdGeneratorService
     }
 
     /**
-     * Atomically reserve and return the next klassapp_student_id for a school.
+     * Atomically reserve and return the next KLS number for a school.
      *
      * School 1, sequence 5 is KLS0010005. School 100, sequence 10001 is
      * KLS00100010001, which is not school 1001's KLS01001000001.
@@ -134,27 +134,16 @@ class StudentIdGeneratorService
      */
     public static function isTakenByAnother(string $id, int $userId): bool
     {
-        if (DB::table('users')->where('registration_number', $id)->where('id', '!=', $userId)->exists()) {
-            return true;
-        }
-
-        return DB::table('student_academics')->where('klassapp_student_id', $id)->where('user_id', '!=', $userId)->exists();
+        return DB::table('users')->where('registration_number', $id)->where('id', '!=', $userId)->exists();
     }
 
     private static function isTaken(string $id): bool
     {
-        if (DB::table('users')->where('registration_number', $id)->exists()) {
-            return true;
-        }
-
-        return DB::table('student_academics')->where('klassapp_student_id', $id)->exists();
+        return DB::table('users')->where('registration_number', $id)->exists();
     }
 
     /**
-     * Reserve the next KLS ID and persist it on users.registration_number.
-     *
-     * Callers must also store the returned value on
-     * student_academics.klassapp_student_id so both fields stay in sync.
+     * Reserve the next KLS ID and persist it on users.registration_number, its only home.
      */
     public static function nextForStudent(User $student): string
     {

@@ -174,17 +174,6 @@ class DatabaseHealthCommand extends Command
             }
         }
 
-        if (Schema::hasTable('student_academics') && Schema::hasColumn('student_academics', 'klassapp_student_id')) {
-            $count = DB::table('student_academics')
-                ->where(function ($query): void {
-                    $query->whereNull('klassapp_student_id')->orWhereRaw("TRIM(klassapp_student_id) = ''");
-                })
-                ->count();
-            if ($count > 0) {
-                $lines[] = "student_academics: {$count} rows have no klassapp_student_id";
-            }
-        }
-
         return $lines;
     }
 

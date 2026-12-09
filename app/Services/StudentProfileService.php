@@ -65,7 +65,7 @@ class StudentProfileService
         $profile = $student->userprofile;
         $initials = $this->initials($profile?->firstname, $profile?->lastname, $name);
         $className = $this->classLabel($link?->section?->name, $link?->stream);
-        $kls = $academic?->klassapp_student_id ?: $student->registration_number;
+        $kls = \App\Services\Students\LearnerNumbers::kls($student);
         $parents = $this->parents($schoolId, $student);
         $linked = count(array_filter($parents, fn (array $p) => $p['whatsapp'] === 'Linked'));
         $currency = app(DashboardV2DataService::class)->currencyFor($schoolId);

@@ -516,8 +516,8 @@ class PeopleListQuery
                 'users.*',
                 'sections.name as class_name',
                 'standards_link.stream as class_stream',
-                // Seeded learners carry the KLS number on the user only.
-                DB::raw("COALESCE(NULLIF(latest_sa.klassapp_student_id, ''), users.registration_number) as kls_number"),
+                // The KLS number lives on the learner (LearnerNumbers).
+                'users.registration_number as kls_number',
                 'latest_sa.standardLink_id as class_link_id'
             );
     }
@@ -586,7 +586,6 @@ class PeopleListQuery
 
         $query->where(function (Builder $builder) use ($search) {
             $builder->where('users.name', 'like', '%'.$search.'%')
-                ->orWhere('latest_sa.klassapp_student_id', 'like', '%'.$search.'%')
                 ->orWhere('users.registration_number', 'like', '%'.$search.'%')
                 ->orWhereHas('userprofile', function (Builder $profile) use ($search) {
                     $profile->where('firstname', 'like', '%'.$search.'%')

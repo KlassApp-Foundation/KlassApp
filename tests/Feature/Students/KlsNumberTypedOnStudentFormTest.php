@@ -103,9 +103,9 @@ class KlsNumberTypedOnStudentFormTest extends TestCase
             'academic_year_id' => $year->id,
             'user_id' => $this->student->id,
             'standardLink_id' => $this->stream->id,
-            'lin' => 'LIN-KEEP-1',
             'school_student_id' => 'SUN-KEEP',
         ]);
+        \App\Services\Students\LearnerNumbers::store(\App\Models\User::find($this->student->id), ['lin' => 'LIN-KEEP-1']);
         $this->parent = $this->person(7, 'Grace Parent', 'grace.parent@roster.test', [
             'mobile_no' => '+256700333444',
         ]);
@@ -134,7 +134,7 @@ class KlsNumberTypedOnStudentFormTest extends TestCase
         return [
             $this->student->fresh()->registration_number,
             $this->student->userprofile->fresh()->registration_number,
-            StudentAcademic::query()->where('user_id', $this->student->id)->value('klassapp_student_id'),
+            \App\Models\User::whereKey($this->student->id)->value('registration_number'),
         ];
     }
 
@@ -204,11 +204,10 @@ class KlsNumberTypedOnStudentFormTest extends TestCase
         $this->assertNull($this->student->fresh()->registration_number);
     }
 
-    /** Seeded learners carry the number on the user only, not on the year's record. */
+    /** A learner's number lives on the learner and shows everywhere. */
     public function test_a_seeded_learners_number_shows_in_the_list_the_roster_and_the_edit_form(): void
     {
         $this->student->forceFill(['registration_number' => 'KLS0090031'])->save();
-        $this->assertNull(StudentAcademic::query()->where('user_id', $this->student->id)->value('klassapp_student_id'));
 
         $this->actingAs($this->admin)->get('/admin/students')
             ->assertOk()

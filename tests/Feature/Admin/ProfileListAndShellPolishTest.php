@@ -341,8 +341,9 @@ class ProfileListAndShellPolishTest extends TestCase
         ], $profile));
         StudentAcademic::create([
             'school_id' => $this->school->id, 'academic_year_id' => $this->link->academic_year_id,
-            'user_id' => $user->id, 'standardLink_id' => $this->link->id, 'klassapp_student_id' => $kls,
+            'user_id' => $user->id, 'standardLink_id' => $this->link->id,
         ]);
+        $user->forceFill(['registration_number' => $kls])->save();
 
         return $user;
     }

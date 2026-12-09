@@ -200,12 +200,12 @@ test('@mvp-endtoend MVP path: signup to parent (all 8 steps)', async ({ page, br
     const students = bridge(`
       $profs = \\App\\Models\\Userprofile::where('school_id',${schoolId})->where('firstname','like','MvpPupil${ts}%')->get(['user_id','firstname']);
       $ids = $profs->pluck('user_id');
-      $ac = \\DB::table('student_academics')->whereIn('user_id',$ids)->get(['user_id','standardLink_id','klassapp_student_id']);
-      $users = \\App\\Models\\User::whereIn('id',$ids)->get(['id','name'])->keyBy('id');
+      $ac = \\DB::table('student_academics')->whereIn('user_id',$ids)->get(['user_id','standardLink_id']);
+      $users = \\App\\Models\\User::whereIn('id',$ids)->get(['id','name','registration_number'])->keyBy('id');
       $out = [];
       foreach ($profs as $p) {
         $a = $ac->firstWhere('user_id',$p->user_id);
-        $out[] = ['user_id'=>$p->user_id,'name'=>$users[$p->user_id]->name ?? null,'link'=>$a->standardLink_id ?? null,'kls'=>$a->klassapp_student_id ?? null];
+        $out[] = ['user_id'=>$p->user_id,'name'=>$users[$p->user_id]->name ?? null,'link'=>$a->standardLink_id ?? null,'kls'=>$users[$p->user_id]->registration_number ?? null];
       }
       echo '<<<E2E-JSON>>>'.json_encode($out);
     `);

@@ -176,7 +176,7 @@ class SaveStudentsTest extends TestCase
         $academic = StudentAcademic::where('user_id', $student->id)->first();
         $this->assertNotNull($academic);
         $this->assertNull($academic->standardLink_id);
-        $this->assertNotNull($academic->klassapp_student_id);
+        $this->assertNotNull(\App\Services\Students\LearnerNumbers::kls(\App\Models\User::find($academic->user_id)));
         $this->assertNull($result['created'][0]['class']);
     }
 
@@ -286,9 +286,9 @@ class SaveStudentsTest extends TestCase
             'academic_year_id' => $this->year->id,
             'user_id' => $existing->id,
             'standardLink_id' => $this->link->id,
-            'klassapp_student_id' => 'KLS9990001',
-            'lin' => 'LIN2501001999',
         ]);
+        \App\Models\User::whereKey($existing->id)->update(['registration_number' => 'KLS9990001']);
+        \App\Services\Students\LearnerNumbers::store(\App\Models\User::find($existing->id), ['lin' => 'LIN2501001999']);
 
         $engine = app(OnboardingEngine::class);
 
@@ -316,7 +316,7 @@ class SaveStudentsTest extends TestCase
         $this->assertCount(1, $result['created']);
         $academic = StudentAcademic::where('user_id', $result['created'][0]['user_id'])->first();
         $this->assertNotNull($academic);
-        $this->assertNotNull($academic->lin);
+        $this->assertNotNull(\App\Services\Students\LearnerNumbers::lin(\App\Models\User::find($academic->user_id)));
     }
 
     public function test_blank_email_auto_generates_globally_unique_placeholder(): void

@@ -213,7 +213,7 @@ class ReportsController extends Controller
                     foreach ($user->feePayment as $feePayment) 
                     {
                         $csv->insertOne([
-                            $user->studentAcademicLatest->std_school_pay_number,
+                            \App\Services\Students\LearnerNumbers::schoolPay($user),
                             $user->studentAcademicLatest->standardLink->StandardSection,
                             $user->userprofile->firstname,
                             $user->userprofile->lastname,
@@ -262,7 +262,7 @@ class ReportsController extends Controller
                     foreach($users as $user)
                     { 
                         $csv->insertOne([
-                            $user->studentAcademicLatest->std_school_pay_number,
+                            \App\Services\Students\LearnerNumbers::schoolPay($user),
                             $user->studentAcademicLatest->standardLink->StandardSection,
                             $user->userprofile->firstname,
                             $user->userprofile->lastname,

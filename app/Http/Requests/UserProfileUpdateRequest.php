@@ -37,6 +37,19 @@ class UserProfileUpdateRequest extends FormRequest
      *
      * @return array
      */
+    /** The learner being edited: /student/edit/validationUser/{name} (admin) or /{id} (teacher). */
+    private function learnerId(): ?int
+    {
+        if ($this->route('id') !== null) {
+            return (int) $this->route('id');
+        }
+        $user = $this->route('name') !== null
+            ? User::findByExactNameInSchool((string) $this->route('name'), (int) Auth::user()?->school_id)
+            : null;
+
+        return $user?->id;
+    }
+
     public function rules()
     {
         Validator::extend('check_date_of_birth',function($attribute,$value,$parameters,$validator)
@@ -125,10 +138,10 @@ class UserProfileUpdateRequest extends FormRequest
             'pincode'                   => 'nullable|numeric|digits:6',
             'notes'                     => 'nullable|string|checknotes',
             'registration_number'       => 'nullable|regex:/^\d+$/',
-            'lin'               => 'nullable|numeric',
+            'lin'               => ['nullable', 'numeric', function ($attribute, $value, $fail) { if (\App\Services\Students\LearnerNumbers::takenByAnother(\App\Services\Students\LearnerNumbers::LIN, $value, (int) Auth::user()?->school_id, $this->learnerId())) { $fail('That LIN belongs to another learner.'); } }],
             'joining_date'              => 'required|date|check_joining_date',
             'standard'                  => 'required',
-            'std_school_pay_number'               => 'nullable|numeric',
+            'std_school_pay_number'               => ['nullable', 'numeric', function ($attribute, $value, $fail) { if (\App\Services\Students\LearnerNumbers::takenByAnother(\App\Services\Students\LearnerNumbers::SCHOOL_PAY, $value, (int) Auth::user()?->school_id, $this->learnerId())) { $fail('That SchoolPay number belongs to another learner in this school.'); } }],
             'school_student_id'         => 'nullable|string|max:50',
             'mode_of_transport'         => 'nullable',
             'siblings'                  => 'required',
