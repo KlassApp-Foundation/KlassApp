@@ -51,7 +51,10 @@ final class LearnerParents
      */
     public static function studentIds(int $schoolId): Builder
     {
-        return self::links($schoolId)->select('student_parent_links.student_id');
+        // No NULL ids: "NOT IN" a list holding NULL matches nothing.
+        return self::links($schoolId)
+            ->whereNotNull('student_parent_links.student_id')
+            ->select('student_parent_links.student_id');
     }
 
     /**
