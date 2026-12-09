@@ -71,6 +71,17 @@ class AdminTermsListAndAddTest extends TestCase
         $this->assertMatchesRegularExpression('/<select name="academic_year_id"/', $html);
     }
 
+    /** The page content is a Vue root that drops inline scripts, so the year reload must render after it. */
+    public function test_P7_the_year_reload_script_renders_outside_the_vue_root(): void
+    {
+        $html = $this->actingAs($this->admin)->get('/admin/academic-term/create')->assertOk()->getContent();
+
+        $script = strpos($html, "[data-term-form] select[name=\"academic_year_id\"]");
+        $this->assertNotFalse($script, 'the year reload script is on the page');
+        $this->assertGreaterThan(strrpos($html, '</main>'), $script, 'the script must come after the #app root closes');
+        $this->assertGreaterThan(strpos($html, '<script', strrpos($html, '</main>')) - 1, $script);
+    }
+
     public function test_P7_an_end_date_before_the_start_date_is_refused_in_plain_words(): void
     {
         $this->actingAs($this->admin)->from('/admin/academic-term/create')->post('/admin/academic-term/store', [
