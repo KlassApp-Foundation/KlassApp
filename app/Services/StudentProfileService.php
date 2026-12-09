@@ -429,26 +429,8 @@ class StudentProfileService
      */
     private function parents(int $schoolId, User $student): array
     {
-        $links = $student->parents()
-            ->where('school_id', $schoolId)
-            ->where('status', 1)
-            ->with('userParent.userprofile')
-            ->get();
-
-        $parents = [];
-        foreach ($links as $link) {
-            $parent = $link->userParent;
-            if (! $parent) {
-                continue;
-            }
-            // WhatsApp-created parents have no school of their own. The link
-            // row is already scoped to this school. A parent who belongs to a
-            // different school stays hidden.
-            if ($parent->school_id !== null && (int) $parent->school_id !== $schoolId) {
-                continue;
-            }
-            $parents[] = $parent;
-        }
+        // One rule for "has a parent", shared with the student list (LearnerParents).
+        $parents = \App\Services\Students\LearnerParents::of($schoolId, (int) $student->id)->all();
 
         $parentIds = array_map(fn (User $parent) => $parent->id, $parents);
         $whatsappRows = $parentIds === []
