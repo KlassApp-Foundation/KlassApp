@@ -5,7 +5,7 @@
 //
 // Proves, with the keyboard only: Enter and Tab move down and save; "-" is no mark; 157 shows in the
 // banner (role alert) and on its row and is not sent; offline marks stay on the device across a reload
-// and save in order when the browser is back online; a mark changed from a second browser shows both
+// and save by themselves once the page is online again; a mark changed from a second browser shows both
 // marks on the row and the teacher's choice is what the server keeps.
 // Run: node e2e/polish/marks-entry.spec.cjs
 const path = require('path');
@@ -159,13 +159,17 @@ const line = (page) => page.locator('[data-status-line]').textContent();
   assert(await offline.textContent() === "You're offline. 1 mark is kept on this device and saves by itself.", `offline banner: ${await offline.textContent()}`);
   assert(await page.getByRole('alert').count() === 0, 'the above-100 banner stayed after the fix');
   assert(server.stored[13] === '', 'an offline mark reached the server');
+  assert(/"90"/.test(await page.evaluate(() => localStorage.getItem('ka-marks:1:7:3')) || ''), 'the offline mark is not kept on this device');
+  const postsBeforeReload = server.posts.length;
+  // Chromium drops the context's offline emulation when the page reloads, so the reloaded page is
+  // online: it reads the kept mark from this device and saves it by itself. The server never had
+  // the 90 before the reload, so a saved 90 proves the mark survived the reload on the device.
   await page.reload();
   assert(await field(page, 13).inputValue() === '90', 'the offline mark did not survive the reload');
-  assert(await status(page, 13) === 'Kept on this device', `after reload row 3 says: ${await status(page, 13)}`);
-  await one.setOffline(false);
-  await page.evaluate(() => window.dispatchEvent(new Event('online')));
   await page.waitForFunction(() => document.querySelector('tr[data-learner="13"] [data-save-status]').textContent === 'Saved');
-  assert(server.stored[13] === '90', 'the queued mark did not save once online');
+  await one.setOffline(false);
+  assert(server.stored[13] === '90', 'the kept mark did not save after the reload');
+  assert(server.posts.slice(postsBeforeReload).filter((p) => p.mark === '90').length === 1, 'the kept mark was not sent exactly once');
   assert(await page.evaluate(() => localStorage.getItem('ka-marks:1:7:3')) === null, 'the queue was not emptied');
   assert(await line(page) === '2 saved · 1 no mark · Total 162 · Average 54 across 3', `status line after reconnect: ${await line(page)}`);
   assert(!(await page.getByTestId('marks-submit-button').isDisabled()), 'submit stayed off with every mark saved');
