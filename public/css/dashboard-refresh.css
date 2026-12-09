@@ -567,14 +567,6 @@ body [data-toshi-root] {
     z-index: 9999 !important;
 }
 
-/* ── Pill: bottom of widget (via column-reverse), does NOT steal panel width ── */
-body [data-toshi-root] .toshi-pill {
-    display: flex;
-    flex-shrink: 0;
-    z-index: 45;
-    align-items: center;
-}
-
 /* ── Panel: fills its [data-toshi-root] container. On sub-1280 the root is a small
    fixed widget box and this makes the panel fill it; on ≥1280 toshi-ui.css's dock
    block re-declares the panel as a relative flex child filling the fixed column.
@@ -595,42 +587,11 @@ body [data-toshi-root] .toshi-panel {
     }
 }
 
-/* ── Toggle button: always above [data-toshi-root] so it's clickable ── */
-body [data-toshi-root] .toshi-toggle {
-    position: fixed !important;
-    top: 50% !important;
-    transform: translateY(-50%) !important;
-    width: 28px !important;
-    height: 64px !important;
-    display: flex !important;
-    align-items: center;
-    justify-content: center;
-    z-index: 10000 !important;
-    background: #FFFFFF;
-    border: 1px solid #E5E7EB;
-    border-right: none;
-    border-radius: 8px 0 0 8px;
-    font-size: 12px;
-    color: #64748B;
-    cursor: pointer;
-    box-shadow: -2px 0 8px rgba(0,0,0,0.04);
-    user-select: none;
-    transition: right 0.25s ease;
-}
 body.toshi-collapsed [data-toshi-root] {
     width: 0 !important;
     min-width: 0 !important;
     border: none !important;
 }
-/* Toggle button: visible only when collapsed (to reopen), hidden when panel is open */
-body:not(.toshi-collapsed) [data-toshi-root] .toshi-toggle {
-    display: none !important;
-}
-body.toshi-collapsed [data-toshi-root] .toshi-toggle {
-    display: flex !important;
-    right: 24px !important;
-}
-
 /* ── Card Padding & Shadow Helpers ── */
 
 .ds-card-padding-default { padding: 20px; }
@@ -1117,69 +1078,6 @@ body.sidebar-collapsed #admin-sidebar .account-card__menu.user-dtl {
     font-size: 13px;
     font-weight: 600;
     color: var(--toshi-title-text);
-}
-
-/* ── Toshi Pill ── */
-
-[data-toshi-root] .toshi-pill {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    cursor: pointer;
-    background: var(--d-white);
-    border-radius: 100px;
-    padding: 6px 6px 6px 6px;
-    box-shadow: 0 4px 24px rgba(0,0,0,0.12);
-    height: 52px;
-    max-width: 320px;
-    border: 2px solid var(--d-green);
-    transition: all 0.2s ease;
-}
-
-[data-toshi-root] .toshi-pill:hover {
-    box-shadow: 0 6px 32px rgba(0,0,0,0.18);
-    transform: translateY(-1px);
-    border-color: #16A34A;
-}
-
-[data-toshi-root] .toshi-pill-avatar {
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    background: transparent;
-    border: 1px solid var(--d-green);
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-}
-
-[data-toshi-root] .toshi-pill-logo {
-    width: 24px;
-    height: 24px;
-}
-
-[data-toshi-root] .toshi-pill-text {
-    flex: 1;
-    font-size: 13px;
-    color: var(--d-muted);
-    font-weight: 400;
-    white-space: nowrap;
-}
-
-[data-toshi-root] .toshi-pill-badge {
-    display: flex;
-    align-items: center;
-    flex-shrink: 0;
-    height: 38px;
-    padding: 0 14px;
-    gap: 6px;
-    color: var(--d-white);
-    font-size: 13px;
-    font-weight: 600;
-    background: var(--d-green);
-    border-radius: 100px;
 }
 
 /* ── Toshi Panel (non-maximized chat widget) ── */
@@ -3719,26 +3617,6 @@ body.sidebar-collapsed #admin-sidebar .dashboard-sidebar-footer .dashboard-sideb
     #res_sidebar.admin-sidebar { animation: none; }
 }
 
-/* TOSHI HANDLE — same collapsed tab as toshi-ui.css, so the dashboard sheet
-   cannot put the orange clay tab back. Visible at every width. */
-    body.toshi-collapsed #toshi-toggle.toshi-toggle {
-        width: 36px !important;
-        height: 188px !important;
-        right: 0 !important;
-        background: #fff !important;
-        color: #15803D !important;
-        border: 1px solid #E2E8F0 !important;
-        border-radius: 8px 0 0 8px !important;
-        box-shadow: none !important;
-    }
-    body.toshi-collapsed #toshi-toggle.toshi-toggle:hover {
-        background: #F8FAFC !important;
-    }
-    body.toshi-collapsed #toshi-toggle.toshi-toggle:focus-visible {
-        outline: 2px solid #15803D;
-        outline-offset: 2px;
-    }
-
 /* Phone top bar (concept .topbar, 56px): burger, ellipsised title, search
    icon, avatar. Logo mark hidden; the dashboard header owns the year picker. */
 @media (max-width: 767px) {
@@ -3773,9 +3651,6 @@ body.sidebar-collapsed #admin-sidebar .dashboard-sidebar-footer .dashboard-sideb
         text-overflow: ellipsis;
         white-space: nowrap;
         display: block;
-    }
-    body.toshi-collapsed .dashboard-content-area {
-        padding-right: 64px;
     }
     .dashboard-themed-header .nav-brand strong {
         display: block;
@@ -4028,8 +3903,7 @@ body.sidebar-collapsed #admin-sidebar .sidebar-group-header > div { justify-cont
    sets this class server-side (see layouts/app.blade.php), which also removes the
    old script-ordering bug where the toggle glyph was set before the toggle
    existed and so claimed "open me" while already collapsed. */
-body.toshi-manual-wizard-active [data-toshi-root],
-body.toshi-manual-wizard-active #toshi-toggle-wrapper {
+body.toshi-manual-wizard-active [data-toshi-root] {
     display: none !important;
 }
 
@@ -4418,14 +4292,6 @@ li.dashboard-active .ka-nav-icon { color: var(--d-icon-active); }
     margin: 4px 8px 0;
     padding: 0 10px;
     box-sizing: border-box;
-}
-
-/* Below 1280px the collapsed edge tab stays visible (same 36×188 white
-   handle as the desktop sheet). Only the expandable panel shell hides. */
-@media (max-width: 1279px) {
-    body.toshi-collapsed #toshi-toggle.toshi-toggle {
-        display: flex !important;
-    }
 }
 
 /* Sidebar sits under the top bar. Height is the viewport minus that bar (dvh),

@@ -58,7 +58,7 @@ class FreshAdminDashboardSafetyTest extends TestCase
         $response->assertOk();
         $response->assertSee('Continue setup', false);
         // Auto-open script is driven by $setupIncomplete, not ?toshi_onboarding=
-        $response->assertSee('toshi-pill', false);
+        $response->assertSee('data-testid="toshi-launcher"', false);
         $response->assertDontSee('ErrorException', false);
     }
 

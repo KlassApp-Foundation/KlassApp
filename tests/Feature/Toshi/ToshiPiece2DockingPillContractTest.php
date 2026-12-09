@@ -46,14 +46,11 @@ class ToshiPiece2DockingPillContractTest extends TestCase
             '/@media \(min-width: 1280px\)\s*\{[^}]*body\s*\{[^}]*flex-direction:\s*row/s',
             $css
         );
-        // Sibling arrangement: the toggle wrapper comment (stale needle
-        // "Toshi mounts as a sibling of #app" was removed with the #792
-        // reorganization — pre-existing A5). The flow-sibling contract is now
-        // expressed by the wrapper rules below.
-        $this->assertStringContainsString('.toshi-toggle-wrapper,', $css);
         $this->assertStringContainsString('border-left: 1px solid #e8e6dc', $css);
         $this->assertStringContainsString('background: #c96442', $css);
-        $this->assertStringContainsString('[data-toshi-root] .toshi-pill-badge', $css);
+        // Board T4 deleted the toggle wrapper, the edge handle and the floating pill.
+        $this->assertStringNotContainsString('.toshi-toggle-wrapper', $css);
+        $this->assertStringNotContainsString('.toshi-pill', $css);
     }
 
     public function test_docking_chrome_before_frozen_pulse_is_not_pulse_green(): void
@@ -65,22 +62,21 @@ class ToshiPiece2DockingPillContractTest extends TestCase
         $this->assertStringContainsString('#c96442', $dock);
     }
 
-    public function test_layouts_expose_toshi_toggle_testid(): void
+    public function test_layouts_include_the_embed_and_the_ask_toshi_launcher(): void
     {
-        // The toggle markup moved into the shared toshi-embed partial (PR #724,
-        // 2026-09-21) — both shells include it. This test was asserting against
-        // app.blade.php directly and went stale when the include landed (A5).
         $app = file_get_contents(resource_path('views/layouts/app.blade.php'));
-        $this->assertStringContainsString("layouts.partials.toshi-embed", $app);
+        $this->assertStringContainsString('layouts.partials.toshi-embed', $app);
+        $this->assertStringContainsString('layouts.partials.toshi-launcher', $app);
+        $launcher = file_get_contents(resource_path('views/layouts/partials/toshi-launcher.blade.php'));
+        $this->assertStringContainsString('data-testid="toshi-launcher"', $launcher);
         $embed = file_get_contents(resource_path('views/layouts/partials/toshi-embed.blade.php'));
-        $this->assertStringContainsString('data-testid="toshi-toggle"', $embed);
-        $this->assertStringContainsString('data-testid="toshi-toggle-wrapper"', $embed);
+        $this->assertStringNotContainsString('toshi-toggle', $embed);
     }
 
-    public function test_agent_toshi_pill_exposes_testid(): void
+    public function test_agent_toshi_has_no_floating_pill(): void
     {
         $blade = file_get_contents(resource_path('views/livewire/agent-toshi.blade.php'));
-        $this->assertStringContainsString('data-testid="toshi-pill"', $blade);
+        $this->assertStringNotContainsString('data-testid="toshi-pill"', $blade);
         $this->assertStringContainsString('toshi-modal-overlay--open', $blade);
     }
 }

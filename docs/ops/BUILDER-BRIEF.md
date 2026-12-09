@@ -19,7 +19,7 @@ A stable, tested demo on staging for 17 October 2026. The recording window is Fr
 Done and on `main`:
 
 - Account menu, drawer, tabs, fees labels, gender counts, exam line, Message buttons, search, greeting, Clear selection, WhatsApp STOP/OPTIN keywords, and the "Open WhatsApp links" label.
-- Toshi launcher: 36×96 handle from 1280px while the panel is closed, and the pill by mode. The first-paint fix is merged.
+- ~~Toshi launcher: 36×96 handle from 1280px while the panel is closed, and the pill by mode.~~ Superseded 2026-12-09 by board T4: one "Ask Toshi" launcher in a 64px bottom strip (see knowledge.md Decisions).
 - Parent profile is merged.
 
 Still to do, in this order:
@@ -57,7 +57,7 @@ Every bug fix ships with a test named after its ID. The test is red without the 
 - No fake buttons. A control that does not work is not drawn.
 - The people bulk bar has Export, Clear selection, and Done only. No Message parents. No Move to class.
 - The top bar stays.
-- Toshi is one launcher with two shapes. From 1280px up, while the panel is closed, the handle is a 36×96 white edge tab with a 1px slate border and a K in `#15803D`, centred in the space below any sticky header. The pill is white, bottom right, just left of that gutter, with the green K in a ring and a 14px/700 label in `#0F172A`. Preview says "Meet Toshi" until that user has opened Toshi once, then the handle only. Setup guide says "Setup guide" with an n/N chip that uses the same count as the setup bar, while setup is incomplete. Assistant says "Talk". "Early access" stays in the panel header and the screen-reader label. Below 1280px there is no handle and no floating pill. The pill sits 16px above a bottom bar's top edge, computed from the `[data-sticky-bar]` element. While the pill shows, the page gets 100px of extra bottom padding.
+- **Superseded 2026-12-09 by board T4** (knowledge.md Decisions): closed, Toshi is one "Ask Toshi" button at the bottom right of a 64px strip on every admin and head teacher page; the edge handle and the pill below are gone. Kept for history: Toshi is one launcher with two shapes. From 1280px up, while the panel is closed, the handle is a 36×96 white edge tab with a 1px slate border and a K in `#15803D`, centred in the space below any sticky header. The pill is white, bottom right, just left of that gutter, with the green K in a ring and a 14px/700 label in `#0F172A`. Preview says "Meet Toshi" until that user has opened Toshi once, then the handle only. Setup guide says "Setup guide" with an n/N chip that uses the same count as the setup bar, while setup is incomplete. Assistant says "Talk". "Early access" stays in the panel header and the screen-reader label. Below 1280px there is no handle and no floating pill. The pill sits 16px above a bottom bar's top edge, computed from the `[data-sticky-bar]` element. While the pill shows, the page gets 100px of extra bottom padding.
 - Demo schools never send messages. The fee reminder for a demo or test school reads: "Reminder ready for {n} parent(s). This is a demo school, so nothing was sent."
 - The parent page stays on `GET /admin/parent/show/{name}`. Deactivate sets the user and the profile to inactive and keeps the row. It does not hard-delete. Children come from the parent link, same school, active students. Class comes from the section through `standards_link`. Fees that were never recorded stay an empty state. Do not render profession, annual income, organisation, designation, or official address.
 - Wording is global. Do not frame the product as one country or as Africa.
