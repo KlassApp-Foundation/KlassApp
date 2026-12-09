@@ -34,7 +34,7 @@ class TeachersImport implements ToCollection, WithHeadingRow
 
     public function __construct(private ?int $maxNewTeachers = null) {}
 
-    public function collection(Collection $rows)
+    public function collection(Collection $rows): void
     {
             // An error reaches TeacherImportExportController::import, which logs it and shows the import error message.
             $school_id     = Auth::user()->school_id;

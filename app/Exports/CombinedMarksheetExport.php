@@ -15,6 +15,7 @@ use App\Services\Results\ResultsQuery;
 use App\Services\Results\ResultsService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Maatwebsite\Excel\Concerns\Export;
 use Maatwebsite\Excel\Concerns\WithMultipleSheets;
 
 /**
@@ -23,7 +24,7 @@ use Maatwebsite\Excel\Concerns\WithMultipleSheets;
  * toward the term total also has a division column. A blank cell stays blank.
  * An absence is the word ABS.
  */
-class CombinedMarksheetExport implements WithMultipleSheets
+class CombinedMarksheetExport implements Export, WithMultipleSheets
 {
     public function __construct(
         private StandardLink $stdLink,

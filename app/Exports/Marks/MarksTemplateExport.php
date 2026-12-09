@@ -2,6 +2,7 @@
 
 namespace App\Exports\Marks;
 
+use Maatwebsite\Excel\Concerns\Export;
 use Maatwebsite\Excel\Concerns\WithMultipleSheets;
 
 /**
@@ -12,7 +13,7 @@ use Maatwebsite\Excel\Concerns\WithMultipleSheets;
  * carries the template key the importer checks before showing a preview.
  * Teacher and admin template routes both emit this exact shape.
  */
-class MarksTemplateExport implements WithMultipleSheets
+class MarksTemplateExport implements Export, WithMultipleSheets
 {
     /**
      * @param  list<string>  $headings
