@@ -110,6 +110,9 @@ Keep the spike (teacher layout only) with the full-reload fallback.
 
 One short dated entry per merged PR: what changed, why, and what the next agent must know (rule 50). Entries older than ~30 days move to `docs/archive/knowledge/YYYY-MM.md` at the start of the next month.
 
+### 2026-12-10 — Public CSS and JS are versioned by their content
+Some browsers kept the old design after a deploy. No service worker exists (none ever did), HTML is never cached (`no-cache`/`no-store, private`) and `/build` assets are content-hashed. The cause was the hand-linked files under `public/` (`css/*.css`, `js/*.js`): Laravel Cloud serves them `max-age=31536000, immutable` behind Cloudflare, and a Cloud build gives every file the same 1980 modification time, so `?v={{ filemtime(...) }}` never changed. `App\Support\PublicAsset::url('css/x.css')` now adds `?v=` plus 12 hex of the file's xxh128 hash; every view links public CSS and JS through it, and `PublicAssetVersionTest` fails on any `filemtime(` or unversioned `.css`/`.js` link in a view. Use it for any new public file.
+
 ### 2026-12-10 — Laravel Excel 4 and PhpSpreadsheet 5; everything else updated within its major
 Laravel Excel 3.1.70 → 4.0.7 and PhpSpreadsheet 1.30.8 → 5.12.0 (now a direct requirement, since the app calls it directly), then `composer update` within each package's current major (Laravel 13.46.0; kreait/firebase-php 8.8 brings google/cloud-storage 2.x and beste/clock 4 as transitive majors, which the app does not call). Excel 4 is fully typed: `collection()` returns `void`, `styles()` returns `?array`, and a `WithMultipleSheets` export must also implement the `Export` marker, or `Excel::download()` throws a TypeError (MarksTemplateExport and CombinedMarksheetExport). PhpSpreadsheet 5's `getSheetByName()` is case-insensitive like Excel, so a test that a sheet title is absent must check `getSheetNames()`. Still PHP 8.4; the move to 8.5 is the next PR.
 
