@@ -106,6 +106,9 @@ Keep the spike (teacher layout only) with the full-reload fallback.
 
 One short dated entry per merged PR: what changed, why, and what the next agent must know (rule 50). Entries older than ~30 days move to `docs/archive/knowledge/YYYY-MM.md` at the start of the next month.
 
+### 2026-12-09 — A released class shows released on its marks sheet
+The release form lists one exam per sitting (the sitting's first exam), so a class release could be stored on another class's exam (P.4's release on P.1's English). The release gate and `SittingReleaseLock` match by sitting and class, but `CombinedSheetPage::releasedExamIds` matched the exact exam id, so the sheet said "Marks coming in" and never offered promotion. The sheet now asks `SittingReleaseLock` (rule 40), and `MarksReleaseService::authorise` stores a class release on its own class's exam of the sitting. Releases already stored on another class's exam stay as they are; `ResultsService` (weighted sets), `ReportComposition` (blocked sets) and `ReportScoring` still read the exact anchor and are a follow-up. Tests: `ClassPromotionTest::test_a_class_release_anchored_on_another_classs_exam_shows_released_on_the_sheet`, `ClassReleaseAnchorTest`.
+
 ### 2026-12-09 — The learner's dashboard keeps last year's results after promotion
 `Student\DashboardController` read released results for the school's current year only, so once the school started the new year a promoted learner's dashboard said "No released results yet". It now reads every year (`bundle(..., 'all')`), as the parent Home does after #1461; the newest released sitting shows until the new year has one. Test: `StudentDashboardAfterPromotionTest`.
 
