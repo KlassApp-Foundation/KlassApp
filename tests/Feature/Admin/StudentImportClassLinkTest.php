@@ -174,6 +174,6 @@ class StudentImportClassLinkTest extends TestCase
 
         $academic = StudentAcademic::where('user_id', $student->id)->firstOrFail();
 
-        $this->assertTrue(\App\Services\StudentIdGeneratorService::isValid((string) $academic->klassapp_student_id));
+        $this->assertTrue(\App\Services\StudentIdGeneratorService::isValid((string) \App\Services\Students\LearnerNumbers::kls(\App\Models\User::find($academic->user_id))));
     }
 }

@@ -297,19 +297,8 @@ final class DemoBindReplies
             ->whereIn('school_id', $demoIds)
             ->orderBy('id')
             ->first();
-        if ($student) {
-            return $student;
-        }
 
-        $academic = StudentAcademic::query()
-            ->where('klassapp_student_id', $kls)
-            ->whereIn('school_id', $demoIds)
-            ->orderBy('id')
-            ->first();
-
-        return $academic
-            ? User::query()->whereKey($academic->user_id)->where('usergroup_id', 6)->whereIn('school_id', $demoIds)->first()
-            : null;
+        return $student;
     }
 
     /**

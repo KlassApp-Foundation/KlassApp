@@ -384,7 +384,7 @@ class DemoJuniorSchoolSeeder extends Seeder
                     'gender' => $this->demoStudentGender($classIndex, $i, $count),
                 ]);
 
-                $klsNumber = \App\Services\StudentIdGeneratorService::ensureForStudent($student);
+                \App\Services\StudentIdGeneratorService::ensureForStudent($student);
 
                 $link = $this->links[$linkKeys[$i % count($linkKeys)]];
 
@@ -396,12 +396,11 @@ class DemoJuniorSchoolSeeder extends Seeder
                     ],
                     [
                         'standardLink_id' => $link->id,
-                        'klassapp_student_id' => $klsNumber,
                         'academic_status' => 'pass',
-                        'lin' => $n % 3 === 0 ? $this->learnerLin($n) : null,
                     ]
                 );
                 unset($academic);
+                \App\Services\Students\LearnerNumbers::store($student, ['lin' => $n % 3 === 0 ? $this->learnerLin($n) : null]);
             }
             $classIndex++;
         }
@@ -848,7 +847,7 @@ class DemoJuniorSchoolSeeder extends Seeder
     }
 
     /**
-     * student_academics.lin is unique across every school. Demo Junior keeps
+     * A LIN (userprofiles.LIN) is unique across every school. Demo Junior keeps
      * UG-JUN-LIN-####. A provisioned school (Sunset PS, and any later one)
      * gets its own school id in the number, and only writes its own rows.
      */

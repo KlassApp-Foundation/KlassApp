@@ -49,9 +49,9 @@ class StudentHomeworkController extends Controller
                     $query->wherehas('userprofile',function ($q) use($request)
                     {
                         $q->where('firstname','LIKE','%'.$request->search.'%')->orWhere('lastname','LIKE','%'.$request->search.'%'); 
-                    })->orWhereHas('studentAcademicLatest', function($que) use($request)
+                    })->orWhereHas('userprofile', function($que) use($request)
                     {
-                        $que->where('std_school_pay_number','LIKE','%'.$request->search.'%');
+                        $que->where('school_pay_number','LIKE','%'.$request->search.'%');
                     });
                 });
             }

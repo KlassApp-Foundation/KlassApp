@@ -340,7 +340,7 @@ class DemoAcademySeeder extends Seeder
             for ($i = 0; $i < $count; $i++) {
                 $n++;
                 $student = $this->user('student' . $n, $names[$n - 1], 6);
-                $klsNumber = \App\Services\StudentIdGeneratorService::ensureForStudent($student);
+                \App\Services\StudentIdGeneratorService::ensureForStudent($student);
 
                 $link = $this->links[$linkKeys[$i % count($linkKeys)]];
 
@@ -352,12 +352,11 @@ class DemoAcademySeeder extends Seeder
                     ],
                     [
                         'standardLink_id' => $link->id,
-                        'klassapp_student_id' => $klsNumber,
                         'academic_status' => 'pass',
-                        'lin' => $n % 3 === 0 ? 'UG-DEMO-LIN-' . str_pad((string) $n, 4, '0', STR_PAD_LEFT) : null,
                     ]
                 );
                 unset($academic);
+                \App\Services\Students\LearnerNumbers::store($student, ['lin' => $n % 3 === 0 ? 'UG-DEMO-LIN-' . str_pad((string) $n, 4, '0', STR_PAD_LEFT) : null]);
             }
         }
 

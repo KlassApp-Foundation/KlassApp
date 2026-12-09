@@ -107,9 +107,7 @@ class ParentLinkService
 
     public function linkByPaymentCodeForExistingUser(WhatsAppUser $whatsappUser, string $code): ParentLinkResult
     {
-        $studentAcademic = StudentAcademic::where('std_school_pay_number', $code)
-            ->whereNull('deleted_at')
-            ->first();
+        $studentAcademic = \App\Services\Students\LearnerNumbers::classRow(\App\Services\Students\LearnerNumbers::learnerBySchoolPay($code));
 
         if (! $studentAcademic || ! $studentAcademic->user_id) {
             return ParentLinkResult::notLinked('code_not_found');

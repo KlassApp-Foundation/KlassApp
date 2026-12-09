@@ -23,6 +23,9 @@
 
 Newest first. One dated entry per decision: what was decided, by whom (role, not name), and what it unblocks. Do not rewrite an old entry; add a new one that supersedes it.
 
+### 2026-12-09 — Learner numbers live on the learner (owner)
+Mucu: the KLS number, LIN and SchoolPay number belong to the learner, not to a year's class row: KLS on `users.registration_number` (unique across all schools), LIN on `userprofiles.LIN` (unique), SchoolPay on `userprofiles.school_pay_number` (unique within a school). The three `student_academics` columns are dropped. Unblocks promotion for every learner with a number.
+
 ### 2026-12-08 — Promotion runs only from the final sitting of the last term (owner)
 Mucu: promotion is offered and allowed only after the last sitting of the year's final term is released for that class (not from Mid Term III), and the server refuses it too. Replaces the earlier "any released sitting of the last term" rule from #1475.
 
@@ -106,6 +109,9 @@ Keep the spike (teacher layout only) with the full-reload fallback.
 ## Session Log (last ~30 days)
 
 One short dated entry per merged PR: what changed, why, and what the next agent must know (rule 50). Entries older than ~30 days move to `docs/archive/knowledge/YYYY-MM.md` at the start of the next month.
+
+### 2026-12-09 — Learner numbers moved to the learner; promotion no longer crashes
+`ClassPromotion::placeInNextYear` copies the learner's `student_academics` row, and that row held the KLS number, LIN and SchoolPay number under unique keys, so promoting any learner with one returned a 500 (the tests' learners had none). The numbers now live on the learner (see the Decision of the same date) and every read and write goes through `App\Services\Students\LearnerNumbers` (forms, KLS generator, imports, WhatsApp parent linking, SchoolPay webhook, rosters, lists, ID cards, Toshi tools, commands, seeders, exports). Migration `2026_12_09_120000_move_learner_numbers_to_the_learner` copies the values, stops with counts (no names) on conflicting or shared numbers, and stores a blank number as NULL; on MySQL it gives `school_id` its own index before dropping a composite key the foreign key was using (both directions). Take a database backup before deploying it. Form field names (`lin`, `std_school_pay_number`) and CSV headers are unchanged. Follow-up: `WhatsAppUser` does not list `student_payment_code` or `verified_via_schoolpay` as fillable, so a SchoolPay-code link does not record them.
 
 ### 2026-12-09 — The marks-entry spec expects what Chromium does on reload
 `e2e/polish/marks-entry.spec.cjs` failed on `main` ("after reload row 3 says: Saved"): Chromium drops a context's offline emulation on `page.reload()` (`navigator.onLine` is false before the reload, true after), so the reloaded page is online and correctly saves the mark it kept on the device. The spec now checks the mark is in the device queue and not on the server before the reload, then that the reloaded page saves it exactly once. Spec only; the app is unchanged.

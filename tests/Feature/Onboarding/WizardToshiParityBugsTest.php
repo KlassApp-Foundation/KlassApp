@@ -268,8 +268,8 @@ class WizardToshiParityBugsTest extends TestCase
         $academic = StudentAcademic::where('user_id', $student->id)->first();
         $this->assertNotNull($academic);
         $this->assertSame('SCH-INTERNAL-1', $academic->school_student_id);
-        $this->assertSame('UG123456789012', $academic->lin);
-        $this->assertNotSame($academic->school_student_id, $academic->lin);
+        $this->assertSame('UG123456789012', \App\Services\Students\LearnerNumbers::lin($student));
+        $this->assertNotSame($academic->school_student_id, \App\Services\Students\LearnerNumbers::lin($student));
 
         $profile = Userprofile::where('user_id', $student->id)->first();
         $this->assertNotNull($profile);
@@ -312,7 +312,7 @@ class WizardToshiParityBugsTest extends TestCase
         $this->assertSame('male', Userprofile::where('user_id', $student->id)->value('gender'));
         $academic = StudentAcademic::where('user_id', $student->id)->first();
         $this->assertNotNull($academic);
-        $this->assertSame('LIN-999', $academic->lin);
+        $this->assertSame('LIN-999', \App\Services\Students\LearnerNumbers::lin($student));
         $this->assertNull($academic->school_student_id);
     }
 

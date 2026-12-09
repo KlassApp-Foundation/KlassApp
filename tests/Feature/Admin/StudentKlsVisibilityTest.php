@@ -108,8 +108,8 @@ class StudentKlsVisibilityTest extends TestCase
             'academic_year_id' => $year->id,
             'user_id' => $this->student->id,
             'standardLink_id' => $stream->id,
-            'klassapp_student_id' => 'KLS7770042',
         ]);
+        \App\Models\User::whereKey($this->student->id)->update(['registration_number' => 'KLS7770042']);
     }
 
     public function test_student_list_shows_the_kls_number_column(): void

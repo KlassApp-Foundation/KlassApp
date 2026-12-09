@@ -10,25 +10,25 @@ class SeedStudentIdSequences extends Command
     protected $signature = 'students:seed-sequences
         {--dry-run : Report what would be seeded without writing}';
 
-    protected $description = 'Seed the student_id_sequences table from existing klassapp_student_id values';
+    protected $description = 'Seed the student_id_sequences table from existing KLS numbers (users.registration_number)';
 
     public function handle()
     {
-        $schools = DB::table('student_academics')
+        $schools = DB::table('users')
             ->select('school_id')
-            ->whereNotNull('klassapp_student_id')
-            ->where('klassapp_student_id', 'like', 'KLS%')
+            ->whereNotNull('registration_number')
+            ->where('registration_number', 'like', 'KLS%')
             ->distinct()
             ->pluck('school_id');
 
         $seeded = 0;
         foreach ($schools as $schoolId) {
             $maxSeq = 0;
-            $ids = DB::table('student_academics')
+            $ids = DB::table('users')
                 ->where('school_id', $schoolId)
-                ->whereNotNull('klassapp_student_id')
-                ->where('klassapp_student_id', 'like', 'KLS%')
-                ->pluck('klassapp_student_id');
+                ->whereNotNull('registration_number')
+                ->where('registration_number', 'like', 'KLS%')
+                ->pluck('registration_number');
 
             foreach ($ids as $id) {
                 $maxSeq = max($maxSeq, $this->sequenceFromId((string) $id));
@@ -48,7 +48,7 @@ class SeedStudentIdSequences extends Command
         }
 
         if ($seeded === 0) {
-            $this->warn('No schools with existing KLS-style klassapp_student_id values found. Nothing to seed.');
+            $this->warn('No schools with existing KLS numbers found. Nothing to seed.');
         }
 
         $this->info("Done. {$seeded} school(s) processed.");

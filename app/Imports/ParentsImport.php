@@ -2,9 +2,9 @@
 
 namespace App\Imports;
 
-use App\Models\StudentAcademic;
 use App\Models\StudentParentLink;
 use App\Models\User;
+use App\Services\Students\LearnerNumbers;
 use App\Models\Userprofile;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
@@ -124,23 +124,9 @@ class ParentsImport implements ToCollection, WithHeadingRow
         $kls = trim((string) ($row['kls'] ?? $row['student_id'] ?? $row['registration_number'] ?? ''));
 
         if ($kls !== '') {
-            $academic = StudentAcademic::query()
-                ->where('school_id', $schoolId)
-                ->where('klassapp_student_id', $kls)
-                ->first();
-
-            if ($academic !== null && $academic->user !== null) {
-                return $academic->user;
-            }
-
-            $byRegistration = User::query()
-                ->where('school_id', $schoolId)
-                ->where('usergroup_id', 6)
-                ->where('registration_number', $kls)
-                ->first();
-
-            if ($byRegistration !== null) {
-                return $byRegistration;
+            $learner = LearnerNumbers::learnerByKls($kls, $schoolId);
+            if ($learner !== null && (int) $learner->usergroup_id === 6) {
+                return $learner;
             }
 
             $failures[] = "Row {$rowNumber}: no learner with that KLS number in this school.";

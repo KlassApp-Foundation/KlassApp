@@ -211,7 +211,7 @@ class WizardOnboardingGaps47Test extends TestCase
         $academic = StudentAcademic::where('user_id', $student->id)->first();
         $this->assertNotNull($academic);
         $this->assertSame('ADM-GAPS-1', $academic->school_student_id);
-        $this->assertSame('UG222222222222', $academic->lin);
+        $this->assertSame('UG222222222222', \App\Services\Students\LearnerNumbers::lin($student));
     }
 
     public function test_teacher_assignment_creates_teacherlinks_for_class_subject_pairs(): void

@@ -131,7 +131,7 @@
                                         </div>
                                     
                                   <div style="width:20%;">
-                                    <p style="padding-bottom: 4px;color: #000;text-align: center;font-size: 13px;"><b>ID : </b> {{optional($user->studentAcademicLatest)->std_school_pay_number}}</p>
+                                    <p style="padding-bottom: 4px;color: #000;text-align: center;font-size: 13px;"><b>ID : </b> {{ \App\Services\Students\LearnerNumbers::schoolPay($user) }}</p>
                                     <span><img src="{{ $user->userprofile->AvatarPath }}" style="width: 100px;height: 100px;border-radius: 12px;"></span>
                                 </div>
                                        

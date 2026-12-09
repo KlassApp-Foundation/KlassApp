@@ -138,8 +138,8 @@ class PeopleListTest extends TestCase
             'academic_year_id' => $this->yearA->id,
             'user_id' => $student->id,
             'standardLink_id' => $stream->id,
-            'klassapp_student_id' => 'KLS0070042',
         ]);
+        \App\Models\User::whereKey($student->id)->update(['registration_number' => 'KLS0070042']);
         $parent = $this->person($this->schoolA, 7, 'Grace Parent', 'grace.row@people-a.test');
         StudentParentLink::create([
             'school_id' => $this->schoolA->id,
@@ -297,15 +297,15 @@ class PeopleListTest extends TestCase
             'academic_year_id' => $this->yearA->id,
             'user_id' => $studentA->id,
             'standardLink_id' => $streamA->id,
-            'klassapp_student_id' => 'KLS1110001',
         ]);
+        \App\Models\User::whereKey($studentA->id)->update(['registration_number' => 'KLS1110001']);
         StudentAcademic::create([
             'school_id' => $this->schoolB->id,
             'academic_year_id' => $yearB->id,
             'user_id' => $studentB->id,
             'standardLink_id' => $streamB->id,
-            'klassapp_student_id' => 'KLS2220001',
         ]);
+        \App\Models\User::whereKey($studentB->id)->update(['registration_number' => 'KLS2220001']);
 
         $teacherA = $this->person($this->schoolA, 5, 'Alpha Teacher', 'alpha.teacher@people-a.test');
         $teacherB = $this->person($this->schoolB, 5, 'Beta Teacher', 'beta.teacher@people-b.test');
@@ -341,8 +341,8 @@ class PeopleListTest extends TestCase
             'academic_year_id' => $this->yearA->id,
             'user_id' => $enrolled->id,
             'standardLink_id' => $stream->id,
-            'klassapp_student_id' => 'KLS0070001',
         ]);
+        \App\Models\User::whereKey($enrolled->id)->update(['registration_number' => 'KLS0070001']);
 
         $response = $this->actingAs($this->adminA)->get('/admin/students?chip=noclass');
 
@@ -402,8 +402,8 @@ class PeopleListTest extends TestCase
                 'academic_year_id' => $stream->academic_year_id,
                 'user_id' => $student->id,
                 'standardLink_id' => $stream->id,
-                'klassapp_student_id' => $kls,
             ]);
+            \App\Models\User::whereKey($student->id)->update(['registration_number' => $kls]);
         }
 
         $page = $this->actingAs($this->adminA)->get('/admin/students?search=Amina&chip=active&standard='.$streamA->id);

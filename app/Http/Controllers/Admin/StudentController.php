@@ -253,12 +253,13 @@ class StudentController extends Controller
       $array['avatar']                    = $userprofile->AvatarPath;
       $array['notes']                     = $userprofile->notes;
       $array['registration_number']       = $user->registration_number==NULL ? $userprofile->registration_number:$user->registration_number;
-      $array['lin']               = $userprofile->lin==NULL ? '':$userprofile->lin;
+      $array['lin']               = \App\Services\Students\LearnerNumbers::lin($user) ?? '';
       $array['joining_date']              = $userprofile->joining_date==NULL ? '':date('Y-m-d',strtotime($userprofile->joining_date));
 
       $array['standardLink_id']           = $studentAcademic->standardLink_id;
-      $array['std_school_pay_number']               = $studentAcademic->std_school_pay_number==NULL ? '':$studentAcademic->std_school_pay_number;
-      $array['klassapp_student_id']                 = $studentAcademic->klassapp_student_id==NULL ? '':$studentAcademic->klassapp_student_id;
+      // Form field names stay; the numbers live on the learner (LearnerNumbers).
+      $array['std_school_pay_number']               = \App\Services\Students\LearnerNumbers::schoolPay($user) ?? '';
+      $array['klassapp_student_id']                 = \App\Services\Students\LearnerNumbers::kls($user) ?? '';
       $array['school_student_id']          = $studentAcademic->school_student_id==NULL ? '':$studentAcademic->school_student_id;
       $array['board_registration_number'] = $studentAcademic->board_registration_number==NULL ? '':$studentAcademic->board_registration_number;
       $array['mode_of_transport']         = $studentAcademic->mode_of_transport;

@@ -235,8 +235,8 @@ class FeeReminderDispatchTest extends TestCase
             'academic_year_id' => $year->id,
             'user_id' => $student->id,
             'standardLink_id' => $link->id,
-            'klassapp_student_id' => sprintf('KLS%07d', $student->id),
         ]);
+        \App\Models\User::whereKey($student->id)->update(['registration_number' => sprintf('KLS%07d', $student->id)]);
         FeePayment::create([
             'school_id' => $this->school->id,
             'fee_category_id' => $category->id,

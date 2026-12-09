@@ -23,6 +23,7 @@ use App\Models\WhatsAppUser;
 use App\Onboarding\Country\CountryProfiles;
 use App\Onboarding\OnboardingDpaGate;
 use App\Services\StudentIdGeneratorService;
+use App\Services\Students\LearnerNumbers;
 use App\Services\WhatsApp\WhatsAppOnboardingOtpService;
 use App\Helpers\DashboardCache;
 use App\Support\PhoneCountry;
@@ -2142,7 +2143,7 @@ class OnboardingEngine
      *
      * Email uniqueness is **global** (`users.users_email_unique`). Provided
      * emails that collide fail loudly; blank emails get a globally-unique
-     * placeholder. LIN uniqueness is **global** (`student_academics_lin_unique`)
+     * placeholder. LIN uniqueness is **global** (`userprofiles_lin_unique`)
      * because UNEB LINs are nationally unique — colliding LINs fail loudly.
      *
      * Returns ['created' => [...], 'skipped' => [...]].
@@ -2329,9 +2330,11 @@ class OnboardingEngine
                             'alternate_no'  => $phone ?: null,
                             'gender'        => $gender,
                             'date_of_birth' => $dob,
-                            'LIN'           => $lin,
                         ]
                     );
+                    if ($lin !== null) {
+                        LearnerNumbers::store($student, ['lin' => $lin]);
+                    }
 
                     // Generate KlassApp student ID
                     $klassappId = StudentIdGeneratorService::nextForStudent($student);
@@ -2367,8 +2370,6 @@ class OnboardingEngine
                         'academic_year_id' => $year->id,
                         'user_id' => $student->id,
                         'standardLink_id' => $link?->id,
-                        'klassapp_student_id' => $klassappId,
-                        'lin' => $lin,
                         'school_student_id' => $schoolStudentId !== '' ? $schoolStudentId : null,
                         'board_registration_number' => $boardReg !== '' ? $boardReg : null,
                     ]);
@@ -3216,13 +3217,13 @@ class OnboardingEngine
     }
 
     /**
-     * student_academics.lin is globally unique (UNEB national learner ID).
+     * A LIN (the national learner ID) belongs to one learner (userprofiles.LIN, see LearnerNumbers).
      *
      * @throws ValidationException
      */
     public function assertLinAvailableGlobally(string $lin, string $studentName): void
     {
-        if (StudentAcademic::where('lin', $lin)->exists()) {
+        if (Userprofile::query()->where('LIN', Str::upper(trim($lin)))->exists()) {
             throw ValidationException::withMessages([
                 'students' => "LIN '{$lin}' for {$studentName} is already registered to another student. Use a unique LIN or leave it blank.",
             ]);
@@ -3259,21 +3260,17 @@ class OnboardingEngine
                 : 'That email is already registered. Use a different email, or leave email blank to auto-generate one.';
         }
 
-        if (str_contains($msg, 'student_academics_lin_unique') || str_contains($msg, 'student_academics.lin')) {
+        if (str_contains($msg, 'userprofiles_lin_unique') || str_contains($msg, 'userprofiles.LIN')) {
             return $value
                 ? "LIN '{$value}' is already registered to another student. Use a unique LIN or leave it blank."
                 : 'That LIN is already registered to another student. Use a unique LIN or leave it blank.';
         }
 
-        if (str_contains($msg, 'klassapp_student_id')) {
-            return 'Could not assign a unique KlassApp student ID. Please try again.';
+        if (str_contains($msg, 'users_registration_number_unique') || str_contains($msg, 'users_school_registration_unique') || str_contains($msg, 'registration_number')) {
+            return 'Could not assign a unique KLS number. Please try again.';
         }
 
-        if (str_contains($msg, 'users_school_registration_unique') || str_contains($msg, 'registration_number')) {
-            return 'Could not assign a unique registration number. Please try again.';
-        }
-
-        if (str_contains($msg, 'std_school_pay_number')) {
+        if (str_contains($msg, 'school_pay_number')) {
             return $value
                 ? "School Pay number '{$value}' is already used at this school."
                 : 'That School Pay number is already used at this school.';

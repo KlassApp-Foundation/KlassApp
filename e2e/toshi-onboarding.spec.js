@@ -220,7 +220,7 @@ test.describe('Toshi onboarding', () => {
                     );
                     \\\\App\\\\Models\\\\Userprofile::firstOrCreate(['user_id' => $s->id], ['school_id' => $sid, 'usergroup_id' => 6, 'firstname' => $name, 'status' => 'active']);
                     $kid = \\\\App\\\\Services\\\\StudentIdGeneratorService::nextForStudent($s);
-                    \\\\App\\\\Models\\\\StudentAcademic::create(['school_id' => $sid, 'academic_year_id' => $ay->id, 'user_id' => $s->id, 'standardLink_id' => $sl->id, 'klassapp_student_id' => $kid]);
+                    \\\\App\\\\Models\\\\StudentAcademic::create(['school_id' => $sid, 'academic_year_id' => $ay->id, 'user_id' => $s->id, 'standardLink_id' => $sl->id]);
                     $regNumbers[] = $kid;
                 }
                 echo json_encode(['students' => count($regNumbers), 'regNumbers' => $regNumbers, 'standards' => \\\\App\\\\Models\\\\StandardLink::where('school_id',$sid)->count()]);
