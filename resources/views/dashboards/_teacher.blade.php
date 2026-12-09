@@ -41,23 +41,26 @@
             }
         }
     } elseif ($f) {
+        // Sheets from more than one sitting this term name their sitting, so two rows never read the same.
+        $sittings = array_unique(array_column(array_merge($f['sheets'], $f['returned']), 'sitting'));
+        $at = fn (array $row) => $row['stream'].(count($sittings) > 1 && $row['sitting'] !== '' ? ' · '.$row['sitting'] : '');
         foreach ($f['sheets'] as $row) {
             if ($row['above']) {
                 $attention[] = ['state' => 'err', 'word' => 'Needs action', 'title' => $row['above']['count'] === 1 ? 'Fix '.$row['above']['name']."'s mark" : 'Fix '.$row['above']['count'].' marks above 100',
                     'detail' => ($row['above']['count'] === 1 ? $row['above']['value'].' is above 100.' : 'Marks are out of 100.').' Submit waits for it.',
-                    'href' => route('teacher.exam.marks.enter', $row['exam_id']), 'link' => 'Open in Marks, '.$row['subject'].' · '.$row['stream']];
+                    'href' => route('teacher.exam.marks.enter', $row['exam_id']), 'link' => 'Open in Marks, '.$row['subject'].' · '.$at($row)];
             }
         }
         foreach ($f['returned'] as $row) {
-            $attention[] = ['state' => 'err', 'word' => 'Returned', 'title' => $row['subject'].', '.$row['stream'].' was returned',
+            $attention[] = ['state' => 'err', 'word' => 'Returned', 'title' => $row['subject'].', '.$at($row).' was returned',
                 'detail' => $row['reason'] !== '' ? '"'.$row['reason'].'"' : 'Returned for fixing.',
-                'href' => route('teacher.exam.marks.enter', $row['exam_id']), 'link' => 'Fix in Marks, '.$row['subject'].' · '.$row['stream']];
+                'href' => route('teacher.exam.marks.enter', $row['exam_id']), 'link' => 'Fix in Marks, '.$row['subject'].' · '.$at($row)];
         }
         foreach ($f['sheets'] as $row) {
             if (! $row['above'] && $row['count']['saved'] + $row['count']['no_mark'] > 0) {
-                $attention[] = ['state' => 'pencil', 'word' => 'To submit', 'title' => 'Submit '.$row['subject'].', '.$row['stream'],
+                $attention[] = ['state' => 'pencil', 'word' => 'To submit', 'title' => 'Submit '.$row['subject'].', '.$at($row),
                     'detail' => $row['count']['saved'].' saved'.($row['count']['no_mark'] ? ', '.$row['count']['no_mark'].' no mark' : '').($row['count']['not_entered'] ? ', '.$row['count']['not_entered'].' not entered' : '').'.',
-                    'href' => route('teacher.exam.marks.enter', $row['exam_id']), 'link' => 'Open in Marks, '.$row['subject'].' · '.$row['stream']];
+                    'href' => route('teacher.exam.marks.enter', $row['exam_id']), 'link' => 'Open in Marks, '.$row['subject'].' · '.$at($row)];
             }
         }
     }

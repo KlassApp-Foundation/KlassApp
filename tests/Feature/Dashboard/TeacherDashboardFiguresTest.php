@@ -132,6 +132,28 @@ class TeacherDashboardFiguresTest extends TestCase
         $this->assertStringNotContainsString('data-testid="lowest-averages"', $html);
     }
 
+    public function test_sheets_from_two_sittings_name_their_sitting_in_needs_attention(): void
+    {
+        // A second Mathematics sheet in the End of Term sitting, with saved marks: without the sitting
+        // name the two "Submit Mathematics" rows read the same.
+        $maths = $this->exams['Mathematics'];
+        $endType = DB::table('exam_types')->insertGetId(['name' => 'End Of Term', 'code' => 'ET'.substr(uniqid(), -4), 'created_at' => now(), 'updated_at' => now()]);
+        $this->exams['Mathematics End'] = Exam::withoutEvents(fn () => Exam::create([
+            'school_id' => $this->school->id, 'standard_id' => $maths->standard_id, 'section_id' => $maths->section_id, 'subject_id' => $maths->subject_id,
+            'teacher_id' => $this->subjectTeacher->id, 'exam_type_id' => $endType, 'academic_term_id' => $maths->academic_term_id, 'academic_year_id' => $maths->academic_year_id,
+            'scheduled_at' => '2026-12-05 09:00:00',
+        ]));
+        [$maria, $lucas, $ethan] = $this->learners;
+        $this->marks('Mathematics End', [$maria->id => 70, $lucas->id => 71, $ethan->id => 72]);
+
+        $html = $this->actingAs($this->subjectTeacher)->get('/teacher/dashboard')->assertOk()->getContent();
+
+        $this->assertStringContainsString('Fix Lucas Moreau&#039;s mark', $html);
+        $this->assertStringContainsString('Open in Marks, Mathematics · Primary Four A · Mid Term', $html);
+        $this->assertStringContainsString('Submit Mathematics, Primary Four A · End Of Term', $html);
+        $this->assertStringContainsString('Open in Marks, Mathematics · Primary Four A · End Of Term', $html);
+    }
+
     private function build(): void
     {
         $this->school = School::create(['name' => 'Teacher Figures School', 'slug' => 'tf-'.uniqid(), 'email' => uniqid().'@tf.test', 'phone' => '0770000003', 'status' => 1]);

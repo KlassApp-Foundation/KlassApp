@@ -142,7 +142,7 @@ final class TeacherDashboardFigures
             if ($submission && $submission->approval_status === 'approved') {
                 continue;
             }
-            $label = ['subject' => self::subjectName($exam), 'stream' => (string) ($exam->section?->name ?? 'Class'), 'exam_id' => (int) $exam->id];
+            $label = ['subject' => self::subjectName($exam), 'stream' => (string) ($exam->section?->name ?? 'Class'), 'sitting' => (string) ($exam->examType?->name ?? ''), 'exam_id' => (int) $exam->id];
             if ($submission && in_array($submission->status, ['submitted', 'locked'], true) && in_array($submission->approval_status, ['pending', null], true)) {
                 $waiting[] = $label + ['classTeacher' => self::personName($approvers->get((int) $exam->section_id)?->teacher), 'since' => $submission->submitted_at];
 
