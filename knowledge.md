@@ -106,6 +106,9 @@ Keep the spike (teacher layout only) with the full-reload fallback.
 
 One short dated entry per merged PR: what changed, why, and what the next agent must know (rule 50). Entries older than ~30 days move to `docs/archive/knowledge/YYYY-MM.md` at the start of the next month.
 
+### 2026-12-09 — The learner's dashboard keeps last year's results after promotion
+`Student\DashboardController` read released results for the school's current year only, so once the school started the new year a promoted learner's dashboard said "No released results yet". It now reads every year (`bundle(..., 'all')`), as the parent Home does after #1461; the newest released sitting shows until the new year has one. Test: `StudentDashboardAfterPromotionTest`.
+
 ### 2026-12-08 — The account menu stays inside the sidebar (A13)
 The account menu under the sidebar's account card took the card's left edge and a minimum width of 224px. The real card is narrower (184px from 56px in a 248px sidebar), so the menu ran to 280px, past the sidebar into the page. A menu wider than its card now grows leftwards from the card's right edge and never passes the sidebar (`public/js/custom.js`). `e2e/polish/register.spec.cjs` A13 now opens the menu from a wide card and from a card of the real size, and fails without the fix.
 
