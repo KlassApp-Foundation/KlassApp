@@ -1,4 +1,4 @@
-@once<link rel="stylesheet" href="{{ asset('css/marks-import.css') }}">@endonce
+@once<link rel="stylesheet" href="{{ \App\Support\PublicAsset::url('css/marks-import.css') }}">@endonce
 {{-- Table of import rows. Needs $rows; optional $showExisting (bool), $showStatus (bool). Restacks as cards below 768px via data-label. --}}
 <x-fold-list table>
 <div class="ds-table-wrap">

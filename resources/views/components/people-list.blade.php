@@ -12,7 +12,7 @@
     $cardAvatar = $peopleAvatar['card'] ?? $tableAvatar;
 @endphp
 
-<link rel="stylesheet" href="/css/people-list.css?v={{ filemtime(public_path('css/people-list.css')) }}">
+<link rel="stylesheet" href="{{ \App\Support\PublicAsset::url('css/people-list.css') }}">
 
 <div class="people-list" data-people-list="{{ $list['kind'] }}">
     <form class="people-tools" method="GET" action="{{ $list['url'] }}" data-people-search-form>
@@ -247,4 +247,4 @@
         </div>
     @endif
 </div>
-<script src="/js/people-list.js?v={{ filemtime(public_path('js/people-list.js')) }}" defer></script>
+<script src="{{ \App\Support\PublicAsset::url('js/people-list.js') }}" defer></script>
