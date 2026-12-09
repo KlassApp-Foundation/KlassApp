@@ -5,7 +5,7 @@
 
     One count: the setup bar and the sidebar chip read OnboardingStepsService
     (neutral step names via displayLabel — K25). The setup bar's "What's set up"
-    list is OnboardingProgress, one line per finished step. No promo carousel,
+    list is the finished steps of that same count, one line each. No promo carousel,
     no Toshi slide, no Connected tools card.
 --}}
 @extends('layouts.admin.layout')
@@ -16,7 +16,7 @@
     $v2User = auth()->user();
     $school = $v2User?->school;
     $schoolLabel = $v2['schoolName'] ?? ($school?->name ?? ($greeting['name'] ?? 'KlassApp'));
-    $setup = $v2['setup'] ?? ['total' => 0, 'done' => 0, 'percent' => 100, 'next' => null, 'labels' => [], 'incomplete' => [], 'dismissed' => false, 'routes' => [], 'summary' => [], 'destination' => null];
+    $setup = $v2['setup'] ?? ['total' => 0, 'done' => 0, 'percent' => 100, 'next' => null, 'labels' => [], 'incomplete' => [], 'dismissed' => false, 'routes' => [], 'summary' => [], 'done_labels' => [], 'destination' => null];
 
     $wizardUrl = url('/admin/onboarding/wizard');
     $dismissUrl = url('/dismiss-onboarding');
@@ -67,10 +67,10 @@
                     @csrf
                     <button type="submit" class="dv2-x" data-testid="dashboard-v2-setup-dismiss" aria-label="Hide setup bar. Progress stays in the sidebar.">✕</button>
                 </form>
-                @php $setupLines = array_values($setup['labels'] ?? []); @endphp
+                @php $setupLines = array_values($setup['done_labels'] ?? []); @endphp
                 @if($setupLines !== [])
                     <details class="dv2-setup-summary" data-testid="dashboard-v2-setup-summary">
-                        <summary>What's set up</summary>
+                        <summary>What's set up ({{ count($setupLines) }})</summary>
                         <ul>
                             @foreach($setupLines as $line)
                                 <li>{{ $line }}</li>
