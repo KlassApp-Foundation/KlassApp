@@ -608,6 +608,23 @@ final class MarksReleaseService
             throw ValidationException::withMessages(['standard_link_id' => 'This class has no marks for that exam.']);
         }
 
+        // The picker lists one exam per sitting, which can belong to another class. A class
+        // release is stored on an exam of its own class in the same sitting, so readers that
+        // follow the anchor's class find this class.
+        if ((int) $anchor->section_id !== (int) $link->section_id) {
+            $own = Exam::query()
+                ->where('school_id', $user->school_id)
+                ->where('exam_type_id', $anchor->exam_type_id)
+                ->where('academic_term_id', $anchor->academic_term_id)
+                ->where('section_id', $link->section_id)
+                ->whereNull('deleted_at')
+                ->orderBy('id')
+                ->first();
+            if ($own !== null) {
+                $anchor = $own;
+            }
+        }
+
         return [$anchor, $link];
     }
 
