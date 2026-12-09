@@ -110,6 +110,9 @@ Keep the spike (teacher layout only) with the full-reload fallback.
 
 One short dated entry per merged PR: what changed, why, and what the next agent must know (rule 50). Entries older than ~30 days move to `docs/archive/knowledge/YYYY-MM.md` at the start of the next month.
 
+### 2026-12-09 — One rule for "has a parent": the student list agrees with the profile
+On a demo school the student profile said "WhatsApp linked to 1 parent" while the list said "No parent" for the same learner: the list row kept only parents whose `school_id` equals the school, so a parent created through WhatsApp (no school of their own) was dropped, while the profile kept them. The list also showed parents on ended links (status 0). `App\Services\Students\LearnerParents` is now the one rule (link in the school, status 1; parent active, usergroup 7, in this school or in none), read by the list rows, the profile and the teacher dashboard's "parents with no phone". Inactive (flagged) parents no longer show on the profile. The list's "No parent" count and filter move to the same rule in the next PR. Test: `PeopleListTest::test_list_row_and_profile_agree_on_whether_a_learner_has_a_parent`.
+
 ### 2026-12-09 — Add Term's year picker reloads the form again
 #1489's year-reload script sat inside the Vue root (`#app`), which drops inline scripts when it mounts, so choosing another year did nothing and saving the first term of a new year failed with "The name field is required". The script now goes through `@push('scripts')` (after `#app` in `layouts/app.blade.php`) and listens on `document`, because Vue also re-renders the DOM inside `#app` on mount. Lesson: any inline `<script>` in a view rendered inside `#app` never runs; use the scripts stack. `e2e/polish/add-term-year.spec.cjs` now drives the real page (needs `KA_BASE`, `KA_EMAIL`, `KA_PASSWORD`); the old version ran the script on a page without Vue and passed while the page was broken.
 

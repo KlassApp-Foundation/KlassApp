@@ -460,6 +460,44 @@ class PeopleListTest extends TestCase
         $this->assertStringContainsString('pointer-events: none', $css);
     }
 
+    /**
+     * The list row and the profile use one rule for "has a parent" (LearnerParents): a parent
+     * created through WhatsApp has no school of their own and still counts, an ended link does not.
+     */
+    public function test_list_row_and_profile_agree_on_whether_a_learner_has_a_parent(): void
+    {
+        $withWhatsAppParent = $this->person($this->schoolA, 6, 'Amara Pupil', 'amara.parent@people-a.test');
+        $whatsAppParent = $this->person($this->schoolA, 7, 'Wanda Parent', 'wanda.parent@people-a.test');
+        User::whereKey($whatsAppParent->id)->update(['school_id' => null]);
+        StudentParentLink::create([
+            'school_id' => $this->schoolA->id,
+            'parent_id' => $whatsAppParent->id,
+            'student_id' => $withWhatsAppParent->id,
+            'status' => 1,
+        ]);
+
+        $withEndedLink = $this->person($this->schoolA, 6, 'Bea Pupil', 'bea.parent@people-a.test');
+        $endedParent = $this->person($this->schoolA, 7, 'Edna Parent', 'edna.parent@people-a.test');
+        StudentParentLink::create([
+            'school_id' => $this->schoolA->id,
+            'parent_id' => $endedParent->id,
+            'student_id' => $withEndedLink->id,
+            'status' => 0,
+        ]);
+
+        $rows = collect(app(PeopleListQuery::class)
+            ->students($this->adminA, \Illuminate\Http\Request::create('/admin/students'))['rows'])
+            ->keyBy('id');
+
+        $this->assertSame('Wanda Parent', $rows[$withWhatsAppParent->id]['cells'][2]['text']);
+        $this->assertSame('No parent', $rows[$withEndedLink->id]['cells'][2]['text']);
+
+        $this->actingAs($this->adminA)->get('/admin/students/'.$withWhatsAppParent->id)
+            ->assertOk()->assertSee('Wanda Parent');
+        $this->actingAs($this->adminA)->get('/admin/students/'.$withEndedLink->id)
+            ->assertOk()->assertDontSee('Edna Parent');
+    }
+
     private function school(string $name): School
     {
         return School::create([
