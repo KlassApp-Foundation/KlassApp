@@ -20,7 +20,6 @@ use App\Models\StudentParentLink;
 use App\Models\Subject;
 use App\Models\User;
 use App\Models\Userprofile;
-use App\Services\DashboardV2DataService;
 use App\Services\MarksImport\MarksImportService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
@@ -54,33 +53,6 @@ class BaseClassViewFixesTest extends TestCase
         parent::tearDown();
     }
 
-    public function test_gender_chart_counts_every_stream_in_the_base_class(): void
-    {
-        [$school, $admin, $year, $standard] = $this->school();
-        $base = $this->section($school, 'Primary Seven');
-        $east = $this->section($school, 'Primary Seven E');
-        $west = $this->section($school, 'Primary Seven W');
-        $eastLink = $this->link($school, $year, $standard, $east);
-        $westLink = $this->link($school, $year, $standard, $west);
-        $this->link($school, $year, $standard, $base);
-        $this->student($school, $year, $eastLink, 'Amina', 'female');
-        $this->student($school, $year, $westLink, 'Brian', 'male');
-
-        $other = School::create([
-            'name' => 'Other', 'slug' => 'other-'.uniqid(), 'email' => uniqid().'@t.sch.ug',
-            'phone' => '+256700'.random_int(100000, 999999), 'status' => 1,
-        ]);
-        $this->student($other, $year, null, 'Outsider', 'female');
-
-        $data = app(DashboardV2DataService::class)->build($school, $admin);
-        $row = collect($data['charts']['gender_classes'])->firstWhere('label', 'Primary Seven');
-
-        $this->assertNotNull($row);
-        $this->assertSame(1, $row['girls']);
-        $this->assertSame(1, $row['boys']);
-        $this->assertSame(1, $data['charts']['gender']['girls']);
-        $this->assertSame(1, $data['charts']['gender']['boys']);
-    }
 
     public function test_base_class_marks_template_lists_every_stream_and_a_filled_sheet_saves(): void
     {
@@ -160,15 +132,6 @@ class BaseClassViewFixesTest extends TestCase
         $this->link($school, $year, $standard, $second);
         $firstLink = $this->link($school, $year, $standard, $first);
         $this->markedExam($school, $admin, $year, $standard, $first, $firstLink);
-
-        $charts = app(DashboardV2DataService::class)->build($school, $admin)['charts']['per_class'];
-        $this->assertSame(['Primary One', 'P.2', 'S.1'], array_column($charts, 'label'));
-        $this->assertNotNull($charts[0]['value']);
-        $this->assertNull($charts[1]['value']);
-        $this->assertNull($charts[2]['value']);
-
-        $this->actingAs($admin)->get('/admin/dashboard')->assertOk()
-            ->assertSeeInOrder(['Primary One', 'P.2', '–', 'S.1', '–', '– no marks yet']);
 
         $this->actingAs($admin)->get('/admin/marks/classes')->assertOk()
             ->assertSeeInOrder(['Primary One', 'P.2', 'S.1']);

@@ -131,7 +131,7 @@ class ParentDashboardPhase5Test extends TestCase
             ->assertDontSee('Beta-Only Tuition');
     }
 
-    public function test_dashboard_groups_children_by_school_and_shows_selected_child_fees(): void
+    public function test_dashboard_groups_children_by_school_and_shows_selected_child_results(): void
     {
         $response = $this->actingAs($this->parent)
             ->get(route('parent.dashboard', ['child' => $this->studentB->id]));
@@ -141,15 +141,13 @@ class ParentDashboardPhase5Test extends TestCase
         $response->assertSee('Beta Senior');
         $response->assertSee('Child Alpha');
         $response->assertSee('Child Beta');
-        $response->assertSee('650,000');
+        // Home shows the released sitting only: Mid Term total 88 of 100, no fee figures (board D4-PA).
+        $response->assertSeeInOrder(['data-testid="kpi-total"', 'Mid Term total', '88', 'of 100'], false);
+        $response->assertSeeInOrder(['data-testid="kpi-aggregate"', '1 subject'], false);
+        $response->assertSeeInOrder(['data-testid="kpi-reports"', '1', 'this term'], false);
         $response->assertDontSee('Alpha-Only Tuition');
-        $response->assertDontSee('450,000');
-        $response->assertSee('Attendance');
-        $response->assertSee('Marks');
-        $response->assertSee('88');
+        $response->assertDontSee('650,000');
         $response->assertDontSee('BETA MATHS');
-        $html = $response->getContent();
-        $this->assertStringContainsString('family-card', $html);
 
         $this->actingAs($this->parent)
             ->get(route('parent.children.grades', $this->studentB->id))
@@ -176,9 +174,9 @@ class ParentDashboardPhase5Test extends TestCase
         $this->actingAs($this->parent)
             ->get(route('parent.dashboard', ['child' => $stranger->id]))
             ->assertOk()
-            ->assertSee('Child Alpha')
-            ->assertSee('450,000')
-            ->assertDontSee('650,000')
+            ->assertSeeInOrder(['data-testid="learner-card"', 'Child Alpha'], false)
+            ->assertSee(route('parent.children.report', $this->studentA->id), false)
+            ->assertDontSee(route('parent.children.report', $stranger->id), false)
             ->assertDontSee('Stranger Kid');
     }
 
@@ -187,9 +185,44 @@ class ParentDashboardPhase5Test extends TestCase
         $this->actingAs($this->parent)
             ->get(route('parent.dashboard', ['child' => $this->studentA->id]))
             ->assertOk()
-            ->assertSee('No released results yet')
-            ->assertSee('450,000')
+            ->assertSee('Nothing yet this term. Figures appear after the first results.')
+            ->assertDontSee('data-testid="dashboard-error"', false)
             ->assertDontSee('Beta-Only Tuition');
+    }
+
+    public function test_home_shows_the_release_date_and_only_notices_and_events_for_the_family(): void
+    {
+        $this->travelTo(now()->setTime(12, 0));
+        \App\Models\MarksRelease::query()->where('school_id', $this->schoolB->id)->update(['released_at' => now()->subDays(2)]);
+        $year = AcademicYear::where('school_id', $this->schoolB->id)->first();
+        $notice = fn (string $title, string $type, ?int $link, int $status = 1) => \App\Models\NoticeBoard::create([
+            'school_id' => $this->schoolB->id, 'academic_year_id' => $year->id, 'standardLink_id' => $link, 'type' => $type,
+            'title' => $title, 'publish_date' => now()->subDay(), 'expire_date' => now()->addWeek(), 'description' => 'x', 'status' => $status,
+        ]);
+        $notice('Whole School Notice', 'school', null);
+        $notice('Own Class Notice', 'class', $this->linkB->id);
+        $notice('Other Class Notice', 'class', $this->linkA->id);
+        $notice('Staff Only Notice', 'teacher', null);
+        $notice('Hidden Draft Notice', 'school', null, 0);
+        $event = fn (string $title, ?int $examId) => \App\Models\Events::create([
+            'school_id' => $this->schoolB->id, 'academic_year_id' => $year->id, 'standard_id' => null, 'select_type' => 'all',
+            'title' => $title, 'category' => 'event', 'start_date' => now()->addDays(3), 'end_date' => now()->addDays(3),
+            'status' => 'active', 'exam_id' => $examId, 'batch' => 'b1', 'color' => '#1E6FD9', 'created_by' => $this->parent->id,
+        ]);
+        $event('Visitation Day', null);
+        $event('Marks Due For Staff', (int) Exam::where('school_id', $this->schoolB->id)->value('id'));
+
+        $this->actingAs($this->parent)
+            ->get(route('parent.dashboard', ['child' => $this->studentB->id]))
+            ->assertOk()
+            ->assertViewHas('figures', fn (array $figures) => $figures['latest']['releasedAt']->isSameDay(now()->subDays(2)))
+            ->assertSee('Whole School Notice')
+            ->assertSee('Own Class Notice')
+            ->assertSee('Visitation Day')
+            ->assertDontSee('Other Class Notice')
+            ->assertDontSee('Staff Only Notice')
+            ->assertDontSee('Hidden Draft Notice')
+            ->assertDontSee('Marks Due For Staff');
     }
 
     public function test_children_page_also_groups_by_school(): void

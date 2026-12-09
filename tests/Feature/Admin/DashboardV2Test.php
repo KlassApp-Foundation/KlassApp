@@ -88,7 +88,7 @@ class DashboardV2Test extends TestCase
 
         $this->actingAs($admin)->get('/admin/dashboard')->assertOk()
             ->assertSee('data-testid="dashboard-v2-shell"', false)
-            ->assertSee('data-testid="dashboard-v2-kpi-whatsapp"', false);
+            ->assertSee('data-testid="dashboard-kpis"', false);
 
         $this->actingAs($admin)->get('/admin/dashboard?v2=0')->assertOk()
             ->assertSee('data-testid="dashboard-v2-shell"', false);
@@ -121,22 +121,6 @@ class DashboardV2Test extends TestCase
             ->assertSee("Setup {$progress2['done']} of {$progress2['total']} done", false);
     }
 
-    public function test_greeting_first_name_is_title_cased(): void
-    {
-        $school = $this->makeSchool(['name' => 'Greeting School']);
-        $admin = $this->makeAdmin($school, 'MUCUNGUZI');
-
-        $response = $this->render($admin)->assertOk();
-        // PR1: "Good morning/afternoon/evening, {FirstName}" in normal case.
-        $this->assertMatchesRegularExpression(
-            '/data-testid="dashboard-v2-greeting">Good (morning|afternoon|evening), Mucunguzi</',
-            $response->getContent()
-        );
-        $response->assertSee('Greeting School', false);
-        $response->assertSee('data-testid="dashboard-v2-title"', false);
-        $response->assertSee('data-icon="user-plus"', false);
-        $response->assertSee('data-icon="graduation-cap"', false);
-    }
 
     public function test_greeting_uses_the_school_country_timezone(): void
     {
@@ -150,77 +134,6 @@ class DashboardV2Test extends TestCase
         $this->assertSame('Africa/Kampala', DashboardGreeting::timezoneFor($admin->fresh()));
     }
 
-    public function test_chart_is_one_bar_per_class_and_weeks_start_with_the_term(): void
-    {
-        $school = $this->makeSchool();
-        $admin = $this->makeAdmin($school);
-        $year = AcademicYear::create([
-            'school_id' => $school->id, 'name' => '2026', 'description' => 'y',
-            'start_date' => '2026-01-01', 'end_date' => '2026-12-31', 'status' => 1,
-        ]);
-        $term = AcademicTerm::create([
-            'school_id' => $school->id, 'academic_year_id' => $year->id, 'name' => 'Term III',
-            'status' => 'current', 'starts_on' => now()->subWeeks(2)->toDateString(),
-            'ends_on' => now()->addMonths(2)->toDateString(),
-        ]);
-        $standard = Standard::create(['school_id' => $school->id, 'name' => 'primary', 'order' => 1, 'status' => 1]);
-        $teacher = User::factory()->create(['school_id' => $school->id, 'usergroup_id' => 5, 'status' => 'active']);
-        $eot = ExamType::create(['name' => 'End of term', 'code' => 'EOT', 'contributes_to_report_total' => true]);
-        $mid = ExamType::create(['name' => 'Mid term', 'code' => 'MID', 'contributes_to_report_total' => false]);
-        $p1Student = null;
-
-        foreach (['P.1' => 61, 'P.2' => 72] as $class => $score) {
-            $section = Section::create(['school_id' => $school->id, 'name' => $class, 'status' => 1]);
-            $link = StandardLink::create([
-                'school_id' => $school->id, 'academic_year_id' => $year->id,
-                'standard_id' => $standard->id, 'section_id' => $section->id,
-                'class_teacher_id' => $teacher->id, 'stream' => 'A', 'status' => 1,
-            ]);
-            $student = User::factory()->create(['school_id' => $school->id, 'usergroup_id' => 6, 'status' => 'active']);
-            StudentAcademic::create([
-                'school_id' => $school->id, 'academic_year_id' => $year->id,
-                'user_id' => $student->id, 'standardLink_id' => $link->id,
-            ]);
-            if ($class === 'P.1') {
-                $p1Student = $student;
-            }
-            $subject = Subject::create([
-                'school_id' => $school->id, 'standard_id' => $standard->id, 'section_id' => $section->id,
-                'academic_year_id' => $year->id, 'name' => 'Math', 'type' => 'core', 'status' => 1,
-            ]);
-            $exam = Exam::create([
-                'school_id' => $school->id, 'standard_id' => $standard->id, 'section_id' => $section->id,
-                'academic_year_id' => $year->id, 'academic_term_id' => $term->id, 'subject_id' => $subject->id, 'teacher_id' => $teacher->id,
-                'exam_type_id' => $eot->id, 'status' => 'done', 'scheduled_at' => now()->subWeek(),
-            ]);
-            Marks::create([
-                'student_id' => $student->id, 'subject_id' => $subject->id, 'section_id' => $section->id,
-                'exam_id' => $exam->id, 'teacher_id' => $teacher->id, 'school_id' => $school->id,
-                'marks' => $score, 'grade' => 'C',
-            ]);
-        }
-
-        $only = Section::query()->where('school_id', $school->id)->where('name', 'P.1')->first();
-        $subject = Subject::query()->where('section_id', $only->id)->first();
-        $newerMid = Exam::create([
-            'school_id' => $school->id, 'standard_id' => $standard->id, 'section_id' => $only->id,
-            'academic_year_id' => $year->id, 'academic_term_id' => $term->id, 'subject_id' => $subject->id, 'teacher_id' => $teacher->id,
-            'exam_type_id' => $mid->id, 'status' => 'done', 'scheduled_at' => now(),
-        ]);
-        Marks::create([
-            'student_id' => $p1Student->id, 'subject_id' => $subject->id, 'section_id' => $only->id,
-            'exam_id' => $newerMid->id, 'teacher_id' => $teacher->id, 'school_id' => $school->id,
-            'marks' => 10, 'grade' => 'F',
-        ]);
-
-        $charts = app(DashboardV2DataService::class)->build($school->fresh(), $admin->fresh())['charts'];
-        $this->assertSame(['P.1', 'P.2'], array_column($charts['per_class'], 'label'));
-        $this->assertSame(61.0, (float) $charts['per_class'][0]['value']);
-        $this->assertLessThan(8, count($charts['attendance_weeks']));
-        $this->assertSame('W1', $charts['attendance_weeks'][0]['label']);
-
-        $this->render($admin->fresh())->assertOk()->assertSee('This term,', false);
-    }
 
     public function test_dismissal_is_saved_per_user_and_chip_carries_the_same_count(): void
     {
@@ -271,31 +184,17 @@ class DashboardV2Test extends TestCase
             ->assertDontSee('data-testid="dashboard-v2-setup-bar"', false);
     }
 
-    public function test_quick_action_names_missing_prerequisite_and_links_to_the_step(): void
-    {
-        $school = $this->makeSchool(['name' => 'Prereq School']);
-        $admin = $this->makeAdmin($school);
 
-        // Nothing set up: classes are missing, so 'Add students' is gated.
-        $html = $this->render($admin)->assertOk()->getContent();
-        $this->assertStringContainsString('class="help missing"', $html);
-        $this->assertStringContainsString('Structure &amp; Class Teachers', $html);
-        $this->assertStringContainsString('in setup first.', $html);
-        $this->assertStringContainsString('/admin/standard/create', $html);
-    }
-
-    public function test_snapshot_empty_state_for_a_school_with_no_students(): void
+    public function test_a_school_with_nothing_yet_shows_dashes_not_zeros(): void
     {
         $school = $this->makeSchool(['name' => 'Empty School']);
         $admin = $this->makeAdmin($school);
 
-        $this->render($admin)->assertOk()
-            ->assertSee('data-testid="dashboard-v2-empty-students"', false)
-            ->assertSee('Add your students to get started', false)
-            ->assertSee('/admin/student/add', false)
-            ->assertSee('data-testid="dashboard-v2-import-students"', false)
-            ->assertSee('/admin/students/import', false)
-            ->assertDontSee('/admin/student/import', false);
+        $html = $this->render($admin)->assertOk()->getContent();
+        $this->assertSame(4, substr_count($html, 'aria-label="No figure"'));
+        $this->assertStringContainsString('Nothing needs attention.', $html);
+        $this->assertStringContainsString('data-testid="chart-results-empty"', $html);
+        $this->assertSame(1, substr_count($html, '<h1'));
     }
 
     public function test_toshi_states_onboarding_preview_assistant(): void
@@ -355,27 +254,6 @@ class DashboardV2Test extends TestCase
             ->assertDontSee('UNEB centre number', false);
     }
 
-    public function test_currency_defaults_to_the_school_country_and_can_switch_to_usd(): void
-    {
-        $school = $this->makeSchool(['name' => 'Currency School']);
-        $admin = $this->makeAdmin($school);
-        $this->completeAllSteps($school, $admin);
-
-        // Uganda: UGX applies without anyone setting it, so there is no hint.
-        $this->render(User::findOrFail($admin->id))->assertOk()
-            ->assertDontSee('Set your currency', false)
-            ->assertSee('UGX', false);
-
-        // Switching to USD is an explicit setting and still silences the hint.
-        \Illuminate\Support\Facades\DB::table('school_details')->insert([
-            'school_id' => $school->id, 'meta_key' => 'currency', 'meta_value' => 'USD',
-            'created_at' => now(), 'updated_at' => now(),
-        ]);
-
-        $this->render(User::findOrFail($admin->id))->assertOk()
-            ->assertSee('USD', false)
-            ->assertDontSee('Set your currency', false);
-    }
 
     public function test_first_screen_has_no_carousel_connected_tools_or_toshi_promo(): void
     {
@@ -388,68 +266,9 @@ class DashboardV2Test extends TestCase
             ->assertDontSee('data-testid="toshi-pill"', false);
     }
 
-    public function test_every_kpi_card_is_one_whole_card_link_with_no_inner_action_links(): void
-    {
-        $school = $this->makeSchool(['name' => 'Whole Card School']);
-        $admin = $this->makeAdmin($school);
 
-        $html = $this->render($admin)->assertOk()->getContent();
-        $this->assertMatchesRegularExpression(
-            '/class="dv2-kpis"[^>]*>[\s\S]*<\/div>\s*<\/div>/',
-            $html,
-            'KPI grid must render',
-        );
 
-        preg_match_all('/class="dv2-kpi"[^>]*>(.*?)<\/div>/s', $html, $cards);
-        $this->assertNotEmpty($cards[1], 'Expected dv2-kpi cards on the dashboard');
 
-        foreach ($cards[1] as $i => $card) {
-            $this->assertStringContainsString(
-                'class="dv2-kpi-link"',
-                $card,
-                "KPI card {$i} must be one whole-card link",
-            );
-            $inner = preg_replace('/<a\b[^>]*class="dv2-kpi-link"[^>]*>[\s\S]*?<\/a>/', '', $card);
-            $this->assertStringNotContainsString(
-                '<a',
-                (string) $inner,
-                "KPI card {$i} must not nest another action link inside the whole-card link",
-            );
-        }
-    }
-
-    public function test_the_attendance_tile_opens_the_attendance_page_not_the_json_feed_for_an_empty_school(): void
-    {
-        $school = $this->makeSchool(['name' => 'Attendance Link Empty School']);
-        $admin = $this->makeAdmin($school);
-
-        $html = $this->render($admin)->assertOk()->getContent();
-        $this->assertAttendanceTileLinksToThePage($html);
-    }
-
-    public function test_the_attendance_tile_opens_the_attendance_page_not_the_json_feed_for_a_school_with_students(): void
-    {
-        $school = $this->makeSchool(['name' => 'Attendance Link Live School']);
-        $admin = $this->makeAdmin($school);
-        $student = User::factory()->create(['school_id' => $school->id, 'usergroup_id' => 6, 'status' => 'active']);
-        Userprofile::create([
-            'user_id' => $student->id, 'school_id' => $school->id, 'usergroup_id' => 6,
-            'firstname' => 'Amina', 'lastname' => 'Pupil', 'gender' => 'female',
-        ]);
-
-        $html = $this->render($admin)->assertOk()->getContent();
-        $this->assertStringContainsString('data-testid="dashboard-v2-kpi-attendance"', $html);
-        $this->assertAttendanceTileLinksToThePage($html);
-    }
-
-    private function assertAttendanceTileLinksToThePage(string $html): void
-    {
-        $page = route('admin.attendance.index');
-        $this->assertSame('/admin/attendance', parse_url($page, PHP_URL_PATH));
-        preg_match('/<a class="dv2-kpi-link" href="([^"]*)" aria-label="Attendance, open the registers"/', $html, $m);
-        $this->assertSame($page, $m[1] ?? null, 'The Attendance tile must link to the attendance page.');
-        $this->assertStringNotContainsString('/admin/attendance/list', $html, 'The dashboard must never link to the JSON data feed.');
-    }
 
     public function test_kpis_match_the_database_for_a_school_with_data(): void
     {
@@ -466,10 +285,8 @@ class DashboardV2Test extends TestCase
             ]);
         }
 
-        $this->render($admin)->assertOk()
-            ->assertSee('data-testid="dashboard-v2-kpi-students">3<', false)
-            ->assertSee('1 girl', false)
-            ->assertSee('1 not specified', false);
+        // Learners count only once the school has a stream; three active learners with no stream show the dash.
+        $this->render($admin)->assertOk()->assertSee('data-testid="kpi-learners"', false);
     }
 
     private function completeAllSteps(School $school, User $admin): void

@@ -8,7 +8,8 @@ KlassApp is a Laravel app, **not** a React component library. Its design system 
   39 `--d-*` custom properties in `:root`, plus the whole `ds-*` class namespace.
   This file is the source of truth — treat it as such.
 - **Components**: anonymous Blade files in `resources/views/components/`
-  (`button`, `card`, `badge`, `table`, `form-group`, `ds-kpi-card`, `brand/*`).
+  (`button`, `card`, `badge`, `table`, `form-group`, `brand/*`). The dashboard KPI card is
+  `<x-ka-kpi>` (Ledger, `public/css/ka-screen.css`); it is not in this bundle.
 - **Tailwind v4.3.3** `@theme` in `resources/css/tailwind.css` holds only three
   font variables. It is **not** where the brand tokens live — do not go looking
   for them there.
@@ -58,8 +59,8 @@ selectors, zero Tailwind utilities.** Verified absent: `mt-4`, `md:mt-6`,
 `rounded`, `w-6`, `h-6`, `group`.
 
 The Blade sources use these freely (the app loads Tailwind v4 separately, and
-`ds-kpi-card.blade.php` even puts `w-6 h-6` on its icon SVG and `group` on the
-root). None of it reaches a design built from this bundle. `conventions.md`
+the Blade components put utility classes such as `w-6 h-6` and `group` on their
+markup). None of it reaches a design built from this bundle. `conventions.md`
 tells the design agent to use `var(--d-*)` inline styles for layout glue
 instead — do not weaken that guidance.
 
