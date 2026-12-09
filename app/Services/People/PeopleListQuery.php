@@ -539,10 +539,8 @@ class PeopleListQuery
             ->whereIn('status', ['active', 'inactive']);
 
         $withClass = $this->studentIdsWithClass($schoolId);
-        $withParent = StudentParentLink::query()
-            ->where('school_id', $schoolId)
-            ->whereNotNull('parent_id')
-            ->pluck('student_id');
+        // The same "has a parent" rule as the rows and the profile (LearnerParents).
+        $withParent = LearnerParents::studentIds($schoolId)->pluck('student_id');
 
         return [
             'all' => (clone $base)->count(),
@@ -626,10 +624,7 @@ class PeopleListQuery
         }
 
         if ($chip === 'noparent') {
-            $query->whereNotIn('users.id', StudentParentLink::query()
-                ->where('school_id', $schoolId)
-                ->whereNotNull('parent_id')
-                ->select('student_id'));
+            $query->whereNotIn('users.id', LearnerParents::studentIds($schoolId));
         }
     }
 
