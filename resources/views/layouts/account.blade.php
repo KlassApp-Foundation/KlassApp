@@ -11,7 +11,7 @@
   @include('layouts.partials.favicon')
   <title>@yield('title') · {{ config('app.name', 'KlassApp') }}</title>
   @vite(['resources/assets/sass/app.scss', 'resources/css/tailwind.css'])
-  <link href="{{ asset('css/dashboard-refresh.css') }}?v={{ filemtime(public_path('css/dashboard-refresh.css')) }}" rel="stylesheet">
+  <link href="{{ \App\Support\PublicAsset::url('css/dashboard-refresh.css') }}" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=DM+Sans:wght@400;500;600;700&family=Roboto:wght@500&display=swap" rel="stylesheet">
 </head>
 <body class="acct-page" data-screen="@yield('screen')">

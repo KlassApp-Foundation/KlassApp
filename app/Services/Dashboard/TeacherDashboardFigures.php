@@ -11,7 +11,6 @@ use App\Models\Academics\Marks;
 use App\Models\Academics\SchoolGradingSystem;
 use App\Models\StandardLink;
 use App\Models\StudentAcademic;
-use App\Models\StudentParentLink;
 use App\Models\User;
 use App\Services\ExamAuthorization;
 use App\Services\Marks\MarkEntrySheet;
@@ -216,11 +215,8 @@ final class TeacherDashboardFigures
         if ($learnerIds === []) {
             return [];
         }
-        $links = StudentParentLink::query()->where('school_id', $schoolId)->whereIn('student_id', $learnerIds)
-            ->with(['userParent:id,mobile_no,status'])->get()->groupBy('student_id');
         $out = [];
-        foreach ($links as $studentId => $rows) {
-            $parents = $rows->map->userParent->filter(fn ($p) => $p && $p->status === 'active');
+        foreach (\App\Services\Students\LearnerParents::forStudents($schoolId, $learnerIds) as $studentId => $parents) {
             if ($parents->isNotEmpty() && $parents->every(fn ($p) => trim((string) $p->mobile_no) === '')) {
                 $out[] = ['learner' => self::personName(User::query()->with('userprofile')->find($studentId)), 'learner_id' => (int) $studentId];
             }

@@ -155,7 +155,7 @@
 @endsection
 
 @push('scripts')
-<script src="{{ asset('js/marks-entry.js') }}?v={{ filemtime(public_path('js/marks-entry.js')) }}"></script>
+<script src="{{ \App\Support\PublicAsset::url('js/marks-entry.js') }}"></script>
 <script>
     window.kaOnPageReady(function () {
         var root = document.querySelector('[data-marks-sheet]');

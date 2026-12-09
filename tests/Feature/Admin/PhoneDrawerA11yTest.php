@@ -36,7 +36,7 @@ class PhoneDrawerA11yTest extends TestCase
     {
         foreach (['layouts/app.blade.php', 'layouts/superadmin-app.blade.php'] as $layout) {
             $blade = file_get_contents(resource_path('views/'.$layout));
-            $this->assertStringContainsString("asset('js/custom.js') }}?v={{ filemtime(public_path('js/custom.js')) }}", $blade, $layout);
+            $this->assertStringContainsString("\\App\\Support\\PublicAsset::url('js/custom.js')", $blade, $layout);
         }
     }
 }

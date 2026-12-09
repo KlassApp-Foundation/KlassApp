@@ -27,8 +27,8 @@
 
         </div>
         <!-- Scripts -->
-        <script src="{{ asset('js/jquery.min.js') }}"></script>
-        <script src="{{ asset('js/custom.js') }}" ></script>
+        <script src="{{ \App\Support\PublicAsset::url('js/jquery.min.js') }}"></script>
+        <script src="{{ \App\Support\PublicAsset::url('js/custom.js') }}" ></script>
         @stack('scripts')
         <script>
         (function waitForJquery(run) {

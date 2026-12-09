@@ -17,10 +17,10 @@
              'resources/assets/sass/app.scss',
              'resources/css/tailwind.css',
          ])
-        <link href="{{ asset('css/admin.css') }}" rel="stylesheet">
-        <link href="{{ asset('css/dashboard-refresh.css') }}" rel="stylesheet">
-        <link href="{{ asset('css/ka-screen.css') }}?v={{ filemtime(public_path('css/ka-screen.css')) }}" rel="stylesheet">
-        <link href="{{ asset('vendor/toshi-ui/toshi-ui.css') }}?v={{ filemtime(public_path('vendor/toshi-ui/toshi-ui.css')) }}" rel="stylesheet">
+        <link href="{{ \App\Support\PublicAsset::url('css/admin.css') }}" rel="stylesheet">
+        <link href="{{ \App\Support\PublicAsset::url('css/dashboard-refresh.css') }}" rel="stylesheet">
+        <link href="{{ \App\Support\PublicAsset::url('css/ka-screen.css') }}" rel="stylesheet">
+        <link href="{{ \App\Support\PublicAsset::url('vendor/toshi-ui/toshi-ui.css') }}" rel="stylesheet">
         <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
         <link rel="stylesheet" href="https://unpkg.com/@themesberg/flowbite@1.2.0/dist/flowbite.min.css" />
@@ -57,13 +57,13 @@
         <!-- Scripts -->
         @filamentScripts
 
-        <script src="{{ asset('js/jquery.min.js') }}"></script>
-        <script src="{{ asset('js/custom.js') }}?v={{ filemtime(public_path('js/custom.js')) }}" defer></script>
+        <script src="{{ \App\Support\PublicAsset::url('js/jquery.min.js') }}"></script>
+        <script src="{{ \App\Support\PublicAsset::url('js/custom.js') }}" defer></script>
         @stack('scripts')
 
         <livewire:scripts>
         <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-        <script src="{{ asset('vendor/livewire-alert/livewire-alert.js') }}"></script>
+        <script src="{{ \App\Support\PublicAsset::url('vendor/livewire-alert/livewire-alert.js') }}"></script>
 
 
         <script>

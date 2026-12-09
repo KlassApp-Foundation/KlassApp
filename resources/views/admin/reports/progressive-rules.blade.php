@@ -40,7 +40,7 @@
         [data-testid="grade-bands"] .rules-field { display: block; width: 100%; max-width: none; }
     }
 </style>
-<script src="{{ asset('js/progressive-rules.js') }}?v={{ filemtime(public_path('js/progressive-rules.js')) }}" defer></script>
+<script src="{{ \App\Support\PublicAsset::url('js/progressive-rules.js') }}" defer></script>
 @endsection
 
 @section('content')
