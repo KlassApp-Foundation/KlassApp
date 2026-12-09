@@ -35,7 +35,7 @@ class UsersImport implements ToCollection, WithHeadingRow
 
     public function __construct(private ?int $maxNewStudents = null) {}
 
-    public function collection(Collection $rows)
+    public function collection(Collection $rows): void
     {
         $insertedcount = 0;
         $failures = [];
