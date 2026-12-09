@@ -16,7 +16,7 @@
         <a href="{{ url('admin/students') }}"
            class="ds-card ds-card-hover p-6 flex flex-col items-center text-center gap-3 no-underline"
            style="color: inherit;">
-            <div class="ds-kpi-icon-wrap" style="background: rgba(30,111,217,0.10); width: 56px; height: 56px;">
+            <div style="display:flex;align-items:center;justify-content:center;border-radius:12px;background: rgba(30,111,217,0.10); width: 56px; height: 56px;">
                 <svg class="w-7 h-7" style="color: var(--d-blue);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z"/>
                 </svg>
@@ -30,7 +30,7 @@
         <a href="{{ url('admin/teachers') }}"
            class="ds-card ds-card-hover p-6 flex flex-col items-center text-center gap-3 no-underline"
            style="color: inherit;">
-            <div class="ds-kpi-icon-wrap" style="background: rgba(34,197,94,0.10); width: 56px; height: 56px;">
+            <div style="display:flex;align-items:center;justify-content:center;border-radius:12px;background: rgba(34,197,94,0.10); width: 56px; height: 56px;">
                 <svg class="w-7 h-7" style="color: var(--d-green);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
                 </svg>
@@ -44,7 +44,7 @@
         <a href="{{ url('admin/sentmessages') }}"
            class="ds-card ds-card-hover p-6 flex flex-col items-center text-center gap-3 no-underline"
            style="color: inherit;">
-            <div class="ds-kpi-icon-wrap" style="background: rgba(217,119,6,0.10); width: 56px; height: 56px;">
+            <div style="display:flex;align-items:center;justify-content:center;border-radius:12px;background: rgba(217,119,6,0.10); width: 56px; height: 56px;">
                 <svg class="w-7 h-7" style="color: var(--d-amber);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
                 </svg>

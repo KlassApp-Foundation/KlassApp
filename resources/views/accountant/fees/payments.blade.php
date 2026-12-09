@@ -23,17 +23,7 @@
 
     @include('partials.message')
 
-    {{-- Same balance strip as the admin payments kit (shared FeePositionService):
-         collected this term, outstanding, students in arrears, collection rate. --}}
-    <div class="dashboard-kpi-grid" data-testid="accountant-fees-kpi-grid" style="margin-bottom: 20px;">
-        <x-ds-kpi-card icon="dollar" :value="$kpis['collected_label']" label="Collected this term" tone="positive"
-            :spark="$kpis['collected_spark'] ?? []" spark-label="Weekly collections this term" />
-        <x-ds-kpi-card icon="money" :value="$kpis['outstanding_label']" label="Outstanding" tone="warning" />
-        <x-ds-kpi-card icon="users" :value="$kpis['arrears_label']" label="Students in arrears" tone="negative"
-            :direction="$kpis['arrears_direction']" :invert-direction="true"
-            :delta="$kpis['arrears_delta_label']" :hint="$kpis['arrears_hint']" />
-        <x-ds-kpi-card icon="check" :value="$kpis['rate_label']" label="Collection rate" tone="info" />
-    </div>
+    @include('partials.fee-kpis', ['kpis' => $kpis, 'testid' => 'accountant-fees-kpi-grid'])
 
     <div class="overflow-x-auto">
         @if($payments->isEmpty())

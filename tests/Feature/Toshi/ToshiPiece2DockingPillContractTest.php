@@ -18,7 +18,7 @@ class ToshiPiece2DockingPillContractTest extends TestCase
             '/\.ds-table-ledger thead\s*\{[^}]*backdrop-filter:\s*blur\(12px\)/s',
             $css
         );
-        $this->assertStringContainsString('.ds-kpi-card', $css);
+        $this->assertStringNotContainsString('.ds-kpi-card', $css);
         $this->assertStringContainsString('background: rgba(34,197,94,0.08)', $css);
     }
 

@@ -146,7 +146,6 @@ class AcademicYearCurrentResolutionTest extends TestCase
         $before = $this->get('/admin/dashboard');
         $before->assertOk();
         $before->assertSee('data-testid="dashboard-v2-shell"', false);
-        $before->assertSee('data-testid="dashboard-v2-year-chip"', false);
 
         // Simulate a prior empty-state request that cached "no current year".
         Cache::put('academic_year_for_school_'.$this->school->id, null, 3600);

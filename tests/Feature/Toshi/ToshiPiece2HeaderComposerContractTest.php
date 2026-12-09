@@ -36,7 +36,7 @@ class ToshiPiece2HeaderComposerContractTest extends TestCase
             '/\.ds-table-ledger thead\s*\{[^}]*backdrop-filter:\s*blur\(12px\)/s',
             $css
         );
-        $this->assertStringContainsString('.ds-kpi-card', $css);
+        $this->assertStringNotContainsString('.ds-kpi-card', $css);
     }
 
     public function test_published_toshi_ui_css_includes_piece2_header_composer_tokens(): void

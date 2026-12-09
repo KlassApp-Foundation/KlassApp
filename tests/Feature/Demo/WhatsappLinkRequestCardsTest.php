@@ -136,7 +136,7 @@ class WhatsappLinkRequestCardsTest extends TestCase
         $this->assertCount(1, $sent);
         $this->assertSame('256700000941', $sent[0]['to']);
         $this->assertStringContainsString('You are now following *Amina Nakato*', $sent[0]['body']);
-        $this->assertSame(1, app(LinkRequestBoard::class)->linkedNumberCount((int) $admin->school_id));
+        $this->assertSame((int) $row->id, (int) app(LinkRequestBoard::class)->linkedRowForParent((int) $admin->school_id, (int) $row->user_id)?->id);
     }
 
     public function test_reject_sends_the_polite_reply_and_links_nothing(): void
@@ -206,26 +206,20 @@ class WhatsappLinkRequestCardsTest extends TestCase
         $component->call('dismissNotice')->assertDispatched('alert');
     }
 
-    public function test_dashboard_stat_shows_parents_reachable_when_nothing_is_waiting(): void
+    public function test_dashboard_lists_nothing_when_no_link_request_is_waiting(): void
     {
         $admin = $this->admin();
 
         $html = $this->actingAs($admin)->get('/admin/dashboard')->assertOk()->getContent();
 
         $this->assertDashboardDropsThePanel($html);
-        $this->assertStringContainsString('data-testid="dashboard-connected-whatsapp-count"', $html);
-        $this->assertStringContainsString('parents reachable', $html);
-        $this->assertStringNotContainsString('dv2-kpi--waiting', $html);
-        $this->assertStringNotContainsString('requests waiting', $html);
+        $this->assertStringNotContainsString('data-item="dashboard-whatsapp-waiting"', $html);
+        $this->assertStringNotContainsString('waiting to link WhatsApp', $html);
         $this->assertStringContainsString('function klassShowToast', $html);
         $this->assertMatchesRegularExpression('/data-sidebar-count="whatsapp"[^>]*hidden/', $html);
-        $this->assertMatchesRegularExpression(
-            '/href="[^"]*\/admin\/whatsapp\/dashboard"[^>]*data-testid="dashboard-v2-kpi-whatsapp"/',
-            $html
-        );
     }
 
-    public function test_dashboard_stat_shows_one_request_waiting(): void
+    public function test_dashboard_lists_one_waiting_link_request_under_needs_attention(): void
     {
         $admin = $this->admin();
         $this->requestBind('256700000981');
@@ -233,16 +227,13 @@ class WhatsappLinkRequestCardsTest extends TestCase
         $html = $this->actingAs($admin)->get('/admin/dashboard')->assertOk()->getContent();
 
         $this->assertDashboardDropsThePanel($html);
-        $this->assertStringContainsString('data-testid="dashboard-whatsapp-waiting-count">1<', $html);
-        $this->assertStringContainsString('>request waiting</p>', $html);
-        $this->assertStringNotContainsString('>requests waiting</p>', $html);
-        $this->assertStringContainsString('dv2-kpi--waiting', $html);
-        $this->assertStringNotContainsString('parents reachable', $html);
+        $this->assertStringContainsString('data-item="dashboard-whatsapp-waiting"', $html);
+        $this->assertStringContainsString('1 parent is waiting to link WhatsApp', $html);
         $this->assertMatchesRegularExpression('/data-sidebar-count="whatsapp"[^>]*>1</', $html);
         $this->assertStringContainsString('function klassShowToast', $html);
     }
 
-    public function test_dashboard_stat_shows_three_requests_waiting_and_links_to_whatsapp(): void
+    public function test_dashboard_lists_three_waiting_link_requests_and_links_to_whatsapp(): void
     {
         $admin = $this->admin();
         foreach (['256700000991', '256700000992', '256700000993'] as $phone) {
@@ -252,17 +243,9 @@ class WhatsappLinkRequestCardsTest extends TestCase
         $html = $this->actingAs($admin)->get('/admin/dashboard')->assertOk()->getContent();
 
         $this->assertDashboardDropsThePanel($html);
-        $this->assertStringContainsString('data-testid="dashboard-whatsapp-waiting-count">3<', $html);
-        $this->assertStringContainsString('>requests waiting</p>', $html);
-        $this->assertStringContainsString('dv2-kpi--waiting', $html);
-        $this->assertStringContainsString('data-testid="dashboard-whatsapp-waiting"', $html);
-        $this->assertStringNotContainsString('parents reachable', $html);
+        $this->assertStringContainsString('3 parents are waiting to link WhatsApp', $html);
         $this->assertMatchesRegularExpression(
-            '/href="[^"]*\/admin\/whatsapp\/dashboard"[^>]*data-testid="dashboard-v2-kpi-whatsapp"/',
-            $html
-        );
-        $this->assertMatchesRegularExpression(
-            '/aria-label="WhatsApp, 3 requests waiting, open WhatsApp"/',
+            '/data-item="dashboard-whatsapp-waiting"[\s\S]*?<a href="[^"]*\/admin\/whatsapp\/dashboard">Open in WhatsApp/',
             $html
         );
         $this->assertMatchesRegularExpression('/data-sidebar-count="whatsapp"[^>]*>3</', $html);
@@ -316,7 +299,7 @@ class WhatsappLinkRequestCardsTest extends TestCase
         }
     }
 
-    public function test_v2_dashboard_mounts_the_poller_and_kpi_css_keeps_number_and_label_apart(): void
+    public function test_v2_dashboard_mounts_the_poller(): void
     {
         $v2 = file_get_contents(resource_path('views/admin/dashboard/dashboard_v2.blade.php'));
         $this->assertStringContainsString('<livewire:admin.whatsapp-dashboard-card />', $v2);
@@ -329,27 +312,14 @@ class WhatsappLinkRequestCardsTest extends TestCase
 
         $css = file_get_contents(public_path('css/dashboard-refresh.css'));
         $this->assertStringNotContainsString('[class*="kpi"] a', $css);
-
-        $v2css = file_get_contents(public_path('css/dashboard-v2.css'));
-        $this->assertStringContainsString('.dv2-kpi > a.dv2-kpi-link', $v2css);
-        $this->assertStringContainsString('flex-direction:column', str_replace(' ', '', $v2css));
     }
 
-    public function test_seeded_unverified_parents_do_not_count_as_linked_numbers(): void
-    {
-        $schoolId = (int) $this->fx['demo']['school']->id;
-        $this->assertSame(0, app(LinkRequestBoard::class)->linkedNumberCount($schoolId));
-
-        $parent = $this->amina()['parent'];
-        WhatsAppUser::where('user_id', $parent->id)->update(['verified_at' => now()]);
-        $this->assertSame(1, app(LinkRequestBoard::class)->linkedNumberCount($schoolId));
-    }
 
     public function test_drive_row_is_hidden_unless_the_school_connected_it(): void
     {
         $blade = file_get_contents(resource_path('views/admin/dashboard/dashboard_v2.blade.php'));
         $this->assertStringContainsString("!empty(\$connectedTools['driveConnected'])", $blade);
-        $this->assertStringContainsString('dashboard-connected-whatsapp-count', file_get_contents(resource_path('views/admin/dashboard/_whatsapp_stat.blade.php')));
+        $this->assertFileDoesNotExist(resource_path('views/admin/dashboard/_whatsapp_stat.blade.php'));
         $this->assertMatchesRegularExpression(
             '/@if\(!empty\(\$connectedTools\[\'driveConnected\'\]\)\).*dashboard-connected-drive/s',
             $blade

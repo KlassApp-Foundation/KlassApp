@@ -12,7 +12,8 @@ use Tests\TestCase;
 
 /**
  * The parent's child selector names the school next to the class, so a parent
- * with children in different schools can tell them apart (23 Nov 2026).
+ * with children in different schools can tell them apart (23 Nov 2026). Home shows
+ * the selector only when more than one child is linked (board D4-PA).
  */
 class ParentDashboardShowsSchoolTest extends TestCase
 {
@@ -54,10 +55,24 @@ class ParentDashboardShowsSchoolTest extends TestCase
             'status' => 1,
         ]);
 
+        $this->actingAs($parent)->get(route('parent.dashboard'))
+            ->assertOk()
+            ->assertDontSee('data-testid="parent-child-selector"', false);
+
+        $otherSchool = School::create(['name' => 'Lakeview Primary School', 'email' => 'office@lakeview.test', 'status' => 1]);
+        $sibling = User::factory()->create(['school_id' => $otherSchool->id, 'usergroup_id' => 6]);
+        StudentParentLink::create([
+            'school_id' => $otherSchool->id,
+            'parent_id' => $parent->id,
+            'student_id' => $sibling->id,
+            'status' => 1,
+        ]);
+
         $response = $this->actingAs($parent)->get(route('parent.dashboard'));
 
         $response->assertOk();
         $response->assertSee('data-testid="child-school-'.$student->id.'"', false);
         $response->assertSeeInOrder(['data-testid="child-school-'.$student->id.'"', 'Hillside Junior School'], false);
+        $response->assertSeeInOrder(['data-testid="child-school-'.$sibling->id.'"', 'Lakeview Primary School'], false);
     }
 }

@@ -36,7 +36,7 @@ All hover effects in the admin dashboard follow this standard, established Jul 2
 | ds-btn-danger | Darken red (#992a2a) | `background 0.15s ease` |
 | ds-btn-outline | Surface bg + accent border/text | `background 0.15s ease` |
 | ds-btn-ghost | Surface bg + dark text | `background 0.15s ease` |
-| KPI cards (ds-kpi-card, dashboard-kpi-card) | Box-shadow lift + translateY(-1px) | `box-shadow 0.2s ease, transform 0.2s ease` |
+| KPI cards (`<x-ka-kpi>`, `ka-screen.css`) | Box-shadow lift + translateY(-1px) | `box-shadow 0.2s ease, transform 0.2s ease` |
 | ds-card-hover | Box-shadow lift + translateY(-1px) | `box-shadow 0.2s ease, transform 0.2s ease` |
 | ds-table-hover row | Green tint background | `background 0.15s ease` |
 | ds-table-ledger row | Green tint background + green left inset border | `background 0.15s ease, box-shadow 0.15s ease` |
