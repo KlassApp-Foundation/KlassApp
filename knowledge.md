@@ -110,6 +110,9 @@ Keep the spike (teacher layout only) with the full-reload fallback.
 
 One short dated entry per merged PR: what changed, why, and what the next agent must know (rule 50). Entries older than ~30 days move to `docs/archive/knowledge/YYYY-MM.md` at the start of the next month.
 
+### 2026-12-09 — "What's set up" lists only finished steps
+The dashboard setup bar's "What's set up" looped over every step's label (`$setup['labels']`), so "Setup 15 of 16 done" opened to 16 lines with the unfinished next step among them, and the closed summary had no visible marker, so it read as an empty heading. It now lists the finished steps of the same progress as the count (`DashboardV2DataService` `done_labels`: labels minus `incomplete`), its label carries the count ("What's set up (15)"), and a chevron shows it opens. Test: `SetupRoutingTest::test_whats_set_up_lists_only_finished_steps`.
+
 ### 2026-12-09 — Add Term's year picker reloads the form again
 #1489's year-reload script sat inside the Vue root (`#app`), which drops inline scripts when it mounts, so choosing another year did nothing and saving the first term of a new year failed with "The name field is required". The script now goes through `@push('scripts')` (after `#app` in `layouts/app.blade.php`) and listens on `document`, because Vue also re-renders the DOM inside `#app` on mount. Lesson: any inline `<script>` in a view rendered inside `#app` never runs; use the scripts stack. `e2e/polish/add-term-year.spec.cjs` now drives the real page (needs `KA_BASE`, `KA_EMAIL`, `KA_PASSWORD`); the old version ran the script on a page without Vue and passed while the page was broken.
 
