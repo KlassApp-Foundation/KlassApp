@@ -909,7 +909,7 @@ $standardLink = StandardLink::query()
             ])->orderBy('date','DESC')->get()->groupBy([function($attendance) {
                     return Carbon::parse($attendance->date)->format('d-m-Y'); 
                 },'session']);
-            $csv = Writer::createFromFileObject(new \SplTempFileObject());
+            $csv = Writer::from(new \SplTempFileObject());
 
             if(count($attendances) > 0)
             {
@@ -936,9 +936,9 @@ $standardLink = StandardLink::query()
             else
             {
                $csv->insertOne(['No Records Found']);
-               $csv->output($csv_name);
+               $csv->download($csv_name);
             }
-            $csv->output($csv_name);
+            $csv->download($csv_name);
             $message= trans('messages.export_success_msg',['module' => 'Student Attendance']);
 
             $ip= $this->getRequestIP();

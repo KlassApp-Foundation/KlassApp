@@ -75,7 +75,6 @@ trait Dashboard
             $array['products'] = [];
             $array['upcomingExam'] = [];
             $array['standardLinks'] = collect();
-            $array['standardStudentCounts'] = collect();
             $array['teachers'] = collect();
             $array['task'] = ['to_do' => 0, 'inprogress' => 0];
             $array['whatsapp'] = [
@@ -191,31 +190,6 @@ trait Dashboard
 
         $array['standardLinks']  = SiteHelper::getStandardLinkList($school_id);
 
-        $array['standardStudentCounts'] = collect($array['standardLinks'])->map(function ($link) {
-            $link->studentCount = \App\Models\User::whereHas('studentAcademic', function ($q) use ($link) {
-                $q->where('standardLink_id', $link->id);
-            })->ByActive()->count();
-
-            $link->maleCount = \App\Models\User::whereHas('studentAcademic', function ($q) use ($link) {
-                $q->where('standardLink_id', $link->id);
-            })->ByActive()->whereHas('userprofile', function ($q) {
-                $q->where('gender', 'male');
-            })->count();
-
-            $link->femaleCount = \App\Models\User::whereHas('studentAcademic', function ($q) use ($link) {
-                $q->where('standardLink_id', $link->id);
-            })->ByActive()->whereHas('userprofile', function ($q) {
-                $q->where('gender', 'female');
-            })->count();
-
-            $link->unknownCount = \App\Models\User::whereHas('studentAcademic', function ($q) use ($link) {
-                $q->where('standardLink_id', $link->id);
-            })->ByActive()->whereDoesntHave('userprofile', function ($q) {
-                $q->whereIn('gender', ['male', 'female']);
-            })->count();
-
-            return $link;
-        });
 
         $array['teachers']  = SiteHelper::getTeachingStaffList($school_id,$academic_year->id);
 
