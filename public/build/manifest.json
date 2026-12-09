@@ -1,23 +1,23 @@
 {
-  "../KlassApp-design/node_modules/quill/quill.js": {
-    "file": "assets/quill-t21eMIQk.js",
+  "../KlassApp-review/node_modules/quill/quill.js": {
+    "file": "assets/quill-gtm5vbNp.js",
     "name": "quill",
-    "src": "../KlassApp-design/node_modules/quill/quill.js",
+    "src": "../KlassApp-review/node_modules/quill/quill.js",
     "isDynamicEntry": true,
     "imports": [
       "resources/assets/js/app.js"
     ]
   },
   "resources/assets/js/app.js": {
-    "file": "assets/app-BQIHgiDA.js",
+    "file": "assets/app-DNolmhL0.js",
     "name": "app",
     "src": "resources/assets/js/app.js",
     "isEntry": true,
     "dynamicImports": [
-      "../KlassApp-design/node_modules/quill/quill.js"
+      "../KlassApp-review/node_modules/quill/quill.js"
     ],
     "css": [
-      "assets/app-Dj3YKDeO.css"
+      "assets/app-SavKNRzS.css"
     ]
   },
   "resources/assets/sass/app.scss": {
@@ -30,7 +30,7 @@
     "isEntry": true
   },
   "resources/css/auth-preview.css": {
-    "file": "assets/auth-preview-BaK9PG9G.css",
+    "file": "assets/auth-preview-D4pyDB6j.css",
     "name": "auth-preview",
     "names": [
       "auth-preview.css"
@@ -48,7 +48,7 @@
     "isEntry": true
   },
   "resources/css/tailwind.css": {
-    "file": "assets/tailwind-C-Upv-0z.css",
+    "file": "assets/tailwind-CVufQiXA.css",
     "name": "tailwind",
     "names": [
       "tailwind.css"

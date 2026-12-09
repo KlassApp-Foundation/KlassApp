@@ -141,7 +141,7 @@ class EarlyAccessPageTest extends TestCase
     public function test_T2_early_access_country_must_come_from_the_list(): void
     {
         $this->post('/early-access', $this->validPayload(['country' => 'Exampleland']))
-            ->assertSessionHasErrors(['country' => 'Please choose your country from the list.']);
+            ->assertSessionHasErrors(['country' => 'Choose your country from the list.']);
 
         $this->assertSame(0, EarlyAccessRequest::count());
     }
@@ -163,12 +163,12 @@ class EarlyAccessPageTest extends TestCase
         $response->assertSessionHasErrors([
             'school_name' => 'Enter your school\'s name.',
             'contact_name' => 'Enter your name.',
-            'contact_role' => 'Please tell us your role at the school, for example head teacher.',
+            'contact_role' => 'Enter your role at the school, for example head teacher.',
             'email' => 'Enter an email address like name@school.org.',
             'phone' => 'Enter a phone number we can reach you on.',
             'country' => 'Choose your country first. We add the code for you.',
-            'approx_students' => 'Please tell us roughly how many students you have.',
-            'consent' => 'Please tick the box to let us store your details and contact you.',
+            'approx_students' => 'Enter about how many students you have, for example 300.',
+            'consent' => 'Tick the box so we can store your details and contact you.',
         ]);
 
         $page = $this->get('/early-access')->getContent();
@@ -183,7 +183,7 @@ class EarlyAccessPageTest extends TestCase
         $page = $this->get('/early-access')->getContent();
 
         // Each message appears exactly once, next to its field.
-        $this->assertSame(1, substr_count($page, 'Please tell us roughly how many students you have.'));
+        $this->assertSame(1, substr_count($page, 'Enter about how many students you have, for example 300.'));
         $this->assertSame(1, substr_count($page, 'Enter an email address like name@school.org.'));
         $this->assertStringContainsString('id="ea-approx_students-error"', $page);
         $this->assertStringContainsString('aria-describedby="ea-email-error"', $page);

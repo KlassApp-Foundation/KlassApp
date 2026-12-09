@@ -261,9 +261,11 @@
 .acct-field:has(.acct-show) .acct-input { padding-right: 76px; }
 .acct-show { position: absolute; top: 0; right: 0; height: 100%; min-height: 44px; min-width: 64px; padding: 0 14px; border: 0; border-left: 1px solid var(--d-border); border-radius: 0 7px 7px 0; background: transparent; font: 600 14px/1 var(--ledger-font-body); color: var(--d-text); cursor: pointer; }
 .acct-show:focus-visible { outline: 2px solid var(--ledger-focus); outline-offset: -3px; }
-.acct-code { min-height: 52px; font: 600 22px/1 var(--ledger-font-body); letter-spacing: .4em; font-variant-numeric: tabular-nums; }
+.acct-page .acct-code { min-height: 52px; font: 600 22px/1 var(--ledger-font-body); letter-spacing: .4em; font-variant-numeric: tabular-nums; }
 .acct-error { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 10px; background: #FBE9E7; color: var(--d-text); font: 400 15px/1.5 var(--ledger-font-body); }
 .acct-error strong { color: #B91C1C; }
+.acct-error a { color: var(--d-text); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.acct-error a:focus-visible { outline: 2px solid var(--ledger-focus); outline-offset: 2px; }
 .acct-error svg { flex: none; margin-top: 2px; color: #B91C1C; }
 .acct-form .ledger-banner, .acct-main > .ledger-banner { margin: 0; }
 .acct-wide .ds-btn { width: 100%; justify-content: center; min-height: 44px; }
