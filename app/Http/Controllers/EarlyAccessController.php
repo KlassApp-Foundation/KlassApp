@@ -23,18 +23,18 @@ class EarlyAccessController extends Controller
      * Friendly, inline-only validation messages (no developer field names).
      */
     public const MESSAGES = [
-        'school_name.required' => 'Please tell us the name of your school.',
+        'school_name.required' => 'Enter your school\'s name.',
         'school_name.max' => 'Please shorten the school name to 255 characters or fewer.',
-        'contact_name.required' => 'Please tell us your name.',
+        'contact_name.required' => 'Enter your name.',
         'contact_name.max' => 'Please shorten your name to 255 characters or fewer.',
         'contact_role.required' => 'Please tell us your role at the school, for example head teacher.',
         'contact_role.max' => 'Please shorten your role to 120 characters or fewer.',
-        'email.required' => 'Please enter your email address so we can reply.',
-        'email.email' => 'Please enter a valid email address, like name@example.com.',
+        'email.required' => 'Enter an email address like name@school.org.',
+        'email.email' => 'Enter an email address like name@school.org.',
         'email.max' => 'Please use an email address of 255 characters or fewer.',
-        'phone.required' => 'Please enter a phone number we can reach you on.',
+        'phone.required' => 'Enter a phone number we can reach you on.',
         'phone.max' => 'Please shorten the phone number to 50 characters or fewer.',
-        'country.required' => 'Please choose your country.',
+        'country.required' => 'Choose your country first. We add the code for you.',
         'country.in' => 'Please choose your country from the list.',
         'approx_students.required' => 'Please tell us roughly how many students you have.',
         'approx_students.integer' => 'Please enter the number of students as a whole number, like 300.',
@@ -46,8 +46,7 @@ class EarlyAccessController extends Controller
     public function show(Request $request)
     {
         return response()
-            ->view('early-access.show', [
-                'launchAt' => \Carbon\CarbonImmutable::parse(config('klassapp.launch_at'))->utc(),
+            ->view('auth.early-access', [
                 'privacyUrl' => self::privacyNoticeUrl(),
                 'countries' => self::countryOptions(),
                 'submitted' => (bool) session('early_access_submitted'),
@@ -59,7 +58,9 @@ class EarlyAccessController extends Controller
     {
         // Spam trap: a person never fills this hidden field. Accept and drop.
         if ($request->filled('website')) {
-            return redirect()->route('early-access.show')->with('early_access_submitted', true);
+            return redirect()->route('early-access.show')
+                ->with('early_access_submitted', true)
+                ->with('early_access_email', (string) $request->input('email'));
         }
 
         $validated = $request->validate([
@@ -106,7 +107,9 @@ class EarlyAccessController extends Controller
         // Only an active account is emailed, and the demo mail guard still applies.
         $this->queueActiveAccountEmail($validated['email'], $earlyAccess->id);
 
-        return redirect()->route('early-access.show')->with('early_access_submitted', true);
+        return redirect()->route('early-access.show')
+            ->with('early_access_submitted', true)
+            ->with('early_access_email', $validated['email']);
     }
 
     /**

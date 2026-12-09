@@ -15,9 +15,7 @@
 | (env PRIVACY_NOTICE_URL), the same value the demo WhatsApp welcome uses.
 | There is no default URL: when it is empty, no link is shown.
 |
-| launch_at: fixed UTC instant used by the early access countdown.
-|
-| countries: fallback list for the early access country select, used when
+| countries: fallback list for the early access country picker, used when
 | the app's countries table has no active rows.
 |
 | demo: the public follow-along page at /demo and the WhatsApp BIND code.
@@ -49,8 +47,6 @@
 
 return [
     'signup_enabled' => filter_var(env('SIGNUP_ENABLED', 'true'), FILTER_VALIDATE_BOOLEAN),
-
-    'launch_at' => '2026-12-15T00:00:00Z',
 
     'demo' => [
         'whatsapp_number' => env('WHATSAPP_DEMO_NUMBER'),

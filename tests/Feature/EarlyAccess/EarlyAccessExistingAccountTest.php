@@ -23,7 +23,7 @@ class EarlyAccessExistingAccountTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const THANKS = 'Thanks, check your email for next steps';
+    private const THANKS = 'Thanks, we have your request';
 
     protected function setUp(): void
     {
@@ -201,6 +201,8 @@ class EarlyAccessExistingAccountTest extends TestCase
     private function normalized(string $html): string
     {
         $html = preg_replace('/csrf-token" content="[^"]*"/', 'csrf-token" content="TOKEN"', $html) ?? $html;
+        // The success page repeats the address the person typed, whichever case it was.
+        $html = preg_replace('/We will be in touch at <strong>[^<]*<\/strong>/', 'We will be in touch at <strong>EMAIL</strong>', $html) ?? $html;
 
         return preg_replace('/name="_token" value="[^"]*"/', 'name="_token" value="TOKEN"', $html) ?? $html;
     }
