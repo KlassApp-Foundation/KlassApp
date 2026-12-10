@@ -40,6 +40,22 @@ async function testLogin(page, size) {
     assert(main.left === 0 && main.width === main.vw, 'phone column spans the page');
   }
 
+  // The log-in board: the horizontal lockup (mark and wordmark) at 26px, 30px on desktop, and no
+  // required marker after the labels (every field on these screens is required).
+  const head = await page.evaluate(() => {
+    const img = document.querySelector('.acct-head img');
+    const r = img.getBoundingClientRect();
+    return { src: img.getAttribute('src'), h: Math.round(r.height), w: Math.round(r.width), loaded: img.naturalWidth > 0 };
+  });
+  assert(/klassapp-horizontal-light\.svg/.test(head.src), `the header shows the horizontal lockup, got ${head.src}`);
+  assert(head.loaded, 'the logo loads');
+  assert(head.h === (size.name === 'desktop' ? 30 : 26), `logo height, got ${head.h}`);
+  assert(head.w > head.h * 3, `the lockup is wide (mark and wordmark), got ${head.w}x${head.h}`);
+  const marks = await page.evaluate(() => [...document.querySelectorAll('main label')]
+    .map((l) => getComputedStyle(l, '::after').content)
+    .filter((c) => c && c !== 'none' && c !== 'normal'));
+  assert(marks.length === 0, `labels carry no required marker, got ${JSON.stringify(marks)}`);
+
   // Show keeps the value and never submits (gap G1).
   await page.fill('#password', 'typed-secret');
   await page.click('[data-reveal="password"]');
