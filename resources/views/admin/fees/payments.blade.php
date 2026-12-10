@@ -24,17 +24,7 @@
 
 @include('partials.message')
 
-<div class="dashboard-kpi-grid" data-testid="fees-kpi-grid" style="margin-top: 0; margin-bottom: 20px;">
-    {{-- Semantic tones + the arrears trend: arrears falling is GOOD, so the card
-         passes invert-direction and the indicator reads positive on a down move. --}}
-    <x-ds-kpi-card icon="dollar" :value="$kpis['collected_label']" label="Collected this term" tone="positive"
-        :spark="$kpis['collected_spark'] ?? []" spark-label="Weekly collections this term" />
-    <x-ds-kpi-card icon="money" :value="$kpis['outstanding_label']" label="Outstanding" tone="warning" />
-    <x-ds-kpi-card icon="users" :value="$kpis['arrears_label']" label="Students in arrears" tone="negative"
-        :direction="$kpis['arrears_direction']" :invert-direction="true"
-        :delta="$kpis['arrears_delta_label']" :hint="$kpis['arrears_hint']" />
-    <x-ds-kpi-card icon="check" :value="$kpis['rate_label']" label="Collection rate" tone="info" />
-</div>
+@include('partials.fee-kpis', ['kpis' => $kpis, 'testid' => 'fees-kpi-grid'])
 
 <div id="fees-record-form" data-testid="fees-record-form" @if(! $showRecordForm) hidden @endif style="margin-bottom: 16px;">
     <x-card title="Record a payment">

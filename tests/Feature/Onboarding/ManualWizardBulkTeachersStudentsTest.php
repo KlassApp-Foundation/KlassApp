@@ -194,7 +194,7 @@ class ManualWizardBulkTeachersStudentsTest extends TestCase
             $this->assertTrue(\App\Services\StudentIdGeneratorService::isValid((string) $student->registration_number));
             $academic = StudentAcademic::where('user_id', $student->id)->first();
             $this->assertNotNull($academic);
-            $this->assertSame($student->registration_number, $academic->klassapp_student_id);
+            $this->assertSame($student->registration_number, \App\Services\Students\LearnerNumbers::kls(\App\Models\User::find($academic->user_id)));
         }
     }
 

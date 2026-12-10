@@ -211,91 +211,6 @@ body {
     font-family: "DM Sans", sans-serif;
 }
 
-/* ── KPI Cards ── */
-
-.dashboard-kpi-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: 16px;
-    margin-top: 20px;
-}
-
-.dashboard-kpi-card {
-    background: var(--d-white);
-    border: 1px solid var(--d-border);
-    border-radius: 14px;
-    padding: 20px 24px;
-    transition: box-shadow 0.2s ease, transform 0.2s ease;
-    box-shadow: 0 0 0 1px var(--d-border);
-}
-
-.dashboard-kpi-card:hover {
-    box-shadow: 0 0 0 1px var(--d-border-strong), 0 4px 12px rgba(0, 0, 0, 0.04);
-    transform: translateY(-1px);
-}
-
-.dashboard-kpi-icon {
-    width: 44px;
-    height: 44px;
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 18px;
-}
-
-.dashboard-kpi-icon--blue { background: rgba(30, 111, 217, 0.10); color: var(--d-blue); }
-.dashboard-kpi-icon--green { background: rgba(34, 197, 94, 0.10); color: var(--d-green); }
-.dashboard-kpi-icon--amber { background: rgba(217, 119, 6, 0.10); color: var(--d-amber); }
-.dashboard-kpi-icon--accent { background: rgba(201, 100, 66, 0.10); color: var(--d-accent); }
-
-.dashboard-kpi-value { color: var(--d-dark) !important; }
-
-/* ── ds-* KPI Card Theme (for <x-ds-kpi-card> component) ── */
-
-.ds-kpi-card {
-    background: var(--d-white);
-    border: 1px solid var(--d-border);
-    border-radius: 14px;
-    padding: 20px 24px;
-    cursor: default;
-    transition: box-shadow 0.2s ease, transform 0.2s ease;
-    text-decoration: none;
-    display: block;
-    color: inherit;
-}
-a.ds-kpi-card:hover {
-    box-shadow: 0 0 0 1px var(--d-border-strong), 0 4px 12px rgba(0, 0, 0, 0.04);
-    transform: translateY(-1px);
-}
-
-.ds-kpi-icon-wrap {
-    width: 44px;
-    height: 44px;
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--d-blue);
-    margin-bottom: 14px;
-}
-
-.ds-kpi-value {
-    font-family: "Sora", sans-serif;
-    font-size: 1.6rem;
-    font-weight: 700;
-    color: var(--d-dark);
-    margin: 0;
-    line-height: 1.2;
-}
-
-.ds-kpi-label {
-    font-family: "DM Sans", sans-serif;
-    font-size: 0.78rem;
-    color: var(--d-muted);
-    margin: 4px 0 0;
-}
-
 /* ── Page Header ── */
 
 .ds-page-head {
@@ -2059,19 +1974,6 @@ body.sidebar-collapsed #admin-sidebar .account-card__menu.user-dtl {
     animation: d-fadeSlideIn 0.25s ease-out;
 }
 
-@keyframes d-fadeSlideUp {
-    from { opacity: 0; transform: translateY(12px); }
-    to   { opacity: 1; transform: translateY(0); }
-}
-.dashboard-kpi-card {
-    animation: d-fadeSlideUp 0.3s ease-out both;
-}
-.dashboard-kpi-card:nth-child(1) { animation-delay: 0ms; }
-.dashboard-kpi-card:nth-child(2) { animation-delay: 60ms; }
-.dashboard-kpi-card:nth-child(3) { animation-delay: 120ms; }
-.dashboard-kpi-card:nth-child(4) { animation-delay: 180ms; }
-.dashboard-kpi-card:nth-child(5) { animation-delay: 240ms; }
-.dashboard-kpi-card:nth-child(6) { animation-delay: 300ms; }
 
 /* Loading dots */
 .ds-loading {
@@ -2665,7 +2567,6 @@ body.sidebar-collapsed #admin-sidebar .account-card__menu.user-dtl {
 /* Links inside a card. Do not match every anchor under a class whose name
    contains "kpi": that turned the Students tile into one gapless row, so the
    number and the word sat together as "76Students". */
-.ds-kpi-card a,
 .dashboard-chart-card a {
     min-height: 44px;
     display: inline-flex;
@@ -3091,14 +2992,6 @@ body.sidebar-collapsed #admin-sidebar .account-card__menu.user-dtl {
 }
 
 
-/* Pre-onboarding product demo (top half of empty state) */
-.dashboard-kpi-placeholder {
-    min-height: 0;
-    border: none;
-    background: transparent;
-    padding: 0;
-    margin: 0 0 8px;
-}
 
 .setup-banner {
     display: flex;
@@ -4079,34 +3972,6 @@ body.sidebar-collapsed #admin-sidebar .sidebar-group-header > div { justify-cont
   .nav-brand .parent-brand-name { display: none; }
 }
 
-/* ── ds-kpi-card semantic props (Step 2) ────────────────────────────────
-   `tone` tints the card from KlassApp tokens (component owns the mapping);
-   `direction` + `invertDirection` render a trend indicator whose colour is the
-   MOVEMENT's sentiment — so a falling arrears number reads positive. */
-.ds-kpi-trend {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin: 8px 0 0;
-    font-family: "DM Sans", sans-serif;
-    font-size: 0.75rem;
-    font-weight: 600;
-    line-height: 1.2;
-}
-.ds-kpi-trend-arrow {
-    display: inline-flex;
-    align-items: center;
-    flex: 0 0 auto;
-}
-.ds-kpi-trend-delta {
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-}
-.ds-kpi-trend-hint {
-    color: var(--d-muted);
-    font-weight: 500;
-}
-
 /* ── Shared <x-chart> shell (Step 3) ────────────────────────────────────
    Height is set inline by the component; the shell keeps canvas sizing stable
    and gives a real, readable empty state instead of a blank canvas. */
@@ -4136,15 +4001,6 @@ body.sidebar-collapsed #admin-sidebar .sidebar-group-header > div { justify-cont
 }
 .ds-chart-empty p {
     margin: 0;
-}
-
-/* ── ds-kpi-card sparkline (Step 3 / Laravel Trend) ──────────────────── */
-.ds-kpi-spark {
-    display: block;
-    width: 100%;
-    height: 28px;
-    margin-top: 10px;
-    overflow: visible;
 }
 
 /* ── Command palette (Step 4, wire-elements/spotlight) ─────────────────
@@ -5267,7 +5123,6 @@ td a.btn-danger:hover {
 .family-bars { display: flex; gap: 8px; align-items: flex-end; min-height: 80px; }
 .family-bar { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .family-bar__fill { width: 100%; background: #15803D; border-radius: 6px 6px 0 0; }
-.teacher-row { border-top: 1px solid #E2E8F0; padding-top: 8px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
 .teacher-actions > a { min-height: 44px; }
 .family-scroll { overflow-x: auto; max-width: 100%; }
 .family-scroll table { min-width: 36rem; border-collapse: collapse; }
@@ -5279,10 +5134,8 @@ td a.btn-danger:hover {
 @media (max-width: 767px) {
     .family-page { padding: 0; }
     .family-main { border-radius: 0; border-left: 0; border-right: 0; padding: 16px; }
-    .teacher-kpis { grid-template-columns: 1fr 1fr; }
     .teacher-actions { width: 100%; }
     .teacher-actions > a { flex: 1 1 100%; min-height: 48px; }
-    .teacher-row a { min-height: 44px; }
 }
 
 /* ── Exam set form (admin + class teacher): classes as chips, streams per class ── */

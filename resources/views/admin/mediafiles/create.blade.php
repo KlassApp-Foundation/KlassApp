@@ -223,9 +223,9 @@
 
 @push('scripts')
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
-    <link href="{{asset('css/audio-style.css')}}" rel="stylesheet" type="text/css" />
-    <script src="{{asset('audio/WebAudioRecorder.min.js')}}"></script>
-    <script src="{{asset('audio/app.js')}}"></script>
+    <link href="{{ \App\Support\PublicAsset::url('css/audio-style.css') }}" rel="stylesheet" type="text/css" />
+    <script src="{{ \App\Support\PublicAsset::url('audio/WebAudioRecorder.min.js') }}"></script>
+    <script src="{{ \App\Support\PublicAsset::url('audio/app.js') }}"></script>
     <script type="text/javascript">
         var url="{{ url('/') }}";
         var posturl="{{ url('/admin/sessionsave') }}";

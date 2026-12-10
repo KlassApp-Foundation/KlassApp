@@ -30,7 +30,8 @@ final class EloquentReleaseGate implements ReleaseGate
             if ($sitting === null) {
                 continue;
             }
-            $sittings[$this->key($sitting)] = $sitting;
+            // Releases come newest first, so the kept sitting carries the newest release date.
+            $sittings[$this->key($sitting)] ??= $sitting;
         }
 
         return array_values($sittings);
@@ -265,6 +266,7 @@ final class EloquentReleaseGate implements ReleaseGate
             (int) $anchor->exam_type_id,
             (int) $anchor->academic_term_id,
             $sectionId,
+            $release->released_at,
         );
     }
 

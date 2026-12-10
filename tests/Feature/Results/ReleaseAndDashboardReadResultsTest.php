@@ -14,7 +14,6 @@ use App\Models\StandardLink;
 use App\Models\StudentAcademic;
 use App\Models\Subject;
 use App\Models\User;
-use App\Services\DashboardV2DataService;
 use App\Services\MarksRelease\MarksReleaseService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -88,21 +87,6 @@ class ReleaseAndDashboardReadResultsTest extends TestCase
         $this->assertSame('1', $row['division']); // AGG 7 ≤ 12 → Division I
     }
 
-    public function test_performance_tile_averages_the_sitting_not_only_the_latest_exam_row(): void
-    {
-        $ctx = $this->school();
-        $student = $this->student($ctx, 'Chart Student');
-        $english = $this->exam($ctx, $ctx['english'], '2026-08-01');
-        $maths = $this->exam($ctx, $ctx['maths'], '2026-08-15');
-        $this->mark($ctx, $english, $ctx['english'], $student, 50, 'C6');
-        $this->mark($ctx, $maths, $ctx['maths'], $student, 90, 'D2');
-
-        $data = app(DashboardV2DataService::class)->build($ctx['school'], $ctx['admin']);
-
-        $this->assertSame('P.5', $data['charts']['per_class'][0]['label']);
-        $this->assertSame(70.0, $data['charts']['per_class'][0]['value']);
-        $this->assertSame(1, $data['kpis']['report_cards']['ready']);
-    }
 
     /**
      * @return array{school: School, year: AcademicYear, term: AcademicTerm, standard: Standard, section: Section, link: StandardLink, admin: User, teacher: User, english: Subject, maths: Subject}

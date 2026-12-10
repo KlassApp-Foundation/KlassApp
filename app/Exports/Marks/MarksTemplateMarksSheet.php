@@ -36,7 +36,7 @@ class MarksTemplateMarksSheet implements FromArray, WithHeadings, WithStyles, Wi
         return 'Marks';
     }
 
-    public function styles(Worksheet $sheet)
+    public function styles(Worksheet $sheet): ?array
     {
         return [
             1 => ['font' => ['bold' => true]],

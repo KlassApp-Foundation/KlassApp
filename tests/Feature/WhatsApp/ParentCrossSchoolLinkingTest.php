@@ -122,9 +122,7 @@ class ParentCrossSchoolLinkingTest extends TestCase
         $parent = User::findOrFail($whatsappUser->user_id);
 
         $codeB = '1234567890';
-        StudentAcademic::where('user_id', $this->studentB->id)->update([
-            'std_school_pay_number' => $codeB,
-        ]);
+        \App\Services\Students\LearnerNumbers::store($this->studentB, ['school_pay' => $codeB]);
 
         $result = $service->linkByPaymentCodeForExistingUser($whatsappUser, $codeB);
         $this->assertTrue($result->linked);
@@ -160,8 +158,8 @@ class ParentCrossSchoolLinkingTest extends TestCase
             'academic_year_id' => $ay->id,
             'user_id' => $student->id,
             'standardLink_id' => $link->id,
-            'klassapp_student_id' => $klsId,
         ]);
+        \App\Models\User::whereKey($student->id)->update(['registration_number' => $klsId]);
 
         return $student;
     }

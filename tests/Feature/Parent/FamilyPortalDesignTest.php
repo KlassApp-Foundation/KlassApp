@@ -63,9 +63,12 @@ class FamilyPortalDesignTest extends ParentStudentPortalFixesTest
         $dashboard = $this->actingAs($this->parentUser())
             ->get(route('parent.dashboard', ['child' => $this->studentUser()->id]))
             ->assertOk();
-        $dashboard->assertSee('data-testid="family-marks-card"', false);
-        $dashboard->assertSee('data-testid="family-attendance-card"', false);
-        $dashboard->assertSee('data-testid="family-fees-card"', false);
+        foreach (['kpi-total', 'kpi-aggregate', 'kpi-division', 'kpi-reports', 'learner-card', 'notices'] as $testid) {
+            $dashboard->assertSee('data-testid="'.$testid.'"', false);
+        }
+        $dashboard->assertSee(route('parent.children.report', $this->studentUser()->id), false);
+        $dashboard->assertSee(route('parent.children.grades', $this->studentUser()->id), false);
+        $dashboard->assertDontSee('data-testid="family-fees-card"', false);
         $dashboard->assertSee('data-testid="dashboard-sidebar-footer"', false);
 
         $this->actingAs($this->parentUser())
@@ -82,9 +85,17 @@ class FamilyPortalDesignTest extends ParentStudentPortalFixesTest
         $this->actingAs($this->parentUser())
             ->get(route('parent.dashboard', ['child' => $this->studentUser()->id, 'state' => 'loading']))
             ->assertOk()
-            ->assertSee('data-testid="family-loading"', false)
-            ->assertSee('Loading')
+            ->assertSee('aria-busy="true"', false)
+            ->assertDontSee('data-testid="learner-card"', false)
             ->assertDontSee('Hidden Now');
+
+        $this->actingAs($this->parentUser())
+            ->get(route('parent.dashboard', ['child' => $this->studentUser()->id, 'state' => 'error']))
+            ->assertOk()
+            ->assertSee('data-testid="dashboard-error"', false)
+            ->assertSee("Couldn't load this figure.", false)
+            // Try again reloads the same child's Home, without the preview state.
+            ->assertSee('ka-kpi__retry" href="'.route('parent.dashboard', ['child' => $this->studentUser()->id]).'"', false);
 
         $this->actingAs($this->parentUser())
             ->get(route('parent.children.fees', ['student' => $this->studentUser()->id, 'state' => 'error']))

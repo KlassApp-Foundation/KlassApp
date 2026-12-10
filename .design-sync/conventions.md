@@ -23,7 +23,7 @@ For anything the DS already covers, use its `ds-*` classes.
 ```jsx
 // ✅ right — DS component + tokens for the surrounding layout
 <div style={{ display: 'grid', gap: 16, background: 'var(--d-canvas)', padding: 24 }}>
-  <KpiCard icon="users" value="1,284" label="Total Students" color="blue" />
+  <Card title="Students">1,284</Card>
 </div>
 
 // ❌ wrong — these classes resolve to nothing
@@ -104,8 +104,8 @@ Read these before styling anything — they beat this summary:
   </div>
 
   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 16, marginBottom: 24 }}>
-    <KpiCard icon="dollar" value="UGX 18.4M" label="Collected" color="green" />
-    <KpiCard icon="users" value="1,284" label="Students" color="blue" />
+    <Card title="Collected">UGX 18.4M</Card>
+    <Card title="Students">1,284</Card>
   </div>
 
   <Card title="Recent payments" padding="none">

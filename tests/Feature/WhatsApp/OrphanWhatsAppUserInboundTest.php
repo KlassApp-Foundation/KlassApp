@@ -352,7 +352,14 @@ class OrphanWhatsAppUserInboundTest extends TestCase
             'academic_year_id' => $link->academic_year_id,
             'user_id' => $student->id,
             'standardLink_id' => $link->id,
-        ], $ids));
+        ], array_diff_key($ids, array_flip(['klassapp_student_id', 'std_school_pay_number']))));
+        // The KLS and SchoolPay numbers live on the learner.
+        if (isset($ids['klassapp_student_id'])) {
+            $student->forceFill(['registration_number' => $ids['klassapp_student_id']])->save();
+        }
+        if (isset($ids['std_school_pay_number'])) {
+            \App\Services\Students\LearnerNumbers::store($student, ['school_pay' => $ids['std_school_pay_number']]);
+        }
 
         return $student;
     }

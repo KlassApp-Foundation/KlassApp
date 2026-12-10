@@ -261,8 +261,16 @@ class DemoBindApprovalTest extends TestCase
 
     public function test_demo_local_bind_code_is_limited_to_demo_schools(): void
     {
+        // A KLS number is unique across all schools, so a real and a demo learner can no longer
+        // share one: the real school's learner's code must not bind, the demo learner's must.
+        $realKls = 'KLS0099902';
+        $this->fx['real']['students'][0]['user']->forceFill(['registration_number' => $realKls])->save();
+        $this->inbound(self::SENDER, 'BIND ' . DemoStudentCode::fromKls($realKls))->assertOk();
+        $this->assertSame(0, ParentLinkRequest::query()->where('suggested_student_id', $this->fx['real']['students'][0]['user']->id)->count(), 'a real school learner is never bound from a demo code');
+        ParentLinkRequest::query()->delete();
+        $this->resetHttp();
+
         $kls = 'KLS0099901';
-        $this->fx['real']['students'][0]['user']->forceFill(['registration_number' => $kls])->save();
 
         $school = $this->fx['demo']['school'];
         $student = User::create([
@@ -290,8 +298,6 @@ class DemoBindApprovalTest extends TestCase
             'status' => 'active',
         ]);
         StudentParentLink::create(['school_id' => $school->id, 'parent_id' => $parent->id, 'student_id' => $student->id, 'status' => 1]);
-
-        $this->assertLessThan($student->id, $this->fx['real']['students'][0]['user']->id, 'a global first() would load the real student');
 
         $this->inbound(self::SENDER, 'BIND ' . DemoStudentCode::fromKls($kls))->assertOk();
 

@@ -5,7 +5,7 @@
   (PR3 wave-1: reads + approval-gated writes for connected schools); Notion is
   aspirational/marketing only — labeled "Coming soon", not claimed as shipped.
 --}}
-<link rel="stylesheet" href="{{ asset('css/empty-state-product-demo.css') }}">
+<link rel="stylesheet" href="{{ \App\Support\PublicAsset::url('css/empty-state-product-demo.css') }}">
 <div class="es-demo"
      id="empty-state-product-demo"
      data-testid="empty-state-product-demo"

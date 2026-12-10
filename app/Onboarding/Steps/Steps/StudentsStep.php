@@ -266,9 +266,9 @@ class StudentsStep extends AbstractOnboardingStep
             return true;
         }
 
-        if ($lin !== '' && StudentAcademic::withTrashed()
+        if ($lin !== '' && \App\Models\Userprofile::withTrashed()
             ->where('school_id', $school->id)
-            ->where('lin', $lin)
+            ->where('LIN', strtoupper($lin))
             ->exists()) {
             return true;
         }

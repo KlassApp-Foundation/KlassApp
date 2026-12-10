@@ -233,7 +233,7 @@ const SCENARIOS = [
             if (!code) {
                 const r = tinker(ctx, `
                     $sid = \\App\\Models\\School::where('is_demo', 1)->orderBy('id')->value('id');
-                    $kls = \\App\\Models\\StudentAcademic::where('school_id', $sid)->whereNotNull('klassapp_student_id')->orderBy('id')->value('klassapp_student_id');
+                    $kls = \\App\\Models\\User::where('school_id', $sid)->where('usergroup_id', 6)->whereNotNull('registration_number')->orderBy('id')->value('registration_number');
                     echo 'SIMJSON:'.json_encode(['kls' => $kls]).PHP_EOL;
                 `);
                 code = (r && r.kls) || 'KLS0000000';

@@ -40,7 +40,7 @@ class MarksQuickActionsTest extends TestCase
 
     public function test_upcoming_exams_and_the_old_exam_list_open_the_marks_list(): void
     {
-        $dashboard = file_get_contents(resource_path('views/teacher/dashboard/dashboard.blade.php'));
+        $dashboard = file_get_contents(resource_path('views/dashboards/_teacher.blade.php'));
         $this->assertStringNotContainsString("url('/teacher/exams')", $dashboard);
         $this->assertStringContainsString("route('teacher.exam.marks')", $dashboard);
 

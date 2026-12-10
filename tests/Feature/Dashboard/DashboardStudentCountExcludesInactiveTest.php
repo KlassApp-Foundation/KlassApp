@@ -152,6 +152,33 @@ class DashboardStudentCountExcludesInactiveTest extends TestCase
         );
     }
 
+    public function test_admin_dashboard_creates_no_dynamic_properties_on_class_links(): void
+    {
+        $this->createStudent('active', 'male');
+        $this->createStudent('active', 'female');
+        $year = AcademicYear::where('school_id', $this->school->id)->sole();
+        $standard = \App\Models\Standard::create(['school_id' => $this->school->id, 'name' => 'primary', 'order' => 1, 'status' => 1]);
+        $section = \App\Models\Section::create(['school_id' => $this->school->id, 'name' => 'Primary Four A', 'status' => 1]);
+        \App\Models\StandardLink::create(['school_id' => $this->school->id, 'academic_year_id' => $year->id, 'standard_id' => $standard->id, 'section_id' => $section->id, 'status' => 1]);
+
+        // PHP 8.2+ deprecates creating a property a class does not declare; PHP 8.5 still reports it.
+        $deprecations = [];
+        set_error_handler(function (int $level, string $message) use (&$deprecations): bool {
+            $deprecations[] = $message;
+
+            return true;
+        }, E_DEPRECATED | E_USER_DEPRECATED);
+        try {
+            $dashboard = $this->adminDashboard($this->school->id, $this->admin->id);
+        } finally {
+            restore_error_handler();
+        }
+
+        $this->assertNotEmpty($dashboard['standardLinks'], 'the fixture has a class link, so the old per-class block would run');
+        $this->assertSame([], array_values(array_filter($deprecations, fn ($m) => str_contains($m, 'dynamic property'))));
+        $this->assertArrayNotHasKey('standardStudentCounts', $dashboard);
+    }
+
     public function test_setup_incomplete_path_also_excludes_inactive_students(): void
     {
         // No academic year for this school → the fresh-signup branch runs;

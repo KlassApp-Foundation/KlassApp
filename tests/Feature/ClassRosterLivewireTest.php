@@ -207,8 +207,8 @@ class ClassRosterLivewireTest extends TestCase
             'academic_year_id' => $year->id,
             'user_id' => $student->id,
             'standardLink_id' => $stream->id,
-            'klassapp_student_id' => 'KLS8880021',
         ]);
+        \App\Models\User::whereKey($student->id)->update(['registration_number' => 'KLS8880021']);
 
         Livewire::actingAs($admin)
             ->test(Show::class, [

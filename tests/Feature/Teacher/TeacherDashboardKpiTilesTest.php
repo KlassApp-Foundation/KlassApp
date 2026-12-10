@@ -27,12 +27,11 @@ class TeacherDashboardKpiTilesTest extends TestCase
 
     public function test_the_teacher_home_is_the_page_8_board_not_the_five_tiles(): void
     {
-        // #1283 replaces the five dv2 tiles with the page-8 board. A teacher with no class sees the empty state.
+        // #1283 replaces the five dv2 tiles with the page-8 board. A teacher with no class sees four empty KPI cards (board D3-ST, Empty).
         $html = $this->actingAs($this->userFor(5))->get('/teacher/dashboard')->assertOk()->getContent();
 
         $this->assertStringContainsString('data-testid="teacher-dashboard"', $html);
-        $this->assertStringContainsString('data-testid="teacher-empty"', $html);
-        $this->assertStringContainsString('No classes yet', $html);
+        $this->assertSame(4, substr_count($html, 'aria-label="No figure"'));
         $this->assertStringNotContainsString('class="dv2-kpis dv2-kpis--five"', $html);
         $this->assertStringNotContainsString('ds-kpi-card', $html, 'the old teacher-only card is gone');
     }

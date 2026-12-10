@@ -36,9 +36,9 @@
             @endif
 
             <div class="ka-kpis" data-testid="exam-set-kpis">
-                <div class="ka-kpi"><div><b>{{ $detail['examCount'] }}</b><span>exams in this set</span></div></div>
-                <div class="ka-kpi"><div><b>{{ $detail['markedCount'] }}</b><span>have marks</span></div></div>
-                <div class="ka-kpi"><div><b>{{ $detail['noTeacher'] }}</b><span>subjects with no teacher</span></div></div>
+                <x-ka-kpi label="Exams" :value="$detail['examCount']" context="in this set" />
+                <x-ka-kpi label="With marks" :value="$detail['markedCount']" :context="'of '.$detail['examCount'].' exams'" />
+                <x-ka-kpi label="No teacher" :value="$detail['noTeacher']" context="subjects with no teacher" />
             </div>
 
             <div id="exam-set-filters" data-ka-filters>

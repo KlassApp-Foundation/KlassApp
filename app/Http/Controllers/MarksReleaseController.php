@@ -148,7 +148,11 @@ class MarksReleaseController extends Controller
             if ($data['when'] === 'schedule') {
                 return $redirect;
             }
-            $queued = $this->releases->queuedCount($created[0]->fresh());
+            $fresh = $created[0]->fresh();
+            if (! (bool) $fresh->whatsapp_send && ! $this->releases->isDemoSchool((int) $fresh->school_id)) {
+                return $redirect->with('status', 'Released. Families see the marks in KlassApp.');
+            }
+            $queued = $this->releases->queuedCount($fresh);
 
             return $redirect->with('status', 'Queued ' . $queued . ' ' . ($queued === 1 ? 'message' : 'messages') . '. Refresh this page to see each one sent.');
         }
@@ -180,9 +184,17 @@ class MarksReleaseController extends Controller
                 ->value('name');
         }
 
+        $classTeacherId = (int) ($row->standardLink?->class_teacher_id ?: $row->standardLink?->section?->class_teacher_id ?: 0);
+        $classTeacher = $classTeacherId > 0
+            ? User::query()->where('school_id', $user->school_id)->whereKey($classTeacherId)->value('name')
+            : null;
+
         return view('marks-releases.show', $this->shared($request) + [
             'release' => $row,
             'releasedBy' => $releasedBy,
+            'classTeacher' => $classTeacher,
+            'canManageSchedule' => $this->releases->isSchoolAdmin($user)
+                || ($row->scope === 'class' && $this->releases->links($user)->contains('id', $row->standard_link_id)),
             'canReopen' => $this->canReopenSitting($user)
                 && $row->status === MarksRelease::STATUS_RELEASED
                 && $row->released_at !== null,
@@ -261,6 +273,43 @@ class MarksReleaseController extends Controller
         return redirect()
             ->route('admin.marks.releases.show', $row)
             ->with('status', 'Reopened. Families keep seeing the released results until you release again.');
+    }
+
+    /** Cancel a scheduled release (R7 state 3). The sitting's marks unlock. */
+    public function cancelSchedule(Request $request, int $release): RedirectResponse
+    {
+        $row = $this->releases->cancelSchedule($this->user(), $release);
+
+        return redirect()
+            ->route($this->area($request).'.marks.releases.show', $row)
+            ->with('status', 'Schedule cancelled. Nothing was sent, and the marks can be changed again.');
+    }
+
+    /** "Try again" for one failed WhatsApp message. */
+    public function retryMessage(Request $request, int $release): RedirectResponse
+    {
+        $this->releases->retryMessage($this->user(), $release, (string) $request->input('key', ''));
+
+        return redirect()
+            ->route($this->area($request).'.marks.releases.show', $release)
+            ->with('status', 'Trying that message again. Refresh this page in a moment.');
+    }
+
+    /** Move a scheduled release to a new time, or to now. */
+    public function changeSchedule(Request $request, int $release): RedirectResponse
+    {
+        $when = $request->input('when') === 'now' ? null : (string) $request->input('scheduled_for', '');
+        if ($when !== null && trim($when) === '') {
+            throw ValidationException::withMessages(['scheduled_for' => 'Enter a date and time.']);
+        }
+        $row = $this->releases->changeSchedule($this->user(), $release, $when);
+        if ($when === null) {
+            $this->releases->run((int) $row->id);
+        }
+
+        return redirect()
+            ->route($this->area($request).'.marks.releases.show', $row)
+            ->with('status', $when === null ? 'Released.' : 'Schedule changed.');
     }
 
     /**

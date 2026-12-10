@@ -152,6 +152,33 @@ class RoleCrawlNitsTest extends TestCase
         $this->assertSame((int) $other->id, (int) $fresh->school_id);
     }
 
+    public function test_head_teacher_dashboard_counts_this_years_class_streams(): void
+    {
+        $year = AcademicYear::where('school_id', $this->school->id)->sole();
+        $standard = Standard::where('school_id', $this->school->id)->sole();
+        $old = AcademicYear::create([
+            'school_id' => $this->school->id, 'name' => '2025', 'description' => 'Old',
+            'start_date' => '2025-01-01', 'end_date' => '2025-12-31', 'status' => 0,
+        ]);
+        foreach (['P.5 Blue', 'P.5 Red', 'P.6 Blue'] as $name) {
+            $section = \App\Models\Section::create(['school_id' => $this->school->id, 'name' => $name, 'status' => 1]);
+            \App\Models\StandardLink::create([
+                'school_id' => $this->school->id, 'academic_year_id' => $year->id,
+                'standard_id' => $standard->id, 'section_id' => $section->id, 'status' => 1,
+            ]);
+            \App\Models\StandardLink::create([
+                'school_id' => $this->school->id, 'academic_year_id' => $old->id,
+                'standard_id' => $standard->id, 'section_id' => $section->id, 'status' => 1,
+            ]);
+        }
+        Cache::flush();
+
+        $html = $this->actingAs($this->head)->get('/subadmin/dashboard')->assertOk()->getContent();
+
+        $this->assertMatchesRegularExpression('/data-testid="kpi-learners"[\s\S]*?<p class="ka-kpi__context">in 3 streams, /', $html);
+        $this->assertMatchesRegularExpression('/data-testid="kpi-no-class-teacher"[\s\S]*?<p class="ka-kpi__value">3<\/p>/', $html);
+    }
+
     public function test_admin_dashboard_still_shows_settings_and_classes_links(): void
     {
         $response = $this->actingAs($this->admin)->get('/admin/dashboard');

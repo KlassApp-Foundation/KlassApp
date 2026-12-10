@@ -31,7 +31,7 @@ class EnterMarkTool implements Tool, VerifiableTool
     {
         return [
             'student_name' => $schema->string()->description('Student full name, e.g. "John Smith"'),
-            'student_identifier' => $schema->string()->optional()->description('Student ID number, admission number, or klassapp_student_id. Use ONLY when the name was ambiguous and you need to disambiguate — set disambiguation_confirmed=true when the user explicitly replied with this ID after seeing the candidate list.'),
+            'student_identifier' => $schema->string()->optional()->description('Student ID number, admission number, or KLS number. Use ONLY when the name was ambiguous and you need to disambiguate — set disambiguation_confirmed=true when the user explicitly replied with this ID after seeing the candidate list.'),
             'disambiguation_confirmed' => $schema->boolean()->optional()->description('Set to true ONLY when the ambiguous-match candidate list was shown to the user AND they replied with a specific ID from that list. Never set this without showing the candidates first.'),
             'subject_name' => $schema->string()->description('Subject name, e.g. "Mathematics" or "English"'),
             'marks' => $schema->number()->min(0)->max(100)->description('Score 0-100'),

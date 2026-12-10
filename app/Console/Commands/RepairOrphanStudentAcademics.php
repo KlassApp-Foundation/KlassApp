@@ -73,9 +73,9 @@ class RepairOrphanStudentAcademics extends Command
             }
 
             DB::transaction(function () use ($student, $linkId) {
-                $klassappId = StudentIdGeneratorService::nextForStudent($student);
-                $profileLin = optional($student->userprofile)->LIN;
-                $lin = is_string($profileLin) && trim($profileLin) !== '' ? trim($profileLin) : null;
+                // The KLS number and LIN live on the learner (LearnerNumbers); a learner who has a
+                // KLS number keeps it.
+                StudentIdGeneratorService::ensureForStudent($student);
 
                 StudentAcademic::create([
                     'school_id' => $student->school_id,
@@ -83,8 +83,6 @@ class RepairOrphanStudentAcademics extends Command
                         ?? SiteHelper::getAcademicYear($student->school_id)?->id,
                     'user_id' => $student->id,
                     'standardLink_id' => $linkId,
-                    'klassapp_student_id' => $klassappId,
-                    'lin' => $lin,
                 ]);
 
                 DashboardCache::forgetRosterCounts((int) $student->school_id);

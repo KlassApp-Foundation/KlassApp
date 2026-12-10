@@ -26,7 +26,7 @@ class MarksTemplateInfoSheet implements FromArray, WithStyles, WithTitle
         return 'Exam info';
     }
 
-    public function styles(Worksheet $sheet)
+    public function styles(Worksheet $sheet): ?array
     {
         return [
             'A' => ['font' => ['bold' => true]],

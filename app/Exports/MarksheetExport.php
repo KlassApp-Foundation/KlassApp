@@ -31,7 +31,7 @@ class MarksheetExport implements FromArray, WithHeadings, WithTitle, WithStyles
         return $this->title;
     }
 
-    public function styles(Worksheet $sheet)
+    public function styles(Worksheet $sheet): ?array
     {
         return [
             1 => ['font' => ['bold' => true]],
