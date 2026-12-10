@@ -243,6 +243,8 @@
 .acct-dots--gutters { display: none; }
 .acct-head { display: flex; align-items: center; min-height: 60px; padding: 8px 16px; }
 .acct-head img { display: block; width: auto; height: 26px; }
+/* Every field on the account screens is required, so the boards show no required marker. */
+.acct-main .ds-form-label-required::after { content: none; }
 .acct-main { display: flex; flex-direction: column; gap: 12px; padding: 24px 16px 150px; }
 .acct-eyebrow { font: 600 12px/1.4 var(--ledger-font-display); letter-spacing: .08em; text-transform: uppercase; color: #166534; }
 .acct-title { margin: 0; font: 700 30px/1.15 var(--ledger-font-display); color: var(--d-text); }

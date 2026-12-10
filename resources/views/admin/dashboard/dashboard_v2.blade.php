@@ -28,7 +28,7 @@
     $toshiPathOpen = $school && app(\App\Services\Toshi\ToshiOnboardingPath::class)->openFor($school);
 
 @endphp
-<link rel="stylesheet" href="{{ asset('css/dashboard-v2.css') }}?v={{ filemtime(public_path('css/dashboard-v2.css')) }}">
+<link rel="stylesheet" href="{{ \App\Support\PublicAsset::url('css/dashboard-v2.css') }}">
 <div class="dv2-shell" data-testid="dashboard-v2-shell">
     <div class="ka-dash" data-testid="dashboard-v2-panel">
         @include('partials.message')
