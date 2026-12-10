@@ -38,6 +38,25 @@ class ParentProfileService
     /**
      * @return array<string, mixed>
      */
+    /**
+     * The parent to show on the profile page: any parent of this school by the one rule in
+     * LearnerParents::schoolParents(), which includes a parent who joined through WhatsApp and has
+     * no school of their own. Changes (edit, deactivate, resend) still go through find(), which
+     * accepts only the school's own accounts.
+     */
+    public function findForView(int $schoolId, string $name): User
+    {
+        $parents = \App\Services\Students\LearnerParents::schoolParents($schoolId);
+        $parent = (clone $parents)->where('name', $name)->first();
+        if ($parent === null && ctype_digit($name)) {
+            $parent = (clone $parents)->whereKey((int) $name)->first();
+        }
+
+        abort_unless($parent, 404);
+
+        return $parent;
+    }
+
     public function page(int $schoolId, User $parent): array
     {
         $profile = $parent->userprofile;
@@ -56,6 +75,7 @@ class ParentProfileService
 
         return [
             'parent' => $parent,
+            'own_account' => (int) $parent->school_id === $schoolId,
             'name' => $name,
             'initials' => $this->initials($profile?->firstname, $profile?->lastname, $name),
             'role' => $relation !== '' ? $this->titleLabel($relation) : 'Parent',
