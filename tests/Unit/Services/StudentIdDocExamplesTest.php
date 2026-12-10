@@ -21,7 +21,7 @@ class StudentIdDocExamplesTest extends TestCase
             'docs/proposals/2026-10-05-marks-import-ui.md',
             'docs-site/help/add-students.md',
             'design/system/readme.md',
-            'design/system/klassapp-handoff-2026-10-08-admin-mvp/HANDOFF.md',
+            'design/system/klassapp-handoff-2026-10-08-admin-mvp/README.md',
             'design/system/guidelines/handoff-2026-10-08-admin-mvp-combined.md',
             'resources/views/livewire/superadmin/academics/userprofile-form.blade.php',
         ];
