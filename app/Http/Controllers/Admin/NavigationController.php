@@ -5,7 +5,6 @@
  */
 namespace App\Http\Controllers\Admin;
 
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
@@ -36,14 +35,24 @@ class NavigationController extends Controller
         return response()->json($array);
     }
 
+    /**
+     * The top-bar switch: the signed-in person views another year. It is kept in their session only,
+     * so nobody else's year changes. The school's current year is set in Settings (updateStatus).
+     */
     public function index(Request $request)
     {
-        $academic_year_id=$request->academic_year_id;
         $school_id = Auth::user()->school_id;
+        $year = AcademicYear::where('school_id', $school_id)
+            ->where('id', (int) $request->input('academic_year_id'))
+            ->firstOrFail();
 
-        Cache::forget("academic_year_for_school_".$school_id);
-        Cache::put(SiteHelper::academicYearOverrideKey($school_id), $academic_year_id, env('CACHE_TIME'));
-        
-        $current_year = SiteHelper::getAcademicYear(Auth::user()->school_id);    
+        $current = SiteHelper::schoolCurrentYear($school_id);
+        if ($current && (int) $current->id === (int) $year->id) {
+            $request->session()->forget(SiteHelper::viewingYearKey($school_id));
+        } else {
+            $request->session()->put(SiteHelper::viewingYearKey($school_id), (int) $year->id);
+        }
+
+        return response()->json(['viewing_year' => $year->only(['id', 'name'])]);
     }
 }

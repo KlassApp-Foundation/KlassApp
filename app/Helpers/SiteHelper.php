@@ -34,30 +34,56 @@ class SiteHelper
      * Cache key for an admin's "view another academic year" choice. Per school:
      * a shared key let one school's choice change every other school's year.
      */
-    public static function academicYearOverrideKey($school_id): string
+    /**
+     * Session key for the year one signed-in person is viewing through the top-bar switch. It lives in
+     * that person's session only: switching never changes the year anyone else sees. The school's
+     * current year (academic_years.status = 1) is set only by an admin in Settings.
+     */
+    public static function viewingYearKey($school_id): string
     {
-        return 'academic_year_override_'.$school_id;
+        return 'viewing_academic_year.'.$school_id;
     }
 
+    /** The year the signed-in person chose to view for this school, if they chose one. */
+    public static function viewingYearId($school_id): ?int
+    {
+        if (! app()->bound('request') || ! request()->hasSession() || ! auth()->check()
+            || (int) auth()->user()->school_id !== (int) $school_id) {
+            return null;
+        }
+        $id = request()->session()->get(self::viewingYearKey($school_id));
+
+        return $id ? (int) $id : null;
+    }
+
+    /**
+     * The year to show: the one the signed-in person is viewing, otherwise the school's current year.
+     * Use schoolCurrentYear() where the school's own current year is meant regardless of who looks.
+     */
     public static function getAcademicYear($school_id)
     {
+        $viewing = self::viewingYearId($school_id);
+        if ($viewing !== null) {
+            $year = AcademicYear::where('school_id', $school_id)->where('id', $viewing)->first();
+            if ($year) {
+                return $year;
+            }
+        }
+
+        return self::schoolCurrentYear($school_id);
+    }
+
+    /** The school's current year (status = 1), the same for everyone. */
+    public static function schoolCurrentYear($school_id)
+    {
         $schoolCacheKey = "academic_year_for_school_".$school_id;
-        $overrideKey = self::academicYearOverrideKey($school_id);
 
         // Cache the year's ID, never the model. A cached model carries its own columns and
         // outlives the school it came from, so a newly created school that reused a deleted
         // school's id was served the old school's academic year (observed on staging: a fresh
         // school with zero academic_years rows received a year created days earlier).
         // An id is one cheap re-fetch away and cannot carry stale data with it.
-        $yearId = Cache::remember($schoolCacheKey, env('CACHE_TIME'), function () use ($school_id, $overrideKey) {
-            // Temporary viewing override (NavigationController) — specific year by id.
-            $override = Cache::get($overrideKey);
-            if ($override !== null && $override !== '') {
-                return AcademicYear::where('school_id', $school_id)
-                    ->where('id', $override)
-                    ->value('id');
-            }
-
+        $yearId = Cache::remember($schoolCacheKey, env('CACHE_TIME'), function () use ($school_id) {
             // status=1 is the real "current" flag (see AcademicYearController::updateStatus
             // and AcademicYear::getStatusDisplayAttribute). Description is free text —
             // never use it as the primary signal (wizard / admin forms allow custom copy).
