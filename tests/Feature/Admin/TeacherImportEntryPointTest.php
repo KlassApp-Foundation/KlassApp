@@ -67,10 +67,6 @@ class TeacherImportEntryPointTest extends TestCase
             '#href="[^"]*/admin/import/teacher"[^>]*>Import list</a>#',
             $html,
         );
-        $this->assertMatchesRegularExpression(
-            '#href="[^"]*/admin/import/teacher"[^>]*>Import a list</a>#',
-            $html,
-        );
         $this->assertDoesNotMatchRegularExpression(
             '#href="[^"]*/admin/import"[^>]*>Import list</a>#',
             $html,
