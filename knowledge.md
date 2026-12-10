@@ -26,9 +26,10 @@
   - #1495 the top-bar year switch changes only what that person views (`35041dba`)
   - #1502 Toshi closed state, board T4: one Ask Toshi launcher (`fa61ea89`)
   - Earlier in the same run: #1461 dashboards (PR 5), #1450 account access screens (PR 7 part one), #1475 to #1503 (promotion, released sittings, KLS numbers, terms).
-- **Merged after `a827fa3`, waiting for Mucu's deploy**: #1515 Ask Toshi strip on short pages, release approvals list spacing, Ledger year select (`a81f1775`).
+- **Merged after `a827fa3`, waiting for Mucu's deploy** (each confirmed `merged: true`): #1515 Ask Toshi strip, release approvals spacing, Ledger year select (`a81f1775`); #1516 knowledge.md status (`07b02cf9`); #1517 parents list counts WhatsApp parents (`afaa9ee7`); #1518 empty people lists, Ledger style (`3992a9eb`); #1519 exam sets Dates/Status one line (`6314dd3c`); #1520 student profile tabs at 390 (`a10b072e`).
 - **Open PRs**: 95 on 2026-12-10 (11 from one external contributor, which need genuine human review before merge under rule 25). Run the rule 28 scan at the start of each session rather than trusting this count.
-- **Ledger queue**: PR 4 (parent report, R6) is not on `main` yet.
+- **Ledger queue**: all six open draft screen PRs from 9 December merged. Next: the admin/head-teacher Ledger shell (`design/system/screens/admin-shell/`), Approvals (`screens/approvals/`) and Parents (`screens/parents/`) screen PRs, each a draft for Mucu's approval.
+- **Design system**: `design/system/` refreshed to the 10 December pack (screens/, reorganised components/); `docs/design-coverage-2026-12-09.md` points each page at its board folder.
 
 - **Follow-up (old promotion page)**: `admin/promotion/create` (linked from no menu, Vue `promotion/Create.vue`) now only downloads a class list; its import step went with the removed route. Deleting the rest of the page is an owner call. A click-through of real promotion (`admin/promotion`, `MarksController@promoteStudents`) before and after is left for Mucu: no seeded demo admin has a public login.
 - **Follow-up (owner, 2026-12-04): times in the school's own timezone.** Approval, submission and other times are stored and shown in the server's local time (`config('app.timezone')`, from `TIMEZONE`). A local run on a Kampala clock showed an approval at 20:44 in the review banner. KlassApp serves schools in any country, so these times should be shown in each school's own timezone. Not part of the Ledger PRs.
@@ -42,7 +43,7 @@
 - **(b) Toshi as a side panel.** When the Toshi panel is opened or resized, the page content should move and resize with it, like a side panel, instead of leaving empty space behind it.
 - **(c) Top-bar year switch design.** It is restyled to the Ledger select for now (not from a board); it needs a proper design.
 - **(d) Super admin area** is still in the old design.
-- **(e) Parents list count.** The Parents list shows "0 parents" when the only parents joined through WhatsApp with no school set.
+- **(e) Parents list count.** Done: #1517 counts every parent of the school, including WhatsApp parents (`afaa9ee7`).
 - **(f) A Demo Senior Secondary School on production.**
 
 ## Decisions

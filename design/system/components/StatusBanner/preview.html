@@ -1,0 +1,21 @@
+<!-- @dsCard group="Marks" height=300 subtitle="Offline, record check and information banners" -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>StatusBanner — preview</title>
+<style>*{box-sizing:border-box}body{margin:0;padding:16px 20px;background:var(--d-canvas);font-family:var(--d-font-body);color:var(--d-text)}.stack{display:flex;flex-direction:column;gap:12px;max-width:640px}</style></head>
+<body>
+<div id="root"></div>
+<script>
+  var K = window.KlassAppDesignSystem_df5836, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className: 'stack' },
+    h(K.StatusBanner, { variant: 'offline', title: "You're offline." },
+      'Your marks are kept on this phone and will save by themselves when you\'re back online. ', h('strong', null, '2 not saved yet.')),
+    h(K.StatusBanner, { variant: 'verified', title: 'Record check passed.', code: '7F3A C91E 04B2',
+      action: h(K.Button, { variant: 'outline', size: 'sm' }, 'Check again') },
+      'These marks match the copy saved at release. Checked today at 09:02.'),
+    h(K.StatusBanner, { variant: 'info', title: 'This applies from the next release.' },
+      'Reports already released keep the mix they were released with.')
+  ));
+</script>
+</body>
+</html>

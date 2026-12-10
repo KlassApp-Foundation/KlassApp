@@ -1,0 +1,18 @@
+<!-- @dsCard group="V2 (proposed)" height=330 subtitle="One Actions button per row, the rest in its menu" -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ActionMenu — preview</title>
+<style>*{box-sizing:border-box}body{margin:0;padding:16px 20px;background:var(--d-canvas);font-family:var(--d-font-body);color:var(--d-text)}.lbl{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--d-text-secondary);margin:0 0 8px}.panel{background:var(--d-white);border-radius:14px;box-shadow:var(--d-shadow-sm);padding:16px;margin-bottom:14px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}</style></head>
+<body>
+<div id="root"></div>
+<script>
+  var K = window.KlassAppDesignSystem_df5836, h = React.createElement;
+
+  var items=[{label:'Download marksheet',href:'#'},{label:'Import from spreadsheet',href:'#'},{label:'Edit exam',href:'#'},{label:'Delete exam',danger:true}];
+  ReactDOM.createRoot(document.getElementById('root')).render(h('div',{className:'panel',style:{minHeight:260}},
+    h(K.Table,{headers:['No','Exam','Class','Actions']},
+      h('tr',null,h('td',{'data-label':'No'},'1'),h('td',{'data-label':'Exam'},h(K.DisplayName,null,'HISTORY')),h('td',{'data-label':'Class'},h(K.ClassLabel,{name:'SENIOR FOUR',stream:'A'})),h('td',{'data-label':'Actions'},h(K.ActionMenu,{items:items}))),
+      h('tr',null,h('td',{'data-label':'No'},'2'),h('td',{'data-label':'Exam'},h(K.DisplayName,null,'SCIENCE')),h('td',{'data-label':'Class'},h(K.ClassLabel,{name:'PRIMARY FOUR',stream:'B'})),h('td',{'data-label':'Actions'},h(K.ActionMenu,{items:items}))))));
+</script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+<!-- @dsCard group="Marks" height=300 subtitle="A term's exam sets as tabs with their status; wide and phone layouts. Click to switch" -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>ExamSetTabs — preview</title>
+<style>*{box-sizing:border-box}body{margin:0;padding:16px 20px;background:var(--d-canvas);font-family:var(--d-font-body);color:var(--d-text)}h2{margin:0 0 10px;font:600 .9rem var(--d-font-display)}section+section{margin-top:20px}.phone{max-width:343px}.now{margin:10px 0 0;font-size:.85rem;color:#334155}</style></head>
+<body>
+<div id="root"></div>
+<script>
+  var K = window.KlassAppDesignSystem_df5836, h = React.createElement;
+  var sets = [
+    { id: 'bot', name: 'Beginning of Term', short: 'Beginning', status: 'released',  note: '12 Oct · all 4 subjects' },
+    { id: 'mid', name: 'Mid Term',          short: 'Mid',       status: 'approving', note: '3 of 4 subjects approved' },
+    { id: 'eot', name: 'End of Term',       short: 'End',       status: 'open', statusLabel: 'Marks coming in', note: '1 of 4 subjects started' }
+  ];
+  var phoneSets = sets.map(function (s) { return s.id === 'eot' ? Object.assign({}, s, { statusLabel: 'Coming in' }) : s; });
+  function Demo() {
+    var s = React.useState('mid'), v = s[0], set = s[1];
+    var name = sets.filter(function (x) { return x.id === v; })[0].name;
+    return h('div', null,
+      h('section', null, h('h2', null, 'Desktop and tablet'), h(K.ExamSetTabs, { sets: sets, value: v, onChange: set })),
+      h('section', { className: 'phone' }, h('h2', null, 'Phone (compact)'), h(K.ExamSetTabs, { sets: phoneSets, value: v, onChange: set, compact: true })),
+      h('p', { className: 'now' }, 'Showing the mark sheet for ', h('strong', null, name), '.'));
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

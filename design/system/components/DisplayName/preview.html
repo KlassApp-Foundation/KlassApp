@@ -1,0 +1,18 @@
+<!-- @dsCard group="V2 (proposed)" height=470 subtitle="Only all-caps or all-lower values change; mixed case stays as stored" -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DisplayName — preview</title>
+<style>*{box-sizing:border-box}body{margin:0;padding:16px 20px;background:var(--d-canvas);font-family:var(--d-font-body);color:var(--d-text)}.lbl{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--d-text-secondary);margin:0 0 8px}.panel{background:var(--d-white);border-radius:14px;box-shadow:var(--d-shadow-sm);padding:16px;margin-bottom:14px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}</style></head>
+<body>
+<div id="root"></div>
+<script>
+  var K = window.KlassAppDesignSystem_df5836, h = React.createElement;
+
+  var rows = ['AMARA OPIO','beatrice atim','MATHEMATICS PAPER II','ENGLISH LANGUAGE (EL)','PRIMARY FOUR SST','MCDONALD',"O'BRIEN","TEACHER'S GUIDE","CLASS A'S REGISTER",'NAKATO-KISAKYE','3RD GRADE','1ST TERM','LITERACY 1A','DeShawn Brown','van der Berg',"d'Souza"];
+  ReactDOM.createRoot(document.getElementById('root')).render(h('div',{className:'panel'},
+    h('p',{className:'lbl'},'Stored, then shown'),
+    h('div',{style:{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'6px 16px',fontSize:'.85rem'}},
+      rows.map(function(r,i){return [h('span',{key:'a'+i,style:{color:'var(--d-text-secondary)',overflowWrap:'anywhere'}},r), h('span',{key:'b'+i,style:{overflowWrap:'anywhere'}},h(K.DisplayName,null,r))]}))));
+</script>
+</body>
+</html>

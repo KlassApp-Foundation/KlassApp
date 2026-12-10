@@ -1,0 +1,25 @@
+<!-- @dsCard group="Marks" height=250 subtitle="The ABS toggle and mark input alone: six states, phone and desktop sizes" -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>MarkField — preview</title>
+<style>*{box-sizing:border-box}body{margin:0;padding:16px 20px;background:var(--d-canvas);font-family:var(--d-font-body);color:var(--d-text)}.grid{display:flex;flex-wrap:wrap;gap:18px 24px}.cell{display:flex;flex-direction:column;gap:6px;align-items:flex-start}.lbl{font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--kd-text-2)}h2{margin:0 0 10px;font:600 .9rem var(--d-font-display)}section+section{margin-top:18px}</style></head>
+<body>
+<div id="root"></div>
+<script>
+  var K = window.KlassAppDesignSystem_df5836, h = React.createElement;
+  var states = [['saved', '78'], ['pending', '57'], ['error', '105'], ['typing', '72'], ['blank', ''], ['nomark', '']];
+  function row(size) {
+    return h('div', { className: 'grid' }, states.map(function (s) {
+      return h('div', { key: s[0], className: 'cell' },
+        h('span', { className: 'lbl' }, s[0]),
+        h(K.MarkField, { value: s[1], state: s[0], name: 'this learner', size: size }),
+        h(K.SaveStatus, { state: s[0], label: s[0] === 'error' ? 'Above 100' : undefined }));
+    }));
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h('div', null,
+    h('section', null, h('h2', null, 'Phone (48px)'), row('phone')),
+    h('section', null, h('h2', null, 'Desktop (44px)'), row('desktop'))
+  ));
+</script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-10T17:30:00Z"
+ },
+ "title": "KlassApp exam sets",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "X1-Exam-sets-1440.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 4410,
+   "title": "Exam sets list · 1440"
+  },
+  "X1-Exam-sets-1024.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1024,
+   "h": 4433,
+   "title": "Exam sets list · 1024"
+  },
+  "X1-Exam-sets-390.dc.html": {
+   "x": 2624,
+   "y": 0,
+   "w": 390,
+   "h": 4254,
+   "title": "Exam sets list · 390"
+  },
+  "X2-Exam-set-1440-A.dc.html": {
+   "x": 0,
+   "y": 4833,
+   "w": 1440,
+   "h": 4410,
+   "title": "Exam set page · 1440 · States 1 to 4"
+  },
+  "X2-Exam-set-1440-B.dc.html": {
+   "x": 1520,
+   "y": 4833,
+   "w": 1440,
+   "h": 3302,
+   "title": "Exam set page · 1440 · States 5 to 7"
+  },
+  "X2-Exam-set-1024-A.dc.html": {
+   "x": 3040,
+   "y": 4833,
+   "w": 1024,
+   "h": 4433,
+   "title": "Exam set page · 1024 · States 1 to 4"
+  },
+  "X2-Exam-set-1024-B.dc.html": {
+   "x": 4144,
+   "y": 4833,
+   "w": 1024,
+   "h": 3302,
+   "title": "Exam set page · 1024 · States 5 to 7"
+  },
+  "X2-Exam-set-390-A.dc.html": {
+   "x": 5248,
+   "y": 4833,
+   "w": 390,
+   "h": 4288,
+   "title": "Exam set page · 390 · States 1 to 4"
+  },
+  "X2-Exam-set-390-B.dc.html": {
+   "x": 5718,
+   "y": 4833,
+   "w": 390,
+   "h": 3261,
+   "title": "Exam set page · 390 · States 5 to 7"
+  }
+ },
+ "order": [
+  "X1-Exam-sets-1440.dc.html",
+  "X1-Exam-sets-1024.dc.html",
+  "X1-Exam-sets-390.dc.html",
+  "X2-Exam-set-1440-A.dc.html",
+  "X2-Exam-set-1440-B.dc.html",
+  "X2-Exam-set-1024-A.dc.html",
+  "X2-Exam-set-1024-B.dc.html",
+  "X2-Exam-set-390-A.dc.html",
+  "X2-Exam-set-390-B.dc.html"
+ ]
+}

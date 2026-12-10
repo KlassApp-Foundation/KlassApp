@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>D1-Full-Desktop</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/klassapp/tokens.css">
+<link rel="stylesheet" href="ds/klassapp/components/bundle.css">
+<script src="ds/klassapp/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FAFAF5}
+.fbfull .ds-btn{width:100%;justify-content:center}
+.xbtn{min-width:44px;min-height:44px;background:transparent;border:0;color:#FFFFFF;font:400 24px/1 'DM Sans';cursor:pointer}
+.mbtn{min-width:44px;min-height:44px;background:transparent;border:0;font:600 22px/1 'DM Sans';cursor:pointer}
+.nl{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;font:500 15px/1 'DM Sans';text-decoration:none}
+.nl:hover{text-decoration:underline}
+.sl{display:inline-flex;align-items:center;min-height:44px;font:600 15px/1 'DM Sans';text-decoration:underline;text-underline-offset:4px}
+.th{display:flex;gap:4px;padding:4px;border-radius:999px;background:#FFFFFF;box-shadow:0 0 0 1px #E2E8F0;max-width:100%}
+.tab{position:relative;min-height:44px;padding:0 16px;border-radius:999px;border:0;background:transparent;color:#475569;font:600 14px/1 'DM Sans';cursor:pointer;transition:background 200ms ease,color 200ms ease;display:flex;align-items:center;justify-content:center;flex:1 1 auto}
+.tab.on{background:#15803D;color:#FFFFFF}
+.tab .tb2{position:absolute;left:14px;right:14px;bottom:5px;height:2px;border-radius:2px;background:rgba(255,255,255,.35);overflow:hidden}
+.tf{display:block;height:100%;width:0;background:#FFFFFF}.tf.run{animation:fill 5s linear forwards}
+@keyframes fill{from{width:0}to{width:100%}}
+.tab:focus-visible,.pz:focus-visible,.mbtn:focus-visible,.xbtn:focus-visible,.nl:focus-visible,.sl:focus-visible{outline:2px solid #1E6FD9;outline-offset:2px}
+.tv{display:flex;flex-direction:column;gap:8px}
+.tv .tab{justify-content:flex-start;padding:0 16px;border-radius:12px;background:rgba(255,255,255,.06);color:#E2E8F0;min-height:46px;font-size:16px;box-shadow:0 0 0 1px rgba(255,255,255,.12)}
+.tv .tab.on{background:#15803D;color:#FFFFFF;box-shadow:none}
+.pz{min-height:44px;padding:0 14px;background:transparent;border:0;color:#475569;font:600 13px/1 'DM Sans';text-decoration:underline;text-underline-offset:3px;cursor:pointer}.pz.dk{color:#CBD5E1}
+.fi{animation:fi 200ms ease both}@keyframes fi{from{opacity:0}to{opacity:1}}
+.cn{container-type:inline-size;width:100%}
+.cw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px;justify-items:center;align-items:start}
+.cs{grid-column:1 / -1;min-width:0;width:100%;display:flex;justify-content:center}
+.cc{display:contents}
+.ct{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;animation:drift 6s ease-in-out var(--d,0s) infinite alternate}
+.ct span{font:500 11px/1.2 'DM Sans';color:#CBD5E1}
+.pk{width:44px;height:44px;border-radius:12px;background:#FFFFFF;display:grid;place-items:center;box-shadow:0 0 0 1px rgba(255,255,255,.2)}
+@keyframes drift{from{transform:translateY(-3px)}to{transform:translateY(3px)}}
+@container (min-width:360px){.cw{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@container (min-width:680px){.cw{grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center}.cs{grid-column:auto;order:0;grid-row:1}.cc{display:flex;flex-direction:column;gap:22px;width:64px}.cc:nth-of-type(2){grid-column:1;grid-row:1}.cc:nth-of-type(3){grid-column:3;grid-row:1}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.cn2{container-type:inline-size;width:100%}
+.cw2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 8px;justify-items:center}
+@container (min-width:360px){.cw2{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.ct{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;animation:drift 6s ease-in-out var(--d,0s) infinite alternate}
+.ct span{font:500 12px/1.2 'DM Sans';color:#64748B;text-align:center}
+.ct.dk span{color:#CBD5E1}
+.pk{width:44px;height:44px;border-radius:12px;background:#FFFFFF;display:grid;place-items:center;box-shadow:0 0 0 1px #CBD5E1}
+.dk .pk{box-shadow:0 0 0 1px rgba(255,255,255,.25)}
+@keyframes drift{from{transform:translateY(-3px)}to{transform:translateY(3px)}}
+.frm{position:relative;background:#FFFFFF;border:1px solid #E2E8F0;box-shadow:0 22px 44px -22px rgba(15,23,42,.30),0 4px 14px -6px rgba(15,23,42,.12);overflow:hidden;box-sizing:border-box;transition:width 300ms cubic-bezier(.4,0,.2,1),height 300ms cubic-bezier(.4,0,.2,1),border-radius 300ms cubic-bezier(.4,0,.2,1)}
+.frm .ct2{position:absolute;inset:0;display:flex;flex-direction:column;animation:rise 300ms ease both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.scr{position:absolute;inset:0;display:flex;flex-direction:column;opacity:0;transform:translateY(8px);visibility:hidden;pointer-events:none;transition:opacity 150ms ease,transform 0s linear 150ms,visibility 0s linear 150ms}
+.scr.on{opacity:1;transform:none;visibility:visible;pointer-events:auto;transition:opacity 300ms ease,transform 300ms ease,visibility 0s}
+.pl{display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border-radius:999px;background:rgba(21,128,61,.10);color:#166534;font:600 13px/1 'DM Sans'}
+.lk{color:#1E293B;font:600 15px/1 'DM Sans';text-decoration:underline;text-underline-offset:4px;display:inline-flex;align-items:center;min-height:44px}
+.lk.dk{color:#FFFFFF}
+.lk:focus-visible,.fq:focus-visible,.pst:focus-visible,.sb:focus-visible{outline:2px solid #1E6FD9;outline-offset:2px}
+.fq{display:flex;width:100%;align-items:center;justify-content:space-between;gap:16px;min-height:56px;padding:12px 0;background:transparent;border:0;border-top:1px solid #E2E8F0;text-align:left;cursor:pointer;font:600 17px/1.35 Sora;color:#1E293B}
+.fq svg{transition:transform 200ms ease}
+.fq[aria-expanded=true] svg{transform:rotate(180deg)}
+.pst{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid #CBD5E1;background:#FFFFFF;color:#1E293B;font:600 13px/1 'DM Sans';cursor:pointer}
+.pst.on{background:#15803D;border-color:#15803D;color:#FFFFFF}
+.ds-form-textarea{min-height:88px}
+.hr{height:1px;background:#E2E8F0;border:0;margin:0}
+.bar2{height:6px;border-radius:999px;background:#E2E8F0;overflow:hidden}.bar2>i{display:block;height:100%;background:#15803D;border-radius:999px}
+@container (min-width:680px){.cw{gap:12px}.cc{width:60px}}
+@media (prefers-reduced-motion:reduce){.fq svg{transition:none}}
+</style>
+</helmet>
+<div style="width:1440px;height:10300px;background:#FAFAF5;overflow:hidden;position:relative;font-family:'DM Sans',sans-serif"><div style="width:1440px;height:960px;overflow:hidden"><dc-import name="D1-FP-Hero-Desktop" hint-size="1440px,960px"></dc-import></div><div style="width:1440px;height:160px;overflow:hidden"><dc-import name="D1-FP-S1-Strip-Desktop" hint-size="1440px,160px"></dc-import></div><div style="width:1440px;height:700px;overflow:hidden"><dc-import name="D1-FP-S2-Connectors-Desktop" hint-size="1440px,700px"></dc-import></div><div style="width:1440px;height:1400px;overflow:hidden"><dc-import name="D1-Toshi-Desktop" hint-size="1440px,1400px"></dc-import></div><div style="width:1440px;height:2800px;overflow:hidden"><dc-import name="D1-How-Desktop" hint-size="1440px,2800px"></dc-import></div><div style="width:1440px;height:1050px;overflow:hidden"><dc-import name="D1-FP-S5-Trust-Desktop" hint-size="1440px,1050px"></dc-import></div><div style="width:1440px;height:600px;overflow:hidden"><dc-import name="D1-FP-S6-Compare-Desktop" hint-size="1440px,600px"></dc-import></div><div style="width:1440px;height:520px;overflow:hidden"><dc-import name="D1-FP-S7-FAQ-Desktop" hint-size="1440px,520px"></dc-import></div><div style="width:1440px;height:620px;overflow:hidden"><dc-import name="D1-FP-S8-Protocol-Desktop" hint-size="1440px,620px"></dc-import></div><div style="width:1440px;height:1240px;overflow:hidden"><dc-import name="D1-FP-S9-Demo-Desktop" hint-size="1440px,1240px"></dc-import></div><div style="width:1440px;height:250px;overflow:hidden"><dc-import name="D1-FP-S10-Footer-Desktop" hint-size="1440px,250px"></dc-import></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":10300}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

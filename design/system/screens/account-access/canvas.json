@@ -1,0 +1,160 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-10T17:30:00Z"
+ },
+ "title": "KlassApp account access",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "1-Log-in-Phone.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 4992,
+   "title": "1 · Log in · Phone 390"
+  },
+  "1-Log-in-Desktop.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 1440,
+   "h": 5176,
+   "title": "1 · Log in · Desktop 1440"
+  },
+  "2-Request-early-access-Phone.dc.html": {
+   "x": 0,
+   "y": 5576,
+   "w": 390,
+   "h": 6673,
+   "title": "2 · Request early access · Phone 390"
+  },
+  "2-Request-early-access-Desktop.dc.html": {
+   "x": 470,
+   "y": 5576,
+   "w": 1440,
+   "h": 6899,
+   "title": "2 · Request early access · Desktop 1440"
+  },
+  "3-Accept-invite-Phone.dc.html": {
+   "x": 0,
+   "y": 12875,
+   "w": 390,
+   "h": 6704,
+   "title": "3 · Accept invite · Phone 390"
+  },
+  "3-Accept-invite-Desktop.dc.html": {
+   "x": 470,
+   "y": 12875,
+   "w": 1440,
+   "h": 6776,
+   "title": "3 · Accept invite · Desktop 1440"
+  },
+  "4-Forgot-password-A-Phone.dc.html": {
+   "x": 0,
+   "y": 20051,
+   "w": 390,
+   "h": 4708,
+   "title": "4A · Forgot password · Phone 390"
+  },
+  "4-Forgot-password-A-Desktop.dc.html": {
+   "x": 470,
+   "y": 20051,
+   "w": 1440,
+   "h": 4788,
+   "title": "4A · Forgot password · Desktop 1440"
+  },
+  "4-Forgot-password-B-Phone.dc.html": {
+   "x": 0,
+   "y": 25239,
+   "w": 390,
+   "h": 4708,
+   "title": "4B · Forgot password · Phone 390"
+  },
+  "4-Forgot-password-B-Desktop.dc.html": {
+   "x": 470,
+   "y": 25239,
+   "w": 1440,
+   "h": 4788,
+   "title": "4B · Forgot password · Desktop 1440"
+  },
+  "4-Forgot-password-C-Phone.dc.html": {
+   "x": 0,
+   "y": 30427,
+   "w": 390,
+   "h": 6784,
+   "title": "4C · Forgot password · phone path · Phone 390"
+  },
+  "4-Forgot-password-C-Desktop.dc.html": {
+   "x": 470,
+   "y": 30427,
+   "w": 1440,
+   "h": 6974,
+   "title": "4C · Forgot password · phone path · Desktop 1440"
+  },
+  "5-Verify-email-Phone.dc.html": {
+   "x": 0,
+   "y": 37801,
+   "w": 390,
+   "h": 5656,
+   "title": "5 · Verify email · Phone 390"
+  },
+  "5-Verify-email-Desktop.dc.html": {
+   "x": 470,
+   "y": 37801,
+   "w": 1440,
+   "h": 5752,
+   "title": "5 · Verify email · Desktop 1440"
+  },
+  "6-Change-password-Phone.dc.html": {
+   "x": 0,
+   "y": 43953,
+   "w": 390,
+   "h": 5656,
+   "title": "6 · Change password · Phone 390"
+  },
+  "6-Change-password-Desktop.dc.html": {
+   "x": 470,
+   "y": 43953,
+   "w": 1440,
+   "h": 5770,
+   "title": "6 · Change password · Desktop 1440"
+  },
+  "7-System-pages-Phone.dc.html": {
+   "x": 0,
+   "y": 50123,
+   "w": 390,
+   "h": 4708,
+   "title": "7 · System pages · Phone 390"
+  },
+  "7-System-pages-Desktop.dc.html": {
+   "x": 470,
+   "y": 50123,
+   "w": 1440,
+   "h": 4788,
+   "title": "7 · System pages · Desktop 1440"
+  }
+ },
+ "order": [
+  "1-Log-in-Phone.dc.html",
+  "1-Log-in-Desktop.dc.html",
+  "2-Request-early-access-Phone.dc.html",
+  "2-Request-early-access-Desktop.dc.html",
+  "3-Accept-invite-Phone.dc.html",
+  "3-Accept-invite-Desktop.dc.html",
+  "4-Forgot-password-A-Phone.dc.html",
+  "4-Forgot-password-A-Desktop.dc.html",
+  "4-Forgot-password-B-Phone.dc.html",
+  "4-Forgot-password-B-Desktop.dc.html",
+  "4-Forgot-password-C-Phone.dc.html",
+  "4-Forgot-password-C-Desktop.dc.html",
+  "5-Verify-email-Phone.dc.html",
+  "5-Verify-email-Desktop.dc.html",
+  "6-Change-password-Phone.dc.html",
+  "6-Change-password-Desktop.dc.html",
+  "7-System-pages-Phone.dc.html",
+  "7-System-pages-Desktop.dc.html"
+ ]
+}

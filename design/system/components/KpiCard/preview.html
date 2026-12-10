@@ -1,0 +1,19 @@
+<!-- @dsCard group="Data display" height=184 subtitle="Dashboard metric tile with a tinted icon chip" -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>KpiCard — preview</title>
+<style>*{box-sizing:border-box}body{margin:0;padding:16px 20px;background:var(--d-canvas);font-family:var(--d-font-body);color:var(--d-text)}.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:var(--d-gutter)}</style></head>
+<body>
+<div id="root"></div>
+<script>
+  var K = window.KlassAppDesignSystem_df5836, h = React.createElement;
+  var C = K.KpiCard;
+  ReactDOM.createRoot(document.getElementById('root')).render(h('div',{className:'kpis'},
+    h(C,{icon:'users',value:'1,284',label:'Total Students',color:'blue',link:'#'}),
+    h(C,{icon:'dollar',value:'UGX 18.4M',label:'Fees Collected',color:'amber'}),
+    h(C,{icon:'whatsapp',value:'1,102',label:'WhatsApp Linked',color:'green'}),
+    h(C,{icon:'exam',value:'12',label:'Upcoming Exams',color:'purple'})
+  ));
+</script>
+</body>
+</html>

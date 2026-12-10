@@ -1,0 +1,112 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-10T17:30:00Z"
+ },
+ "title": "KlassApp dashboards",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "D1-HT-1440.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 4362,
+   "title": "D · Head teacher and admin · 1440"
+  },
+  "D1-HT-1024.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1024,
+   "h": 2303,
+   "title": "D · Head teacher and admin · 1024"
+  },
+  "D1-HT-Phone.dc.html": {
+   "x": 2624,
+   "y": 0,
+   "w": 390,
+   "h": 5956,
+   "title": "D · Head teacher and admin · Phone 390"
+  },
+  "D2-CT-1440.dc.html": {
+   "x": 0,
+   "y": 6356,
+   "w": 1440,
+   "h": 4434,
+   "title": "D · Class teacher · 1440"
+  },
+  "D2-CT-1024.dc.html": {
+   "x": 1520,
+   "y": 6356,
+   "w": 1024,
+   "h": 1902,
+   "title": "D · Class teacher · 1024"
+  },
+  "D2-CT-Phone.dc.html": {
+   "x": 2624,
+   "y": 6356,
+   "w": 390,
+   "h": 5046,
+   "title": "D · Class teacher · Phone 390"
+  },
+  "D3-ST-1440.dc.html": {
+   "x": 0,
+   "y": 11802,
+   "w": 1440,
+   "h": 3924,
+   "title": "D · Subject teacher · 1440"
+  },
+  "D3-ST-1024.dc.html": {
+   "x": 1520,
+   "y": 11802,
+   "w": 1024,
+   "h": 1068,
+   "title": "D · Subject teacher · 1024"
+  },
+  "D3-ST-Phone.dc.html": {
+   "x": 2624,
+   "y": 11802,
+   "w": 390,
+   "h": 3126,
+   "title": "D · Subject teacher · Phone 390"
+  },
+  "D4-PA-1440.dc.html": {
+   "x": 0,
+   "y": 16126,
+   "w": 1440,
+   "h": 3924,
+   "title": "D · Parent Home · 1440"
+  },
+  "D4-PA-1024.dc.html": {
+   "x": 1520,
+   "y": 16126,
+   "w": 1024,
+   "h": 1036,
+   "title": "D · Parent Home · 1024"
+  },
+  "D4-PA-Phone.dc.html": {
+   "x": 2624,
+   "y": 16126,
+   "w": 390,
+   "h": 1888,
+   "title": "D · Parent Home · Phone 390"
+  }
+ },
+ "order": [
+  "D1-HT-1440.dc.html",
+  "D1-HT-1024.dc.html",
+  "D1-HT-Phone.dc.html",
+  "D2-CT-1440.dc.html",
+  "D2-CT-1024.dc.html",
+  "D2-CT-Phone.dc.html",
+  "D3-ST-1440.dc.html",
+  "D3-ST-1024.dc.html",
+  "D3-ST-Phone.dc.html",
+  "D4-PA-1440.dc.html",
+  "D4-PA-1024.dc.html",
+  "D4-PA-Phone.dc.html"
+ ]
+}
