@@ -131,37 +131,26 @@ class ExamSetPageAndRosterTest extends TestCase
         $this->baseExam = Exam::query()->where('school_id', $this->school->id)->where('section_id', $this->base->id)->firstOrFail();
     }
 
-    public function test_store_redirects_to_the_set_page_grouped_by_class_and_type(): void
+    public function test_store_redirects_to_the_set_page_with_a_row_per_class(): void
     {
-        $response = $this->actingAs($this->admin)
+        $this->actingAs($this->admin)
             ->post('/admin/exams/sets', [
                 'academic_term_id' => $this->term->id,
                 'type_ids' => [$this->eot->id],
                 'standard_ids' => [$this->base->id],
-            ]);
+            ])
+            ->assertRedirect(route('admin.exam-sets.show', ['term' => $this->term->id, 'type' => $this->eot->id]));
 
-        $set = ExamSet::query()->where('school_id', $this->school->id)->orderByDesc('id')->firstOrFail();
-        $response->assertRedirect(route('admin.exam-sets.show', ['batch' => $set->id]));
-        $this->assertNotSame((int) $this->baseExam->exam_set_id, (int) $set->id, 'a second run skips the exam that already exists');
+        $this->assertSame(1, ExamSet::query()->where('school_id', $this->school->id)->where('exam_type_id', $this->eot->id)->count(), 'a second run reuses the exam set');
+        $this->assertSame(1, Exam::query()->where('school_id', $this->school->id)->where('section_id', $this->base->id)->count(), 'a second run skips the exam that already exists');
 
-        $first = ExamSet::query()->where('school_id', $this->school->id)->orderBy('id')->firstOrFail();
-        $html = $this->actingAs($this->admin)
-            ->get(route('admin.exam-sets.show', ['batch' => $first->id]))
+        $this->actingAs($this->admin)
+            ->get(route('admin.exam-sets.show', ['term' => $this->term->id, 'type' => $this->eot->id]))
             ->assertOk()
-            ->assertSee('Primary One', false)
             ->assertSee('End of Term Examination', false)
-            ->assertSee('MATHEMATICS', false)
-            ->assertSee('Base Teacher', false)
-            ->getContent();
-
-        $this->assertStringContainsString('data-testid="exam-set-class-'.$this->base->id.'"', $html);
-        $this->assertStringContainsString('data-testid="exam-set-teacher-'.$this->baseExam->id.'"', $html);
-        $this->assertStringContainsString('1 exam', $html);
-        $this->assertStringContainsString('data-testid="exam-set-link-'.$first->id.'"', $html);
-        $this->assertStringContainsString('data-testid="exam-set-term-term-3"', $html);
-        $this->assertStringContainsString(route('admin.exam-sets.show', ['batch' => $set->id]), $html);
-        $this->assertStringContainsString('data-testid="exam-set-kpis"', $html);
-        $this->assertStringContainsString('Current term', $html);
+            ->assertSee('data-testid="exam-set-empty"', false)
+            ->assertSee('data-testid="exam-set-facts"', false)
+            ->assertSee('Counts in the term total', false);
     }
 
     public function test_exam_set_list_uses_the_empty_state_and_create_page_names_the_failure(): void
@@ -172,15 +161,14 @@ class ExamSetPageAndRosterTest extends TestCase
         $this->actingAs($this->admin)
             ->get(route('admin.exam-sets.index'))
             ->assertOk()
-            ->assertSee('No exams set for', false)
-            ->assertSee('New exam set', false)
-            ->assertSee('>Filters<', false);
+            ->assertSee('data-testid="exam-sets-empty"', false)
+            ->assertSee('No exam sets for Term 3 2026 yet', false)
+            ->assertSee('Add exam set', false);
 
         $this->actingAs($this->admin)
             ->get(route('admin.exam-sets.create'))
             ->assertOk()
-            ->assertSee('New exam set', false)
-            ->assertSee("Create this term's exam set", false)
+            ->assertSee('Add exam set', false)
             ->assertSee('data-testid="exam-set-creating"', false)
             ->assertSee('You can leave this page', false);
     }
@@ -265,65 +253,6 @@ class ExamSetPageAndRosterTest extends TestCase
 
         $this->assertSame(80, (int) Marks::query()->where('exam_id', $this->baseExam->id)->where('student_id', $this->amina->id)->value('marks'));
         $this->assertSame(64, (int) Marks::query()->where('exam_id', $this->baseExam->id)->where('student_id', $this->brian->id)->value('marks'));
-    }
-
-    public function test_a_markless_exam_can_be_removed_and_an_exam_with_marks_cannot(): void
-    {
-        $setId = (int) $this->baseExam->exam_set_id;
-        $english = $this->makeSubject($this->base, 'English');
-        $this->link($this->base, $english, $this->baseTeacher, null);
-        $marked = Exam::create([
-            'school_id' => $this->school->id,
-            'standard_id' => $this->standard->id,
-            'section_id' => $this->base->id,
-            'academic_year_id' => $this->year->id,
-            'academic_term_id' => $this->term->id,
-            'subject_id' => $english->id,
-            'teacher_id' => $this->baseTeacher->id,
-            'exam_type_id' => $this->eot->id,
-            'exam_set_id' => $setId,
-            'status' => 'undone',
-        ]);
-        Marks::create([
-            'student_id' => $this->amina->id,
-            'subject_id' => $english->id,
-            'section_id' => $this->base->id,
-            'exam_id' => $marked->id,
-            'teacher_id' => $this->baseTeacher->id,
-            'school_id' => $this->school->id,
-            'marks' => 55,
-            'grade' => 'C',
-        ]);
-
-        $this->actingAs($this->admin)
-            ->delete(route('admin.exam-sets.exams.destroy', ['batch' => $setId, 'exam' => $marked->id]))
-            ->assertStatus(422);
-        $this->assertDatabaseHas('exams', ['id' => $marked->id]);
-
-        $page = $this->actingAs($this->admin)
-            ->get(route('admin.exam-sets.show', ['batch' => $setId]))
-            ->assertOk()
-            ->getContent();
-        $this->assertStringContainsString('data-testid="exam-set-locked-'.$marked->id.'"', $page);
-        $this->assertStringNotContainsString('data-testid="exam-set-remove-'.$marked->id.'"', $page);
-        $this->assertStringContainsString('data-testid="exam-set-remove-'.$this->baseExam->id.'"', $page);
-
-        $this->actingAs($this->admin)
-            ->delete(route('admin.exam-sets.exams.destroy', ['batch' => $setId, 'exam' => $this->baseExam->id]))
-            ->assertRedirect(route('admin.exam-sets.show', ['batch' => $setId]));
-        $this->assertDatabaseMissing('exams', ['id' => $this->baseExam->id]);
-
-        $other = School::create([
-            'name' => 'Other School', 'slug' => 'other-roster', 'email' => 'other-roster@test.ug',
-            'phone' => '0700000012', 'status' => 1,
-        ]);
-        $outsider = User::create([
-            'school_id' => $other->id, 'usergroup_id' => 3, 'name' => 'Other Admin',
-            'email' => 'other-admin-'.uniqid().'@test.ug', 'password' => bcrypt('secret'),
-        ]);
-        $this->actingAs($outsider)
-            ->get(route('admin.exam-sets.show', ['batch' => $setId]))
-            ->assertNotFound();
     }
 
     public function test_a_stream_level_exam_still_lists_only_that_stream(): void

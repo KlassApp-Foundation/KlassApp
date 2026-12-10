@@ -450,7 +450,8 @@ Route::prefix('exam')->group(function () {
     Route::get('/sets', [\App\Http\Controllers\Admin\ExamSetController::class, 'index'])->name('teacher.exam-sets.index');
     Route::get('/sets/create', [\App\Http\Controllers\Admin\ExamSetController::class, 'create'])->name('teacher.exam-sets.create');
     Route::post('/sets', [\App\Http\Controllers\Admin\ExamSetController::class, 'store'])->name('teacher.exam-sets.store');
-    Route::get('/sets/{batch}', [\App\Http\Controllers\Admin\ExamSetController::class, 'show'])->whereNumber('batch')->name('teacher.exam-sets.show');
+    Route::get('/sets/{term}/{type}', [\App\Http\Controllers\Admin\ExamSetController::class, 'show'])->whereNumber('term')->whereNumber('type')->name('teacher.exam-sets.show');
+    Route::get('/sets/{batch}', [\App\Http\Controllers\Admin\ExamSetController::class, 'legacyShow'])->whereNumber('batch')->name('teacher.exam-sets.legacy');
 
     Route::get('/create', 'ExamController@create')->name('teacher.exams.create');
     Route::post('/', 'ExamController@store')->name('teacher.exams.store');

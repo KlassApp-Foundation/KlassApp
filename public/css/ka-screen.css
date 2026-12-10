@@ -38,7 +38,6 @@
 .ka-kpi__link{min-height:44px}
 }
 .ka-card{border:1px solid #E2E8F0;border-radius:14px;background:#fff;overflow:hidden}
-.ka-card-pad{padding:18px 20px}
 .ka-pill{display:inline-block;padding:4px 10px;border-radius:999px;font-size:.75rem;font-weight:700;white-space:nowrap}
 .ka-pill-muted{background:#F1F5F9;color:#475569;border:1px solid #E2E8F0}
 .ka-pill-blue{background:#EFF6FF;color:#1D4ED8;border:1px solid #BFDBFE}
@@ -54,7 +53,6 @@
 .ka-empty{border:1px dashed #CBD5E1;border-radius:14px;padding:40px 24px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px}
 .ka-alert{display:flex;gap:12px;align-items:flex-start;border-radius:12px;padding:14px 16px}
 .ka-alert-error{background:#FEF2F2;border:1px solid #FECACA;color:#7F1D1D}
-.ka-alert-warn{background:#FFFBEB;border:1px solid #FDE68A;color:#78350F}
 .ka-table{width:100%;border-collapse:collapse;font-size:.85rem;min-width:720px}
 .ka-table th{padding:10px 12px;font:600 .72rem 'Sora',sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#475569;text-align:left}
 .ka-table td,.ka-table th[scope=row]{padding:10px 12px;border-bottom:1px solid #E2E8F0}

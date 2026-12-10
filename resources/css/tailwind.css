@@ -189,6 +189,23 @@
 .ledger-menu button { display: flex; width: 100%; min-height: 44px; align-items: center; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; font-size: 15px; color: var(--d-text); cursor: pointer; }
 .ledger-menu button:hover, .ledger-menu button:focus { background: var(--ledger-locked-fill); outline: none; }
 .ledger-menu button[data-danger] { color: #B91C1C; }
+.ledger-menu a { display: flex; min-height: 44px; align-items: center; padding: 0 12px; border-radius: 8px; font-size: 15px; color: var(--d-text); text-decoration: none; }
+.ledger-menu a:hover, .ledger-menu a:focus { background: var(--ledger-locked-fill); outline: none; }
+.ledger-menu a[data-danger] { color: #B91C1C; }
+/* A menu opened from a <details> button (exam sets): the summary is the button, the list sits under it. */
+.ledger-actions > summary { list-style: none; gap: 6px; }
+.ledger-actions > summary::-webkit-details-marker { display: none; }
+.ledger-actions > .ledger-menu { right: 0; top: calc(100% + 6px); }
+.ledger-btn[data-variant="danger"] { background: #B91C1C; border-color: #B91C1C; color: #fff; }
+.ledger-badge[data-variant="muted"] { background: #E2E8F0; color: #334155; }
+.ledger-dialog { margin: auto; border: 0; border-radius: 16px; padding: 24px; width: min(440px, calc(100vw - 32px)); box-shadow: 0 16px 40px rgba(15, 23, 42, .24); color: var(--d-text); }
+.ledger-dialog::backdrop { background: rgba(15, 23, 42, .45); }
+.ledger-dialog__title { font-family: var(--ledger-font-display); font-size: 18px; font-weight: 700; margin: 0 0 8px; }
+.ledger-dialog__text { margin: 0 0 16px; font-size: 15px; line-height: 1.5; color: #334155; }
+.ledger-dialog__label { display: block; margin: 12px 0 6px; font-size: 15px; font-weight: 600; }
+.ledger-dialog__error { margin: 6px 0 0; font-size: 14px; line-height: 1.4; color: #B91C1C; }
+.ledger-dialog input[aria-invalid="true"] { border-color: #B91C1C; }
+.ledger-dialog__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 20px; }
 
 .ledger-sheet__foot { position: sticky; bottom: 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 14px 20px; background: #fff; border-top: 1px solid var(--d-border); border-radius: 0 0 16px 16px; box-shadow: 0 -6px 16px rgba(15, 23, 42, .06); }
 .ledger-sheet__next { flex: 1 1 320px; margin: 0; font-size: 15px; font-weight: 600; }

@@ -3,7 +3,7 @@
 namespace App\Services\Academics;
 
 use App\Models\Academics\Exam;
-use App\Models\Academics\ExamSet;
+use App\Models\Academics\ExamType;
 use App\Models\AcademicTerm;
 use App\Models\School;
 use App\Models\Subject;
@@ -12,12 +12,17 @@ use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
 /**
- * One action turns a term into an exam set: for every class (or stream) and
- * every subject in scope, one exam per chosen exam type. Rows that already
- * exist are skipped, so the action is safe to re-run.
+ * One action creates a term's exams: for every class (or stream) and every subject in scope, one
+ * exam per chosen exam type. Each exam type is one exam set of the term (ExamSetOverview::record),
+ * and the new exams point at it. Rows that already exist are skipped, so the action is safe to
+ * re-run, and it runs in one transaction, so a failure creates nothing.
  */
 class ExamSetService
 {
+    public function __construct(private ExamSetOverview $overview)
+    {
+    }
+
     /**
      * @param  list<int>  $typeIds
      * @param  list<int>|null  $standardIds  classes; null = the whole school
@@ -35,13 +40,11 @@ class ExamSetService
         $setId = 0;
 
         DB::transaction(function () use ($school, $term, $typeIds, $subjects, $actor, &$created, &$skipped, &$setId) {
-            $set = ExamSet::create([
-                'school_id' => $school->id,
-                'academic_year_id' => $term->academic_year_id,
-                'academic_term_id' => $term->id,
-                'created_by' => $actor->id,
-            ]);
-            $setId = (int) $set->id;
+            $setIds = [];
+            foreach (ExamType::query()->whereIn('id', $typeIds)->orderBy('id')->get() as $type) {
+                $setIds[(int) $type->id] = (int) $this->overview->record($school, $term, $type, $actor)->id;
+            }
+            $setId = (int) ($setIds[$typeIds[0] ?? 0] ?? reset($setIds) ?: 0);
 
             foreach ($subjects as $subject) {
                 $teacherId = $this->teacherFor($school, $term, $subject) ?? (int) $actor->id;
@@ -70,7 +73,7 @@ class ExamSetService
                         'subject_id' => $subject->id,
                         'teacher_id' => $teacherId,
                         'exam_type_id' => $typeId,
-                        'exam_set_id' => $set->id,
+                        'exam_set_id' => $setIds[$typeId] ?? null,
                         'status' => 'undone',
                     ]);
 
@@ -86,6 +89,33 @@ class ExamSetService
             'subjects' => $subjects->count(),
             'set_id' => $setId,
         ];
+    }
+
+    /**
+     * Removes a set: every exam of this type in this term. Refused unless the set is untouched
+     * (owner decision D19): checked again inside the transaction, so a mark saved a moment ago
+     * still stops it. Returns how many exams were removed, or null when it was refused.
+     */
+    public function remove(School $school, AcademicTerm $term, ExamType $type): ?int
+    {
+        return DB::transaction(function () use ($school, $term, $type) {
+            $exams = Exam::query()
+                ->where('school_id', $school->id)
+                ->where('academic_term_id', $term->id)
+                ->where('exam_type_id', $type->id)
+                ->lockForUpdate()
+                ->get(['id']);
+
+            $blockers = $this->overview->removalBlockers($school, $term, $type);
+            if ($exams->isEmpty() || $blockers['marks'] > 0 || $blockers['released']) {
+                return null;
+            }
+
+            return Exam::query()
+                ->where('school_id', $school->id)
+                ->whereIn('id', $exams->pluck('id'))
+                ->delete();
+        });
     }
 
     /**
