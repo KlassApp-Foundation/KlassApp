@@ -9,6 +9,8 @@
 
 - **`main`**: #1428 to #1434 merged on 2026-12-03 (knowledge reset, CLAUDE.md and rule 51, hygiene 1 and 2, PR 0 design foundation, PR 0a no design flag, the platform:create-admin fix), then #1435 (repo PR 3, `906075ef`) and #1439 (PR 0b, swap-safe chrome, `a4d93722`); on 2026-12-04 #1440 (PR 0c, content links swap in place, `0fdd80aa`) and #1441 (PR 1, marks entry sheet, `c3d67fe5`) and #1442 (teacher Notices list and class filter, `3b624018`) and #1443 (PR 2, review marks, `f849952b`) and #1444 (PR 8, Excel round-trip tests and import fixes, `768dc32f`); on 2026-12-05 #1448 (manual holiday form saves, `37314eae`) and #1449 (remove unused imports, `62269944`). Earlier: #1368 (Laravel 13.44.1), #1422, #1423, #1424 and #1426 (Tailwind 4.3.5, Vite 8.4.0, Vue 3.5.46; see Verified Stack).
 - **Open PRs**: 92 on 2026-12-03 (81 from the maintainer account, 11 from one external contributor, which need genuine human review before merge under rule 25). Run the rule 28 scan at the start of each session rather than trusting this count.
+- **Ledger queue**: PR 3 (release, draft on `feat/release-redesign`) is built to the designer's R7 boards (`_inbox/design-2026-12-07/board-states/png-dec7b/R7-*`, eight states at 1440, 1024 and 390). It restyles the existing release (`MarksReleaseController`, `MarksReleaseService`, `marks-releases/*`) and adds what the boards show and the service lacks: cancel and change a scheduled release, no reopening of approved marks while a release is scheduled, and "Try again" for one failed WhatsApp message. PR 4 (parent report, R6) follows. PR 10 (exam sets) belongs to the landing session.
+
 - **Ledger queue**: PR 3 (release and preview) and PR 4 wait for the designer's release extras; PR 7 part one (account access screens) is next, as a draft.
 - **PR 5 (dashboards), started 2026-12-07 as a draft**: replaces the admin, teacher and parent dashboards and the KPI, profile, people-list and chart components outright, with no flag (D11, rule 51). The teacher dashboard splits into class teacher and subject teacher views. Every figure is read from `App\Services\Results\ResultSheet` (the marks sheet's own counts), never recounted in the view. The 1024 boards show only the Ready state; other states at 1024 follow the 1440 layout until the designer says otherwise.
 - **Follow-up (old promotion page)**: `admin/promotion/create` (linked from no menu, Vue `promotion/Create.vue`) now only downloads a class list; its import step went with the removed route. Deleting the rest of the page is an owner call. A click-through of real promotion (`admin/promotion`, `MarksController@promoteStudents`) before and after is left for Mucu: no seeded demo admin has a public login.
@@ -17,11 +19,14 @@
 - **Flaky tests (for the flaky-test work)**: `EarlyAccessExistingAccountTest::test_new_and_existing_emails_get_the_same_response_body` failed once in a related-tests run on 2026-12-07 and passed 3 times out of 3 alone, so it is likely order- or timing-dependent. `ProgressiveHeadingsTest::test_two_counting_sets_keep_the_weighted_combined_total` failed once in a full run and passes alone (see the clock-faking entry in the Session Log).
 - **Stack**: PHP `^8.5` (composer platform `8.5.0`), CI and the Dockerfile on 8.5, since 2026-12-10. Production (Laravel Cloud) is on PHP 8.5 since 2026-12-10 (Mucu). Laravel Excel 4.0.7, PhpSpreadsheet 5.12, Laravel 13.46.0. Details in Verified Stack below.
 - **Tests**: run the full suite with `bash scripts/test-guard.sh` (rule 31). A PHP CLI with the default 128 MB `memory_limit` crashes the suite part-way and the guard then reports "phpunit did not produce" a junit file. Set `memory_limit=1G` for the CLI before running it.
-- **Hosting and deploys**: Laravel Cloud (production and staging); the droplet is retired. See the Laravel Cloud and deployment sections below. Merging to `main` does not ship production.
+- **Hosting and deploys**: Laravel Cloud, **one** environment, Production (`klassapp.xyz`); there is no staging. Push-to-deploy is **off**: merging to `main` does not ship; deploys happen when Mucu triggers them. The droplet is retired. See the Laravel Cloud and deployment sections below.
 
 ## Decisions
 
 Newest first. One dated entry per decision: what was decided, by whom (role, not name), and what it unblocks. Do not rewrite an old entry; add a new one that supersedes it.
+
+### 2026-12-10 — One Laravel Cloud environment (owner)
+KlassApp has one Laravel Cloud environment, named Production, serving `klassapp.xyz`. There is no staging environment. Push-to-deploy is **off**; deploys happen when Mucu triggers them. Supersedes every earlier note in this file about a staging environment, its demo seed and its push-to-deploy. Unblocks: merges no longer wait on a staging deploy, and review is on a local copy (rule 47's local review build) until Mucu deploys.
 
 ### 2026-12-09 — Learner numbers live on the learner (owner)
 Mucu: the KLS number, LIN and SchoolPay number belong to the learner, not to a year's class row: KLS on `users.registration_number` (unique across all schools), LIN on `userprofiles.LIN` (unique), SchoolPay on `userprofiles.school_pay_number` (unique within a school). The three `student_academics` columns are dropped. Unblocks promotion for every learner with a number.
@@ -112,6 +117,12 @@ One short dated entry per merged PR: what changed, why, and what the next agent 
 
 ### 2026-12-10 — Request early access moves to the account layout, with the PhoneField
 `/early-access` (and `/register` while sign-up is closed) is now `resources/views/auth/early-access.blade.php` on `layouts.account`, from account access boards 14 and 15. New shared component `<x-phone-field>` (board 9): a country picker (a native select under a box that shows the name, or the 2-letter code at 420px and narrower) and the number with the dial code in front; the number waits for a country, is checked on blur and on submit, never while typing, and the server still stores E.164 through `PhoneCountry::normalise`. It replaces the separate country select. The request stores the same fields as before (role, number of students and the consent tick are kept although the board shows four fields), with the same admin notification, ops webhook, account email and honeypot. New (Mucu, 2026-12-10): each stored request is also emailed to connect@klassapp.xyz (`EarlyAccessRequestedMail`, queued, the platform list's columns, reply-to the requester), except spam-trap hits (nothing is stored) and demo-school addresses (`DemoSchoolCommsGuard`). Removed (rule 51): `early-access/show.blade.php`, the countdown and its `klassapp.launch_at` setting, the phone-hint script and `.ap-note`. The `ap-*` layout stays for the screens that still use it. Browser spec: `e2e/polish/early-access.spec.cjs` (390 and 1440).
+
+### 2026-12-08 — Release form, list and failed sends: one WhatsApp count, Try again
+The release form, the release list and the release page use the shared `ka-card`, `ka-table` and `ds-btn` styles; the page-level release `_styles` partial and the unused `marks-releases/preview.blade.php` are deleted (rule 51) and the release layout lives in `public/css/ka-screen.css` (`ka-rel-*`). Release is disabled, with the reason beside it, until every subject is approved. The Preview step shows only when the release goes to chosen people. A failed WhatsApp message has its own Try again button (`POST /marks/releases/{release}/retry`), which resends that one message, only within the school, and for a teacher only for their own class. One count of people on WhatsApp is used by the release form, the dashboard and the send itself (`MarksReleaseService::recipients()`, `reachCount()`, `schoolReach()`): a demo school counts the numbers following a student, any other school its approved, linked parents with a number. Tests: `tests/Feature/Demo/MarksReleaseQueueTest.php`, `tests/Feature/Marks/MarksFollowUpTest.php`.
+
+### 2026-12-10 — knowledge.md says what Laravel Cloud has: one environment, no staging
+Per the owner: one Laravel Cloud environment, Production (`klassapp.xyz`); no staging and no preview environments; push-to-deploy **off**; Mucu triggers deploys. Current Status, the deployment section and the Staging & Preview Environments section now say so, with a dated decision; the old staging notes (demo seed, isolation, preview automation) and the "Staging Environment" section are removed (git history keeps them). Next agent: AGENTS.md rules 24, 36 and 47 and its environment check still mention staging; they are rules text and change only with Mucu.
 
 ### 2026-12-10 — PHP 8.5
 `composer.json` requires `^8.5` with `config.platform.php` `8.5.0` (the lock changed only in its platform fields; no package moved). CI (test-guard, MySQL migrations, reference seed) and the Dockerfile use 8.5; README, CONTRIBUTING and the production runbook say 8.5. The PHP 8.5 full suite and the Excel, import, export and report-card tests pass. A run on 8.5 with deprecation logging found two from our code, both fixed: the admin dashboard set four undeclared properties on `StandardLink` resources (a per-class count block nothing read any more, removed with its four queries per class), and every CSV export called league/csv's deprecated `createFromFileObject()` and `output()` (now `from()` and `download()`, same bytes and headers). `tests/Feature/Stack/NoDeprecatedCsvWriterCallsTest` guards the second. **Deploy order:** Laravel Cloud had to be on PHP 8.5 before this commit was deployed (Composer's platform check stops the app booting on 8.4). Mucu switched production to PHP 8.5 on 2026-12-10 while it ran the commit before this one (#1504 and later run on both versions).
@@ -712,13 +723,13 @@ Once wired, agents can **inspect** Cloud state (including `list-deployments` / `
 
 POST to the commands endpoint of the target environment with a flat body `{"command":"php artisan …"}` (not JSON:API-wrapped). A top-level commands endpoint redirects and is not usable. Poll the command until it succeeds. Environment variables are set on that environment and apply only after a **real deployment**, not after `config:clear` alone. Prefer `curl` over Python `urllib` — Cloudflare may block some User-Agents.
 
-Production and staging environment identifiers are not in this repo. See the private repo KlassApp-Foundation/internal or the Cloud dashboard.
+The Production environment identifier is not in this repo. See the private repo KlassApp-Foundation/internal or the Cloud dashboard.
 
 This endpoint runs a one-off command. It does **not** build/release a new commit. For that, use the section below.
 
 ## Triggering a real deployment (distinct from the Commands API)
 
-Laravel Cloud's MCP server is **READ-ONLY** — it has no deploy-trigger tool. Push-to-deploy is **off** on production; merging to `main` alone does not ship. To actually start a deployment, POST to the deployments endpoint of the production environment (empty body). See the private repo KlassApp-Foundation/internal or the Cloud dashboard for the token and the environment.
+Laravel Cloud's MCP server is **READ-ONLY** — it has no deploy-trigger tool. Push-to-deploy is **off** on Production, the only environment: merging to `main` does not ship; deploys happen when Mucu triggers them. To actually start a deployment, POST to the deployments endpoint of the production environment (empty body). See the private repo KlassApp-Foundation/internal or the Cloud dashboard for the token and the environment.
 
 This is **different from the Commands API** (which runs a one-off command). The deployments endpoint starts a **real deployment** of the environment’s latest commit (typically current `main` tip).
 
@@ -728,107 +739,17 @@ This is **different from the Commands API** (which runs a one-off command). The 
 
 > 🔐 **Security**: `~/.cursor/mcp.json` is gitignored inside the repo (`.gitignore` line `.cursor/mcp.json`). `~/.cursor` and `~/.config/goose` live outside any repo entirely. Never paste the real token value into a PR description, commit message, or knowledge.md — retrieve it from the private repo KlassApp-Foundation/internal or the Cloud dashboard.
 
-## Staging & Preview Environments (contributor reference — provisioned 2026-09-11)
+## Staging & Preview Environments
 
-Application: **KlassApp** on Laravel Cloud (eu-central-1, repo `KlassApp-Foundation/KlassApp`). Application and environment identifiers are not in this repo. See the private repo KlassApp-Foundation/internal or the Cloud dashboard.
+**There is no staging environment** (owner, 2026-12-10). Laravel Cloud has one environment for KlassApp, **Production** (`klassapp.xyz`, branch `main`, real schools). Push-to-deploy is **off**; deploys happen when Mucu triggers them. There are no preview environments either.
 
-### What exists today
-
-| Environment | URL | Git branch | Data | Notes |
-|---|---|---|---|---|
-| **production** | `https://klassapp.xyz` | `main` | Real schools (live) | Push-to-deploy **off**; deploy via POST to the deployments endpoint of the production environment |
-| **staging** | see the private repo KlassApp-Foundation/internal or the Cloud dashboard | `main` | **Demo/seed only** — never production dumps | Push-to-deploy **on**; hibernates; scheduler enabled |
-
-**Before 2026-09-11:** Cloud had **only production** (confirmed via `list-environments` / API — 1 environment).
-
-### Staging isolation (verified)
-
-> **2026-09-16 hardening:** Staging was moved off the shared production database cluster after the shared database user could read production school rows. Staging now uses a **dedicated** MySQL cluster. Cluster and schema names are in the private repo KlassApp-Foundation/internal or the Cloud dashboard.
-
-- Post-cutover verify (Cloud Commands on staging): a query against the production schema from staging is rejected. The staging host is the staging-only cluster; the staging user is not the production user.
-- Staging cache uses a staging-specific key prefix. The prefix and the cache resource name are in the private repo KlassApp-Foundation/internal or the Cloud dashboard.
-- Staging filesystem: **local** (no production object storage). No production WhatsApp tokens (`mail=log`).
-- Demo passwords: rotated off the briefly public historical password. The pin is not stored in this file. Seeders no longer hardcode/echo that password.
-
-### Staging demo seed (test data only)
-
-```bash
-# Via the Cloud Commands API on the staging environment (see the private repo KlassApp-Foundation/internal or the Cloud dashboard):
-php artisan db:seed --class=UsergroupTableSeeder --force
-php artisan db:seed --class=RolesTableSeeder --force
-php artisan db:seed --class=CountriesTableSeeder --force
-php artisan db:seed --class=Phase4RosterDemoSeeder --force
-```
-
-Demo accounts (staging only — password not published):
-
-| Role | Email |
-|---|---|
-| School admin | `phase4.admin@klassapp.xyz` |
-| Subject teacher | `phase4.teacher@klassapp.xyz` |
-| Class teacher | `phase4.class-teacher@klassapp.xyz` |
-
-School: **Phase 4 Roster Demo School** (`phase4-roster-demo@klassapp.xyz`).
-
-**Rule:** never restore a production snapshot into staging; re-seed demo data if you wipe the schema.
-
-### Deploying staging
-
-POST to the deployments endpoint of the staging environment (empty body). See the private repo KlassApp-Foundation/internal or the Cloud dashboard for the token and the environment.
-
-Staging also has **push-to-deploy** enabled for `main` (production does not). Prefer the Commands and Deploy API for intentional releases when in doubt.
-
-### Preview Environments (per-PR) — status & how to finish enablement
-
-Laravel Cloud **Preview Environments** auto-create an isolated environment per pull request (unique `*.laravel.cloud` URL, posted as a PR comment), then destroy it when the PR merges/closes. Docs: https://cloud.laravel.com/docs/preview-environments
-
-**Status as of 2026-09-11 (agent-verified):**
-
-- **Not configured yet.** No preview automation exists on production or staging.
-- The **public Cloud API OpenAPI** and **`laravel/cloud-cli` v0.6** expose **zero** endpoints/commands to create or list preview automations (probed paths all 404; CLI has no `preview*` commands). Enabling requires the **Cloud dashboard UI** once.
-- Historical PRs (#520–#523) have **no** Laravel Cloud preview URL comments.
-
-**One-time dashboard setup (do this before external contributors rely on previews):**
-
-1. Open [Laravel Cloud](https://cloud.laravel.com) → application **KlassApp**.
-2. Prefer target **staging** (not production) → **Settings → Preview environments → New automation**.
-3. Recommended automation defaults for isolation:
-   - Auto-deploy on creation: **on**
-   - Delete on merge/close: **on**
-   - Database: **Create new and scale to zero** (or new schema) — **never “Share with target”** for contributor PRs
-   - Cache: new/scale-to-zero **or** share with prefix only
-   - Object storage: none or a new bucket (do **not** share the production bucket; see the private repo KlassApp-Foundation/internal or the Cloud dashboard)
-   - Environment variables: set a **fresh** set for previews (Cloud does **not** auto-copy target secrets — good). Include at least `APP_KEY` (Cloud prefills), `APP_ENV=preview`, `APP_DEBUG=true`, and any non-secret config the app needs. **Do not** paste production WhatsApp tokens.
-4. Save. Open a test PR against `main` and confirm:
-   - A new environment appears with `created_from_automation: true`
-   - Cloud posts a live preview URL on the PR
-   - That URL is **not** production or persistent staging
-   - Closing/merging the PR removes the preview environment
-
-**What a contributor should expect after automation is live:**
-
-1. Open a PR targeting `main` (or the branch configured on the automation’s target environment).
-2. Wait for Cloud to provision + deploy (minutes; scales to zero when idle).
-3. Find the preview URL in the PR timeline comment from Laravel Cloud.
-4. Test against **demo/seed data only** on that ephemeral environment — never against production.
-5. Persistent **staging** (see the private repo KlassApp-Foundation/internal or the Cloud dashboard) remains the long-lived shared sandbox for manual QA; previews are short-lived per PR.
-
-**Until the dashboard automation exists:** contributors use local Docker / CI + persistent **staging** for live checks; opening a PR will **not** spin a Cloud preview.
+- Review and browser checks run on a local copy: the PR branch with `npm run build` and the review data (rule 47), never against production data.
+- Demo schools on Production are `is_demo`; `DemoSchoolCommsGuard` blocks their outbound messages.
+- The staging notes kept here from 2026-09-11 (isolation, demo seed, preview automation) described an environment that no longer exists; they are in git history before this entry.
 
 ## Monthly Release Strategy (added 2026-09-11)
 
-Adopted cadence: continuous small fixes/improvements ship as normal (no batching needed). Real feature work lands on staging first via the normal PR/review workflow, gets tested there, then batches into a deliberate release once or twice a month — tagged (git tag or GitHub Release), deployed to production as one intentional event rather than a constant drip. Each release pairs with a changelog/announcement (email to school admins, in-app "What's New" banner, or a public changelog page) — this is what turns shipped code into something users and the market actually notice.
-
-## Staging Environment (added 2026-09-11)
-
-Product-facing compact notes (contributor detail remains in **Staging & Preview Environments** above):
-
-- URL: see the private repo KlassApp-Foundation/internal or the Cloud dashboard. The public product URL remains `https://klassapp.xyz`.
-- Environment id: see the private repo KlassApp-Foundation/internal or the Cloud dashboard.
-- Separate isolated database schema — NOT a production clone, seeded with demo data only. The schema name is in the private repo KlassApp-Foundation/internal or the Cloud dashboard.
-- Demo login: `phase4.admin@klassapp.xyz` (plus teacher accounts from Phase4RosterDemoSeeder). Password is not published; request access at `community@klassapp.xyz`.
-- Isolation confirmed: 1 school on staging vs 42 on production at time of setup.
-- Preview Environments (auto-provision per PR) NOT yet enabled — must be manually turned on once via the Cloud dashboard (staging → Settings → Preview environments → New automation); no API/CLI path exists for this step. Must isolate the database and NOT share production WhatsApp or object-storage credentials when configuring.
+Adopted cadence: continuous small fixes/improvements ship as normal (no batching needed). Real feature work is reviewed through the normal PR workflow and tested on a local copy (there is no staging environment, 2026-12-10), then batches into a deliberate release once or twice a month — tagged (git tag or GitHub Release), deployed to production as one intentional event rather than a constant drip. Each release pairs with a changelog/announcement (email to school admins, in-app "What's New" banner, or a public changelog page) — this is what turns shipped code into something users and the market actually notice.
 
 ## Known Bug Patterns & Lessons (reference — check before touching related code)
 

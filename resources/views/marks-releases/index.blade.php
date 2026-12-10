@@ -2,33 +2,30 @@
 {{-- Marks releases: the list, newest first. --}}
 @extends($layout)
 
-@section('outside-app')
-    @include('marks-releases._styles')
-@endsection
-
 @section('content')
 @include('partials.ka-screen')
-<div class="mr" data-testid="marks-releases">
-    <h1>Marks Release</h1>
-    <p class="mr-sub">Send an exam's marks to parents on WhatsApp.</p>
-    <div class="mr-actions" style="margin:0 0 16px">
-        <a class="mr-btn" href="{{ route($area.'.marks.releases.create') }}" data-testid="release-marks-new">Marks Release</a>
-    </div>
-    <div class="mr-card">
+<div class="ka-release" data-testid="marks-releases">
+    <header class="ka-rel-list-head">
+        <div class="ka-release-head">
+            <h1 class="ka-h1">Report cards</h1>
+            <p class="ka-sub">Every release of a class's report cards, newest first.</p>
+        </div>
+        <a class="ds-btn ds-btn-primary" style="min-height:44px" href="{{ route($area.'.marks.releases.create') }}" data-testid="release-marks-new">Release report cards</a>
+    </header>
+    <section class="ka-card ka-release-card">
         @if($list->isEmpty())
             <div class="ka-empty" data-testid="releases-empty"><h2 class="ka-h2">No releases yet</h2><p class="ka-sub" style="margin:0">When you release a sitting, it is listed here.</p></div>
         @else
-            <div class="ka-hide-sm mr-scroll">
-            <table class="mr-table">
-                <thead><tr><th>Exam</th><th>Class</th><th>Status</th><th>Sent</th><th>Skipped</th><th>Reason</th><th></th></tr></thead>
+            <div class="ka-sheet-table ka-release-table">
+            <table class="ka-table">
+                <thead><tr><th scope="col">Exam</th><th scope="col">Class</th><th scope="col">Status</th><th scope="col">WhatsApp</th><th scope="col">Reason</th><th scope="col"><span class="sr-only">Open</span></th></tr></thead>
                 <tbody>
                 @foreach($list as $r)
                     <tr>
                         <td>{{ $r->exam?->examType?->name ?? 'Exam' }}{{ $r->exam?->academicTerm?->name ? ' · '.$r->exam->academicTerm->name : '' }}</td>
                         <td>{{ $r->scope === 'school' ? 'All classes' : trim(($r->standardLink?->section?->name ?? '').' '.($r->standardLink?->stream ?? '')) }}</td>
                         <td>{{ ucfirst($r->status) }}</td>
-                        <td>{{ $r->result['sent'] ?? '–' }}</td>
-                        <td>{{ $r->result['skipped'] ?? '–' }}</td>
+                        <td>@if($r->whatsapp_send){{ (int) ($r->result['sent'] ?? 0) }} delivered @if((int) ($r->result['failed'] ?? 0) > 0) · {{ (int) $r->result['failed'] }} failed @endif @else Off @endif</td>
                         <td>@if(filled($r->release_reason))<span data-testid="release-history-reason">{{ $r->release_reason }}</span>@else – @endif</td>
                         <td><a href="{{ route($area.'.marks.releases.show', $r->id) }}" style="min-height:44px;display:inline-flex;align-items:center">View</a></td>
                     </tr>
@@ -56,6 +53,6 @@
                 @endforeach
             </div>
         @endif
-    </div>
+    </section>
 </div>
 @endsection

@@ -146,7 +146,8 @@ class MarksPhase6WhatsAppGateTest extends TestCase
     {
         $this->approveTemplate();
 
-        $this->realRelease()->assertRedirect();
+        // With WhatsApp off the release says nothing about messages (no "Queued 0 messages").
+        $this->realRelease()->assertRedirect()->assertSessionHas('status', 'Released. Families see the marks in KlassApp.');
 
         $release = MarksRelease::sole();
         $this->assertFalse((bool) $release->whatsapp_send);

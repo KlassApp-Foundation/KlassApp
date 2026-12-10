@@ -241,6 +241,81 @@ final class MarksReleaseService
         return $release;
     }
 
+    // ── Scheduled releases: cancel or change ─────────────────────
+
+    /**
+     * Cancel a release that is still waiting for its time. Cancelling frees the sitting's marks
+     * (SittingReleaseLock holds them only while a release is scheduled, sending or released).
+     */
+    public function cancelSchedule(User $user, int $releaseId): MarksRelease
+    {
+        $release = $this->scheduledReleaseFor($user, $releaseId);
+
+        $changed = MarksRelease::query()
+            ->whereKey($release->id)
+            ->where('status', MarksRelease::STATUS_SCHEDULED)
+            ->update(['status' => MarksRelease::STATUS_CANCELLED, 'updated_at' => now()]);
+        if ($changed !== 1) {
+            throw ValidationException::withMessages(['release' => 'This release has already started, so it cannot be cancelled.']);
+        }
+
+        $release->refresh();
+        activity('marks_release')->performedOn($release)->causedBy($user)
+            ->withProperties(['scheduled_at_utc' => $release->scheduled_at?->format('Y-m-d H:i:s')])
+            ->log('Marks release schedule cancelled');
+
+        return $release;
+    }
+
+    /**
+     * Move a scheduled release to a new time, or to now (an empty time). The marks stay locked.
+     *
+     * @param  string|null  $localWhen  "Y-m-d\TH:i" in the release's timezone, or null for now
+     */
+    public function changeSchedule(User $user, int $releaseId, ?string $localWhen): MarksRelease
+    {
+        $release = $this->scheduledReleaseFor($user, $releaseId);
+        $timezone = $this->timezone($release->timezone);
+        $when = $this->scheduledAt($localWhen, $timezone);
+        $before = $release->scheduled_at?->format('Y-m-d H:i:s');
+
+        $changed = MarksRelease::query()
+            ->whereKey($release->id)
+            ->where('status', MarksRelease::STATUS_SCHEDULED)
+            ->update(['scheduled_at' => $when->format('Y-m-d H:i:s'), 'updated_at' => now()]);
+        if ($changed !== 1) {
+            throw ValidationException::withMessages(['release' => 'This release has already started, so its time cannot be changed.']);
+        }
+
+        $release->refresh();
+        activity('marks_release')->performedOn($release)->causedBy($user)
+            ->withProperties(['from_utc' => $before, 'to_utc' => $when->format('Y-m-d H:i:s'), 'timezone' => $timezone])
+            ->log('Marks release schedule changed');
+
+        return $release;
+    }
+
+    /** A scheduled release this user may manage: an admin for any of the school's, a class teacher for their class. */
+    private function scheduledReleaseFor(User $user, int $releaseId): MarksRelease
+    {
+        $release = MarksRelease::query()->where('school_id', $user->school_id)->find($releaseId);
+        if ($release === null) {
+            throw new HttpException(404);
+        }
+        if (! $this->isSchoolAdmin($user)) {
+            $mine = $release->standard_link_id !== null
+                && $this->links($user)->contains(fn ($link) => (int) $link->id === (int) $release->standard_link_id);
+            if (! $mine) {
+                throw new HttpException(403, 'You can change releases only for your own class.');
+            }
+        }
+        if ($release->status !== MarksRelease::STATUS_SCHEDULED) {
+            throw ValidationException::withMessages(['release' => 'Only a scheduled release can be cancelled or changed.']);
+        }
+
+        return $release;
+    }
+
     /**
      * Approval state for each subject in the release. A missing row is
      * "not_submitted". School scope is every class this user may release.
@@ -295,26 +370,15 @@ final class MarksReleaseService
                 ->whereIn('student_id', array_values($studentIds))
                 ->get(['student_id', 'parent_id']);
 
-        $whatsappParents = $parentLinks->isEmpty()
-            ? []
-            : WhatsAppUser::query()
-                ->where('school_id', $schoolId)
-                ->where('opted_in', true)
-                ->whereIn('user_id', $parentLinks->pluck('parent_id')->map(fn ($id) => (int) $id)->unique()->all())
-                ->pluck('user_id')
-                ->map(fn ($id) => (int) $id)
-                ->all();
-
         $classes = [];
         $parentTotal = 0;
-        $whatsappTotal = 0;
         foreach ($byClass as $name => $ids) {
             $parents = $parentLinks->whereIn('student_id', array_values($ids))->pluck('parent_id')->map(fn ($id) => (int) $id)->unique();
-            $onWhatsapp = $parents->filter(fn (int $id) => in_array($id, $whatsappParents, true))->count();
-            $classes[] = ['name' => $name, 'parents' => $parents->count(), 'whatsapp' => $onWhatsapp];
+            $classes[] = ['name' => $name, 'parents' => $parents->count(), 'whatsapp' => $this->reachCount($schoolId, array_values($ids))];
             $parentTotal += $parents->count();
-            $whatsappTotal += $onWhatsapp;
         }
+        // Each number once across the whole selection, as the send counts it.
+        $whatsappTotal = $this->reachCount($schoolId, array_values($studentIds));
 
         return ['classes' => $classes, 'parents' => $parentTotal, 'whatsapp' => $whatsappTotal];
     }
@@ -400,27 +464,22 @@ final class MarksReleaseService
         $parents = $parentIds === []
             ? collect()
             : User::query()->where('school_id', $schoolId)->whereIn('id', $parentIds)->get(['id', 'name'])->keyBy(fn (User $row) => (int) $row->id);
-        $phones = $parentIds === []
-            ? collect()
-            : WhatsAppUser::query()
-                ->where('school_id', $schoolId)
-                ->whereIn('user_id', $parentIds)
-                ->orderBy('id')
-                ->get(['user_id', 'phone'])
-                ->keyBy(fn (WhatsAppUser $row) => (int) $row->user_id);
+        $isDemo = $this->isDemoSchool($schoolId);
 
         $choices = [];
         foreach ($roster as $studentId => $classLink) {
             $learner = $students->get((int) $studentId);
             $rows = [];
+            // The number shown is the one the release would message, by the same rule as the send.
+            [$eligible] = $this->recipients($schoolId, (int) $studentId, $isDemo);
+            $reachable = $eligible->keyBy(fn (WhatsAppUser $row) => (int) $row->user_id);
             foreach ($parentLinks->where('student_id', (int) $studentId) as $parentLink) {
                 $parent = $parents->get((int) $parentLink->parent_id);
-                $phone = $phones->get((int) $parentLink->parent_id);
-                $number = trim((string) ($phone->phone ?? ''));
+                $number = trim((string) ($reachable->get((int) $parentLink->parent_id)?->phone ?? ''));
                 $rows[] = [
                     'id' => (int) $parentLink->parent_id,
                     'name' => trim((string) ($parent->name ?? 'Parent')),
-                    'number' => $number === '' ? 'no number' : $this->mask($number),
+                    'number' => $number === '' ? 'not on WhatsApp' : $this->mask($number),
                 ];
             }
             $choices[] = [
@@ -1086,6 +1145,34 @@ final class MarksReleaseService
     }
 
     /** After the last try (or a timeout): the entry shows Failed with the error. */
+    /**
+     * "Try again" for one failed message: the same number, the same message, sent once more through the
+     * same checks as the first send (still linked, still opted in, WhatsApp still on). Nothing else in the
+     * release changes.
+     */
+    public function retryMessage(User $user, int $releaseId, string $key): void
+    {
+        $release = MarksRelease::query()->where('school_id', (int) $user->school_id)->find($releaseId);
+        if ($release === null) {
+            throw new HttpException(404);
+        }
+        if (! $this->isSchoolAdmin($user)) {
+            $mine = $release->standard_link_id !== null
+                && $this->links($user)->contains(fn ($link) => (int) $link->id === (int) $release->standard_link_id);
+            if (! $mine) {
+                throw new HttpException(403, 'You can try again only for your own class.');
+            }
+        }
+        $entry = $this->entry($release, $key);
+        if ($entry === null || ($entry['status'] ?? '') !== 'failed' || ! isset($entry['send']['binding'])) {
+            throw ValidationException::withMessages(['release' => 'Only a failed message can be tried again.']);
+        }
+
+        $this->updateEntry($releaseId, $key, fn (array $e) => ['status' => 'queued', 'reason' => null, 'attempts' => 0] + $e);
+        dispatch(new SendMarksReleaseMessage($releaseId, (int) $entry['send']['binding'], (int) $entry['send']['student'], (int) $entry['send']['link'], $key));
+        activity('marks_release')->performedOn($release)->causedBy($user)->withProperties(['key' => $key])->log('marks_release_message_retried');
+    }
+
     public function markFailed(int $releaseId, string $key, string $error): void
     {
         $this->updateEntry($releaseId, $key, function (array $e) use ($error) {
@@ -1502,28 +1589,16 @@ final class MarksReleaseService
 
             $released[] = ['code' => $code, 'class' => trim(($link->section?->name ?? '') . ' ' . ($link->stream ?? ''))];
 
-            if ($isDemo) {
-                $bindings = $this->activeBindings((int) $release->school_id, (int) $studentId);
-                if ($bindings->isEmpty()) {
-                    $skip('No number is following this student');
+            [$bindings, $refused] = $this->recipients((int) $release->school_id, (int) $studentId, $isDemo);
+            foreach ($refused as [$row, $reason]) {
+                $skip($reason, $this->mask((string) $row->phone));
+            }
+            if ($bindings->isEmpty()) {
+                if ($refused === []) {
+                    $skip($isDemo ? 'No number is following this student' : 'No approved, linked parent for this student');
+                }
 
-                    continue;
-                }
-            } else {
-                // A recipient is an approved, linked parent of a student in this
-                // class and sitting, who has not opted out. Anything else is listed
-                // with its reason instead of being messaged.
-                [$bindings, $refused] = $this->parentRecipients((int) $release->school_id, (int) $studentId);
-                foreach ($refused as [$row, $reason]) {
-                    $skip($reason, $this->mask((string) $row->phone));
-                }
-                if ($bindings->isEmpty()) {
-                    if ($refused === []) {
-                        $skip('No approved, linked parent for this student');
-                    }
-
-                    continue;
-                }
+                continue;
             }
 
             foreach ($bindings as $binding) {
@@ -1535,7 +1610,8 @@ final class MarksReleaseService
                     continue;
                 }
 
-                $messages[] = $identity + ['to' => $masked, 'status' => 'queued', 'reason' => null, 'key' => $key, 'attempts' => 0];
+                $messages[] = $identity + ['to' => $masked, 'status' => 'queued', 'reason' => null, 'key' => $key, 'attempts' => 0,
+                    'send' => ['binding' => (int) $binding->id, 'student' => (int) $studentId, 'link' => (int) $link->id]];
                 $alreadySent[$key] = true;
                 $jobs[] = new SendMarksReleaseMessage((int) $release->id, (int) $binding->id, (int) $studentId, (int) $link->id, $key);
             }
@@ -1639,6 +1715,7 @@ final class MarksReleaseService
                     'reason' => null,
                     'key' => $key,
                     'attempts' => 0,
+                    'send' => ['binding' => (int) $person['wa_id'], 'student' => (int) $studentId, 'link' => (int) $link->id],
                 ];
                 $alreadySent[$key] = true;
                 $jobs[] = new SendMarksReleaseMessage((int) $release->id, (int) $person['wa_id'], $studentId, (int) $link->id, $key);
@@ -1772,6 +1849,55 @@ final class MarksReleaseService
     }
 
     /**
+     * Who a release messages for one learner. This is the one rule behind every WhatsApp count: the
+     * release form, the pilot list, the preview, the send and the admin dashboard. A demo school
+     * messages the numbers following the learner in the demo; any other school messages approved,
+     * linked parents who have a number and have not opted out.
+     *
+     * @return array{0: Collection<int, WhatsAppUser>, 1: list<array{0: WhatsAppUser, 1: string}>}
+     */
+    public function recipients(int $schoolId, int $studentId, bool $isDemo): array
+    {
+        if ($isDemo) {
+            return [$this->activeBindings($schoolId, $studentId)->filter(fn (WhatsAppUser $row) => trim((string) $row->phone) !== '')->values(), []];
+        }
+
+        return $this->parentRecipients($schoolId, $studentId);
+    }
+
+    /**
+     * How many WhatsApp numbers a release to these learners would message: each number once.
+     *
+     * @param  iterable<int>  $studentIds
+     */
+    public function reachCount(int $schoolId, iterable $studentIds): int
+    {
+        $isDemo = $this->isDemoSchool($schoolId);
+        $numbers = [];
+        foreach ($studentIds as $studentId) {
+            [$eligible] = $this->recipients($schoolId, (int) $studentId, $isDemo);
+            foreach ($eligible as $row) {
+                $numbers[preg_replace('/\D+/', '', (string) $row->phone)] = true;
+            }
+        }
+
+        return count($numbers);
+    }
+
+    /** The admin dashboard's "parents reachable": every active learner of the school, by the same rule. */
+    public function schoolReach(int $schoolId): int
+    {
+        $students = User::query()->where('school_id', $schoolId)->where('usergroup_id', 6)->where('status', 'active')->pluck('id');
+
+        return $this->reachCount($schoolId, $students);
+    }
+
+    public function isDemoSchool(int $schoolId): bool
+    {
+        return (int) (School::query()->whereKey($schoolId)->value('is_demo') ?? 0) === 1;
+    }
+
+    /**
      * The approved, linked, opted-in parents of one student.
      *
      * @return array{0: Collection<int, WhatsAppUser>, 1: array<int, array{0: WhatsAppUser, 1: string}>}
@@ -1807,6 +1933,9 @@ final class MarksReleaseService
                 $refused[] = [$row, 'This parent opted out of WhatsApp results'];
 
                 continue;
+            }
+            if (trim((string) $row->phone) === '') {
+                continue; // no number to message
             }
             $eligible->push($row);
         }
