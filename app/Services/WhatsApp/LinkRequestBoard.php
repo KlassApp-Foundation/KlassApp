@@ -127,17 +127,6 @@ class LinkRequestBoard
         return $demo->concat($real)->sortByDesc(fn (array $row) => $row['linked_at']?->getTimestamp() ?? 0)->values();
     }
 
-    /**
-     * WhatsApp numbers that really reach a parent of this school: a parent
-     * account's number that went through a link (verified) and is opted in.
-     * The seeded demo parents' fictional numbers are never verified, so they
-     * are not counted; a demo BIND counts while its session runs.
-     */
-    public function linkedNumberCount(int $schoolId): int
-    {
-        return $this->linkedQuery($schoolId)->count();
-    }
-
     /** The parent's real WhatsApp link, if one is opted in and verified. */
     public function linkedRowForParent(int $schoolId, int $parentId): ?WhatsAppUser
     {

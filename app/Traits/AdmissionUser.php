@@ -103,10 +103,6 @@ trait AdmissionUser
 
             $userprofile->registration_number = $user->registration_number;
 
-            if(!is_null($data->lin))
-            {
-                $userprofile->lin = $data->lin;
-            }
             if(!is_null($data->notes))
             {
                 $userprofile->notes = $data->notes;
@@ -140,8 +136,6 @@ trait AdmissionUser
             $academic->academic_year_id             = $data->academic_year_id;
             $academic->user_id                      = $user->id;
             $academic->standardLink_id              = $standardLink_id;
-            $academic->klassapp_student_id          = $klsNumber;
-            $academic->std_school_pay_number                  = $user->registration_number;
             $academic->board_registration_number    = $data->board_registration_number;
             $academic->mode_of_transport            = $data->mode_of_transport;
             $academic->transport_details            = $data->transport_details;
@@ -167,6 +161,7 @@ trait AdmissionUser
             $academic->medication_problems  = $data->medical_details;
 
             $academic->save();
+            \App\Services\Students\LearnerNumbers::store($user, array_filter(['lin' => $data->lin], fn ($v) => $v !== null));
 
             if($data->payment_status == 'paid')
             {

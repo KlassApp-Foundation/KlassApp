@@ -126,7 +126,7 @@
 
 @once
     @push('scripts')
-        <script src="{{ asset('js/chart.umd.min.js') }}?v=4.5.1"></script>
+        <script src="{{ \App\Support\PublicAsset::url('js/chart.umd.min.js') }}?v=4.5.1"></script>
         <script>
         (function () {
             if (window.__dsChartBoot) return;

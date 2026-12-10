@@ -241,6 +241,26 @@ class ClassPromotionTest extends TestCase
             ->assertSee('name="examTypeId" value="'.$this->typeId.'"', false);
     }
 
+    public function test_a_class_release_anchored_on_another_classs_exam_shows_released_on_the_sheet(): void
+    {
+        // The release form lists one exam per sitting, so a class release can be stored on another
+        // class's exam of the same sitting. The gate and the lock match by sitting and class; the
+        // sheet must too, or it says the marks are still coming in and promotion is never offered.
+        $mid = reset($this->class->exams[1]);
+        $otherClassExam = Exam::withoutEvents(fn () => Exam::create([
+            'school_id' => $this->class->school->id, 'standard_id' => $this->class->standard->id, 'section_id' => $this->p6->id,
+            'subject_id' => $mid->subject_id, 'teacher_id' => $mid->teacher_id, 'exam_type_id' => $mid->exam_type_id,
+            'academic_term_id' => $mid->academic_term_id, 'academic_year_id' => $mid->academic_year_id,
+            'scheduled_at' => $mid->scheduled_at, 'status' => 'submitted',
+        ]));
+        ReleasedExam::release($otherClassExam, 'class', (int) $this->class->link->id);
+
+        $url = '/admin/marks/filter?'.http_build_query(['class' => $this->class->section->id, 'term' => $this->class->term->id, 'examType' => $this->typeId]);
+        $this->actingAs($this->class->admin)->get($url)->assertOk()
+            ->assertDontSee('data-testid="promotion-needs-release"', false)
+            ->assertSee('Finalize Promotion');
+    }
+
     public function test_the_old_years_sheet_lists_only_its_own_streams_after_promotion(): void
     {
         $this->nextYear();

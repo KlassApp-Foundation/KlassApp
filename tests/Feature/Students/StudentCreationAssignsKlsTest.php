@@ -20,7 +20,7 @@ use Tests\TestCase;
 
 /**
  * Every student-creation path must issue a KLS number at creation:
- * users.registration_number and student_academics.klassapp_student_id,
+ * users.registration_number (the only place it is stored),
  * always the same value, and never reassigned afterwards.
  *
  * Paths covered here:
@@ -69,7 +69,7 @@ class StudentCreationAssignsKlsTest extends TestCase
             'users.registration_number must be a KLS number',
         );
         $academic = StudentAcademic::where('user_id', $student->id)->firstOrFail();
-        $this->assertSame($student->registration_number, $academic->klassapp_student_id, 'user and academic must hold the same KLS number');
+        $this->assertSame($student->registration_number, \App\Services\Students\LearnerNumbers::kls(\App\Models\User::find($academic->user_id)), 'the learner holds the KLS number');
 
         return (string) $student->registration_number;
     }

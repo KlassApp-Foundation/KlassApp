@@ -75,7 +75,7 @@ class EmptyStateProductDemoTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('data-testid="dashboard-v2-shell"', false);
-        $response->assertSee('data-testid="dashboard-v2-empty-students"', false);
+        $response->assertSee('data-testid="chart-results-empty"', false)->assertSee('Nothing needs attention.', false);
         $response->assertDontSee('data-testid="empty-state-product-demo"', false);
         $response->assertDontSee('js/empty-state-product-demo.js', false);
         $response->assertDontSee('data-testid="dashboard-kpi-grid"', false);

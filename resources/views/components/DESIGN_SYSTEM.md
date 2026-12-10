@@ -238,53 +238,32 @@ The one frame for a user's profile photo (added 2026-09-27).
 
 ---
 
-### `<x-ds-kpi-card />`
+### `<x-ka-kpi />` (Ledger handoff section 10)
+
+The one KPI card. Label, value, context line, an optional state line (icon plus words, never colour alone) and an optional link.
 
 ```blade
-{{-- cosmetic tint only --}}
-<x-ds-kpi-card icon="users" value="42" label="Students" color="blue" :link="url('/admin/students')" />
-
-{{-- semantic tone + trend: use for anything that carries meaning --}}
-<x-ds-kpi-card icon="users" :value="$kpis['arrears_label']" label="Students in arrears"
-    tone="negative" :direction="$kpis['arrears_direction']" :invert-direction="true"
-    :delta="$kpis['arrears_delta_label']" :hint="$kpis['arrears_hint']" />
-
-{{-- real sparkline (e.g. a Laravel Trend series) --}}
-<x-ds-kpi-card icon="dollar" value="UGX 500K" label="Collected this term"
-    tone="positive" :spark="$kpis['collected_spark']" spark-label="Weekly collections this term" />
+<x-ka-kpi label="Learners" :value="1215" context="in 21 streams, Term 2 2026"
+          :href="route('admin.students.index')" link="View students" />
+<x-ka-kpi label="Waiting for approval" :value="1" context="Science, Primary Four · A"
+          state="warn" state-text="Waiting since 1 December" />
 ```
 
 | Prop | Default | Meaning |
 |---|---|---|
-| `icon` | `''` | inline Heroicons v1 glyph: `users` · `classes`/`door` · `exam`/`calendar` · `whatsapp`/`message` · `book`/`library` · `bell`/`notice` · `dollar`/`money` · `check`/`tasks` |
-| `value` | `—` | the figure (em dash when empty) |
-| `label` | `''` | caption |
-| `link` | `''` | renders the card as an `<a>` (never assemble the href by string concatenation — see `knowledge.md` on the `%22https:…%22` 404) |
-| `color` | `blue` | **legacy cosmetic tint only**: `blue` \| `green` \| `amber` \| `red` \| `purple` (10% chip tint) |
-| `tone` | `null` | **semantic tone — the component owns the colour mapping** (table below) |
-| `direction` | `null` | `up` \| `down` \| `flat` → trend indicator; the arrow always shows the **real** movement |
-| `invertDirection` | `false` | flips the trend's **sentiment colour only** (metrics where down is good) |
-| `delta` / `hint` | `null` | optional text beside the arrow (e.g. `-1`, `vs term start`) |
-| `spark` | `[]` | numbers → inline SVG sparkline, drawn in the sentiment colour |
-| `sparkLabel` | `null` | accessible label for the sparkline |
+| `label` | `''` | caption above the figure |
+| `value` | `null` | the figure; numbers are formatted with thousands separators; null shows a dash |
+| `context` | `null` | one line under the figure |
+| `state` / `stateText` | `null` | `ok` \| `warn` \| `err` \| `info` \| `neutral`, with words |
+| `href` / `link` | `null` | link under the card text |
+| `status` | `ready` | `ready` \| `loading` (skeleton, aria-busy) \| `empty` \| `error` (Try again reloads the page) |
+| `testid` | `null` | `data-testid` on the card |
 
-**Tone → token mapping. Never hand-pick these colours at the call site** — the point of `tone` is that a stat cannot read "warning" on one page and plain on another:
+Rows: `.ka-kpis` (four), `.ka-kpis--three`, `.ka-kpis--six`.
 
-| `tone` | Rendered colour | Token |
-|---|---|---|
-| `neutral` | `#64748B` | `--d-text-secondary` |
-| `positive` | `#15803D` | `--d-success` |
-| `negative` | `#DC2626` | `--d-red` |
-| `warning` | `#B45309` | `--d-warning` |
-| `info` | `#1E6FD9` | `--d-blue` |
+### `<x-ka-person />` (Ledger handoff section 11; profile boards C1 to C3)
 
-`tone` tints the icon chip **and** the value/indicator colour. `color` remains for purely decorative tints (e.g. the purple KPI tint).
-
-**`direction` + `invertDirection` semantics — two deliberately separate things:**
-- `tone` = the metric's **nature** (what the card is about).
-- The trend indicator's colour = what the **movement means**: `up` → positive, `down` → negative, `flat` → neutral — **unless** `invertDirection` is set, which swaps the up/down sentiment. The arrow keeps showing the true movement either way.
-- Worked example (fee arrears, shipped): *Students in arrears* is `tone="negative"` with `direction="down"` + `invert-direction` → the chip stays red (negative nature) while the falling trend renders **green** `--d-success`, because fewer students in arrears is good.
-- With only `direction` (no `tone`) the sentiment is derived from the movement; with neither, the card renders exactly like the legacy `color` version.
+One person component in two sizes. `size="card"` (default): avatar (initials on a colour from the person's id, or the `photo`), name, role badge, ID line, where line, contact line (or "No phone number on file"), status line and up to three small actions in the `actions` slot. `size="header"`: the profile page header, with a 72px avatar (56px on a phone), the name as the page `h1` beside the role badge, "ID · where" on one line, contact and status, and the page's actions on the right (below on a phone). `avatar-dialog` makes the avatar a button that opens that dialog. Used by the parent dashboard (card) and the student profile (header).
 
 ---
 
@@ -400,7 +379,7 @@ The redesign ("Ledger") is rolled out screen by screen. PR 0 lays the foundation
 
 **No flags for design adoption** (AGENTS rule 51): a PR that adopts a new design deletes the old version it replaces; the production deploy decision is the gate.
 
-**Components**: no new component is added in PR 0. The Ledger screens extend what exists, in the PR that needs them: `<x-card>` (1px ring), `<x-badge>` (status variants), `<x-button>` (loading label), `<x-table>` (compact rows), `<x-ds-kpi-card>` with `<x-dv2-kpi>` (one redesigned KPI card), `<x-person-profile>` (size prop, status line) and `<x-chart>` (title, sub-line, table toggle). Do not create a parallel component.
+**Components**: no new component is added in PR 0. The Ledger screens extend what exists, in the PR that needs them: `<x-card>` (1px ring), `<x-badge>` (status variants), `<x-button>` (loading label), `<x-table>` (compact rows), `<x-ka-kpi>` (one KPI card, which replaced `x-ds-kpi-card` and `x-dv2-kpi`), `<x-person-profile>` (size prop, status line) and `<x-chart>` (title, sub-line, table toggle). Do not create a parallel component.
 
 **Names**: `DisplayName::proper()` keeps ordinals lowercase (`3rd`, `1st Term`). Never pass class or stream codes (`P.3 CT`, `KLS`) through it: an all-caps code reads as an all-caps name and would be title-cased.
 
@@ -462,7 +441,7 @@ Note: wizard UI may show a **review** screen after these; `review` is **not** a 
 - **Stacked vertical gap** (20% of icon height) needs design sign-off.
 - Narrow-width **sidebar** behaviour is not fully specified in CSS — layout Blade owns it below 1280px.
 - No photography/illustration system — empty states with actions, not stock art.
-- Icons: Heroicons v1 outline, 24×24, stroke 2, `currentColor` (KPI glyphs inline in `<x-ds-kpi-card>`).
+- Icons: Heroicons v1 outline, 24×24, stroke 2, `currentColor` .
 - Reduced-motion coverage in `dashboard-refresh.css` is complete for all five infinite loops in that file (LIVE sheen/dot, loading dots, save `d-pulse`, Toshi `toshi-spin`).
 
 ---
@@ -478,9 +457,8 @@ rg -n '--d-accent:|--d-green:|--d-blue:' public/css/dashboard-refresh.css | head
 rg -n 'ds-badge-paid|ds-badge-pending|ds-badge-active' public/css/dashboard-refresh.css
 # Table contract
 rg -n 'ds-table-ledger|ds-table-striped|ds-btn-md' public/css/dashboard-refresh.css resources/views/components/table.blade.php
-# KPI card semantic props + tone tokens
-rg -n "toneMap = \[|invertDirection|'spark'" resources/views/components/ds-kpi-card.blade.php
-rg -n -- '--d-success:|--d-warning:|--d-text-secondary:' public/css/dashboard-refresh.css | head
+# One KPI card (no old card left)
+rg -n "x-ds-kpi-card|ds-kpi-" resources/views public/css -g '!*.md' ; echo "(no matches = good)"
 # Sidebar is data-driven (no per-role menu files should exist)
 rg -n "'roles' =>" config/navigation.php | head
 ls resources/views/layouts/*/menu.blade.php 2>/dev/null || echo "OK: per-role menu files retired"
@@ -489,4 +467,4 @@ rg -n "new Chart\(" resources/views/ -g '!*.md' ; echo "(no matches = good)"
 rg -n "chart.umd.min.js|data-chart-config" resources/views/components/chart.blade.php | head
 ```
 
-Last full sync vs Claude Design export + production CSS: **2026-09-13**. Append-only verified additions **2026-09-21** (checked against the shipped code, *not* from the design export): `<x-ds-kpi-card>` semantic props (`tone`/`direction`/`invertDirection`/`delta`/`hint`/`spark`), `<x-chart>` (Chart.js v4), and the config-driven sidebar (`config/navigation.php`).
+Last full sync vs Claude Design export + production CSS: **2026-09-13**. Append-only verified additions **2026-09-21** (checked against the shipped code, *not* from the design export): `<x-chart>` (Chart.js v4), and the config-driven sidebar (`config/navigation.php`).

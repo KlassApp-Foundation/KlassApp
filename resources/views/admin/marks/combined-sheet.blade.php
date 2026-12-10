@@ -101,10 +101,10 @@
 
     <div class="ka-block-legacy ka-legacy-kpis">
         @if($filtered)
-            <div class="dashboard-kpi-grid mb-4" data-testid="exams-kpi-grid">
-                <x-ds-kpi-card icon="users" :value="(string) $students->total()" label="Students" color="blue" />
-                <x-ds-kpi-card icon="book" :value="(string) $subjectsCovered" label="Subjects covered" color="green" />
-                <x-ds-kpi-card icon="exam" :value="(string) $subjects->count()" label="Subjects on grid" color="amber" />
+            <div class="ka-kpis ka-kpis--three mb-4" data-testid="exams-kpi-grid">
+                <x-ka-kpi label="Learners" :value="$students->total()" context="on this sheet" />
+                <x-ka-kpi label="Subjects covered" :value="$subjectsCovered" context="with approved marks" />
+                <x-ka-kpi label="Subjects on grid" :value="$subjects->count()" context="in this class" />
             </div>
         @endif
         @if($filtered && $missingSubjects->isNotEmpty())

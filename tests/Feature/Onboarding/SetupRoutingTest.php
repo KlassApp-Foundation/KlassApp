@@ -88,7 +88,7 @@ class SetupRoutingTest extends TestCase
 
         $this->assertSame(
             1,
-            preg_match('#data-testid="dashboard-v2-setup-bar"(.*?)data-testid="dashboard-v2-(?:actions|kpis)"#s', $html, $bar),
+            preg_match('#data-testid="dashboard-v2-setup-bar"(.*?)data-testid="dashboard-kpis"#s', $html, $bar),
             'The setup bar should be present on an unfinished school.',
         );
         $setupBar = $bar[1];
@@ -131,6 +131,28 @@ class SetupRoutingTest extends TestCase
     /**
      * @return array{0: School, 1: User}
      */
+    /**
+     * "What's set up" listed every step, the unfinished ones too ("15 of 16 done" with 16 lines,
+     * the next step among them). It lists only finished steps, and its label says how many.
+     */
+    public function test_whats_set_up_lists_only_finished_steps(): void
+    {
+        [$school, $admin] = $this->school('Greenfield Primary', 'summary@setup-route.test');
+        $progress = OnboardingStepsService::progress($school, $admin->id);
+        $this->assertSame(1, $progress['done']);
+        $this->assertContains('student_size', $progress['incomplete']);
+
+        $html = $this->actingAs($admin)->get('/admin/dashboard')->assertOk()->getContent();
+        $this->assertIsString($html);
+        $this->assertSame(1, preg_match('#<details[^>]*data-testid="dashboard-v2-setup-summary"[^>]*>(.*?)</details>#s', $html, $m));
+        $summary = $m[1];
+
+        $this->assertStringContainsString("What's set up (1)", $summary);
+        $this->assertSame(1, substr_count($summary, '<li>'));
+        $this->assertStringContainsString('School name', $summary);
+        $this->assertStringNotContainsString('Approximate school size', $summary);
+    }
+
     private function school(string $name, string $email): array
     {
         $school = School::create([

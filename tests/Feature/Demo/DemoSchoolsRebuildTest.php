@@ -62,7 +62,7 @@ class DemoSchoolsRebuildTest extends TestCase
         $senior = School::where('name', 'Demo Senior School')->where('is_demo', 1)->firstOrFail();
         $juniorStudents = StudentAcademic::where('school_id', $junior->id)->count();
         $seniorStudents = StudentAcademic::where('school_id', $senior->id)->count();
-        $juniorLin = StudentAcademic::where('school_id', $junior->id)->where('lin', 'UG-JUN-LIN-0003')->value('id');
+        $juniorLin = \App\Models\Userprofile::where('school_id', $junior->id)->where('LIN', 'UG-JUN-LIN-0003')->value('user_id');
 
         $exit = Artisan::call('demo:provision', [
             '--name' => 'Sunset PS',
@@ -85,9 +85,9 @@ class DemoSchoolsRebuildTest extends TestCase
         $this->assertSchoolIsComplete($senior, $seniorStudents);
         $this->assertSchoolIsComplete($sunset, 76);
 
-        $this->assertSame($juniorLin, StudentAcademic::where('school_id', $junior->id)->where('lin', 'UG-JUN-LIN-0003')->value('id'));
-        $this->assertSame(0, StudentAcademic::where('school_id', $sunset->id)->where('lin', 'like', 'UG-JUN-LIN-%')->count());
-        $this->assertGreaterThan(0, StudentAcademic::where('school_id', $sunset->id)->whereNotNull('lin')->count());
+        $this->assertSame($juniorLin, \App\Models\Userprofile::where('school_id', $junior->id)->where('LIN', 'UG-JUN-LIN-0003')->value('user_id'));
+        $this->assertSame(0, \App\Models\Userprofile::where('school_id', $sunset->id)->where('LIN', 'like', 'UG-JUN-LIN-%')->count());
+        $this->assertGreaterThan(0, \App\Models\Userprofile::where('school_id', $sunset->id)->where('usergroup_id', 6)->whereNotNull('LIN')->count());
     }
 
     public function test_provision_does_not_change_an_existing_non_demo_sunset_ps(): void
@@ -124,8 +124,8 @@ class DemoSchoolsRebuildTest extends TestCase
             'academic_year_id' => $year->id,
             'user_id' => $student->id,
             'academic_status' => 'pass',
-            'lin' => 'KEEP-SUNSET-LIN',
         ]);
+        \App\Services\Students\LearnerNumbers::store(\App\Models\User::find($student->id), ['lin' => 'KEEP-SUNSET-LIN']);
 
         $snapshot = [
             'name' => $school->name,
@@ -135,7 +135,7 @@ class DemoSchoolsRebuildTest extends TestCase
             'students' => StudentAcademic::where('school_id', $school->id)->count(),
             'users' => User::where('school_id', $school->id)->count(),
             'password' => $student->password,
-            'lin' => $academic->lin,
+            'lin' => \App\Services\Students\LearnerNumbers::lin($student),
         ];
 
         $exit = Artisan::call('demo:provision', [
@@ -161,7 +161,7 @@ class DemoSchoolsRebuildTest extends TestCase
         $this->assertSame($snapshot['students'], StudentAcademic::where('school_id', $school->id)->count());
         $this->assertSame($snapshot['users'], User::where('school_id', $school->id)->count());
         $this->assertSame($snapshot['password'], $student->password);
-        $this->assertSame($snapshot['lin'], $academic->lin);
+        $this->assertSame($snapshot['lin'], \App\Services\Students\LearnerNumbers::lin($student->fresh()));
         $this->assertSame(1, School::where('name', 'Sunset PS')->count());
         $this->assertSame(0, DB::table('marks')->where('school_id', $school->id)->count());
     }

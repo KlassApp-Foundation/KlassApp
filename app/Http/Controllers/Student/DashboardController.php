@@ -26,7 +26,9 @@ class DashboardController extends Controller
     {
         $student = Auth::user();
         $schoolId = (int) $student->school_id;
-        $bundle = $this->portal->bundle($student, $schoolId);
+        // All years, as on the parent Home: a learner promoted into next year's class keeps last
+        // year's released results here until the new year has a released sitting.
+        $bundle = $this->portal->bundle($student, $schoolId, 'all');
         $loading = false;
         $state = (string) $request->query('state', '');
         if (in_array($state, ['loading', 'empty', 'error'], true) && app()->environment(['local', 'testing'])) {

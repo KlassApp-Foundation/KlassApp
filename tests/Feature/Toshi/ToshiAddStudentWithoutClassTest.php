@@ -102,7 +102,7 @@ class ToshiAddStudentWithoutClassTest extends TestCase
         $academic = StudentAcademic::where('user_id', $student->id)->first();
         $this->assertNotNull($academic);
         $this->assertNull($academic->standardLink_id);
-        $this->assertNotNull($academic->klassapp_student_id);
+        $this->assertNotNull(\App\Services\Students\LearnerNumbers::kls(\App\Models\User::find($academic->user_id)));
     }
 
     public function test_toshi_add_student_with_class_still_assigns(): void

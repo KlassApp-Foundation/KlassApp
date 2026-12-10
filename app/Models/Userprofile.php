@@ -39,7 +39,7 @@ class Userprofile extends Model
      * @var array
      */
     protected $fillable = [
-      'school_id' , 'user_id' , 'usergroup_id' , 'firstname' , 'lastname'  , 'alternate_no' , 'gender' , 'date_of_birth' , 'blood_group' , 'birth_place' , 'native_place' , 'mother_tongue' , 'caste', 'sub_caste' , 'address' , 'city_id' , 'country_id' , 'pincode' , 'relation' , 'aadhar_number' , 'registration_number' , 'LIN' , 'joining_date' , 'notes' , 'avatar' , 'marital_status' , 'status'
+      'school_id' , 'user_id' , 'usergroup_id' , 'firstname' , 'lastname'  , 'alternate_no' , 'gender' , 'date_of_birth' , 'blood_group' , 'birth_place' , 'native_place' , 'mother_tongue' , 'caste', 'sub_caste' , 'address' , 'city_id' , 'country_id' , 'pincode' , 'relation' , 'aadhar_number' , 'registration_number' , 'LIN' , 'school_pay_number' , 'joining_date' , 'notes' , 'avatar' , 'marital_status' , 'status'
     ];
 
 
@@ -52,6 +52,15 @@ class Userprofile extends Model
         static::creating(function (self $profile) {
             if ((int) $profile->usergroup_id === 6 && empty($profile->getAttributes()['joining_date'] ?? null)) {
                 $profile->joining_date = now()->toDateString();
+            }
+        });
+
+        // LIN and SchoolPay numbers are unique: a blank one is stored as none (NULL).
+        static::saving(function (self $profile) {
+            foreach (['LIN', 'school_pay_number'] as $column) {
+                if (array_key_exists($column, $profile->getAttributes()) && trim((string) $profile->getAttributes()[$column]) === '') {
+                    $profile->{$column} = null;
+                }
             }
         });
     }

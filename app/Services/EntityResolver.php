@@ -19,7 +19,7 @@ class EntityResolver
 {
     /**
      * Resolve a student by their internal KlassApp ID (numeric) or
-     * registration number / klassapp_student_id (string).
+     * registration number / KLS number (string).
      *
      * This is a stronger disambiguator than name matching — for use when
      * the user explicitly provides an identifier after an ambiguous result.
@@ -43,18 +43,10 @@ class EntityResolver
             }
         }
 
-        // 2. Try klassapp_student_id on StudentAcademic
-        $acad = StudentAcademic::where('school_id', $schoolId)
-            ->where('klassapp_student_id', $identifier)
-            ->first();
-        if ($acad) {
-            $user = User::where('school_id', $schoolId)
-                ->where('id', $acad->user_id)
-                ->where('usergroup_id', 6)
-                ->first();
-            if ($user) {
-                return ['state' => 'resolved', 'model' => $user];
-            }
+        // 2. Try the KLS number (LearnerNumbers)
+        $user = \App\Services\Students\LearnerNumbers::learnerByKls((string) $identifier, $schoolId);
+        if ($user && (int) $user->usergroup_id === 6) {
+            return ['state' => 'resolved', 'model' => $user];
         }
 
         // 3. Try email

@@ -149,7 +149,7 @@ class AttendanceController extends Controller
             ])->orderBy('date','DESC')->get()->groupBy([function($attendance) {
                     return Carbon::parse($attendance->date)->format('d-m-Y'); 
                 },'session']);
-            $csv = Writer::createFromFileObject(new \SplTempFileObject());
+            $csv = Writer::from(new \SplTempFileObject());
 
             if(count($attendances) > 0)
             {
@@ -190,9 +190,9 @@ class AttendanceController extends Controller
             else
             {
                $csv->insertOne(['No Records Found']);
-               $csv->output($csv_name);
+               $csv->download($csv_name);
             }
-            $csv->output($csv_name);
+            $csv->download($csv_name);
             $message= trans('messages.export_success_msg',['module' => 'Student Attendance']);
 
             $ip= $this->getRequestIP();

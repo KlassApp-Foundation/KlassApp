@@ -140,14 +140,13 @@ class AssignStudentsToStreamTool implements Tool, VerifiableTool
                 // rather than silently skipping — mirrors commitAll()'s
                 // StudentAcademic::create shape.
                 $user = $m['user'];
-                $klassappId = StudentIdGeneratorService::ensureForStudent($user);
+                StudentIdGeneratorService::ensureForStudent($user);
 
                 StudentAcademic::create([
                     'school_id' => $schoolId,
                     'academic_year_id' => $targetLink->academic_year_id,
                     'user_id' => $user->id,
                     'standardLink_id' => $targetLink->id,
-                    'klassapp_student_id' => $klassappId,
                 ]);
             }
 

@@ -99,9 +99,9 @@ class SimpleRosterFormTest extends TestCase
             'academic_year_id' => $year->id,
             'user_id' => $this->student->id,
             'standardLink_id' => $this->stream->id,
-            'lin' => 'LIN-KEEP-1',
             'school_student_id' => 'SUN-KEEP',
         ]);
+        \App\Services\Students\LearnerNumbers::store(\App\Models\User::find($this->student->id), ['lin' => 'LIN-KEEP-1']);
         $this->parent = $this->person(7, 'Grace Parent', 'grace.parent@roster.test', [
             'mobile_no' => '+256700333444',
         ]);
@@ -143,7 +143,7 @@ class SimpleRosterFormTest extends TestCase
         $this->assertSame('+256700111222', $this->student->mobile_no);
         $this->assertSame('Plot 4, Kampala', $this->student->userprofile->fresh()->address);
         $this->assertSame('kept-note', $this->student->userprofile->fresh()->notes);
-        $this->assertSame('LIN-KEEP-1', StudentAcademic::query()->where('user_id', $this->student->id)->value('lin'));
+        $this->assertSame('LIN-KEEP-1', \App\Services\Students\LearnerNumbers::lin(\App\Models\User::find($this->student->id)));
         $this->assertSame('SUN-KEEP', StudentAcademic::query()->where('user_id', $this->student->id)->value('school_student_id'));
         $moved = StudentAcademic::query()->where('user_id', $this->student->id)->first();
         $this->assertNotSame($this->stream->id, (int) $moved->standardLink_id);

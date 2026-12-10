@@ -42,7 +42,7 @@ class BackfillRegistrationNumbersCommandTest extends TestCase
         ]);
     }
 
-    private function createStudentAcademic(User $student, ?string $klassappId = 'KLS0010001'): StudentAcademic
+    private function createStudentAcademic(User $student): StudentAcademic
     {
         $standard = Standard::create(['school_id' => $this->school->id, 'name' => 'Primary', 'order' => 1]);
         $section = Section::create(['school_id' => $this->school->id, 'name' => 'Stream 1']);
@@ -59,7 +59,6 @@ class BackfillRegistrationNumbersCommandTest extends TestCase
             'academic_year_id' => $ay->id,
             'user_id' => $student->id,
             'standardLink_id' => $link->id,
-            'klassapp_student_id' => $klassappId,
         ]);
     }
 
@@ -71,21 +70,21 @@ class BackfillRegistrationNumbersCommandTest extends TestCase
         $output = Artisan::output();
 
         $this->assertSame(0, $exitCode);
-        $this->assertStringContainsString('Students with klassapp_student_id, no regno:', $output);
+        $this->assertStringContainsString('Learners with no KLS number: 1', $output);
         $this->assertStringContainsString('Done.', $output);
 
         $student->refresh();
         $this->assertNull($student->registration_number);
     }
 
-    public function test_backfills_from_existing_klassapp_student_id()
+    public function test_a_learner_with_a_kls_number_keeps_it()
     {
         $student = $this->createStudentWithKlassappId();
+        $student->forceFill(['registration_number' => 'KLS0010001'])->save();
 
         Artisan::call('students:backfill-registration-numbers');
 
-        $student->refresh();
-        $this->assertSame('KLS0010001', $student->registration_number);
+        $this->assertSame('KLS0010001', $student->fresh()->registration_number);
     }
 
     public function test_skips_students_with_existing_registration_number()
@@ -120,7 +119,7 @@ class BackfillRegistrationNumbersCommandTest extends TestCase
         $this->assertStringStartsWith('KLS', $student->registration_number);
     }
 
-    public function test_unmatched_student_also_gets_klassapp_student_id()
+    public function test_a_learner_with_a_class_row_but_no_number_gets_one()
     {
         $student = User::factory()->create([
             'school_id' => $this->school->id,
@@ -132,17 +131,16 @@ class BackfillRegistrationNumbersCommandTest extends TestCase
             'user_id' => $student->id,
             'usergroup_id' => 6,
         ]);
-        // Create a StudentAcademic row without klassapp_student_id (matching
-        // the real pattern from ToshiActionService::addStudent())
-        $this->createStudentAcademic($student, null);
+        // A class row and no KLS number (the pattern from ToshiActionService::addStudent())
+        $this->createStudentAcademic($student);
 
         Artisan::call('students:backfill-registration-numbers');
 
         $student->refresh();
         $sa = StudentAcademic::where('user_id', $student->id)->first();
         $this->assertNotNull($sa);
-        $this->assertNotNull($sa->klassapp_student_id);
-        $this->assertSame($student->registration_number, $sa->klassapp_student_id);
+        $this->assertNotNull(\App\Services\Students\LearnerNumbers::kls(\App\Models\User::find($sa->user_id)));
+        $this->assertSame($student->registration_number, \App\Services\Students\LearnerNumbers::kls(\App\Models\User::find($sa->user_id)));
     }
 
     private function createStudentWithKlassappId(): User

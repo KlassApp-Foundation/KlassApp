@@ -37,7 +37,7 @@ class RecordBulkAttendanceTool implements Tool, VerifiableTool
             'students' => $schema->array()
                 ->items($schema->object([
                     'student' => $schema->string()->description('Student full name'),
-                    'student_identifier' => $schema->string()->optional()->description('Student ID number, admission number, or klassapp_student_id. Use ONLY when the name was ambiguous and you need to disambiguate — set disambiguation_confirmed=true when the user explicitly replied with this ID after seeing the candidate list.'),
+                    'student_identifier' => $schema->string()->optional()->description('Student ID number, admission number, or KLS number. Use ONLY when the name was ambiguous and you need to disambiguate — set disambiguation_confirmed=true when the user explicitly replied with this ID after seeing the candidate list.'),
                     'disambiguation_confirmed' => $schema->boolean()->optional()->description('Set to true ONLY when the ambiguous-match candidate list was shown to the user AND they replied with a specific ID from that list. Never set this without showing the candidates first.'),
                     'date' => $schema->string()->description('Date in Y-m-d format'),
                     'status' => $schema->string()->enum(['present', 'absent', 'late', 'excused'])->description('Attendance status'),

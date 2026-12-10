@@ -585,6 +585,11 @@ class ParentPortalService
             $examGroups[] = [
                 'exam_type' => $label !== '' ? $label : 'Exam',
                 'year_id' => $first->academic_year_id ? (int) $first->academic_year_id : null,
+                'term_id' => $first->academic_term_id ? (int) $first->academic_term_id : null,
+                'exam_type_id' => $first->exam_type_id ? (int) $first->exam_type_id : null,
+                'section_id' => $first->section_id ? (int) $first->section_id : null,
+                'sitting' => (string) ($first->examType?->name ?? 'Exam'),
+                'term' => trim(($first->academicTerm?->name ?? '').' '.($first->academicYear?->name ?? '')),
                 'subjects' => $subjects,
                 'average' => $average,
                 'division' => $sitting['division'],

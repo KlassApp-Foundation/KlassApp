@@ -420,6 +420,9 @@ Route::get('/marks/releases/new', [\App\Http\Controllers\MarksReleaseController:
 Route::post('/marks/releases/preview', [\App\Http\Controllers\MarksReleaseController::class, 'preview'])->name('teacher.marks.releases.preview');
 Route::post('/marks/releases', [\App\Http\Controllers\MarksReleaseController::class, 'store'])->name('teacher.marks.releases.store');
 Route::get('/marks/releases/{release}', [\App\Http\Controllers\MarksReleaseController::class, 'show'])->whereNumber('release')->name('teacher.marks.releases.show');
+Route::post('/marks/releases/{release}/cancel', [\App\Http\Controllers\MarksReleaseController::class, 'cancelSchedule'])->whereNumber('release')->name('teacher.marks.releases.cancel');
+Route::post('/marks/releases/{release}/schedule', [\App\Http\Controllers\MarksReleaseController::class, 'changeSchedule'])->whereNumber('release')->name('teacher.marks.releases.schedule');
+Route::post('/marks/releases/{release}/retry', [\App\Http\Controllers\MarksReleaseController::class, 'retryMessage'])->whereNumber('release')->name('teacher.marks.releases.retry');
 // Class teachers review, approve and return marks for their own class.
 Route::get('/marks/approvals', [\App\Http\Controllers\Admin\ExamMarksSubmissionController::class, 'index'])->name('teacher.marks.approvals');
 Route::get('/marks/approvals/{exam}', [\App\Http\Controllers\Teacher\MarkReviewController::class, 'show'])->name('teacher.marks.approvals.show');

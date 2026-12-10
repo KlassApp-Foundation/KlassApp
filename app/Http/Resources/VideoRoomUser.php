@@ -21,7 +21,7 @@ class VideoRoomUser extends JsonResource
             'email'         => $this->email,
             'mobile_no'     => $this->mobile_no, 
             'class'         => $this->studentAcademicLatest->standardLink->StandardSection,
-            'std_school_pay_number'   => $this->studentAcademicLatest->std_school_pay_number,
+            'std_school_pay_number'   => \App\Services\Students\LearnerNumbers::schoolPay($this->resource),
         ];
     }
 }
