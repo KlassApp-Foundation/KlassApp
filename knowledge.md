@@ -110,6 +110,9 @@ Keep the spike (teacher layout only) with the full-reload fallback.
 
 One short dated entry per merged PR: what changed, why, and what the next agent must know (rule 50). Entries older than ~30 days move to `docs/archive/knowledge/YYYY-MM.md` at the start of the next month.
 
+### 2026-12-10 — Log-in header and labels match the account board
+At 1440 the live log in differed from board 1 (Log in, desktop) in two places: the header showed the square mark (`klassapp-logo-primary.svg`) where the board shows the horizontal lockup (`klassapp-horizontal-light.svg`, 26px, 30px on desktop), and every label carried a red required " *" that no account board shows. `layouts/account.blade.php` now uses the lockup, and the account shell's CSS (`.acct-main` in `resources/css/tailwind.css`) drops the marker; admin forms that use `x-form-group` keep it. `e2e/polish/account-access.spec.cjs` checks the lockup, its height and the labels. The foot line ("Request early access" or "Create an account") follows `klassapp.signup_enabled`; production shows the board's copy.
+
 ### 2026-12-10 — Public CSS and JS are versioned by their content
 Some browsers kept the old design after a deploy. No service worker exists (none ever did), HTML is never cached (`no-cache`/`no-store, private`) and `/build` assets are content-hashed. The cause was the hand-linked files under `public/` (`css/*.css`, `js/*.js`): Laravel Cloud serves them `max-age=31536000, immutable` behind Cloudflare, and a Cloud build gives every file the same 1980 modification time, so `?v={{ filemtime(...) }}` never changed. `App\Support\PublicAsset::url('css/x.css')` now adds `?v=` plus 12 hex of the file's xxh128 hash; every view links public CSS and JS through it, and `PublicAssetVersionTest` fails on any `filemtime(` or unversioned `.css`/`.js` link in a view. Use it for any new public file.
 
