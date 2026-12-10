@@ -120,6 +120,22 @@ class DashboardQuickFixesTest extends TestCase
         $this->assertStringNotContainsString('hidden lg:block', $vue);
     }
 
+    /** The top-bar year switch is the Ledger select, label inline, the height of the search box. */
+    public function test_year_switch_is_the_ledger_select_the_height_of_the_search_box(): void
+    {
+        $vue = file_get_contents(resource_path('assets/js/components/Navigation.vue'));
+        $drawer = file_get_contents(resource_path('views/layouts/partials/sidebar-footer.blade.php'));
+        $css = preg_replace('/\s*([{};:,>()])\s*/', '$1', file_get_contents(public_path('css/dashboard-refresh.css')));
+
+        $this->assertMatchesRegularExpression('/<select[^>]*class="ds-input dashboard-ay-select"/', $vue);
+        $this->assertStringNotContainsString('tw-form-control', $vue);
+        $this->assertStringContainsString('class="dashboard-ay-label">Year</label>', $vue);
+        $this->assertStringContainsString('class="ds-input dashboard-ay-select"', $drawer);
+        $this->assertStringContainsString('.dashboard-ay{display:flex;align-items:center;', $css);
+        $this->assertStringContainsString('.navbar .dashboard-ay-select,.navbar #command-palette-trigger{box-sizing:border-box;height:40px;min-height:40px;}', $css);
+        $this->assertStringNotContainsString('.dashboard-ay-select{width:100%;', $css);
+    }
+
     public function test_onboarding_reminder_partial_is_removed(): void
     {
         $this->assertFileDoesNotExist(resource_path('views/partials/onboarding-reminder.blade.php'));

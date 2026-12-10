@@ -232,11 +232,13 @@
         </form>
 
     @if(!empty($approvals))
-        <x-fold-list tag="ul" class="ka-card ka-rel-approvals" data-testid="release-subject-approvals">
-            @foreach($approvals as $row)
-                <li data-testid="release-subject-approval" data-state="{{ $row['state'] }}">{{ $row['name'] }}@if($row['class_name'] !== '') · {{ $row['class_name'] }}@endif — {{ $row['label'] }}</li>
-            @endforeach
-        </x-fold-list>
+        <div class="ka-rel-approvals">
+            <x-fold-list tag="ul" class="ka-card" data-testid="release-subject-approvals">
+                @foreach($approvals as $row)
+                    <li class="ka-row" data-testid="release-subject-approval" data-state="{{ $row['state'] }}">{{ $row['name'] }}@if($row['class_name'] !== '') · {{ $row['class_name'] }}@endif — {{ $row['label'] }}</li>
+                @endforeach
+            </x-fold-list>
+        </div>
     @endif
 
     @if(($missingCount ?? 0) > 0)

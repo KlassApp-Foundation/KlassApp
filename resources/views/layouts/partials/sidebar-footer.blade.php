@@ -41,7 +41,7 @@
         @endphp
         <div class="drawer-year" data-testid="drawer-academic-year">
             <label for="academic_year_drawer" class="dashboard-ay-label">Academic year</label>
-            <select id="academic_year_drawer" class="dashboard-ay-select" data-testid="drawer-academic-year-select" aria-label="Academic year">
+            <select id="academic_year_drawer" class="ds-input dashboard-ay-select" data-testid="drawer-academic-year-select" aria-label="Academic year">
                 @foreach($drawerYears as $year)
                     <option value="{{ $year->id }}" @selected((int) $year->id === (int) $drawerCurrentId)>{{ $year->name }}@if((int) $year->status === 1 && ! str_contains((string) $year->name, 'current')) (current)@endif</option>
                 @endforeach

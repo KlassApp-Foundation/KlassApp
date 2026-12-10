@@ -1,20 +1,21 @@
 {{-- SPDX-License-Identifier: MIT --}}
 {{--
   Shows the first few entries of a long list, then "Show N more" / "Show less".
-  Everything is still rendered. Opening and closing happens in the browser.
+  Everything is still rendered. Opening and closing happens in the browser. The first five show; the
+  rules that hide the rest are in public/css/ka-screen.css, because the page shell drops a <style>
+  element that arrives inside the content.
 
   Items: <x-fold-list tag="ul" class="..."> @foreach ... @endforeach </x-fold-list>
   Tables: <x-fold-list table> ...existing table... </x-fold-list>
 --}}
 @props([
-    'limit' => 5,
     'tag' => 'div',
     'table' => false,
     'name' => null,
 ])
 
 @php
-    $limit = max(1, (int) $limit);
+    $limit = 5;
     $asTable = $table === true || $table === 1 || $table === '1' || $table === 'true';
     $tag = strtolower((string) $tag);
     if (! in_array($tag, ['div', 'ul', 'ol', 'section'], true)) {
@@ -37,7 +38,6 @@
         $stateName = bin2hex(random_bytes(4));
     }
     $rootId = 'fold-'.$stateName;
-    $from = $limit + 1;
 @endphp
 
 @if($more === 0)
@@ -49,38 +49,6 @@
         </{{ $tag }}>
     @endif
 @else
-    @once
-        <style>
-            [x-cloak] { display: none !important; }
-            .fold-list__button {
-                display: inline-flex;
-                align-items: center;
-                min-height: 44px;
-                margin: 8px 0 0;
-                padding: 8px 2px;
-                border: 0;
-                background: transparent;
-                color: #0F172A;
-                font: inherit;
-                font-weight: 600;
-                font-size: 14px;
-                line-height: 1.3;
-                text-align: left;
-                cursor: pointer;
-            }
-            .fold-list__button:hover { color: #15803D; }
-            .fold-list__button:focus-visible {
-                outline: 2px solid #15803D;
-                outline-offset: 2px;
-            }
-            .fold-list { margin: 0 0 14px; }
-            .fold-list > .fold-list__items { margin-bottom: 0; }
-        </style>
-    @endonce
-    <style>
-        #{{ $rootId }}:not(.is-open) > .fold-list__items > :nth-child(n+{{ $from }}) { display: none; }
-        #{{ $rootId }}:not(.is-open).fold-list--table tbody > tr:nth-child(n+{{ $from }}) { display: none; }
-    </style>
     <div id="{{ $rootId }}" @class(['fold-list', 'fold-list--table' => $asTable]) x-data="{ open: !!(window.foldOpen && window.foldOpen['{{ $rootId }}']) }" x-bind:class="{ 'is-open': open }">
         @if($asTable)
             {!! $slotHtml !!}

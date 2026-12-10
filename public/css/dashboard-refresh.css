@@ -4121,30 +4121,37 @@ body.toshi-manual-wizard-active [data-toshi-root] {
     padding-bottom: 0 !important;
 }
 
-/* Academic year selector: always in the header (incl. mobile), labelled, compact. */
-.dashboard-ay-selector {
-    min-width: 9.5rem;
-    max-width: 14rem;
-}
+/* Academic year switch: the Ledger select (.ds-input), compact, with its label inline. Restyled to the
+   Ledger select, not from a board. In the top bar it is the same height as the search box beside it
+   (40px); the search box's own padding is set here because the legacy button reset removes it. */
 .dashboard-ay {
     display: flex;
-    flex-direction: column;
-    gap: 0.15rem;
+    align-items: center;
+    gap: 8px;
     margin: 0;
     padding: 0;
 }
 .dashboard-ay-label {
-    display: block;
-    font-size: 0.7rem;
+    margin: 0;
+    font-size: 0.8125rem;
     font-weight: 600;
     line-height: 1.2;
     color: var(--d-text-secondary, #64748B);
-    margin: 0;
+    white-space: nowrap;
 }
-.dashboard-ay-select {
-    min-height: 44px;
-    font-size: 0.85rem;
-    padding: 0.35rem 0.5rem;
+.navbar .dashboard-ay-select,
+.navbar #command-palette-trigger {
+    box-sizing: border-box;
+    height: 40px;
+    min-height: 40px;
+}
+.navbar .dashboard-ay-select {
+    width: auto;
+    min-width: 6.5rem;
+    padding: 0 32px 0 12px;
+}
+.navbar #command-palette-trigger {
+    padding: 0 10px;
 }
 
 /* Dashboard gender legend swatches — match the chart series (boys #304ffe,
@@ -4424,12 +4431,6 @@ body.ka-drawer-open .dashboard-content-area select {
         flex-direction: column;
         gap: 2px;
         margin: 0;
-    }
-    .drawer-year .dashboard-ay-select {
-        width: 100%;
-        color: #1E293B;
-        background: #fff;
-        min-height: 44px;
     }
     #res_sidebar.admin-sidebar.block:not(.hidden) {
         display: flex;

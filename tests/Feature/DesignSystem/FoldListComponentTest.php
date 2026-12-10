@@ -31,7 +31,17 @@ BLADE);
         $this->assertStringContainsString('Item 1', $html);
         $this->assertStringContainsString('Item 17', $html);
         $this->assertStringContainsString('data-testid="folded"', $html);
-        $this->assertStringContainsString('nth-child(n+6)', $html);
+        // The page shell drops a <style> inside the content, so the fold rules live in ka-screen.css.
+        $this->assertStringNotContainsString('<style', $html);
+    }
+
+    public function test_the_fold_rules_live_in_the_shared_screen_stylesheet(): void
+    {
+        $css = (string) file_get_contents(public_path('css/ka-screen.css'));
+
+        $this->assertStringContainsString('.fold-list:not(.is-open)>.fold-list__items>:nth-child(n+6){display:none}', $css);
+        $this->assertStringContainsString('.fold-list--table:not(.is-open) tbody>tr:nth-child(n+6){display:none}', $css);
+        $this->assertStringContainsString('.fold-list__button{', $css);
     }
 
     public function test_five_items_render_the_list_without_a_fold_control(): void

@@ -1,7 +1,8 @@
 // Toshi closed state, design board T4: one "Ask Toshi" launcher at the bottom right of every admin and
 // head teacher page, in its own 64px strip. No K edge handle, no Meet Toshi pill, no 64px right padding
 // on the phone. Opening hides the strip; Esc closes Toshi at every width; closing puts focus back on
-// Ask Toshi; the close button is labelled "Close Toshi".
+// Ask Toshi; the close button is labelled "Close Toshi". On a page shorter than the screen the strip still
+// sits on the bottom edge, not right under the content, and the page does not scroll.
 //
 // Drives the real app (the panel script is Blade, so a copied harness would test a copy) in Chromium
 // and WebKit at 1440, 1280, 1024 and 390. Red on main before T4, green after.
@@ -17,6 +18,8 @@ const EMAIL = process.env.KA_EMAIL;
 const PASSWORD = process.env.KA_PASSWORD;
 const PAGES = ['/admin/dashboard', '/admin/students'];
 const WIDTHS = [1440, 1280, 1024, 390];
+// Students in the demo school fits in this window, so it is the short page; the dashboard stays long.
+const SHORT = { path: '/admin/students', height: 1500 };
 
 function assert(cond, message) {
   if (!cond) throw new Error(message);
@@ -99,6 +102,24 @@ async function closedState(page, label, width) {
   assert(covered.length === 0, `${label}: the strip covers ${covered.join(', ')}`);
 }
 
+// A short page: the window is taller than the content. The strip is on the bottom edge, the content ends
+// above it, and the page has nothing to scroll.
+async function shortPage(page, label) {
+  const m = await page.evaluate(() => {
+    const strip = document.querySelector('[data-testid="toshi-launcher-strip"]').getBoundingClientRect();
+    const area = document.querySelector('.dashboard-content-area');
+    let contentBottom = 0;
+    for (const el of area.children) {
+      if (el.matches('[data-testid="toshi-launcher-strip"]') || !el.offsetParent) continue;
+      contentBottom = Math.max(contentBottom, el.getBoundingClientRect().bottom);
+    }
+    return { vh: window.innerHeight, top: strip.top, bottom: strip.bottom, contentBottom, scroll: document.documentElement.scrollHeight };
+  });
+  assert(m.contentBottom + 65 < m.vh - 40, `${label}: the page is short at this height (content ends ${m.contentBottom}, viewport ${m.vh})`);
+  assert(Math.abs(m.bottom - m.vh) <= 1, `${label}: on a short page the strip sits on the bottom edge (bottom ${m.bottom}, viewport ${m.vh})`);
+  assert(m.scroll <= m.vh + 1, `${label}: a short page does not scroll (scroll height ${m.scroll}, viewport ${m.vh})`);
+}
+
 async function openAndClose(page, label) {
   // Click opens; the strip hides while Toshi is open; Esc closes and focus returns to Ask Toshi.
   await page.locator('#toshi-launcher').click();
@@ -163,6 +184,19 @@ async function login(context) {
         }
         await page.close();
       }
+      const label = `${name} ${width} short ${SHORT.path}`;
+      const page = await context.newPage();
+      await page.setViewportSize({ width, height: SHORT.height });
+      try {
+        await page.goto(`${BASE}${SHORT.path}`, { waitUntil: 'networkidle' });
+        await shortPage(page, label);
+        passed += 1;
+        console.log(`ok   ${label}`);
+      } catch (e) {
+        failures.push(`${e.message.split('\n')[0]}`);
+        console.log(`FAIL ${e.message.split('\n')[0]}`);
+      }
+      await page.close();
     }
     await browser.close();
   }
