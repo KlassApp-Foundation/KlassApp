@@ -17,14 +17,14 @@
 - **Flaky tests (for the flaky-test work)**: `EarlyAccessExistingAccountTest::test_new_and_existing_emails_get_the_same_response_body` failed once in a related-tests run on 2026-12-07 and passed 3 times out of 3 alone, so it is likely order- or timing-dependent. `ProgressiveHeadingsTest::test_two_counting_sets_keep_the_weighted_combined_total` failed once in a full run and passes alone (see the clock-faking entry in the Session Log).
 - **Stack**: PHP `^8.5` (composer platform `8.5.0`), CI and the Dockerfile on 8.5, since 2026-12-10. Production (Laravel Cloud) is on PHP 8.5 since 2026-12-10 (Mucu). Laravel Excel 4.0.7, PhpSpreadsheet 5.12, Laravel 13.46.0. Details in Verified Stack below.
 - **Tests**: run the full suite with `bash scripts/test-guard.sh` (rule 31). A PHP CLI with the default 128 MB `memory_limit` crashes the suite part-way and the guard then reports "phpunit did not produce" a junit file. Set `memory_limit=1G` for the CLI before running it.
-- **Hosting and deploys**: Laravel Cloud, **one** environment, Production (`klassapp.xyz`); there is no staging. Push-to-deploy is **@@PTD@@**; deploys happen when Mucu triggers them. The droplet is retired. See the Laravel Cloud and deployment sections below.
+- **Hosting and deploys**: Laravel Cloud, **one** environment, Production (`klassapp.xyz`); there is no staging. Push-to-deploy is **off**: merging to `main` does not ship; deploys happen when Mucu triggers them. The droplet is retired. See the Laravel Cloud and deployment sections below.
 
 ## Decisions
 
 Newest first. One dated entry per decision: what was decided, by whom (role, not name), and what it unblocks. Do not rewrite an old entry; add a new one that supersedes it.
 
 ### 2026-12-10 — One Laravel Cloud environment (owner)
-KlassApp has one Laravel Cloud environment, named Production, serving `klassapp.xyz`. There is no staging environment. Push-to-deploy is **@@PTD@@**; deploys happen when Mucu triggers them. Supersedes every earlier note in this file about a staging environment, its demo seed and its push-to-deploy. Unblocks: merges no longer wait on a staging deploy, and review is on a local copy (rule 47's local review build) until Mucu deploys.
+KlassApp has one Laravel Cloud environment, named Production, serving `klassapp.xyz`. There is no staging environment. Push-to-deploy is **off**; deploys happen when Mucu triggers them. Supersedes every earlier note in this file about a staging environment, its demo seed and its push-to-deploy. Unblocks: merges no longer wait on a staging deploy, and review is on a local copy (rule 47's local review build) until Mucu deploys.
 
 ### 2026-12-09 — Learner numbers live on the learner (owner)
 Mucu: the KLS number, LIN and SchoolPay number belong to the learner, not to a year's class row: KLS on `users.registration_number` (unique across all schools), LIN on `userprofiles.LIN` (unique), SchoolPay on `userprofiles.school_pay_number` (unique within a school). The three `student_academics` columns are dropped. Unblocks promotion for every learner with a number.
@@ -114,7 +114,7 @@ Keep the spike (teacher layout only) with the full-reload fallback.
 One short dated entry per merged PR: what changed, why, and what the next agent must know (rule 50). Entries older than ~30 days move to `docs/archive/knowledge/YYYY-MM.md` at the start of the next month.
 
 ### 2026-12-10 — knowledge.md says what Laravel Cloud has: one environment, no staging
-Per the owner: one Laravel Cloud environment, Production (`klassapp.xyz`); no staging and no preview environments; push-to-deploy **@@PTD@@**; Mucu triggers deploys. Current Status, the deployment section and the Staging & Preview Environments section now say so, with a dated decision; the old staging notes (demo seed, isolation, preview automation) and the "Staging Environment" section are removed (git history keeps them). Next agent: AGENTS.md rules 24, 36 and 47 and its environment check still mention staging; they are rules text and change only with Mucu.
+Per the owner: one Laravel Cloud environment, Production (`klassapp.xyz`); no staging and no preview environments; push-to-deploy **off**; Mucu triggers deploys. Current Status, the deployment section and the Staging & Preview Environments section now say so, with a dated decision; the old staging notes (demo seed, isolation, preview automation) and the "Staging Environment" section are removed (git history keeps them). Next agent: AGENTS.md rules 24, 36 and 47 and its environment check still mention staging; they are rules text and change only with Mucu.
 
 ### 2026-12-10 — PHP 8.5
 `composer.json` requires `^8.5` with `config.platform.php` `8.5.0` (the lock changed only in its platform fields; no package moved). CI (test-guard, MySQL migrations, reference seed) and the Dockerfile use 8.5; README, CONTRIBUTING and the production runbook say 8.5. The PHP 8.5 full suite and the Excel, import, export and report-card tests pass. A run on 8.5 with deprecation logging found two from our code, both fixed: the admin dashboard set four undeclared properties on `StandardLink` resources (a per-class count block nothing read any more, removed with its four queries per class), and every CSV export called league/csv's deprecated `createFromFileObject()` and `output()` (now `from()` and `download()`, same bytes and headers). `tests/Feature/Stack/NoDeprecatedCsvWriterCallsTest` guards the second. **Deploy order:** Laravel Cloud had to be on PHP 8.5 before this commit was deployed (Composer's platform check stops the app booting on 8.4). Mucu switched production to PHP 8.5 on 2026-12-10 while it ran the commit before this one (#1504 and later run on both versions).
@@ -721,7 +721,7 @@ This endpoint runs a one-off command. It does **not** build/release a new commit
 
 ## Triggering a real deployment (distinct from the Commands API)
 
-Laravel Cloud's MCP server is **READ-ONLY** — it has no deploy-trigger tool. Push-to-deploy is **@@PTD@@** on Production, the only environment; deploys happen when Mucu triggers them. To actually start a deployment, POST to the deployments endpoint of the production environment (empty body). See the private repo KlassApp-Foundation/internal or the Cloud dashboard for the token and the environment.
+Laravel Cloud's MCP server is **READ-ONLY** — it has no deploy-trigger tool. Push-to-deploy is **off** on Production, the only environment: merging to `main` does not ship; deploys happen when Mucu triggers them. To actually start a deployment, POST to the deployments endpoint of the production environment (empty body). See the private repo KlassApp-Foundation/internal or the Cloud dashboard for the token and the environment.
 
 This is **different from the Commands API** (which runs a one-off command). The deployments endpoint starts a **real deployment** of the environment’s latest commit (typically current `main` tip).
 
@@ -733,7 +733,7 @@ This is **different from the Commands API** (which runs a one-off command). The 
 
 ## Staging & Preview Environments
 
-**There is no staging environment** (owner, 2026-12-10). Laravel Cloud has one environment for KlassApp, **Production** (`klassapp.xyz`, branch `main`, real schools). Push-to-deploy is **@@PTD@@**; deploys happen when Mucu triggers them. There are no preview environments either.
+**There is no staging environment** (owner, 2026-12-10). Laravel Cloud has one environment for KlassApp, **Production** (`klassapp.xyz`, branch `main`, real schools). Push-to-deploy is **off**; deploys happen when Mucu triggers them. There are no preview environments either.
 
 - Review and browser checks run on a local copy: the PR branch with `npm run build` and the review data (rule 47), never against production data.
 - Demo schools on Production are `is_demo`; `DemoSchoolCommsGuard` blocks their outbound messages.
