@@ -446,6 +446,22 @@
 .ka-person svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .ka-person__actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .ka-person__actions .ds-btn{min-height:40px}
+.ka-person__avatar img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
+button.ka-person__avatar{padding:0;border:0;cursor:pointer;overflow:hidden}
+button.ka-person__avatar:focus-visible{outline:2px solid #1E6FD9;outline-offset:3px}
+/* Profile page header (boards C1 to C3): 72px avatar, Sora 24/700 name with the role badge beside it,
+   14px lines, the page's actions on the right; on a phone a 56px avatar and the actions below. */
+.ka-person--header{padding:24px}
+.ka-person--header .ka-person__top{align-items:center;gap:20px;margin:0}
+.ka-person--header .ka-person__avatar{width:72px;height:72px;font-size:24px}
+.ka-person--header .ka-person__who{flex:1 1 auto}
+.ka-person__title{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-bottom:4px}
+.ka-person--header .ka-person__name{font:700 24px/30px 'Sora',system-ui,sans-serif;letter-spacing:-.02em}
+.ka-person--header .ka-person__role{margin:0}
+.ka-person--header .ka-person__line{font-size:14px;line-height:20px;margin:0 0 2px}
+.ka-person--header .ka-person__status{font-size:14px;margin-top:2px}
+.ka-person--header .ka-person__actions{flex:none;margin:0;align-self:center}
+.ka-person--header .ka-person__actions .ds-btn{min-height:44px}
 @media (max-width:1279px){.ka-dash{padding:8px}.ka-dash-grid{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:767px){
 .ka-dash{padding:8px 0;gap:16px}
@@ -456,6 +472,12 @@
 .ka-hbars__name{text-align:left}
 .ka-hbars__more{display:none!important}
 .ka-attention a,.ka-chart-table summary,.ka-person__actions .ds-btn{min-height:44px}
+.ka-person--header{padding:20px 16px}
+.ka-person--header .ka-person__top{flex-wrap:wrap;gap:16px}
+.ka-person--header .ka-person__avatar{width:56px;height:56px;font-size:20px}
+.ka-person--header .ka-person__who{flex:1 1 0}
+.ka-person--header .ka-person__name{font-size:22px;line-height:28px}
+.ka-person--header .ka-person__actions{flex:1 1 100%}
 }
 @media print{.ka-chart-table{display:block}.ka-chart-table>*{display:block}}
 /* Setup chip above the sidebar account trigger (layouts/partials/dashboard-v2-chip). */
