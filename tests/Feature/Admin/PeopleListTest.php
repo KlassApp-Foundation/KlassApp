@@ -562,6 +562,52 @@ class PeopleListTest extends TestCase
         $this->assertSame(count($filteredIds), $chip['count'], 'the No parent count matches its rows');
     }
 
+    /**
+     * F1 (2026-12-10 live check): the Parents list said "0 parents" while the Students list showed
+     * parents. A parent who joined through WhatsApp has no school of their own and is tied to the
+     * school only by a live link; both lists now read one rule, LearnerParents.
+     */
+    public function test_F1_parents_list_counts_whatsapp_parents_linked_to_this_school(): void
+    {
+        $child = $this->person($this->schoolA, 6, 'Kato Pupil', 'kato.child@people-a.test');
+        $linked = $this->person($this->schoolA, 7, 'Wilma Parent', 'wilma.parent@people-a.test');
+        User::whereKey($linked->id)->update(['school_id' => null]);
+        StudentParentLink::create(['school_id' => $this->schoolA->id, 'parent_id' => $linked->id, 'student_id' => $child->id, 'status' => 1]);
+
+        $unlinked = $this->person($this->schoolA, 7, 'Una Parent', 'una.parent@people-a.test');
+        User::whereKey($unlinked->id)->update(['school_id' => null]);
+
+        $childB = $this->person($this->schoolB, 6, 'Bo Pupil', 'bo.child@people-b.test');
+        $otherSchool = $this->person($this->schoolB, 7, 'Olga Parent', 'olga.parent@people-b.test');
+        User::whereKey($otherSchool->id)->update(['school_id' => null]);
+        StudentParentLink::create(['school_id' => $this->schoolB->id, 'parent_id' => $otherSchool->id, 'student_id' => $childB->id, 'status' => 1]);
+
+        $ended = $this->person($this->schoolA, 7, 'Enid Parent', 'enid.parent@people-a.test');
+        User::whereKey($ended->id)->update(['school_id' => null]);
+        StudentParentLink::create(['school_id' => $this->schoolA->id, 'parent_id' => $ended->id, 'student_id' => $child->id, 'status' => 0]);
+
+        $list = app(PeopleListQuery::class)->parents($this->adminA, \Illuminate\Http\Request::create('/admin/parents'));
+        $rows = collect($list['rows'])->keyBy('id');
+
+        $this->assertSame([$linked->id], $rows->keys()->all());
+        $this->assertSame('Kato Pupil', $rows[$linked->id]['cells'][0]['text']);
+        $this->assertSame(1, $list['chips'][0]['count']);
+
+        // The account is shared, so this school may view it but not edit it.
+        $labels = array_column($rows[$linked->id]['menu'], 'label');
+        $this->assertContains('View profile', $labels);
+        $this->assertNotContains('Edit', $labels);
+        $this->assertNotContains('Link a child', $labels);
+
+        $this->actingAs($this->adminA)->get('/admin/parent/show/'.$linked->name.'?tab=children')
+            ->assertOk()->assertSee('Wilma Parent')->assertSee('Kato Pupil')
+            ->assertDontSee('id="parent-more"', false)
+            ->assertDontSee('/admin/parent/edit/', false);
+        $this->actingAs($this->adminA)->get('/admin/parent/show/'.$otherSchool->name)->assertNotFound();
+        $this->actingAs($this->adminA)->get('/admin/parent/show/'.$unlinked->name)->assertNotFound();
+        $this->actingAs($this->adminA)->post('/admin/parent/show/'.$linked->name.'/deactivate')->assertNotFound();
+    }
+
     private function school(string $name): School
     {
         return School::create([

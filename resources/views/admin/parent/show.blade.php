@@ -23,6 +23,9 @@
         back-label="Parents"
     >
         <x-slot:actions>
+            {{-- A parent who joined through WhatsApp has no school of their own and may be linked in
+                 more than one school, so this school can view the account but not change it. --}}
+            @if(!empty($page['own_account']))
             @if(!empty($page['can_resend']))
                 <form method="POST" action="{{ url('/admin/parent/show/'.$editKey.'/resend-setup') }}" style="margin:0;">
                     @csrf
@@ -51,6 +54,7 @@
                     </div>
                 </div>
             </div>
+        @endif
         </x-slot:actions>
 
         <x-slot:tiles>

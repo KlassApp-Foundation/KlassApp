@@ -22,6 +22,9 @@ use Illuminate\Support\Collection;
  *
  * The student list's rows, its "No parent" count and filter, the student profile and the
  * teacher dashboard all read parents here, so they cannot disagree about one learner.
+ *
+ * schoolParents() is the same rule seen from the parent: who is a parent of this school. The
+ * Parents list and its counts read it, so a parent shown on a learner's row is also on the list.
  */
 final class LearnerParents
 {
@@ -40,6 +43,27 @@ final class LearnerParents
                 $parent->where('status', 'active')
                     ->where(function (Builder $school) use ($schoolId) {
                         $school->whereNull('school_id')->orWhere('school_id', $schoolId);
+                    });
+            });
+    }
+
+    /**
+     * The parents of this school: parent accounts that belong to the school (active or inactive),
+     * and parent accounts with no school (created through WhatsApp) that have a counting link to a
+     * learner here. A parent account of another school is never included.
+     *
+     * @return Builder<User>
+     */
+    public static function schoolParents(int $schoolId): Builder
+    {
+        return User::query()
+            ->where('usergroup_id', 7)
+            ->whereIn('status', ['active', 'inactive'])
+            ->where(function (Builder $owner) use ($schoolId) {
+                $owner->where('school_id', $schoolId)
+                    ->orWhere(function (Builder $linked) use ($schoolId) {
+                        $linked->whereNull('school_id')
+                            ->whereIn('id', self::links($schoolId)->select('student_parent_links.parent_id'));
                     });
             });
     }
