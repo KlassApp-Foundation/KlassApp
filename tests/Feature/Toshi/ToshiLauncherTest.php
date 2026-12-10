@@ -168,6 +168,17 @@ class ToshiLauncherTest extends TestCase
         $this->assertSame($css, $published, 'run php artisan vendor:publish --tag=toshi-ui-css --force');
     }
 
+    /** On a page shorter than the screen the strip still sits on the bottom edge, not under the content. */
+    public function test_strip_sits_on_the_bottom_edge_of_a_short_page(): void
+    {
+        $section = explode('TOSHI LAUNCHER', $this->css(), 2)[1] ?? '';
+        $section = preg_replace('/\s*([{};:,>()])\s*/', '$1', $section);
+        $this->assertStringContainsString('main:has(>.dashboard-content-area>.toshi-launcher-strip){min-height:calc(100dvh - var(--ka-topbar-h,64px));}', $section);
+        $this->assertStringContainsString('.dashboard-content-area:has(>.toshi-launcher-strip){display:flex;flex-direction:column;}', $section);
+        $this->assertStringContainsString('.dashboard-content-area:has(>.toshi-launcher-strip)>*{flex-shrink:0;}', $section);
+        $this->assertMatchesRegularExpression('/\.toshi-launcher-strip\{[^}]*margin:auto -1rem 0;/', $section);
+    }
+
     public function test_old_handle_css_and_the_phone_padding_are_gone(): void
     {
         $refresh = file_get_contents(public_path('css/dashboard-refresh.css'));

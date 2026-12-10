@@ -67,7 +67,10 @@ class MarksPhase6ApprovalTest extends TestCase
             ->assertOk()
             ->assertDontSee('data-testid="release-override-reason"', false)
             ->assertDontSee('Reason to release before approval')
-            ->assertSee('data-testid="release-subject-approvals"', false);
+            ->assertSee('data-testid="release-subject-approvals"', false)
+            // The list uses the Ledger card and row spacing, inside the grid area that places it.
+            ->assertSee('<div class="ka-rel-approvals">', false)
+            ->assertSee('class="ka-row" data-testid="release-subject-approval"', false);
     }
 
     public function test_a_class_teacher_cannot_release_before_approval_either(): void

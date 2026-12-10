@@ -914,14 +914,28 @@ select, .dropdown-menu, [class*="select"], [class*="dropdown"],
 /* TOSHI LAUNCHER — closed state (design board T4). One "Ask Toshi" button at the bottom right of the
    content column, in its own 64px strip (layouts/partials/toshi-launcher.blade.php). The strip is the
    column's last child and sticks to the bottom of whatever scrolls (the content area from 1280px, the
-   window below), so the page scrolls above it and nothing is covered. Opening Toshi hides the strip. */
+   window below), so the page scrolls above it and nothing is covered. Opening Toshi hides the strip.
+   The column is a flex column and the strip takes the space left over (margin-top:auto), so on a page
+   shorter than the screen it still sits on the bottom edge instead of right under the content. Nothing
+   in the column shrinks, so a long page keeps its height and scrolls. Below the top bar the column is
+   one screen tall, so a short page does not scroll by the top bar's height. */
+main:has(> .dashboard-content-area > .toshi-launcher-strip) {
+    min-height: calc(100dvh - var(--ka-topbar-h, 64px));
+}
+.dashboard-content-area:has(> .toshi-launcher-strip) {
+    display: flex;
+    flex-direction: column;
+}
+.dashboard-content-area:has(> .toshi-launcher-strip) > * {
+    flex-shrink: 0;
+}
 .toshi-launcher-strip {
     position: sticky;
     bottom: 0;
     z-index: 30;
     box-sizing: content-box;
     height: 64px;
-    margin: 0 -1rem;
+    margin: auto -1rem 0;
     padding: 0 24px env(safe-area-inset-bottom);
     display: flex;
     align-items: center;

@@ -1,8 +1,8 @@
 <template>
     <div class="dashboard-ay" data-testid="academic-year-control">
         <div v-if="this.success!=null" class="alert alert-success" id="success-alert">{{this.success}}</div>
-        <label :for="fieldId" class="tw-form-label dashboard-ay-label">Academic year</label>
-        <select class="tw-form-control dashboard-ay-select"
+        <label :for="fieldId" class="dashboard-ay-label">Year</label>
+        <select class="ds-input dashboard-ay-select"
                 :id="fieldId"
                 v-model="academic_year"
                 name="academic_year"
