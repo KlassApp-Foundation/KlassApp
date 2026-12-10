@@ -488,25 +488,6 @@
   color: var(--ap-ink);
 }
 
-.ap-note {
-  display: flex;
-  gap: 10px;
-  align-items: flex-start;
-  margin-top: 20px;
-  padding: 12px 14px;
-  border-radius: var(--ap-radius-sm);
-  border: 1px solid var(--hair);
-  background: rgba(255, 255, 255, 0.45);
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--ap-muted);
-}
-
-.ap-note svg {
-  flex: none;
-  margin-top: 1px;
-}
-
 /* ---- Desktop: genuine two-column (not centered mobile card) ---- */
 @media (min-width: 960px) {
   .ap-shell {

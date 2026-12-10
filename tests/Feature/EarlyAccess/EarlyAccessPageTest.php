@@ -61,23 +61,35 @@ class EarlyAccessPageTest extends TestCase
         ], $overrides);
     }
 
-    public function test_T2_early_access_page_shows_form_tagline_privacy_link_and_static_countdown_date(): void
+    public function test_T2_early_access_page_uses_the_account_layout_with_privacy_link_and_spam_trap(): void
     {
         $response = $this->get('/early-access');
 
         $response->assertOk();
-        $response->assertSee('An open education protocol for humans and agents.');
+        $response->assertViewIs('auth.early-access');
+        $response->assertSee('data-screen="early-access"', false);
+        $response->assertSee('class="acct-form"', false);
+        $response->assertSee('KlassApp is opening to schools in stages.');
         $response->assertSee('href="https://example.org/privacy"', false);
         $response->assertSee('name="website"', false);
-        // Fixed UTC instant, static fallback text without JavaScript.
-        $response->assertSee('datetime="2026-12-15T00:00:00Z"', false);
-        $response->assertSee('15 December 2026, 00:00 UTC');
-        $response->assertSee('prefers-reduced-motion', false);
-        $response->assertSee('aria-live="polite"', false);
+        $response->assertSee('data-loading-label="Sending"', false);
         // Global wording: no country or region framing outside the country list.
         $copy = preg_replace('#<select\b.*?</select>#s', '', $response->getContent());
         $this->assertStringNotContainsString('Africa', $copy);
         $this->assertStringNotContainsString('Uganda', $copy);
+    }
+
+    public function test_T2_early_access_old_page_and_countdown_are_gone(): void
+    {
+        $this->assertFalse(view()->exists('early-access.show'));
+        $this->assertFileDoesNotExist(resource_path('views/early-access/show.blade.php'));
+        $this->assertNull(config('klassapp.launch_at'));
+
+        $page = $this->get('/early-access')->getContent();
+        $this->assertStringNotContainsString('ap-page', $page);
+        $this->assertStringNotContainsString('ea-countdown', $page);
+        $this->assertStringNotContainsString('early-access-countdown', $page);
+        $this->assertStringNotContainsString('.ap-note', (string) file_get_contents(resource_path('css/auth-preview.css')));
     }
 
     public function test_T2_early_access_privacy_link_reads_the_whatsapp_privacy_notice_value(): void
@@ -100,20 +112,36 @@ class EarlyAccessPageTest extends TestCase
         $response->assertDontSee('/privacy-policy', false);
     }
 
-    public function test_T2_early_access_country_is_a_select_list(): void
+    public function test_T2_early_access_phone_field_carries_the_country_list(): void
     {
         $response = $this->get('/early-access');
 
-        $response->assertSee('<select id="ea-country" name="country"', false);
-        $response->assertSee('<option value="Canada"', false);
+        $response->assertSee('data-phone-field', false);
+        $response->assertSee('name="country" id="ea-phone-country"', false);
+        $response->assertSee('<option value="Canada" data-iso="CA" data-dial="+1"', false);
         $response->assertSee('<option value="Other"', false);
-        $response->assertDontSee('<input id="ea-country"', false);
+        // The number waits for a country and is the national part only.
+        $response->assertSee('autocomplete="tel-national"', false);
+        $this->assertMatchesRegularExpression('#<input type="tel" name="phone" id="ea-phone"[^>]*\bdisabled\b#s', $response->getContent());
+        $response->assertSee('Choose your country first. We add the code for you.');
+    }
+
+    public function test_T2_early_access_phone_field_keeps_the_chosen_country_after_an_error(): void
+    {
+        $this->from('/early-access')->post('/early-access', $this->validPayload(['phone' => '0712', 'country' => 'Canada']));
+
+        $page = $this->get('/early-access')->getContent();
+        $this->assertStringContainsString('<option value="Canada" data-iso="CA" data-dial="+1" data-min', $page);
+        $this->assertMatchesRegularExpression('#<option value="Canada"[^>]*selected#', $page);
+        $this->assertDoesNotMatchRegularExpression('#<input type="tel" name="phone" id="ea-phone"[^>]*\bdisabled\b#s', $page);
+        $this->assertStringContainsString('value="0712"', $page);
+        $this->assertStringContainsString('aria-invalid="true"', $page);
     }
 
     public function test_T2_early_access_country_must_come_from_the_list(): void
     {
         $this->post('/early-access', $this->validPayload(['country' => 'Exampleland']))
-            ->assertSessionHasErrors(['country' => 'Please choose your country from the list.']);
+            ->assertSessionHasErrors(['country' => 'Choose your country from the list.']);
 
         $this->assertSame(0, EarlyAccessRequest::count());
     }
@@ -133,14 +161,14 @@ class EarlyAccessPageTest extends TestCase
         ]);
 
         $response->assertSessionHasErrors([
-            'school_name' => 'Please tell us the name of your school.',
-            'contact_name' => 'Please tell us your name.',
-            'contact_role' => 'Please tell us your role at the school, for example head teacher.',
-            'email' => 'Please enter your email address so we can reply.',
-            'phone' => 'Please enter a phone number we can reach you on.',
-            'country' => 'Please choose your country.',
-            'approx_students' => 'Please tell us roughly how many students you have.',
-            'consent' => 'Please tick the box to let us store your details and contact you.',
+            'school_name' => 'Enter your school\'s name.',
+            'contact_name' => 'Enter your name.',
+            'contact_role' => 'Enter your role at the school, for example head teacher.',
+            'email' => 'Enter an email address like name@school.org.',
+            'phone' => 'Enter a phone number we can reach you on.',
+            'country' => 'Choose your country first. We add the code for you.',
+            'approx_students' => 'Enter about how many students you have, for example 300.',
+            'consent' => 'Tick the box so we can store your details and contact you.',
         ]);
 
         $page = $this->get('/early-access')->getContent();
@@ -155,48 +183,15 @@ class EarlyAccessPageTest extends TestCase
         $page = $this->get('/early-access')->getContent();
 
         // Each message appears exactly once, next to its field.
-        $this->assertSame(1, substr_count($page, 'Please tell us roughly how many students you have.'));
-        $this->assertSame(1, substr_count($page, 'Please enter a valid email address, like name@example.com.'));
+        $this->assertSame(1, substr_count($page, 'Enter about how many students you have, for example 300.'));
+        $this->assertSame(1, substr_count($page, 'Enter an email address like name@school.org.'));
         $this->assertStringContainsString('id="ea-approx_students-error"', $page);
         $this->assertStringContainsString('aria-describedby="ea-email-error"', $page);
+        $this->assertStringContainsString('Check the highlighted fields.', $page);
         // One-line summary linking to the first field with an error, no message list.
         $this->assertSame(1, substr_count($page, 'data-testid="early-access-error-summary"'));
         $this->assertStringContainsString('<a href="#ea-email">Go to the first one</a>', $page);
         $this->assertStringNotContainsString('data-testid="auth-flash-error"', $page);
-    }
-
-    public function test_T2_early_access_countdown_uses_singular_and_plural_units(): void
-    {
-        $node = trim((string) shell_exec('command -v node 2>/dev/null'));
-        if ($node === '') {
-            $this->markTestSkipped('node is not installed');
-        }
-
-        $page = $this->get('/early-access')->getContent();
-        $this->assertSame(1, preg_match('#/\* ea-countdown-label:start \*/(.*?)/\* ea-countdown-label:end \*/#s', $page, $m));
-
-        $cases = [
-            // ms => [withSeconds, expected]
-            [1000, true, '0 days, 0 hours, 0 minutes, 1 second to go'],
-            [2000, true, '0 days, 0 hours, 0 minutes, 2 seconds to go'],
-            [86400000 + 3600000 + 60000 + 1000, true, '1 day, 1 hour, 1 minute, 1 second to go'],
-            [2 * 86400000 + 2 * 3600000 + 2 * 60000 + 2000, true, '2 days, 2 hours, 2 minutes, 2 seconds to go'],
-            [86400000 + 3600000 + 60000 + 1000, false, '1 day, 1 hour, 1 minute to go'],
-            [0, true, 'Early access is open.'],
-        ];
-
-        $script = $m[1] . "\nvar cases = " . json_encode($cases) . ";\n"
-            . "process.stdout.write(JSON.stringify(cases.map(function (c) { return eaCountdownLabel(c[0], c[1]); })));\n";
-        $file = tempnam(sys_get_temp_dir(), 'ea-countdown-') . '.js';
-        file_put_contents($file, $script);
-
-        try {
-            $out = shell_exec(escapeshellarg($node) . ' ' . escapeshellarg($file));
-        } finally {
-            @unlink($file);
-        }
-
-        $this->assertSame(array_column($cases, 2), json_decode((string) $out, true));
     }
 
     public function test_T2_early_access_request_is_stored_logged_and_notifies_platform_admins_only(): void
@@ -212,6 +207,11 @@ class EarlyAccessPageTest extends TestCase
 
         $row = EarlyAccessRequest::sole();
         $this->assertSame('Hillside Academy', $row->school_name);
+        $this->assertSame('Alex Example', $row->contact_name);
+        $this->assertSame('Head teacher', $row->contact_role);
+        $this->assertSame('alex@example.com', $row->email);
+        $this->assertSame('+16135550199', $row->phone);
+        $this->assertSame('Canada', $row->country);
         $this->assertSame(320, $row->approx_students);
         $this->assertNotNull($row->consented_at);
 
@@ -219,7 +219,22 @@ class EarlyAccessPageTest extends TestCase
         Notification::assertNotSentTo($schoolAdmin, EarlyAccessRequestedNotification::class);
         Log::shouldHaveReceived('info')->withArgs(fn ($m) => $m === 'Early access request received')->once();
 
-        $this->get('/early-access')->assertSee('data-testid="early-access-success"', false);
+        $this->get('/early-access')
+            ->assertSee('data-testid="early-access-success"', false)
+            ->assertSee('Thanks, we have your request')
+            ->assertSee('We will be in touch at <strong>alex@example.com</strong>.', false)
+            ->assertDontSee('data-testid="early-access-form"', false);
+    }
+
+    public function test_T2_early_access_phone_typed_as_a_national_number_is_stored_in_international_form(): void
+    {
+        $this->post('/early-access', $this->validPayload([
+            'phone' => '0772 123 456', 'country' => 'Uganda',
+        ]))->assertRedirect(route('early-access.show'));
+
+        $row = EarlyAccessRequest::sole();
+        $this->assertSame('+256772123456', $row->phone);
+        $this->assertSame('Uganda', $row->country);
     }
 
     public function test_T2_early_access_requires_consent(): void

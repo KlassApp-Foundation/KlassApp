@@ -273,16 +273,18 @@
 .acct-label-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 2px; }
 .acct-label-row .ds-form-label { margin: 0; }
 .acct-field { position: relative; }
-.acct-input { min-height: 44px; font-size: 16px; border-color: var(--ledger-field-border); }
-.acct-input:focus { border-color: var(--ledger-focus); box-shadow: var(--d-focus-ring); }
-.acct-input[readonly] { color: #334155; background: var(--ledger-locked-fill); border-color: #CBD5E1; }
-.acct-input.ds-form-input-error { border: 2px solid #B91C1C; }
+.acct-page .acct-input { min-height: 44px; font-size: 16px; border-color: var(--ledger-field-border); }
+.acct-page .acct-input:focus { border-color: var(--ledger-focus); box-shadow: var(--d-focus-ring); }
+.acct-page .acct-input[readonly] { color: #334155; background: var(--ledger-locked-fill); border-color: #CBD5E1; }
+.acct-page .acct-input.ds-form-input-error { border: 2px solid #B91C1C; }
 .acct-field:has(.acct-show) .acct-input { padding-right: 76px; }
 .acct-show { position: absolute; top: 0; right: 0; height: 100%; min-height: 44px; min-width: 64px; padding: 0 14px; border: 0; border-left: 1px solid var(--d-border); border-radius: 0 7px 7px 0; background: transparent; font: 600 14px/1 var(--ledger-font-body); color: var(--d-text); cursor: pointer; }
 .acct-show:focus-visible { outline: 2px solid var(--ledger-focus); outline-offset: -3px; }
-.acct-code { min-height: 52px; font: 600 22px/1 var(--ledger-font-body); letter-spacing: .4em; font-variant-numeric: tabular-nums; }
+.acct-page .acct-code { min-height: 52px; font: 600 22px/1 var(--ledger-font-body); letter-spacing: .4em; font-variant-numeric: tabular-nums; }
 .acct-error { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 10px; background: #FBE9E7; color: var(--d-text); font: 400 15px/1.5 var(--ledger-font-body); }
 .acct-error strong { color: #B91C1C; }
+.acct-error a { color: var(--d-text); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.acct-error a:focus-visible { outline: 2px solid var(--ledger-focus); outline-offset: 2px; }
 .acct-error svg { flex: none; margin-top: 2px; color: #B91C1C; }
 .acct-form .ledger-banner, .acct-main > .ledger-banner { margin: 0; }
 .acct-wide .ds-btn { width: 100%; justify-content: center; min-height: 44px; }
@@ -305,6 +307,32 @@
 .acct-choice__role { font: 400 14px/1.4 var(--ledger-font-body); color: var(--ledger-help-text); }
 .acct-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; font: 400 15px/1.5 var(--ledger-font-body); color: var(--ledger-help-text); }
 .acct-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+/* PhoneField (account access board 9): [Country] [+code number] on one line, down to 280px. The native select
+ * covers the picker box, so the system list does search, Enter and Escape. At 420px and less the chosen country is
+ * its 2-letter code. */
+.phone-field__line { display: flex; gap: 8px; align-items: stretch; min-width: 0; }
+.phone-field__picker { position: relative; flex: none; display: inline-flex; align-items: center; justify-content: space-between; gap: 6px; width: 148px; min-height: 44px; padding: 0 10px 0 12px; box-sizing: border-box; border: 1px solid var(--ledger-field-border); border-radius: 8px; background: #FFFFFF; font: 500 15px/1.2 var(--ledger-font-body); color: #475569; }
+.phone-field__picker.is-chosen { color: var(--d-text); }
+.phone-field__picker-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.phone-field__picker-code { display: none; }
+.phone-field__picker svg { flex: none; }
+.phone-field__picker select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
+.phone-field__picker:focus-within { outline: 2px solid var(--ledger-focus); outline-offset: 2px; }
+.phone-field__number { flex: 1; min-width: 0; display: flex; align-items: center; min-height: 44px; box-sizing: border-box; border: 1px solid var(--ledger-field-border); border-radius: 8px; background: #FFFFFF; overflow: hidden; }
+.phone-field__number.is-off { background: #F8FAFC; border-color: #CBD5E1; }
+.phone-field__number.is-invalid { border: 2px solid #B91C1C; }
+.phone-field__number:focus-within { outline: 2px solid var(--ledger-focus); outline-offset: 2px; }
+.phone-field__dial { flex: none; padding: 0 4px 0 12px; font: 600 15px/1 var(--ledger-font-body); color: var(--d-text); font-variant-numeric: tabular-nums; }
+.phone-field__dial:empty { display: none; }
+.phone-field__number input { flex: 1; min-width: 0; height: 42px; padding: 0 12px 0 4px; border: 0; outline: 0; background: transparent; font: 400 16px/1 var(--ledger-font-body); color: var(--d-text); font-variant-numeric: tabular-nums; }
+.phone-field__number.is-off input, .phone-field__dial:empty + input { padding-left: 12px; }
+.phone-field__number input:disabled { cursor: not-allowed; color: #64748B; }
+@media (max-width: 420px) {
+  .phone-field__picker { width: 120px; }
+  .phone-field__picker.is-chosen { width: 84px; }
+  .phone-field__picker.is-chosen .phone-field__picker-name { display: none; }
+  .phone-field__picker.is-chosen .phone-field__picker-code { display: inline; }
+}
 @media (min-width: 768px) {
   .acct-dots--top, .acct-dots--sides, .acct-dots--foot { display: none; }
   .acct-dots--gutters { display: block; -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(50% - 244px), transparent calc(50% - 212px), transparent calc(50% + 212px), #000 calc(50% + 244px), #000 100%); mask-image: linear-gradient(90deg, #000 0, #000 calc(50% - 244px), transparent calc(50% - 212px), transparent calc(50% + 212px), #000 calc(50% + 244px), #000 100%); }

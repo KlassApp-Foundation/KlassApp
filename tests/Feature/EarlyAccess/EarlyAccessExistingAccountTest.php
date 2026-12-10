@@ -3,6 +3,7 @@
 namespace Tests\Feature\EarlyAccess;
 
 use App\Mail\EarlyAccessAccountMail;
+use App\Mail\EarlyAccessRequestedMail;
 use App\Models\EarlyAccessRequest;
 use App\Models\User;
 use App\Notifications\EarlyAccessRequestedNotification;
@@ -23,7 +24,7 @@ class EarlyAccessExistingAccountTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const THANKS = 'Thanks, check your email for next steps';
+    private const THANKS = 'Thanks, we have your request';
 
     protected function setUp(): void
     {
@@ -116,6 +117,71 @@ class EarlyAccessExistingAccountTest extends TestCase
         Mail::assertQueued(EarlyAccessAccountMail::class, 1);
     }
 
+    public function test_team_inbox_gets_each_new_request_with_the_details_the_admin_list_shows(): void
+    {
+        $this->travelTo(\Carbon\CarbonImmutable::parse('2026-12-10 08:30:00', 'UTC'));
+
+        $this->post('/early-access', $this->payload('newcomer@example.com'))->assertRedirect();
+
+        $row = EarlyAccessRequest::sole();
+        Mail::assertQueued(EarlyAccessRequestedMail::class, 1);
+        Mail::assertQueued(EarlyAccessRequestedMail::class, function (EarlyAccessRequestedMail $mail) use ($row) {
+            $html = $mail->render();
+            foreach (['2026-12-10 08:30', 'Hillside Academy', 'Alex Example', 'Head teacher', 'newcomer@example.com',
+                '+16135550199', 'Canada', '320', '>None<', route('platform.early-access.index')] as $detail) {
+                $this->assertStringContainsString($detail, $html);
+            }
+
+            return $mail->hasTo('connect@klassapp.xyz')
+                && $mail->earlyAccess->is($row)
+                && $mail->hasSubject('Early access request: Hillside Academy')
+                && $mail->hasReplyTo('newcomer@example.com');
+        });
+    }
+
+    public function test_team_inbox_marks_a_request_from_an_existing_account(): void
+    {
+        $this->makeUser('taken@example.com', 3, 'Northwind Existing School');
+
+        $this->post('/early-access', $this->payload('Taken@Example.com'))->assertRedirect();
+
+        Mail::assertQueued(EarlyAccessRequestedMail::class, fn (EarlyAccessRequestedMail $mail) => $mail->existingAccount
+            && str_contains($mail->render(), '>Existing user<'));
+    }
+
+    public function test_team_inbox_is_not_emailed_for_spam_trap_hits_or_demo_school_addresses(): void
+    {
+        $demo = $this->makeUser('demo.person@demo.klassapp.test', 3);
+        $demo->school->forceFill(['is_demo' => 1])->save();
+        $demoStaff = $this->makeUser('head@sunrise.example', 3);
+        $demoStaff->forceFill(['school_id' => $demo->school_id])->save();
+        DemoSchoolCommsGuard::flushCache();
+
+        $this->post('/early-access', $this->payload('bot@example.com') + ['website' => 'https://spam.example'])->assertRedirect();
+        $this->post('/early-access', $this->payload('demo.person@demo.klassapp.test'))->assertRedirect();
+        $this->post('/early-access', $this->payload('someone.else@demo.klassapp.test'))->assertRedirect();
+        $this->post('/early-access', $this->payload('head@sunrise.example'))->assertRedirect();
+
+        // The spam trap stores nothing; the demo-school requests are stored but not emailed.
+        $this->assertSame(3, EarlyAccessRequest::count());
+        Mail::assertNotQueued(EarlyAccessRequestedMail::class);
+    }
+
+    public function test_team_email_shows_what_the_visitor_typed_as_text(): void
+    {
+        $this->post('/early-access', array_merge($this->payload('newcomer@example.com'), [
+            'school_name' => '<b>Bold</b> [Click here](https://phish.example) | School',
+        ]))->assertRedirect();
+
+        Mail::assertQueued(EarlyAccessRequestedMail::class, function (EarlyAccessRequestedMail $mail) {
+            $html = $mail->render();
+
+            return str_contains($html, '&lt;b&gt;Bold&lt;/b&gt; [Click here](https://phish.example) | School')
+                && ! str_contains($html, '<b>Bold</b>')
+                && ! str_contains($html, 'href="https://phish.example"');
+        });
+    }
+
     public function test_existing_email_request_is_stored_and_the_admin_list_shows_the_label(): void
     {
         Notification::fake();
@@ -201,6 +267,8 @@ class EarlyAccessExistingAccountTest extends TestCase
     private function normalized(string $html): string
     {
         $html = preg_replace('/csrf-token" content="[^"]*"/', 'csrf-token" content="TOKEN"', $html) ?? $html;
+        // The success page repeats the address the person typed, whichever case it was.
+        $html = preg_replace('/We will be in touch at <strong>[^<]*<\/strong>/', 'We will be in touch at <strong>EMAIL</strong>', $html) ?? $html;
 
         return preg_replace('/name="_token" value="[^"]*"/', 'name="_token" value="TOKEN"', $html) ?? $html;
     }

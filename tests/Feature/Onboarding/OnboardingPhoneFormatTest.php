@@ -82,9 +82,9 @@ class OnboardingPhoneFormatTest extends TestCase
 
         $this->get('/early-access')
             ->assertOk()
-            ->assertSee('data-testid="early-access-phone-hint"', false)
-            ->assertSee('Your phone number, including the country code.', false)
-            ->assertSee('data-example="+256 765 274 289"', false);
+            ->assertSee('data-phone-field', false)
+            ->assertSee('Choose your country first. We add the code for you.', false)
+            ->assertSee('<option value="Uganda" data-iso="UG" data-dial="+256"', false);
 
         $this->post('/early-access', $this->earlyAccessPayload([
             'email' => 'local@early.test',
