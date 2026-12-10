@@ -145,6 +145,9 @@ Keep the spike (teacher layout only) with the full-reload fallback.
 
 One short dated entry per merged PR: what changed, why, and what the next agent must know (rule 50). Entries older than ~30 days move to `docs/archive/knowledge/YYYY-MM.md` at the start of the next month.
 
+### 2026-12-10 — Exam sets list keeps Dates and Status on one line (F3)
+At 1024 (sidebar open) the six-column exam sets table wrapped Dates onto three lines and Status onto two. The table now shows from Tailwind's `xl` breakpoint, with the Dates and Status cells `whitespace-nowrap`; narrower screens (1024, 768, phones) get the existing one-card-per-set layout. Tests: `ExamSetPageAndRosterTest::test_F3_exam_sets_table_starts_at_xl_and_keeps_dates_and_status_on_one_line` and the browser spec `e2e/polish/exam-sets-list-one-line.spec.cjs` (line counts at six widths, the Actions menu reached with the pointer).
+
 ### 2026-12-10 — Parents list uses the one parent rule (F1)
 The Parents list and its chip counts filtered `users.school_id`, so a parent who joined through WhatsApp (no school of their own, tied only by a live `student_parent_links` row) was missing and the list read "0 parents" while Students showed parents. Both now read `LearnerParents::schoolParents()`, the same rule the Students list uses. The profile opens such a parent through `ParentProfileService::findForView()`; edit, deactivate, resend and login changes stay limited to the school's own accounts (`find()`), because a shared account may belong to more than one school, so those rows hide Edit and Link a child. Test: `PeopleListTest::test_F1_parents_list_counts_whatsapp_parents_linked_to_this_school`.
 
