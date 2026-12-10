@@ -398,7 +398,7 @@
         var b = e.target.querySelector('button[type=submit]');
         if (b) { b.disabled = true; b.textContent = 'Saving\u2026'; }
     });
-    window.addEventListener('load', function () {
+    kaOnPageReady(function () {
         document.querySelectorAll('[data-mark]').forEach(function (i) {
             if (i.disabled && !i.closest('[hidden]')) { i.setAttribute('data-locked', '1'); }
         });

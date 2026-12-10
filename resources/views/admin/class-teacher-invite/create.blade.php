@@ -155,7 +155,7 @@
         }
     });
     toggle();
-    window.addEventListener('load', toggle);
+    if (document.readyState !== 'complete') { window.addEventListener('load', toggle); }
 })();
 </script>
 @endpush

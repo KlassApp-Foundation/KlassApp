@@ -28,8 +28,10 @@
                 }
                 $open = $rowActive || $childActive;
                 $isGroup = count($children) > 0;
-                $ancestor = $isGroup && ($rowActive || $childActive);
-                $selfActive = $rowActive && ! $childActive && ! $isGroup;
+                // A group row whose own page is open (Settings → /admin/settings) is the current
+                // page itself, not only an ancestor of one — it gets aria-current like any leaf.
+                $selfActive = $rowActive && ! $childActive;
+                $ancestor = $isGroup && ($rowActive || $childActive) && ! $selfActive;
                 $rowCount = count($children) === 0 ? (int) ($navCounts[$row['count'] ?? ''] ?? 0) : 0;
                 $childCounts = [];
                 foreach ($children as $child) {

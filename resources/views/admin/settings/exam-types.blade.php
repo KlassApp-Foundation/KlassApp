@@ -243,7 +243,7 @@
 @push('scripts')
 @if (($reportKind ?? 'progressive') === 'set_based')
 <script>
-document.addEventListener('DOMContentLoaded', function () {
+kaOnPageReady(function () {
     var form = document.querySelector('[data-testid="report-composition-form"]');
     if (!form) return;
 

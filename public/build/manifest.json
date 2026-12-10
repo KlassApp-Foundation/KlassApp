@@ -1,23 +1,23 @@
 {
-  "../../../../../../home/user/KlassApp/node_modules/quill/quill.js": {
-    "file": "assets/quill-D2nB7w1U.js",
+  "../KlassApp-design/node_modules/quill/quill.js": {
+    "file": "assets/quill-BibMJu2_.js",
     "name": "quill",
-    "src": "../../../../../../home/user/KlassApp/node_modules/quill/quill.js",
+    "src": "../KlassApp-design/node_modules/quill/quill.js",
     "isDynamicEntry": true,
     "imports": [
       "resources/assets/js/app.js"
     ]
   },
   "resources/assets/js/app.js": {
-    "file": "assets/app-Bl1bGxmZ.js",
+    "file": "assets/app-CPwUGatE.js",
     "name": "app",
     "src": "resources/assets/js/app.js",
     "isEntry": true,
     "dynamicImports": [
-      "../../../../../../home/user/KlassApp/node_modules/quill/quill.js"
+      "../KlassApp-design/node_modules/quill/quill.js"
     ],
     "css": [
-      "assets/app-De88a4QP.css"
+      "assets/app-Dj3YKDeO.css"
     ]
   },
   "resources/assets/sass/app.scss": {
@@ -48,7 +48,7 @@
     "isEntry": true
   },
   "resources/css/tailwind.css": {
-    "file": "assets/tailwind-BCaqwbTi.css",
+    "file": "assets/tailwind-sgUgEarj.css",
     "name": "tailwind",
     "names": [
       "tailwind.css"
