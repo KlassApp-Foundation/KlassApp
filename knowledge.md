@@ -148,6 +148,12 @@ One short dated entry per merged PR: what changed, why, and what the next agent 
 ### 2026-12-10 — Dashboard setup bar: the × sits in the top-right corner (F5)
 At 390 the setup bar's × wrapped onto a row of its own (at 375 it sat beside Continue setup). Its form (`.dv2-setup-close`) is now absolutely placed in the bar's top-right corner at every width, and the bar keeps 56px of right padding so nothing runs under it. Tests: `DashboardV2Test::test_F5_setup_bar_close_sits_in_the_top_right_corner` and `e2e/polish/setup-bar-close-corner.spec.cjs` (the × within 12px of the corner, 44px, uncovered, at seven widths; a pointer tap asks to confirm and cancelling keeps the bar). The spec needs a demo school with an open setup step.
 
+### 2026-12-10 — Student profile tabs: every tab on screen at 390 (F4)
+At 390 the profile's tab row (`.sp-tabs`, a second copy of the Ledger tab row that scrolled sideways with no cue) was cut at "F…", hiding Fees and Parents. The profile now uses the Ledger `.ka-tabs`, which wraps onto a second row on phones; the `.sp-tabs` rules are deleted (rule 51). Tests: `StudentProfileHeaderTest::test_F4_profile_tabs_are_the_ledger_tab_row_that_wraps` and `e2e/polish/student-profile-tabs.spec.cjs` (every tab inside the row and tappable at seven widths, the last tab tapped with the pointer).
+
+### 2026-12-10 — Exam sets list keeps Dates and Status on one line (F3)
+At 1024 (sidebar open) the six-column exam sets table wrapped Dates onto three lines and Status onto two. The table now shows from Tailwind's `xl` breakpoint, with the Dates and Status cells `whitespace-nowrap`; narrower screens (1024, 768, phones) get the existing one-card-per-set layout. Tests: `ExamSetPageAndRosterTest::test_F3_exam_sets_table_starts_at_xl_and_keeps_dates_and_status_on_one_line` and the browser spec `e2e/polish/exam-sets-list-one-line.spec.cjs` (line counts at six widths, the Actions menu reached with the pointer).
+
 ### 2026-12-10 — People list empty state shows each action once (F2)
 The empty Parents (and Teachers) list repeated Add and Import under the page header's own buttons, in a blue (`.people-btn-primary`, now deleted) the Ledger system does not use. The empty state now shows only its copy; Add and Import live once in the page header as `ds-btn-primary` and `ds-btn-ghost`. Students keeps its board header (Add student only), so its empty state alone offers Import, as a `ds-btn-ghost`: the list sets `import_url` only for Students. Test: `PeopleListTest::test_F2_empty_lists_show_add_and_import_once_in_the_ledger_style`.
 

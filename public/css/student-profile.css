@@ -6,9 +6,6 @@
 .sp dl { margin:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px 18px; font-size:.85rem; }
 .sp dt { font-size:.72rem; color:#475569; text-transform:uppercase; letter-spacing:.04em; font-weight:600; }
 .sp dd { margin:2px 0 0; font-weight:700; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
-.sp-tabs { display:flex; gap:4px; border-bottom:1px solid #E2E8F0; overflow-x:auto; }
-.sp-tabs a { min-height:44px; padding:0 16px; display:inline-flex; align-items:center; text-decoration:none; font-weight:600; color:#475569; white-space:nowrap; }
-.sp-tabs a[aria-current="page"] { font-weight:700; color:#14532D; border-bottom:3px solid #15803D; margin-bottom:-1px; }
 .sp-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr)); gap:16px; }
 .sp-card { border-radius:14px; padding:18px; display:flex; flex-direction:column; gap:12px; border:1px solid #CDEBD7; background:#F0FAF3; min-width:0; }
 .sp-card.blue { border-color:#D6E6FA; background:#F0F6FE; }

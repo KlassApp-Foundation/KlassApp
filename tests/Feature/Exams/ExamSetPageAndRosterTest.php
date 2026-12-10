@@ -153,6 +153,29 @@ class ExamSetPageAndRosterTest extends TestCase
             ->assertSee('Counts in the term total', false);
     }
 
+    /**
+     * F3 (2026-12-10 live check): at 1024 the six-column table wrapped Dates and Status onto two or
+     * three lines. The table shows from the xl breakpoint with those cells on one line; narrower
+     * screens get one card per set. The browser proof is e2e/polish/exam-sets-list-one-line.spec.cjs.
+     */
+    public function test_F3_exam_sets_table_starts_at_xl_and_keeps_dates_and_status_on_one_line(): void
+    {
+        $this->actingAs($this->admin)
+            ->post('/admin/exams/sets', [
+                'academic_term_id' => $this->term->id,
+                'type_ids' => [$this->eot->id],
+                'standard_ids' => [$this->base->id],
+            ]);
+
+        $html = $this->actingAs($this->admin)->get(route('admin.exam-sets.index'))->assertOk()->getContent();
+
+        $this->assertMatchesRegularExpression('#<div class="hidden xl:block">\s*<table class="ledger-table" data-testid="exam-sets-table">#', $html);
+        $this->assertStringContainsString('<ul class="xl:hidden divide-y divide-slate-200" data-testid="exam-sets-cards">', $html);
+        $row = (string) preg_replace('#^.*?<tr data-testid="exam-set-row">(.*?)</tr>.*$#s', '$1', $html);
+        $this->assertSame(2, substr_count($row, '<td class="whitespace-nowrap">'), 'Dates and Status cells do not wrap');
+        $this->assertStringNotContainsString('md:block', $html);
+    }
+
     public function test_exam_set_list_uses_the_empty_state_and_create_page_names_the_failure(): void
     {
         \App\Models\Academics\Exam::query()->where('school_id', $this->school->id)->delete();
