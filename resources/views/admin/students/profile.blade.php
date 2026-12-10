@@ -40,44 +40,21 @@
         <div class="sp-alert" role="alert">{{ $genericError }}</div>
     @endif
 
-    <div class="sp-top" data-person-profile data-testid="person-profile-header">
-        <div class="sp-id">
-            <div class="sp-photo-wrap">
-                <button type="button" class="sp-photo" data-open-dialog="photo" data-testid="student-photo" aria-label="{{ $page['photo_url'] ? 'Change photo' : 'Add photo' }}">
-                    @if($page['photo_url'])<img src="{{ $page['photo_url'] }}" alt="{{ $page['name'] }}" width="132" height="132">@else<span data-testid="person-initials" aria-hidden="true">{{ $page['initials'] }}</span>@endif
-                </button>
-                <button type="button" class="sp-photo-pill" data-open-dialog="photo" data-testid="photo-action">{{ $page['photo_url'] ? 'Change photo' : 'Add photo' }}</button>
-            </div>
-            <div class="sp-body">
-                <div>
-                    <h1>{{ $page['name'] }}</h1>
-                    <div class="sp-sub" data-testid="person-status">{{ $page['status_label'] }} student · {{ $page['whatsapp_line'] }}</div>
-                </div>
-                <dl data-testid="person-facts">
-                    <div><dt>KLS number</dt><dd data-testid="student-kls">{{ $page['kls'] ?: 'No KLS number' }}</dd></div>
-                    <div><dt>Class and stream</dt><dd>{{ $page['class_name'] ?: 'No class' }}</dd></div>
-                    <div><dt>Gender</dt><dd>{{ $page['gender'] }}</dd></div>
-                    <div><dt>Date of birth</dt><dd>{{ $page['date_of_birth'] }}@if($page['age_label']) · {{ $page['age_label'] }}@endif</dd></div>
-                    <div><dt>Joined</dt><dd>{{ $page['joined'] }}</dd></div>
-                    <div><dt>Class teacher</dt><dd>{{ $page['class_teacher'] ?: 'No class teacher' }}</dd></div>
-                </dl>
-            </div>
-        </div>
-        <div class="sp-actions">
-            <button type="button" class="ds-btn ds-btn-primary" data-open-dialog="pay" data-testid="action-payment"><span class="sp-long">Record a payment</span><span class="sp-short">Payment</span></button>
-            <button type="button" class="ds-btn ds-btn-outline" data-open-dialog="marks" data-testid="action-marks"><span class="sp-long">Add marks</span><span class="sp-short">Marks</span></button>
-            <button type="button" class="ds-btn ds-btn-outline" data-open-dialog="attendance" data-testid="action-attendance"><span class="sp-long">Record attendance</span><span class="sp-short">Attendance</span></button>
-            <a href="{{ $editUrl }}" class="ds-btn ds-btn-ghost sp-edit" style="min-height:44px;text-decoration:none;">Edit details</a>
-            <a data-testid="profile-message" href="{{ $page['parents'][0]['profile_url'] ?? url('/admin/parents') }}" class="ds-btn ds-btn-ghost sp-edit" style="min-height:44px;text-decoration:none;">Message parent</a>
-            @if(!empty($page['can_resend']))
-                <form method="POST" action="{{ url('/admin/students/'.$student->id.'/resend-setup') }}" style="margin:0;" class="sp-edit">
-                    @csrf
-                    <button type="submit" class="ds-btn ds-btn-ghost" style="min-height:44px;width:100%;justify-content:flex-start;" data-testid="resend-setup-link">Resend setup link</button>
-                </form>
-            @endif
-            <button type="button" class="ds-btn ds-btn-ghost sp-edit" id="open-deactivate" style="min-height:44px;justify-content:flex-start;color:#B91C1C;">Deactivate</button>
-        </div>
-    </div>
+    @php
+        $firstParent = collect($page['parents'])->first();
+        $parentPhone = collect($page['parents'])->pluck('phone')->filter()->first();
+    @endphp
+    <x-ka-person size="header" testid="person-profile-header" data-person-profile
+        :person-id="$student->id" :name="$page['name']" :initials="$page['initials']" role="Learner"
+        :photo="$page['photo_url']" avatar-dialog="photo" :avatar-label="$page['photo_url'] ? 'Change photo' : 'Add photo'"
+        id-label="KLS number" :id-value="$page['kls'] ?: 'not given yet'" id-testid="student-kls" :where="$page['class_name'] ?: 'No class'"
+        :contact="$parentPhone ? 'Parent: '.$parentPhone : null"
+        :status="$page['status'] === 'active' ? 'active' : 'archived'" :status-text="$page['status_label']">
+        <x-slot:actions>
+            <a data-testid="profile-message" href="{{ $firstParent['profile_url'] ?? url('/admin/parents') }}" class="ds-btn ds-btn-primary" style="text-decoration:none;">{{ $firstParent ? 'Message parent' : 'Add a parent' }}</a>
+            <a href="{{ $editUrl }}" class="ds-btn ds-btn-outline" style="text-decoration:none;" data-testid="profile-edit">Edit details</a>
+        </x-slot:actions>
+    </x-ka-person>
 
     <nav class="sp-tabs" aria-label="Profile sections" data-testid="person-profile-tabs">
         @foreach($tabs as $slug => $label)
@@ -116,6 +93,7 @@
                     @endforeach
                 </div>
             @endif
+            <div class="sp-row"><button type="button" class="ds-btn ds-btn-outline" style="min-height:44px;" data-open-dialog="marks" data-testid="action-marks">Add marks</button></div>
         </section>
         @endif
 
@@ -135,7 +113,7 @@
                     @endforelse
                 </div>
             @endif
-            <div class="sp-row"><button type="button" class="ds-btn ds-btn-outline" style="min-height:44px;" data-open-dialog="attendance">Record attendance</button></div>
+            <div class="sp-row"><button type="button" class="ds-btn ds-btn-outline" style="min-height:44px;" data-open-dialog="attendance" data-testid="action-attendance">Record attendance</button></div>
         </section>
         @endif
 
@@ -162,7 +140,32 @@
                     @endforeach
                 </ul>
             @endif
-            <div class="sp-row sp-row--fill"><button type="button" class="ds-btn ds-btn-primary" style="min-height:44px;" data-open-dialog="pay">Record a payment</button>@if(! $fees['error'] && ! $fees['empty'] && $fees['owed'] > 0)<button type="button" class="ds-btn ds-btn-outline" style="min-height:44px;" data-open-dialog="paid" data-testid="mark-paid">Mark as paid</button>@endif</div>
+            <div class="sp-row sp-row--fill"><button type="button" class="ds-btn ds-btn-primary" style="min-height:44px;" data-open-dialog="pay" data-testid="action-payment">Record a payment</button>@if(! $fees['error'] && ! $fees['empty'] && $fees['owed'] > 0)<button type="button" class="ds-btn ds-btn-outline" style="min-height:44px;" data-open-dialog="paid" data-testid="mark-paid">Mark as paid</button>@endif</div>
+        </section>
+        @endif
+
+        {{-- Details --}}
+        @if($tab === 'overview')
+        <section class="sp-card" data-testid="card-details" aria-labelledby="sp-details">
+            <div class="sp-head"><h2 id="sp-details">Details</h2></div>
+            <dl class="sp-facts" data-testid="person-facts">
+                <div><dt>KLS number</dt><dd>{{ $page['kls'] ?: 'No KLS number' }}</dd></div>
+                <div><dt>Class and stream</dt><dd>{{ $page['class_name'] ?: 'No class' }}</dd></div>
+                <div><dt>Gender</dt><dd>{{ $page['gender'] }}</dd></div>
+                <div><dt>Date of birth</dt><dd>{{ $page['date_of_birth'] }}@if($page['age_label']) · {{ $page['age_label'] }}@endif</dd></div>
+                <div><dt>Joined</dt><dd>{{ $page['joined'] }}</dd></div>
+                <div><dt>Class teacher</dt><dd>{{ $page['class_teacher'] ?: 'No class teacher' }}</dd></div>
+                <div><dt>WhatsApp</dt><dd>{{ $page['whatsapp_line'] }}</dd></div>
+            </dl>
+            <div class="sp-row">
+                @if(!empty($page['can_resend']))
+                    <form method="POST" action="{{ url('/admin/students/'.$student->id.'/resend-setup') }}" style="margin:0;">
+                        @csrf
+                        <button type="submit" class="ds-btn ds-btn-outline" style="min-height:44px;" data-testid="resend-setup-link">Resend setup link</button>
+                    </form>
+                @endif
+                <button type="button" class="ds-btn ds-btn-ghost" id="open-deactivate" style="min-height:44px;color:#B91C1C;">Deactivate</button>
+            </div>
         </section>
         @endif
 

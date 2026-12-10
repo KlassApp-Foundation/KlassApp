@@ -396,7 +396,7 @@ class StaffController extends Controller
     $heads=array_values($headings);
     //dd($heads);
      $users = $this->StaffFilter($request,Auth::user()->school_id,[8,10,11,12,13],false);
-        $csv = Writer::createFromFileObject(new \SplTempFileObject());
+        $csv = Writer::from(new \SplTempFileObject());
      $default=array('employee_id','designation','name','email','mobile_no','gender','Joining_date','date_of_birth','address','city','state','country','pincode',);
      $result=[];
      $result = array_intersect($default, $heads);
@@ -465,9 +465,9 @@ class StaffController extends Controller
         else
         {
            $csv->insertOne(['No Records Found']);
-           $csv->output('SP Student Export'.date('_d-m-Y_H:i').'.csv');
+           $csv->download('SP Student Export'.date('_d-m-Y_H:i').'.csv');
         }
-        $csv->output('SP Student Export'.date('_d-m-Y_H:i').'.csv');
+        $csv->download('SP Student Export'.date('_d-m-Y_H:i').'.csv');
         $message= trans('messages.export_success_msg',['module' => 'Student']);
 
         $ip= $this->getRequestIP();
