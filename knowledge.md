@@ -145,6 +145,9 @@ Keep the spike (teacher layout only) with the full-reload fallback.
 
 One short dated entry per merged PR: what changed, why, and what the next agent must know (rule 50). Entries older than ~30 days move to `docs/archive/knowledge/YYYY-MM.md` at the start of the next month.
 
+### 2026-12-10 — Student profile tabs: every tab on screen at 390 (F4)
+At 390 the profile's tab row (`.sp-tabs`, a second copy of the Ledger tab row that scrolled sideways with no cue) was cut at "F…", hiding Fees and Parents. The profile now uses the Ledger `.ka-tabs`, which wraps onto a second row on phones; the `.sp-tabs` rules are deleted (rule 51). Tests: `StudentProfileHeaderTest::test_F4_profile_tabs_are_the_ledger_tab_row_that_wraps` and `e2e/polish/student-profile-tabs.spec.cjs` (every tab inside the row and tappable at seven widths, the last tab tapped with the pointer).
+
 ### 2026-12-10 — Parents list uses the one parent rule (F1)
 The Parents list and its chip counts filtered `users.school_id`, so a parent who joined through WhatsApp (no school of their own, tied only by a live `student_parent_links` row) was missing and the list read "0 parents" while Students showed parents. Both now read `LearnerParents::schoolParents()`, the same rule the Students list uses. The profile opens such a parent through `ParentProfileService::findForView()`; edit, deactivate, resend and login changes stay limited to the school's own accounts (`find()`), because a shared account may belong to more than one school, so those rows hide Edit and Link a child. Test: `PeopleListTest::test_F1_parents_list_counts_whatsapp_parents_linked_to_this_school`.
 
