@@ -23,6 +23,17 @@ body.ledger-shell {
     --ka-topbar-h: var(--ledger-topbar-h, 58px);
 }
 
+/* First paint (html.ka-prepaint, added by toshi-prepaint.blade.php and removed on `load`):
+   Toshi and the phone drawer start hidden with no transition — nothing may flash in and back
+   out while Alpine and the embed script settle the persisted state. */
+html.ka-prepaint body.ledger-shell [data-toshi-root],
+html.ka-prepaint body.ledger-shell #res_sidebar,
+html.ka-prepaint body.ledger-shell .sidebar-scrim {
+    display: none !important;
+    transition: none !important;
+    animation: none !important;
+}
+
 /* ── Top bar: 58px, paper, 1px bottom line ─────────────────────────────── */
 body.ledger-shell .navbar {
     min-height: var(--ledger-topbar-h, 58px);
@@ -47,7 +58,8 @@ body.ledger-shell #admin-sidebar,
 body.ledger-shell #res_sidebar {
     background-color: var(--d-canvas, #FAFAF5) !important;
 }
-body.ledger-shell #admin-sidebar .dashboard-menu-item {
+body.ledger-shell #admin-sidebar .dashboard-menu-item,
+body.ledger-shell #admin-sidebar a.dashboard-menu-item {
     min-height: 40px;
 }
 /* Dot background on the page backdrop (handoff section 1). dashboard-refresh.css sets
@@ -57,7 +69,9 @@ body.ledger-shell .dashboard-content-area.ledger-page {
     background-image: var(--ledger-dot-image) !important;
     background-size: var(--ledger-dot-fine-step, 12px) var(--ledger-dot-fine-step, 12px) !important;
 }
-/* The link fills its row, so every point of the row that highlights on hover is a click target. */
+/* The link fills its row, so every point of the row that highlights on hover is a click target.
+   Two markups exist: teacher sidebars carry .dashboard-menu-item on the li with an <a> inside;
+   the admin v3 sidebar puts .dashboard-menu-item on the <a> itself. */
 body.ledger-shell #admin-sidebar .dashboard-menu-item > a,
 body.ledger-shell #res_sidebar .dashboard-menu-item > a {
     flex: 1 1 auto;
@@ -70,12 +84,21 @@ body.ledger-shell #res_sidebar .dashboard-menu-item > a {
 body.ledger-shell .admin-sidebar ul li.dashboard-menu-item:hover {
     background: transparent !important;
 }
+/* Hover / focus / active states per Shell-1440: a neutral hover tint (the board's .btnx:hover
+   colour, clearly distinct from the active pill), the #1E6FD9 focus ring, and the active green.
+   The hover deliberately stays off the current item so the active pill is never tinted over. */
 @media (hover: hover) and (pointer: fine) {
-    body.ledger-shell #admin-sidebar .dashboard-menu-item > a:not([aria-current="page"]):hover {
-        background-color: rgba(34, 197, 94, 0.08);
+    body.ledger-shell #admin-sidebar .dashboard-menu-item > a:not([aria-current="page"]):hover,
+    body.ledger-shell #res_sidebar .dashboard-menu-item > a:not([aria-current="page"]):hover,
+    body.ledger-shell #admin-sidebar a.dashboard-menu-item:not([aria-current="page"]):not(.active):not(.dashboard-active):hover,
+    body.ledger-shell #res_sidebar a.dashboard-menu-item:not([aria-current="page"]):not(.active):not(.dashboard-active):hover {
+        background-color: #F1F5F9 !important;
     }
 }
-body.ledger-shell #admin-sidebar .dashboard-menu-item > a {
+body.ledger-shell #admin-sidebar .dashboard-menu-item > a,
+body.ledger-shell #res_sidebar .dashboard-menu-item > a,
+body.ledger-shell #admin-sidebar a.dashboard-menu-item,
+body.ledger-shell #res_sidebar a.dashboard-menu-item {
     min-height: 40px;
     padding: 0 12px;
     border-radius: 10px;
@@ -84,16 +107,25 @@ body.ledger-shell #admin-sidebar .dashboard-menu-item > a {
     font-weight: 500;
     color: var(--d-text, #1E293B);
 }
-body.ledger-shell #admin-sidebar .dashboard-menu-item > a svg {
+body.ledger-shell #admin-sidebar .dashboard-menu-item > a svg,
+body.ledger-shell #res_sidebar .dashboard-menu-item > a svg,
+body.ledger-shell #admin-sidebar a.dashboard-menu-item svg,
+body.ledger-shell #res_sidebar a.dashboard-menu-item svg {
     width: 20px;
     height: 20px;
     flex-shrink: 0;
 }
 body.ledger-shell #admin-sidebar .dashboard-menu-item > a[aria-current="page"],
 body.ledger-shell #admin-sidebar .dashboard-menu-item.active > a,
-body.ledger-shell #admin-sidebar .dashboard-menu-item.dashboard-active > a {
-    background: var(--ledger-nav-fill, #DCFCE7);
-    color: var(--d-icon-active, #14532D);
+body.ledger-shell #admin-sidebar .dashboard-menu-item.dashboard-active > a,
+body.ledger-shell #admin-sidebar a.dashboard-menu-item[aria-current="page"],
+body.ledger-shell #admin-sidebar a.dashboard-menu-item.active,
+body.ledger-shell #admin-sidebar a.dashboard-menu-item.dashboard-active,
+body.ledger-shell #res_sidebar a.dashboard-menu-item[aria-current="page"],
+body.ledger-shell #res_sidebar a.dashboard-menu-item.active,
+body.ledger-shell #res_sidebar a.dashboard-menu-item.dashboard-active {
+    background: var(--ledger-nav-fill, #DCFCE7) !important;
+    color: var(--d-icon-active, #14532D) !important;
     font-weight: 700;
 }
 /* One highlight for the current page: the pill on the link only. The shared .admin-sidebar rule tints the
@@ -107,12 +139,16 @@ body.ledger-shell .admin-sidebar ul li.dashboard-menu-item.dashboard-active {
     border-radius: 0 !important;
 }
 body.ledger-shell .admin-sidebar .dashboard-menu-item.active > a,
-body.ledger-shell .admin-sidebar .dashboard-menu-item.dashboard-active > a {
+body.ledger-shell .admin-sidebar .dashboard-menu-item.dashboard-active > a,
+body.ledger-shell .admin-sidebar a.dashboard-menu-item.active,
+body.ledger-shell .admin-sidebar a.dashboard-menu-item.dashboard-active {
     border-radius: 10px;
 }
 body.ledger-shell #admin-sidebar .dashboard-menu-item > a:focus-visible,
-body.ledger-shell #res_sidebar .dashboard-menu-item > a:focus-visible {
-    outline: 2px solid var(--ledger-focus, #1E6FD9);
+body.ledger-shell #res_sidebar .dashboard-menu-item > a:focus-visible,
+body.ledger-shell #admin-sidebar a.dashboard-menu-item:focus-visible,
+body.ledger-shell #res_sidebar a.dashboard-menu-item:focus-visible {
+    outline: 2px solid var(--ledger-focus, #1E6FD9) !important;
     outline-offset: 2px;
 }
 
@@ -122,12 +158,14 @@ body.ledger-shell #res_sidebar .dashboard-menu-item > a:focus-visible {
         width: 300px;
         max-width: calc(100vw - 40px);
     }
-    body.ledger-shell #res_sidebar.admin-sidebar li > a {
+    body.ledger-shell #res_sidebar.admin-sidebar li > a,
+    body.ledger-shell #res_sidebar.admin-sidebar a.dashboard-menu-item {
         min-height: 44px;
     }
-    body.ledger-shell #res_sidebar.admin-sidebar li > a[aria-current="page"] {
-        background: var(--ledger-nav-fill, #DCFCE7);
-        color: var(--d-icon-active, #14532D);
+    body.ledger-shell #res_sidebar.admin-sidebar li > a[aria-current="page"],
+    body.ledger-shell #res_sidebar.admin-sidebar a.dashboard-menu-item[aria-current="page"] {
+        background: var(--ledger-nav-fill, #DCFCE7) !important;
+        color: var(--d-icon-active, #14532D) !important;
         font-weight: 700;
     }
 }
@@ -260,11 +298,13 @@ body.ledger-shell #res_sidebar .dashboard-menu-item > a:focus-visible {
     html.ka-toshi-docked body.ledger-shell #admin-sidebar {
         width: var(--ledger-rail-w, 64px);
     }
-    html.ka-toshi-docked body.ledger-shell #admin-sidebar .dashboard-menu-item > a {
+    html.ka-toshi-docked body.ledger-shell #admin-sidebar .dashboard-menu-item > a,
+    html.ka-toshi-docked body.ledger-shell #admin-sidebar a.dashboard-menu-item {
         justify-content: center;
         padding: 0;
     }
     html.ka-toshi-docked body.ledger-shell #admin-sidebar .dashboard-menu-item > a > span,
+    html.ka-toshi-docked body.ledger-shell #admin-sidebar a.dashboard-menu-item > span,
     html.ka-toshi-docked body.ledger-shell #admin-sidebar .sidebar-group-label,
     html.ka-toshi-docked body.ledger-shell #admin-sidebar .account-card__identity,
     html.ka-toshi-docked body.ledger-shell #admin-sidebar .account-card__chevron,
@@ -374,6 +414,10 @@ body.ledger-shell #res_sidebar .dashboard-menu-item > a:focus-visible {
         height: 4px;
     }
     html.toshi-collapsed body.ledger-shell [data-toshi-root] {
+        /* display:none, not height:0: the panel overflowed the zero-height root and painted for
+           ~700ms on every phone refresh before Alpine synced $visible=false (the toshi-ui.css
+           collapsed rules only apply from 1280px). */
+        display: none !important;
         height: 0 !important;
         border: 0;
     }
