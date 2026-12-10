@@ -1,5 +1,65 @@
 # KlassApp Design System
 
+## One source of designs (agreed 2026-11-22)
+
+- **This design system is the single source of KlassApp designs.** The app code, the repo's `design/system/` folder, docs, prompts to coding agents and every other canvas follow it. Where any of them differs from this system, this system wins.
+- **Nothing enters this system until it has been discussed and approved together in chat** (Rasta and Claude). Work in progress lives as drafts on the redesign canvas, "KlassApp redesign: core flow, dashboards and landing page" (https://claude.ai/artifact/VjvpeSJghgyegkRNpDSE84). A draft is not a spec.
+- **Approved items are added here with their date** ("Approved 2026-11-22"). Coding agents build only from approved items in this system, never from drafts, concept folders, older canvases or legacy kits.
+- **The repo's `design/system/` folder is a mirror of this system**, updated only after an approval here. Concepts that were never approved stay in the repo as history, marked "Not approved", and are not built from.
+- **Until a redesign board is approved, the approved specs already below stay in force** (for admin pages: the Admin MVP concept and combined handoff).
+
+### Approved decisions log
+
+| Date | Decision |
+|---|---|
+| 2026-11-22 | One source of designs, as above. |
+| 2026-11-22 | Marks: a missing mark is written **–** (a dash) and counts as 0 in totals. **ABS is used only for attendance (roll call)**, never on marks, mark sheets, release sheets or report cards. |
+| 2026-11-22 | Marks: a subject that is **not approved yet** shows **Pending**, and does not count in Total, Aggregate or Division. (Replaces the earlier "not approved shows a dash".) |
+| 2026-11-22 | Toshi panel: **docked, IDE style** (a stacked right-hand panel beside the page, as in the current app), not a floating card. |
+| 2026-11-22 | Toshi colour: **KlassApp green throughout**; amber only where a warning is essential. The clay palette is not used for Toshi. |
+| 2026-11-22 | Toshi launcher: moves from the bottom right to **the top bar, top right** ("Ask Toshi"), as on the redesign canvas. |
+| 2026-11-22 | Toshi users in the pilot: **admins and teachers**. Parents reach Toshi on WhatsApp. |
+| 2026-11-22 | Toshi autonomy is **configurable per school**, like agent permission modes: for each kind of action (for example release marks, send messages, change records) the school chooses "Ask me first" or "Act on its own". Every action Toshi takes is logged. |
+| 2026-11-22 | The frozen "Pulse" block is **unfrozen**, and its contrast failure is fixed (green KPI numbers on white, about 2.3:1, move to `--d-accent` #15803D or darker). |
+| 2026-11-22 | Toshi voice (ElevenLabs grant): **hidden until it works**. No "coming soon" button. |
+| 2026-11-22 | Navigation for the core-only redesign **keeps** the Approvals inbox (merged with mark approvals into one Approvals page), Fees and the Parents list. |
+| 2026-11-22 | Results: **Total, grade points, Aggregate and Division** appear on every marks preview: release sheet, report cards list, the dashboard's latest-results preview, the parent and student marks pages, and the WhatsApp results message to parents. Per subject: mark, grade and points (for example "85 C3 · 3 pts"). |
+| 2026-11-22 | Toshi settings page approved: who can use Toshi (admins, teachers; parents on WhatsApp) and, per action, "Ask me first" or "Act on its own", with an activity log. Recommended defaults: on its own for answering, drafting and reminding teachers; ask first for messaging parents, releasing marks and changing records. |
+| 2026-11-22 | Toshi panel runs **full height** beside the page. The **Ask Toshi** button shows only while the panel is closed and is hidden while it is open. |
+| 2026-11-22 | The account (profile) card stays at the **bottom of the left sidebar**, as in production; not in the top bar. |
+| 2026-11-22 | Landing: the Toshi orbit is **hidden on phones** (a connector list shows instead); the landing header uses the real K logo. |
+| 2026-11-30 | V2 rules V2-1 to V2-8, mobile fixes M-1 to M-9, the canonical map and the academic flow reference approved by Mucu. |
+| 2026-12-01 | Academic flow: simplicity is the first rule; imported marks must be reviewed (class teacher approves them like any subject) before release; record check code behind Details; table rows use `ds-table-ledger` classes. |
+| 2026-12-01 | Landing page Direction 1 (Ledger) chosen; Direction 2 dropped. The D1 boards and the academic flow boards now live in this system under `screens/`. |
+| 2026-12-10 | Every current board now lives in `screens/` (copied byte for byte from the two design canvases as published on 7 December): dashboards, student profile cards, Toshi, account access, exam sets, release options and the parent report. Added for approval, **not approved yet**: the admin shell board (its new top bar items and the Approvals sidebar item), Approvals and Parents. |
+| 2026-12-01 | Packaging only, no rule, token or component API changed: removed 308 files that were byte-identical copies of files that stay (290 in the `klassapp-handoff-*` folders, 18 type and prompt files in `components/actions`, `brand`, `core`, `data-display`, `forms`, `surfaces`). Every removed path, the copy that stays and its SHA-256 are in `guidelines/packaging-2026-12-01.md`. Duplicate Design System tab cards removed (each card now listed once); `manifest.json`, `CHECKSUMS.sha256` and links in `assets/notes/` updated. README: the component count stated once, with `components/bundle.js` as its source; Toshi colour, Pulse and V2 notes aligned with the decisions above, missing source folders marked. `guidelines/canonical-map-v2.md`: component count and the `specs/` line corrected. |
+
+## Screens (added 2026-12-01, updated 2026-12-10)
+
+Full-page boards, built from this system, live in `screens/`. They are source files for the design canvas (`.dc.html`); they need the canvas runtime to render, so open them from the canvas or from this system's file list, not by double-click. Each folder has a `canvas.json` that lays its boards out. The boards link `ds/klassapp/…` or `ds/klassappdesignsystem_df5836/…`: both mean this system's `tokens.css`, `components/bundle.css` and `components/bundle.js` (namespace `KlassAppDesignSystem_df5836`). Every board uses sample data (Riverside School, or Hillcrest Primary Academy in the older academic flow).
+
+| Folder | What it covers | Boards | Status |
+|---|---|---|---|
+| `screens/admin-shell/` | The shell every admin and head teacher page sits in: dotted Ledger page background (`--dot-paper` #CDD1CF, 2px dots every 12px on #FAFAF5), words on plain paper, sidebar (groups, active item, account card in the footer, collapsed rail), phone menu, top bar, and the Ask Toshi strip at the bottom right. Exact values are on the board. | `Shell-1440`, `Shell-Phone` | Sidebar, rail, phone menu and strip are copied from approved boards. **New, for approval:** top bar school name, term, search and the Year select (Ledger select style, 40px, "Year" inline), and the Approvals sidebar item. |
+| `screens/dashboards/` | Home dashboards: D1 admin and head teacher, D2 class teacher, D3 subject teacher, D4 parent. Desktop 1440 and 1024, phone 390, with loading, empty, error and menu-open states. | `D1-HT-*`, `D2-CT-*`, `D3-ST-*`, `D4-PA-*` | Current boards. |
+| `screens/student-profile/` | Profile cards C1 to C3: learners, teachers, class teachers and parents, with their states. | `C1-Profiles-1440`, `C2-Profiles-1024`, `C3-Profiles-Phone` | Current boards. |
+| `screens/toshi/` | T4: the closed Ask Toshi strip and the open Toshi panel beside the head teacher and class teacher dashboards and the marks sheet, moving between pages, and the phone sheet. | `T4-HT-*`, `T4-CT-*`, `T4-Marks-*`, `T4-Persist-1440`, `T4-Phone` | Current boards. |
+| `screens/account-access/` | Log in, request early access, accept invite, forgot password (4A and 4B email path, 4C phone path), verify email, change password and password changed, and the system pages (logged out, session expired, 403, 404, expired report link). Desktop and phone. | `1-` to `7-` `*-Desktop`, `*-Phone` | Current boards. |
+| `screens/exam-sets/` | X1 exam sets list (ready, empty, loading, error) and X2 exam set page (ready, not started, loading, error, overlap, remove, remove blocked). 1440, 1024 and 390. | `X1-Exam-sets-*`, `X2-Exam-set-*` | Current boards. |
+| `screens/release/` | R7 release options (choose how, schedule, scheduled, pilot recipients, pilot sent, sending by WhatsApp, sent, past sitting) and R6 parent report (released, no phone; the "one subject pending" state is marked **Not used**). 1440, 1024 and 390. | `R7-Release-options-*`, `R6-Parent-*` | Current boards. |
+| `screens/approvals/` | The inbox of link requests (a parent asks to be linked to a learner) and change requests (a parent or teacher asks to change a record): list, a link request opened, a change request opened, approved, decline with a reason, empty. Inside the admin shell. | `Approvals-1440`, `Approvals-Phone` | **New, for approval.** |
+| `screens/parents/` | Parents list with WhatsApp status and children, empty state, add a parent, import parents (choose a file, check the rows). Inside the admin shell. | `Parents-1440`, `Parents-Phone` | **New, for approval.** |
+| `screens/academic-flow/` | The academic flow from 1 December: marks entry, submit, approve or send back, release, learner preview, parent report, copy list, gaps. Phone and desktop. Start with `0-Flow-summary.dc.html`. Rules: `guidelines/academic-flow-v2.md`. | `0-` to `8-` | Approved 2026-12-01. |
+| `screens/landing-d1/` | The chosen landing page, Direction 1 (Ledger): full page (`D1-Full-*`), hero (`D1-Ledger-*`), how it works (`D1-How-*`), Toshi (`D1-Toshi-*`), strips and the section boards `D1-FP-S1` to `S10`. Direction 2 is not kept. | `D1-*` | Approved 2026-12-01. |
+
+- **Boards marked "New, for approval" are not specs yet.** Coding agents do not build from them until they are approved and logged in the table above.
+- **If a board and a guideline disagree, the guideline text wins and the board is a bug to fix.** The card `guidelines/academic-flow-v2.card.html` is now a short reference only, since it used to contradict the boards.
+
+## V2 (proposed 2026-11-29, approved 2026-11-30)
+
+- **One source per part.** `guidelines/canonical-map-v2.md` names the single Canonical source for every part and marks the rest Superseded. A part never has two Canonical entries.
+- **V2 rules V2-1 to V2-8** (data casing, row actions, table width, phone cards, grouped lists, unknown values, stream labels, one name per action) are in `guidelines/handoff-2026-11-29-v2-rules.md`, with a live preview in the card "V2 patterns (proposed)".
+- All eight rules, with mobile fixes M-1 to M-9, were approved on 2026-11-30 and are logged in the table above. Coding agents build from them.
 
 ## Source of truth for admin pages
 
@@ -23,12 +83,12 @@ Use these two lines word for word wherever KlassApp is introduced: landing page,
 The product surfaces this system covers:
 
 1. **The staff dashboard** — one shell rendered per role (`--admin`, `--teacher`, `--student`, `--accountant`, `--library`, `--reception`, `--alumni`, `--stock`, `--superadmin`). KPI fold, ledger tables, marks grids, forms.
-2. **Toshi**, the in-app AI assistant — a docked panel with its own warm clay palette, suggestion chips, plan cards and tool-confirmation cards.
+2. **Toshi**, the in-app AI assistant: a docked panel in KlassApp green (decided 2026-11-22: the clay palette is not used for Toshi), with suggestion chips, plan cards and tool-confirmation cards.
 3. **Manual onboarding wizard** — the `manual-wizard-*` flow a school walks through when it sets itself up without Toshi.
 
 ## Sources used
 
-- **Attached codebase: `ds-bundle/`** — the published `@klassapp/ds@0.0.0` React library as synced by `cc-design-sync`. Contents read: `README.md`, `styles.css`, `_ds_bundle.css` (3,224 lines — the app's real `dashboard-refresh.css`, 364 selectors), `_ds_bundle.js` (all 9 component implementations), every `<Name>.d.ts` / `.prompt.md`, and the render-check screenshots in `_screenshots/`.
+- **Attached codebase: `ds-bundle/`** (not included in this package): the published `@klassapp/ds@0.0.0` React library as synced by `cc-design-sync`. Contents read: `README.md`, `styles.css`, `_ds_bundle.css` (3,224 lines, the app's real `dashboard-refresh.css`, 364 selectors), `_ds_bundle.js` (all 9 component implementations), every `<Name>.d.ts` / `.prompt.md`, and the render-check screenshots in `_screenshots/` (also not included).
 - The upstream app is **Laravel Blade**; the React components are ports that emit the identical class contract (`<x-button>` → `.ds-btn`, etc.).
 - **Logo supplied separately by the user** — three official files in `assets/brand/`, plus five mechanically derived variants. They are not in the codebase.
 - No Figma file, deck or brand guide was supplied.
@@ -46,10 +106,10 @@ Everything in this project is derived from those files. Where the source was sil
 
 **Voice: a competent school secretary, not a SaaS brand.** Copy is plain, short, and assumes the reader runs a school — it says "Senior 2", "Term 2 2026", "aggregate", "SchoolPay" without explaining them.
 
-- **Sentence case everywhere.** "Record Payment", "Add student", "Publish to parents". Title Case appears only on short button labels; ALL CAPS is reserved for table headers, sidebar group labels and the LIVE badge.
+- **Sentence case everywhere, buttons included.** "Record payment", "Add student", "Publish to parents". Proper names keep their capitals ("Mid Term", "Primary Four"). ALL CAPS is reserved for table headers, sidebar group labels and the LIVE badge.
 - **Second person, implied.** Copy addresses the user as *you* but usually drops the pronoun: "Publish reports", "Nothing here yet — add your first class to get started." The product never says *I* outside Toshi.
 - **Toshi speaks in first person and confirms before acting**: "Got it — here is what I will do." Then a plan card, then a confirmation card with the exact parameters. Nothing is written without a Yes.
-- **Actions are verbs with objects**, never bare "Submit": *Record Payment · Save Changes · Publish to parents · Remind teachers · Import class list*. Cancel is always "Cancel"; back is "← Back" with the arrow in the label.
+- **Actions are verbs with objects**, never bare "Submit": *Record payment · Save changes · Publish to parents · Remind teachers · Import class list*. Cancel is always "Cancel"; back is "← Back" with the arrow in the label.
 - **Numbers carry their unit.** Money is `UGX 450,000` in ledgers, `UGX 18.4M` in KPI tiles — currency code first, never a symbol. Counts are comma-grouped: `1,284`.
 - **Empty states name the gap and hand over the next action**: "No students in Senior 2 yet — import a class list, or ask Toshi to add them for you." Never "No data available."
 - **Statuses are single words in a badge**: Paid · Unpaid · Part paid · Pending · Approved · Rejected · Active.
@@ -78,7 +138,7 @@ Everything in this project is derived from those files. Where the source was sil
 
 **Transparency & blur.** Used sparingly and always functionally: 10% colour fills behind KPI icons, 4% green wash on hovered rows, `rgba(255,255,252,0.97)` on sticky table headers so rows read through them, and a single `backdrop-filter: blur(2px)` behind the maximised Toshi modal. No frosted panels, no glass cards.
 
-**Logo.** A green-and-blue **K** wearing a mortarboard, built from five linear gradients (green `#13904D→#2DC35E`, blue `#004093→#0273D4`) over flats `#29BF5D` and `#199D52`. Three official files ship — icon, a dark-surface horizontal lockup, and a light-surface horizontal lockup (misnamed `klassapp-stacked.svg`) — from which five transparent variants are mechanically derived: a reversed icon, light and dark horizontal lockups, and light and dark stacked lockups. Wordmark colours are context-dependent and confirmed from the official files: **`#0E2347` “Klass” / `#22B560` “App” on light**, **`#FEFEFE` / `#26B45F` on dark**. Never recolour, rotate, outline or redraw it. Full rules in `assets/README.md`; specimens in `guidelines/brand-logo*.card.html`.
+**Logo.** A green-and-blue **K** wearing a mortarboard, built from five linear gradients (green `#13904D→#2DC35E`, blue `#004093→#0273D4`) over flats `#29BF5D` and `#199D52`. Three official files ship — icon, a dark-surface horizontal lockup, and a light-surface horizontal lockup (misnamed `klassapp-stacked.svg`) — from which five transparent variants are mechanically derived: a reversed icon, light and dark horizontal lockups, and light and dark stacked lockups. Wordmark colours are context-dependent and confirmed from the official files: **`#0E2347` “Klass” / `#22B560` “App” on light**, **`#FEFEFE` / `#26B45F` on dark**. Never recolour, rotate, outline or redraw it. Full rules in `assets/brand/README.md`; specimens in `guidelines/brand-logo*.card.html`.
 
 **Imagery.** Beyond the logo and the third-party marks, there is none. The product ships no photography, illustration, pattern or texture — surfaces are flat colour, and the only graphics are stroked icons and third-party brand marks at full colour. Don't introduce stock imagery or generated illustration; if a screen feels empty, the answer is an empty state with an action, not a picture.
 
@@ -203,11 +263,13 @@ Blade partial** if that behaviour needs documenting; it is not inferable from CS
 
 ### Gap: reduced motion
 
-There is **no `prefers-reduced-motion` query anywhere** in the stylesheet, yet the
-system runs three looping animations (LIVE badge sheen 3.4s, its pulsing dot 1.8s,
-loading-dot bounce) plus staggered entrance animations. That is a genuine
-accessibility gap in the source, not an omission in this documentation. Adding one
-is a product decision, so nothing was invented here.
+The app's original stylesheet (`styles/classes.css`) has **no `prefers-reduced-motion`
+query**, yet it runs three looping animations (LIVE badge sheen 3.4s, its pulsing dot
+1.8s, loading-dot bounce) plus staggered entrance animations. The newer stylesheets
+add the query for their own parts only: the button spinner, switch, dialog and toast
+(`styles/controls-v2.css`, `styles/feedback-v2.css`) and the docs (`styles/docs.css`).
+Covering the original animations is still an open product decision, so nothing was
+invented here.
 
 ---
 
@@ -326,30 +388,13 @@ is a product decision, so nothing was invented here.
 - **Attendance overview:** registers taken today, then patterns by day, by class and over time.
 - **Exams:** a subject-first page, with disclosure rows per class.
 - **Person form:** one shared add and edit form for students, teachers, parents and staff, with invites for teachers and parents and no legacy fields.
-- **Also from 2026-10-08:** KLS format `KLS` plus 7 digits (`KLS0070001`: 3-digit school number + 4-digit sequence) or `KLS` plus 11 digits (`KLS00100010001`); Health and support is its own tab (admin and head teacher only, every open logged); class teacher is per stream with a class default.
+- **Also from 2026-10-08:** KLS format `KLS` + 3-digit school number + 4-digit sequence; Health and support is its own tab (admin and head teacher only, every open logged); class teacher is per stream with a class default.
 
 **Toshi on phones (2026-10-08).** Concept `concepts/toshi-mobile/index.html`; spec `guidelines/handoff-2026-10-08-toshi-mobile.md`; Design System group "08 · Toshi".
 - **Launcher:** a labelled "Toshi" button in the mobile top bar. At 761–1279 it's a sidebar row instead.
 - **Bottom safe zone:** `--d-bottom-zone`, which grows by `--d-sticky-bar-h` when `<body data-sticky-bar>` is set. Nothing floats inside it.
 - **Sheet:** a full-height bottom sheet up to 760px, a 400px side sheet from 761 to 1279, and the unchanged dock from 1280.
 - **Modes:** preview, setup guide and assistant. Toshi never opens by itself.
-
-**Sidebar v3 (2026-10-10).** Concept `concepts/admin-mvp/sidebar-v3.html`; spec `guidelines/handoff-2026-10-10-sidebar-v3.md`. It replaces the combined admin handoff's sidebar and PR7.
-- **Layout:** 14 top-level rows under 4 always-visible section labels, with children only where needed. The nav list scrolls; the footer is pinned.
-- **Saved state:** only `ka:sidebar:v3`, holding `{rail}`.
-- **Card surface v2:** `tokens/surfaces.css` and the `.ds-surface` class.
-
-**Sidebar v3 polish (2026-10-12).** `guidelines/handoff-2026-10-12-sidebar-v3-polish.md`.
-- **Sidebar:** 248px wide, and a row shows a chevron or a count, never both.
-- **Rail:** tooltips after 300ms, including the avatar (name and role).
-- **School name:** 15px/600 with the school logo; the top bar stays until after 17 Oct.
-- **People lists:** Select mode, 28px circle avatars in lists, 48px rows, sticky header.
-- **Card surface v2:** KPI tiles and quick actions only.
-
-**Header, profile and dashboard v2.1 (2026-10-13).** Concept `concepts/v21/index.html`; spec `guidelines/handoff-2026-10-13-header-profile-dashboard.md`.
-- **Header, Plan B:** no top bar at 761px and up. The KlassApp logo sits at the top of the sidebar. The dashboard heading is the school name (28px/700, logo first); other pages get a quiet 15px/600 school line above a 26px/600 title. Plan A, keeping the top bar, is the fallback.
-- **Dashboard v2.1:** KPI tiles are whole-tile links with one secondary action each, and the quick actions are gone.
-- **Shared person profile:** one profile layout for every role.
 
 ---
 
@@ -365,17 +410,20 @@ is a product decision, so nothing was invented here.
 | `tokens/radii-shadows.css` | Radii, the ring-based elevation set, motion values. |
 | `styles/base.css` | Body font, link colours. |
 | `styles/classes.css` | **The app's real stylesheet, verbatim** — 364 selectors: shell, `ds-*` primitives, ledger tables, marks grid, Toshi, manual wizard. |
-| `assets/brand/` | Logo (icon, horizontal, stacked, reversed) and the WhatsApp, Google Drive, Slack marks. See `assets/README.md`. |
+| `assets/brand/` | Logo (icon, horizontal, stacked, reversed) and the WhatsApp, Google Drive, Slack marks. See `assets/brand/README.md`. |
 | `guidelines/favicons.md` | Favicon / app-icon spec: required sizes, head tags, `manifest.json` fields. |
 | `guidelines/*.card.html` | 25 foundation specimen cards (Colors, Type, Spacing, Brand). |
 | `ui_kits/school-dashboard/` | Click-through admin dashboard: home, students, fees, marks. |
 | `ui_kits/toshi-assistant/` | The docked AI assistant panel, interactive. |
 | `ui_kits/onboarding-wizard/` | The manual school-setup wizard: 4 steps, plan picker, review card. |
-| `SKILL.md` | Agent-skill entry point. |
+| `assets/notes/SKILL.from-standalone.md` | Agent-skill entry point. |
+| `tokens.json` | Every colour, type style, spacing, radius, shadow and size token, with a usage note on each. Edit tokens here (or on the page), not in `tokens/*.css`. |
+| `components/bundle.css` | The component stylesheet: `styles/*.css` with the token values lifted out into `tokens.json`. Load after `tokens.css`. |
+| `components/bundle.js` | The React components on `window.KlassAppDesignSystem_df5836` (see Components below), plus the helpers `SaveStatus`, `ListRow`, `properName` and `ICONS`. Types are in `components/index.d.ts` and guidelines in `components/<Name>/README.md`. |
 
 ### Components
 
-All nine come from `@klassapp/ds@0.0.0` — that inventory **is** the component list.
+**There are 24 components.** Source: `components/bundle.js`, which holds every one of them as a React component except `Logo`, a set of asset files with usage rules (`components/Logo/README.md`). `guidelines/canonical-map-v2.md` names the same list. `components/Cover/` is this system's cover page, not a component. They are: the nine below from `@klassapp/ds@0.0.0`; `Icon` and `Checkbox`; the seven marks components; and the five V2 components.
 
 | Component | Group | What it is |
 |---|---|---|
@@ -395,17 +443,49 @@ All nine come from `@klassapp/ds@0.0.0` — that inventory **is** the component 
 - Token files for typography, spacing, radii, shadows and motion — the app repeats these as literals; naming them changes no value.
 - `--d-transition-normal` — referenced (with a fallback) by the app CSS but never declared upstream; declared here as `200ms ease`.
 
-**Not added on purpose:** Toast, Avatar, Tabs, Tooltip, Dialog, Switch, Checkbox, Select. The source defines none of them. Raw classes exist for some of the gaps (`.ds-input`, `.dt-checkbox`, `.ds-empty-state`, `.ds-save-indicator`, `.ds-dot`) — use those rather than inventing a component.
+**Marks components (added 2026-11-12, designed ahead of the app)**
+
+These seven are **not** in `@klassapp/ds@0.0.0` or in the app yet. They were designed for the marks and report screens now being built (canvas "KlassApp demo screens", pages 2 to 4) and are the contract for that work. Once those screens ship, the app's code is the source: re-sync these entries from it, and correct anything that differs.
+
+| Component | What it is |
+|---|---|
+| `MarkRow` | One learner in a marks list: name, KLS number, save status, no-mark control and the mark field. |
+| `MarkField` | The no-mark control and mark input alone, for a marks grid. `SaveStatus` (the status words) is exported with it. |
+| `StatusBanner` | Offline, record-check and information banners. |
+| `ExamSetTabs` | A term's exam sets (Beginning, Mid, End of Term) as tabs, each with its status. |
+| `ReportMix` | Which exam sets count on the end-of-term report, and by how much. Uses the new `.ds-switch`. |
+| `Timeline` | Who did what and when: the history of a class's marks or of one mark. |
+| `LockPill` | Marks a released, locked record. |
+
+The whole flow, from entry to release, is laid out in `guidelines/academic-flow-v2.md` with a live card (approved 2026-11-30 with V2).
+
+Rules they carry: a mark is "Saved" only when the server has confirmed it, and "Not saved yet" until then; a missing mark is written **–** (a dash) and counts as 0, and **ABS is for attendance only** (decided 2026-11-22; built 2026-11-29: `MarkRow` and `MarkField` now have a no-mark "–" control, state `nomark`, callback `onToggleNoMark`; the old `absent`, `showAbs` and `onToggleAbsent` still work); the learner's number is the **KLS number**; a released report keeps the mix it was released with.
+
+**V2 components and styles (built 2026-11-29, rules approved 2026-11-30)**
+
+Built from the T-227 review and the 390 px mobile test. Rules and findings are in `guidelines/handoff-2026-11-29-v2-rules.md`. The fixes live in one new file, `styles/v2.css`, loaded last and also appended to `components/bundle.css`. The app's original stylesheet is untouched.
+
+| Component | What it is | Rule |
+|---|---|---|
+| `DisplayName` and `properName` | A stored name, subject or class label shown in normal case. Display only. Same as the app's helper except ordinals stay lower case (3rd). | V2-1 |
+| `ActionMenu` | One Actions button per row, every other action inside it. 44 px targets. | V2-2 |
+| `ListGroup`, `ListRow` | Rows under one heading with a count, no pill on every row. | V2-5 |
+| `NotRecorded` | "Not recorded" in muted text, never 0. Not for KPI tiles. | V2-6 |
+| `ClassLabel` | "Primary Six · A". | V2-7 |
+
+Changed in place: muted text colour (M-1), badge text colours (M-2), warning button fill (M-3), 44 px fields (M-4), 44 px table checkbox target through `.dt-check-hit` (M-5), KpiCard preview grid (M-6).
+
+**Not added on purpose:** Toast, Avatar, Tabs, Tooltip, Dialog, Switch, Select. The source defines none of them. (`ExamSetTabs` and `.ds-switch` above are specific to marks; they are not a general Tabs or Switch.) Raw classes exist for some of the gaps (`.ds-input`, `.dt-checkbox`, `.ds-empty-state`, `.ds-save-indicator`, `.ds-dot`); use those rather than inventing a component.
 
 ---
 
-## ⚠ Known accessibility violation — frozen Pulse block (owner decision required)
+## Pulse block contrast (decided 2026-11-22)
 
-**`.ds-kpi-value` renders `#22C55E` text on `#FFFFFF` — ~2.3:1 contrast, failing WCAG AA (4.5:1 for text; even the 3:1 large-text floor).** It lives in the **FROZEN — Pulse design system** section of `packages/toshi-ui/resources/css/toshi-ui.css`, which forbids edits in Toshi-panel PRs. Frozen means "don't change casually", **not** "exempt from the system's own accessibility rules". This design system does not fix it and does not endorse it: the block's owner must make a deliberate call — most direct fix is `color: var(--d-accent)` (`#15803D`, 5.02:1), the same correction already applied to buttons.
+**`.ds-kpi-value` renders `#22C55E` text on `#FFFFFF` (about 2.3:1), failing WCAG AA.** It lives in the "Pulse" section of `packages/toshi-ui/resources/css/toshi-ui.css` in the app repo. **Decided 2026-11-22** (see the log): the block is unfrozen and the KPI numbers move to `--d-accent` `#15803D` or darker (5.02:1), the same correction already applied to buttons.
 
 Same block, lesser drifts from the system's own rules (not accessibility failures): KPI cards use drop shadows instead of the hairline ring; hover lifts `-2px` vs the `--d-lift` `-1px`; `.ds-kpi-label` 0.85rem and table `th` 0.75rem vs tokens 0.78rem / 0.72rem.
 
-**Suggestion chips:** the canonical name is **`.toshi-chip-suggestion`** (clay kit — matches the Toshi palette and the rest of Piece 2). **`.toshi-suggestion-chip`** (Pulse, green, in the frozen block) is **deprecated** — do not use it in new designs.
+**Suggestion chips:** the canonical class name is **`.toshi-chip-suggestion`**; **`.toshi-suggestion-chip`** (from the Pulse block) is **deprecated**, so don't use it in new designs. Chips follow the Toshi colour decision of 2026-11-22: KlassApp green, not clay.
 
 ## Rules that will silently break your work
 
@@ -441,9 +521,10 @@ Optional, would improve fidelity but nothing is waiting on them:
   tokens and real brand marks, but its composition against the live section is
   unverified.
 
-One product decision still open: there is **no `prefers-reduced-motion` query** in
-either stylesheet, despite the looping animations and the Pulse layer's staggered
-`d-countUp`. Your call; nothing was invented here.
+One product decision still open: the app's original stylesheet and the Pulse layer
+have **no `prefers-reduced-motion` query**, despite the looping animations and the
+staggered `d-countUp` (see Responsiveness, "Gap: reduced motion"). Your call; nothing
+was invented here.
 
 ---
 

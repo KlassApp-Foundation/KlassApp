@@ -1,0 +1,44 @@
+<!-- @dsCard group="Marks" height=560 subtitle="One learner: save status, ABS toggle and the mark field. Type in a field to see it save" -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>MarkRow — preview</title>
+<style>*{box-sizing:border-box}body{margin:0;padding:16px 20px;background:var(--d-canvas);font-family:var(--d-font-body);color:var(--d-text)}.list{max-width:375px;background:var(--d-white);border:1px solid var(--d-border);border-radius:14px;overflow:hidden}.hint{max-width:375px;margin:10px 0 0;font-size:.78rem;color:var(--kd-text-2)}</style></head>
+<body>
+<div id="root"></div>
+<script>
+  var K = window.KlassAppDesignSystem_df5836, h = React.createElement;
+  var start = [
+    { id: 1, name: 'Abena Mensah',   number: 'KLS0004120', group: 'Primary Five E', value: '78',  state: 'saved' },
+    { id: 2, name: 'Carlos Mendes',  number: 'KLS0004020', group: 'Primary Five E', value: '',    state: 'nomark' },
+    { id: 3, name: 'Chloe Nakato',   number: 'KLS0003950', group: 'Primary Five E', value: '57',  state: 'pending' },
+    { id: 4, name: 'David Kim',      number: 'KLS0004200', group: 'Primary Five E', value: '105', state: 'error', statusLabel: 'Above 100' },
+    { id: 5, name: 'Farah Ali',      number: 'KLS0004440', group: 'Primary Five W', value: '72',  state: 'typing' },
+    { id: 6, name: 'Gabriel Costa',  number: 'KLS0004090', group: 'Primary Five W', value: '',    state: 'blank' }
+  ];
+  function Demo() {
+    var s = React.useState(start), rows = s[0], setRows = s[1];
+    var timers = React.useRef({});
+    function patch(id, p) { setRows(function (r) { return r.map(function (x) { return x.id === id ? Object.assign({}, x, p) : x; }); }); }
+    function change(id, raw) {
+      var v = String(raw).replace(/[^0-9]/g, '').slice(0, 3);
+      clearTimeout(timers.current[id]);
+      if (v === '') { patch(id, { value: '', state: 'blank', statusLabel: undefined }); return; }
+      if (Number(v) > 100) { patch(id, { value: v, state: 'error', statusLabel: 'Above 100' }); return; }
+      patch(id, { value: v, state: 'pending', statusLabel: undefined });
+      timers.current[id] = setTimeout(function () { patch(id, { state: 'saved' }); }, 900);
+    }
+    function toggle(id) {
+      clearTimeout(timers.current[id]);
+      setRows(function (r) { return r.map(function (x) { return x.id !== id ? x : Object.assign({}, x, x.state === 'nomark' ? { state: 'blank', value: '', statusLabel: undefined } : { state: 'nomark', value: '', statusLabel: undefined }); }); });
+    }
+    return h('div', null,
+      h('div', { className: 'list' }, rows.map(function (r) {
+        return h(K.MarkRow, { key: r.id, name: r.name, number: r.number, group: r.group, value: r.value, state: r.state, statusLabel: r.statusLabel,
+          onChange: function (v) { change(r.id, v); }, onToggleNoMark: function () { toggle(r.id); } });
+      })),
+      h('p', { className: 'hint' }, 'In this preview a typed mark shows "Not saved yet" for a moment, then "Saved". The saving is simulated here.'));
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

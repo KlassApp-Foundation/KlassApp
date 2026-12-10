@@ -21,13 +21,13 @@ This file replaces the separate batch-one (2026-10-07) and batch-two (2026-10-08
 - **Not measured:** contrast is calculated from hex. All text pairs are at least 4.5:1: `--d-text-secondary` #64748B on white is 4.76 and on #F8FAFC is 4.55. Badges are 7:1 or more.
 
 ## Updated 2026-10-08
-- **KLS number (confirmed):** `KLS` plus 7 digits, or `KLS` plus 11 digits. The short form is the school's 3-digit number plus a 4-digit sequence, e.g. **KLS0070001** (Demo Junior School is 007). Past 9,999 students, or a school id above 999, the ID is 11 digits, e.g. **KLS00100010001**. Show it in tabular figures. It's read-only and never changes; the add form shows "Created when you save".
+- **KLS number (confirmed):** `KLS` + the school's 3-digit number + a 4-digit sequence, e.g. **KLS0070001** (Demo Junior School is 007). Show it in tabular figures. It's read-only and never changes; the add form shows "Created when you save".
 - **Health and support (decided):** its own student-profile tab, **visible only to the admin and head teacher roles**. For every other role the tab is absent from the page and its data isn't sent. **Each open is logged**, and the tab shows "Last opened by {name} {when}". The "Show health notes" button on Overview is removed.
 - **Teacher workload (decided):** lessons per week from the timetable. If the school has no timetable, show the number of class–subject assignments instead. A badge always says which: "From the timetable" or "No timetable yet".
 - **Class teacher (decided):** set per stream, with a class-level default. Each stream on the class page shows its own teacher. A stream without one shows the class default with the label "Class default · no teacher assigned to this stream" and an **Assign a class teacher** button. The class page is now per class (Primary 5), with a Streams card. Index cards are per class too, listing each stream's teacher, with a "Class default" badge where it's inherited.
 - **Reconciled with dashboard v2** (`handoff-2026-09-30-profiles.md` Part B):
   - **Kept from v2:** the shell (canvas sidebar with no border, content in a white panel inset 12px with a 16px radius; full-bleed on mobile), the sidebar groups, the **quick actions**, the **setup chip** in the sidebar after the setup bar is hidden, and one step count from `OnboardingStepsService`.
-  - **Sidebar groups** (superseded by sidebar v3): Dashboard; People: Students, Teachers and staff, Parents; Academics: Classes and streams, Subjects, Attendance, Exams and marks, Report cards; Money: Fees; Messages: WhatsApp; School: Settings, Help.
+  - **Sidebar groups:** Dashboard; People: Students, Teachers and staff, Parents; Academics: Classes and streams, Subjects, Attendance, Exams and marks, Report cards; Money: Fees; Messages: WhatsApp; School: Settings, Help.
   - **Quick actions** (Add students, Enter marks, Generate report cards, Send report cards on WhatsApp, Fees):
     - **School with data:** one row of compact buttons above the KPI tiles.
     - **Mid-setup and brand new:** v2's tiles, with the missing prerequisite named in #78350F.
@@ -46,9 +46,7 @@ This file replaces the separate batch-one (2026-10-07) and batch-two (2026-10-08
 - **Accept:** a feature test where the admin of Demo Junior School opens Edit for each seeded teacher and gets 200. A teacher from another school still gets 404.
 
 ## Shared rules (every screen)
-> **Sidebar superseded (2026-10-10):** the sidebar, account card and phone drawer below are replaced by **`handoff-2026-10-10-sidebar-v3.md`** (concept `concepts/admin-mvp/sidebar-v3.html`). Build the sidebar from that file. The page rules here are unchanged, except that the search box and school name now sit in the page header.
-
-- **Shell** (sidebar parts superseded, see above):
+- **Shell:**
   - **Desktop:** the sidebar is 248px and **fixed in place** (sticky, full height). Opening anything never moves it.
   - **Below 760px:** the sidebar becomes a drawer opened by a 44px menu button in a 56px top bar. The account menu moves to an avatar button at the top right.
   - **Nav groups (text-only labels):**
@@ -277,9 +275,7 @@ Empty: "No children linked yet", with **Link a child**.
 
 **No income, profession or occupation fields.**
 
-## PR7 · `fix(layout): account menu popover + fixed sidebar` (item 7): **superseded by sidebar v3 (S1–S4)**
-> Don't build this PR. Its account card and popover rules are carried into `handoff-2026-10-10-sidebar-v3.md` S1, with Help added to the popover and Settings removed from it (Settings is in the nav).
-
+## PR7 · `fix(layout): account menu popover + fixed sidebar` (item 7)
 **Account card** (sidebar footer):
 - avatar 40, full name in normal case and email, both truncated with an ellipsis on the right;
 - a `chevrons-up-down` icon;
@@ -309,7 +305,7 @@ Empty: "No children linked yet", with **Link a child**.
 - **knowledge.md:** stamped with the branch-point SHA.
 
 ## What the current pages get wrong
-Checked against screenshots of staging (see the private repo KlassApp-Foundation/internal or the Cloud dashboard) on 7 Oct. The full list, by page, is at the bottom of `concepts/admin-mvp/index.html`. The ones that matter most:
+Checked against your screenshots of test.klassapp.xyz (7 Oct). The full list, by page, is at the bottom of `concepts/admin-mvp/index.html`. The ones that matter most:
 - **Everywhere:**
   - **Toshi:** while it's "coming soon", a floating "Toshi Agent · Talk" pill covers table columns and the Manage links, and an orange tab sits on the right edge of every page.
   - **Capitals:** names print in capitals.

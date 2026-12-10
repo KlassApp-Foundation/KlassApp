@@ -1,0 +1,18 @@
+<!-- @dsCard group="Surfaces" height=140 subtitle="White surface, 14px radius, hairline ring" -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Card — preview</title>
+<style>*{box-sizing:border-box}body{margin:0;padding:16px 20px;background:var(--d-canvas);font-family:var(--d-font-body);color:var(--d-text)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:var(--d-gutter)}.body{font-size:13px;color:var(--d-text-secondary);margin:0}</style></head>
+<body>
+<div id="root"></div>
+<script>
+  var K = window.KlassAppDesignSystem_df5836, h = React.createElement;
+  var C = K.Card;
+  ReactDOM.createRoot(document.getElementById('root')).render(h('div',{className:'grid'},
+    h(C,{title:'Default'}, h('p',{className:'body'},'20px padding, 1px ring.')),
+    h(C,{title:'Shadow md',shadow:'md'}, h('p',{className:'body'},'Stronger ring + 2px lift shadow.')),
+    h(C,{title:'Hover lift',hover:true,shadow:'sm'}, h('p',{className:'body'},'Only for cards that are links.'))
+  ));
+</script>
+</body>
+</html>

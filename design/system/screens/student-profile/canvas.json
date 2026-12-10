@@ -1,0 +1,40 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-10T17:30:00Z"
+ },
+ "title": "KlassApp student profile cards",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "C1-Profiles-1440.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 3054,
+   "title": "C · Profile cards · 1440"
+  },
+  "C2-Profiles-1024.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1024,
+   "h": 3330,
+   "title": "C · Profile cards · 1024"
+  },
+  "C3-Profiles-Phone.dc.html": {
+   "x": 2624,
+   "y": 0,
+   "w": 390,
+   "h": 5024,
+   "title": "C · Profile cards · Phone 390"
+  }
+ },
+ "order": [
+  "C1-Profiles-1440.dc.html",
+  "C2-Profiles-1024.dc.html",
+  "C3-Profiles-Phone.dc.html"
+ ]
+}

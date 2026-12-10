@@ -1,0 +1,226 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-01T08:50:00Z"
+ },
+ "title": "KlassApp academic flow",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "0-Flow-summary.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1820,
+   "title": "Flow summary"
+  },
+  "1-Marks-Phone.dc.html": {
+   "x": 0,
+   "y": 2220,
+   "w": 390,
+   "h": 5239,
+   "title": "Marks entry \u00b7 Phone 390"
+  },
+  "1-Marks-Desktop.dc.html": {
+   "x": 470,
+   "y": 2220,
+   "w": 1440,
+   "h": 5117,
+   "title": "Marks entry \u00b7 Desktop 1440"
+  },
+  "2-Submit-Phone.dc.html": {
+   "x": 0,
+   "y": 7859,
+   "w": 390,
+   "h": 3836,
+   "title": "Submit \u00b7 Phone 390"
+  },
+  "2-Submit-Desktop.dc.html": {
+   "x": 470,
+   "y": 7859,
+   "w": 1440,
+   "h": 3500,
+   "title": "Submit \u00b7 Desktop 1440"
+  },
+  "3-Approve-Phone-A.dc.html": {
+   "x": 0,
+   "y": 12095,
+   "w": 390,
+   "h": 4032,
+   "title": "Approve or send back \u00b7 Phone 390 \u00b7 Submitted marks"
+  },
+  "3-Approve-Phone-B.dc.html": {
+   "x": 470,
+   "y": 12095,
+   "w": 390,
+   "h": 5822,
+   "title": "Approve or send back \u00b7 Phone 390 \u00b7 Imported marks and other states"
+  },
+  "3-Approve-Desktop-A.dc.html": {
+   "x": 940,
+   "y": 12095,
+   "w": 1440,
+   "h": 3740,
+   "title": "Approve or send back \u00b7 Desktop 1440 \u00b7 Submitted marks"
+  },
+  "3-Approve-Desktop-B.dc.html": {
+   "x": 2460,
+   "y": 12095,
+   "w": 1440,
+   "h": 5620,
+   "title": "Approve or send back \u00b7 Desktop 1440 \u00b7 Imported marks and other states"
+  },
+  "4-Release-Phone-A.dc.html": {
+   "x": 0,
+   "y": 18317,
+   "w": 390,
+   "h": 6086,
+   "title": "Release \u00b7 Phone 390 \u00b7 Ready to release"
+  },
+  "4-Release-Phone-B.dc.html": {
+   "x": 470,
+   "y": 18317,
+   "w": 390,
+   "h": 6004,
+   "title": "Release \u00b7 Phone 390 \u00b7 Other states"
+  },
+  "4-Release-Desktop.dc.html": {
+   "x": 940,
+   "y": 18317,
+   "w": 1440,
+   "h": 7460,
+   "title": "Release \u00b7 Desktop 1440"
+  },
+  "5-Preview-Phone.dc.html": {
+   "x": 0,
+   "y": 26177,
+   "w": 390,
+   "h": 3836,
+   "title": "Learner preview \u00b7 Phone 390"
+  },
+  "5-Preview-Desktop.dc.html": {
+   "x": 470,
+   "y": 26177,
+   "w": 1440,
+   "h": 2980,
+   "title": "Learner preview \u00b7 Desktop 1440"
+  },
+  "6-Parent-Phone.dc.html": {
+   "x": 0,
+   "y": 30413,
+   "w": 390,
+   "h": 4827,
+   "title": "Parent report \u00b7 Phone 390"
+  },
+  "7-Copy-list.dc.html": {
+   "x": 0,
+   "y": 35640,
+   "w": 1440,
+   "h": 2408,
+   "title": "Copy list"
+  },
+  "8-Design-system-gaps.dc.html": {
+   "x": 0,
+   "y": 38448,
+   "w": 1440,
+   "h": 1240,
+   "title": "Design system gaps"
+  }
+ },
+ "order": [
+  "0-Flow-summary.dc.html",
+  "1-Marks-Phone.dc.html",
+  "1-Marks-Desktop.dc.html",
+  "2-Submit-Phone.dc.html",
+  "2-Submit-Desktop.dc.html",
+  "3-Approve-Phone-A.dc.html",
+  "3-Approve-Phone-B.dc.html",
+  "3-Approve-Desktop-A.dc.html",
+  "3-Approve-Desktop-B.dc.html",
+  "4-Release-Phone-A.dc.html",
+  "4-Release-Phone-B.dc.html",
+  "4-Release-Desktop.dc.html",
+  "5-Preview-Phone.dc.html",
+  "5-Preview-Desktop.dc.html",
+  "6-Parent-Phone.dc.html",
+  "7-Copy-list.dc.html",
+  "8-Design-system-gaps.dc.html"
+ ],
+ "notes": {
+  "t0": {
+   "x": 0,
+   "y": -260,
+   "text": "Flow summary",
+   "kind": "title1",
+   "maxW": 1440
+  },
+  "t1": {
+   "x": 0,
+   "y": 1960,
+   "text": "1 Marks entry",
+   "kind": "title1",
+   "maxW": 1900
+  },
+  "t2": {
+   "x": 0,
+   "y": 7599,
+   "text": "2 Submit",
+   "kind": "title1",
+   "maxW": 1900
+  },
+  "t3": {
+   "x": 0,
+   "y": 11835,
+   "text": "3 Approve or send back",
+   "kind": "title1",
+   "maxW": 1900
+  },
+  "t4": {
+   "x": 0,
+   "y": 18057,
+   "text": "4 Release",
+   "kind": "title1",
+   "maxW": 1900
+  },
+  "t5": {
+   "x": 0,
+   "y": 25917,
+   "text": "5 Learner preview",
+   "kind": "title1",
+   "maxW": 1900
+  },
+  "t6": {
+   "x": 0,
+   "y": 30153,
+   "text": "6 Parent report",
+   "kind": "title1",
+   "maxW": 1900
+  },
+  "t7": {
+   "x": 0,
+   "y": 35380,
+   "text": "Copy list",
+   "kind": "title1",
+   "maxW": 1440
+  },
+  "t8": {
+   "x": 0,
+   "y": 38188,
+   "text": "Design system gaps",
+   "kind": "title1",
+   "maxW": 1440
+  }
+ },
+ "designSystems": [
+  {
+   "title": "KlassApp Design System",
+   "namespace": "klassapp",
+   "artifact": "https://claude.ai/artifact/HCtWey4rYX7fgr7VBDWLgZ",
+   "version": "1795987638-d24d",
+   "copiedAt": "2026-12-01T08:43:00Z"
+  }
+ ]
+}

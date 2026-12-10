@@ -1,0 +1,19 @@
+<!-- @dsCard group="V2 (proposed)" height=180 subtitle="Streams carry their label" -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ClassLabel — preview</title>
+<style>*{box-sizing:border-box}body{margin:0;padding:16px 20px;background:var(--d-canvas);font-family:var(--d-font-body);color:var(--d-text)}.lbl{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--d-text-secondary);margin:0 0 8px}.panel{background:var(--d-white);border-radius:14px;box-shadow:var(--d-shadow-sm);padding:16px;margin-bottom:14px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}</style></head>
+<body>
+<div id="root"></div>
+<script>
+  var K = window.KlassAppDesignSystem_df5836, h = React.createElement;
+
+  ReactDOM.createRoot(document.getElementById('root')).render(h('div',{className:'grid'},
+    h('div',{className:'panel'},h('p',{className:'lbl'},'Before'),h('div',null,'Primary Six'),h('div',null,'Primary Six')),
+    h('div',{className:'panel'},h('p',{className:'lbl'},'With ClassLabel'),
+      h('div',null,h(K.ClassLabel,{name:'PRIMARY SIX',stream:'A'})),
+      h('div',null,h(K.ClassLabel,{name:'PRIMARY SIX',stream:'B'})),
+      h('div',null,h(K.ClassLabel,{name:'Senior Two'})))));
+</script>
+</body>
+</html>

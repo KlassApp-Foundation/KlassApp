@@ -1,0 +1,649 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-11-30T11:10:00Z"
+ },
+ "title": "KlassApp landing page polish",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Copy-Changes.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1500,
+   "title": "Copy changes for approval",
+   "is_interactive": true
+  },
+  "D1-Ledger-Desktop.dc.html": {
+   "x": 0,
+   "y": 1760,
+   "w": 1440,
+   "h": 960,
+   "title": "Direction 1 \u00b7 Hero \u00b7 Desktop 1440",
+   "is_interactive": true
+  },
+  "D1-Ledger-Phone.dc.html": {
+   "x": 1520,
+   "y": 1760,
+   "w": 390,
+   "h": 1930,
+   "title": "Direction 1 \u00b7 Hero \u00b7 Phone 390",
+   "is_interactive": true
+  },
+  "D1-Toshi-Desktop.dc.html": {
+   "x": 0,
+   "y": 3890,
+   "w": 1440,
+   "h": 1400,
+   "title": "Direction 1 \u00b7 Toshi \u00b7 Desktop 1440",
+   "is_interactive": true
+  },
+  "D1-Toshi-Phone.dc.html": {
+   "x": 1520,
+   "y": 3890,
+   "w": 390,
+   "h": 2420,
+   "title": "Direction 1 \u00b7 Toshi \u00b7 Phone 390",
+   "is_interactive": true
+  },
+  "D1-How-Desktop.dc.html": {
+   "x": 0,
+   "y": 6510,
+   "w": 1440,
+   "h": 2800,
+   "title": "Direction 1 \u00b7 How it works \u00b7 Desktop 1440",
+   "is_interactive": true
+  },
+  "D1-How-Phone.dc.html": {
+   "x": 1520,
+   "y": 6510,
+   "w": 390,
+   "h": 3500,
+   "title": "Direction 1 \u00b7 How it works \u00b7 Phone 390",
+   "is_interactive": true
+  },
+  "D2-Threshold-Desktop.dc.html": {
+   "x": 0,
+   "y": 10270,
+   "w": 1440,
+   "h": 1060,
+   "title": "Direction 2 \u00b7 Hero \u00b7 Desktop 1440",
+   "is_interactive": true
+  },
+  "D2-Threshold-Phone.dc.html": {
+   "x": 1520,
+   "y": 10270,
+   "w": 390,
+   "h": 2090,
+   "title": "Direction 2 \u00b7 Hero \u00b7 Phone 390",
+   "is_interactive": true
+  },
+  "D2-Toshi-Desktop.dc.html": {
+   "x": 0,
+   "y": 12560,
+   "w": 1440,
+   "h": 1640,
+   "title": "Direction 2 \u00b7 Toshi \u00b7 Desktop 1440",
+   "is_interactive": true
+  },
+  "D2-Toshi-Phone.dc.html": {
+   "x": 1520,
+   "y": 12560,
+   "w": 390,
+   "h": 2520,
+   "title": "Direction 2 \u00b7 Toshi \u00b7 Phone 390",
+   "is_interactive": true
+  },
+  "D2-How-Desktop.dc.html": {
+   "x": 0,
+   "y": 15280,
+   "w": 1440,
+   "h": 2930,
+   "title": "Direction 2 \u00b7 How it works \u00b7 Desktop 1440",
+   "is_interactive": true
+  },
+  "D2-How-Phone.dc.html": {
+   "x": 1520,
+   "y": 15280,
+   "w": 390,
+   "h": 3500,
+   "title": "Direction 2 \u00b7 How it works \u00b7 Phone 390",
+   "is_interactive": true
+  },
+  "D1-Full-Desktop.dc.html": {
+   "x": 0,
+   "y": 19040,
+   "w": 1440,
+   "h": 10300,
+   "title": "D1 Full Desktop",
+   "is_interactive": true
+  },
+  "D1-Full-Phone.dc.html": {
+   "x": 1560,
+   "y": 19040,
+   "w": 390,
+   "h": 16200,
+   "title": "D1 Full Phone",
+   "is_interactive": true
+  },
+  "D2-Full-Desktop.dc.html": {
+   "x": 2070,
+   "y": 19040,
+   "w": 1440,
+   "h": 10770,
+   "title": "D2 Full Desktop",
+   "is_interactive": true
+  },
+  "D2-Full-Phone.dc.html": {
+   "x": 3630,
+   "y": 19040,
+   "w": 390,
+   "h": 16330,
+   "title": "D2 Full Phone",
+   "is_interactive": true
+  },
+  "D1-Strips.dc.html": {
+   "x": 0,
+   "y": 35670,
+   "w": 4440,
+   "h": 7182,
+   "title": "D1 Strips",
+   "is_interactive": true
+  },
+  "D2-Strips.dc.html": {
+   "x": 0,
+   "y": 43152,
+   "w": 4440,
+   "h": 7182,
+   "title": "D2 Strips",
+   "is_interactive": true
+  },
+  "Compare-D1-D2.dc.html": {
+   "x": 0,
+   "y": 50634,
+   "w": 3840,
+   "h": 4418,
+   "title": "Compare Ledger and Threshold",
+   "is_interactive": true
+  },
+  "A-Desktop.dc.html": {
+   "x": 0,
+   "y": 55352,
+   "w": 1440,
+   "h": 820,
+   "title": "Hero \u00b7 Desktop 1440",
+   "is_interactive": true
+  },
+  "A-Phone.dc.html": {
+   "x": 1520,
+   "y": 55352,
+   "w": 390,
+   "h": 1640,
+   "title": "Hero \u00b7 Phone 390",
+   "is_interactive": true
+  },
+  "S1-Strip-Desktop.dc.html": {
+   "x": 0,
+   "y": 57252,
+   "w": 1440,
+   "h": 160,
+   "title": "1 \u00b7 Trust strip \u00b7 Desktop 1440",
+   "is_interactive": true
+  },
+  "S1-Strip-Phone.dc.html": {
+   "x": 1520,
+   "y": 57252,
+   "w": 390,
+   "h": 260,
+   "title": "1 \u00b7 Trust strip \u00b7 Phone 390",
+   "is_interactive": true
+  },
+  "S2-Connectors-Desktop.dc.html": {
+   "x": 0,
+   "y": 57772,
+   "w": 1440,
+   "h": 700,
+   "title": "2 \u00b7 Connectors \u00b7 Desktop 1440",
+   "is_interactive": true
+  },
+  "S2-Connectors-Phone.dc.html": {
+   "x": 1520,
+   "y": 57772,
+   "w": 390,
+   "h": 1270,
+   "title": "2 \u00b7 Connectors \u00b7 Phone 390",
+   "is_interactive": true
+  },
+  "S3-Toshi-Desktop.dc.html": {
+   "x": 0,
+   "y": 59302,
+   "w": 1440,
+   "h": 960,
+   "title": "3 \u00b7 Toshi \u00b7 Desktop 1440",
+   "is_interactive": true
+  },
+  "S3-Toshi-Phone.dc.html": {
+   "x": 1520,
+   "y": 59302,
+   "w": 390,
+   "h": 1700,
+   "title": "3 \u00b7 Toshi \u00b7 Phone 390",
+   "is_interactive": true
+  },
+  "S4-How-Desktop.dc.html": {
+   "x": 0,
+   "y": 61262,
+   "w": 1440,
+   "h": 2100,
+   "title": "4 \u00b7 How it works \u00b7 Desktop 1440",
+   "is_interactive": true
+  },
+  "S4-How-Phone.dc.html": {
+   "x": 1520,
+   "y": 61262,
+   "w": 390,
+   "h": 2950,
+   "title": "4 \u00b7 How it works \u00b7 Phone 390",
+   "is_interactive": true
+  },
+  "S5-Trust-Desktop.dc.html": {
+   "x": 0,
+   "y": 64472,
+   "w": 1440,
+   "h": 1050,
+   "title": "5 \u00b7 Trust (dark section) \u00b7 Desktop 1440",
+   "is_interactive": true
+  },
+  "S5-Trust-Phone.dc.html": {
+   "x": 1520,
+   "y": 64472,
+   "w": 390,
+   "h": 2050,
+   "title": "5 \u00b7 Trust (dark section) \u00b7 Phone 390",
+   "is_interactive": true
+  },
+  "S6-Compare-Desktop.dc.html": {
+   "x": 0,
+   "y": 66782,
+   "w": 1440,
+   "h": 600,
+   "title": "6 \u00b7 Compare \u00b7 Desktop 1440",
+   "is_interactive": true
+  },
+  "S6-Compare-Phone.dc.html": {
+   "x": 1520,
+   "y": 66782,
+   "w": 390,
+   "h": 980,
+   "title": "6 \u00b7 Compare \u00b7 Phone 390",
+   "is_interactive": true
+  },
+  "S7-FAQ-Desktop.dc.html": {
+   "x": 0,
+   "y": 68022,
+   "w": 1440,
+   "h": 520,
+   "title": "7 \u00b7 FAQ \u00b7 Desktop 1440",
+   "is_interactive": true
+  },
+  "S7-FAQ-Phone.dc.html": {
+   "x": 1520,
+   "y": 68022,
+   "w": 390,
+   "h": 700,
+   "title": "7 \u00b7 FAQ \u00b7 Phone 390",
+   "is_interactive": true
+  },
+  "S8-Protocol-Desktop.dc.html": {
+   "x": 0,
+   "y": 68982,
+   "w": 1440,
+   "h": 620,
+   "title": "8 \u00b7 Protocol and community \u00b7 Desktop 1440",
+   "is_interactive": true
+  },
+  "S8-Protocol-Phone.dc.html": {
+   "x": 1520,
+   "y": 68982,
+   "w": 390,
+   "h": 1120,
+   "title": "8 \u00b7 Protocol and community \u00b7 Phone 390",
+   "is_interactive": true
+  },
+  "S9-Demo-Desktop.dc.html": {
+   "x": 0,
+   "y": 70362,
+   "w": 1440,
+   "h": 1240,
+   "title": "9 \u00b7 Book a demo \u00b7 Desktop 1440",
+   "is_interactive": true
+  },
+  "S9-Demo-Phone.dc.html": {
+   "x": 1520,
+   "y": 70362,
+   "w": 390,
+   "h": 1800,
+   "title": "9 \u00b7 Book a demo \u00b7 Phone 390",
+   "is_interactive": true
+  },
+  "S9b-Sales-Desktop.dc.html": {
+   "x": 0,
+   "y": 72422,
+   "w": 1440,
+   "h": 1240,
+   "title": "9b \u00b7 Talk to sales (variant) \u00b7 Desktop 1440",
+   "is_interactive": true
+  },
+  "S9b-Sales-Phone.dc.html": {
+   "x": 1520,
+   "y": 72422,
+   "w": 390,
+   "h": 1800,
+   "title": "9b \u00b7 Talk to sales (variant) \u00b7 Phone 390",
+   "is_interactive": true
+  },
+  "S10-Footer-Desktop.dc.html": {
+   "x": 0,
+   "y": 74482,
+   "w": 1440,
+   "h": 250,
+   "title": "10 \u00b7 Footer \u00b7 Desktop 1440",
+   "is_interactive": true
+  },
+  "S10-Footer-Phone.dc.html": {
+   "x": 1520,
+   "y": 74482,
+   "w": 390,
+   "h": 400,
+   "title": "10 \u00b7 Footer \u00b7 Phone 390",
+   "is_interactive": true
+  },
+  "Notes.dc.html": {
+   "x": 0,
+   "y": 75142,
+   "w": 1100,
+   "h": 3600,
+   "title": "Notes: gaps and copy suggestions",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Copy-Changes.dc.html",
+  "D1-Ledger-Desktop.dc.html",
+  "D1-Ledger-Phone.dc.html",
+  "D1-Toshi-Desktop.dc.html",
+  "D1-Toshi-Phone.dc.html",
+  "D1-How-Desktop.dc.html",
+  "D1-How-Phone.dc.html",
+  "D2-Threshold-Desktop.dc.html",
+  "D2-Threshold-Phone.dc.html",
+  "D2-Toshi-Desktop.dc.html",
+  "D2-Toshi-Phone.dc.html",
+  "D2-How-Desktop.dc.html",
+  "D2-How-Phone.dc.html",
+  "D1-Full-Desktop.dc.html",
+  "D1-Full-Phone.dc.html",
+  "D2-Full-Desktop.dc.html",
+  "D2-Full-Phone.dc.html",
+  "D1-Strips.dc.html",
+  "D2-Strips.dc.html",
+  "Compare-D1-D2.dc.html",
+  "A-Desktop.dc.html",
+  "A-Phone.dc.html",
+  "S1-Strip-Desktop.dc.html",
+  "S1-Strip-Phone.dc.html",
+  "S2-Connectors-Desktop.dc.html",
+  "S2-Connectors-Phone.dc.html",
+  "S3-Toshi-Desktop.dc.html",
+  "S3-Toshi-Phone.dc.html",
+  "S4-How-Desktop.dc.html",
+  "S4-How-Phone.dc.html",
+  "S5-Trust-Desktop.dc.html",
+  "S5-Trust-Phone.dc.html",
+  "S6-Compare-Desktop.dc.html",
+  "S6-Compare-Phone.dc.html",
+  "S7-FAQ-Desktop.dc.html",
+  "S7-FAQ-Phone.dc.html",
+  "S8-Protocol-Desktop.dc.html",
+  "S8-Protocol-Phone.dc.html",
+  "S9-Demo-Desktop.dc.html",
+  "S9-Demo-Phone.dc.html",
+  "S9b-Sales-Desktop.dc.html",
+  "S9b-Sales-Phone.dc.html",
+  "S10-Footer-Desktop.dc.html",
+  "S10-Footer-Phone.dc.html",
+  "Notes.dc.html"
+ ],
+ "notes": {
+  "tCC": {
+   "x": 0,
+   "y": -110,
+   "text": "Copy changes",
+   "kind": "title1",
+   "maxW": 1910
+  },
+  "tD1": {
+   "x": 0,
+   "y": 1650,
+   "text": "Creative direction 1: Ledger",
+   "kind": "title1",
+   "maxW": 1910
+  },
+  "nD1": {
+   "x": 1960,
+   "y": 1760,
+   "w": 360,
+   "text": "Direction 1, Ledger. Quiet and exact. A fine 12 px dot grid (1 px dots) sits only around the edges and dissolves to nothing behind the headline and the screen, then coarsens to a 24 px grid toward the bottom edge, so the hero hands over to the next section as the grain gets larger. Headline set larger (52 px) with tighter leading. Paper stays paper all the way down. Dots drift 3 px over 20 s on the shared easing curve; still under reduced motion."
+  },
+  "tD2": {
+   "x": 0,
+   "y": 10160,
+   "text": "Creative direction 2: Threshold",
+   "kind": "title1",
+   "maxW": 1910
+  },
+  "nD2": {
+   "x": 1960,
+   "y": 10270,
+   "w": 360,
+   "text": "Direction 2, Threshold. Bolder. Large 3 px dots at 102 px pitch, centred on the 12 column grid (120 px margins, 24 px gutters), with a small cluster of fine dots near the headline for density. The hero ends in a dark band carrying the same dots in light slate, a preview of the dark trust section: paper turns to ink through the dots. Same 52 px headline. Text colours in the hero use #475569 and #166534 instead of #64748B and #15803D so every text colour passes 4.5:1 against a fully covered dot."
+  },
+  "tFP": {
+   "x": 0,
+   "y": 18930,
+   "text": "Full pages: Ledger (D1) and Threshold (D2)",
+   "kind": "title1",
+   "maxW": 5000
+  },
+  "tST": {
+   "x": 0,
+   "y": 35560,
+   "text": "Section strips",
+   "kind": "title1",
+   "maxW": 5000
+  },
+  "tCMP": {
+   "x": 0,
+   "y": 50524,
+   "text": "Compare: Ledger and Threshold",
+   "kind": "title1",
+   "maxW": 5000
+  },
+  "t0": {
+   "x": 0,
+   "y": 55242,
+   "text": "Hero (direction A)",
+   "kind": "title1",
+   "maxW": 1910
+  },
+  "n0": {
+   "x": 1960,
+   "y": 55352,
+   "w": 360,
+   "text": "Stand-ins: the announcement text is not from the live page. The hero now carries the eyebrow, sub copy and pills from the brief, and the three original calls to action. Role previews cross-fade over 300 ms with an 8 px rise inside one fixed frame that changes size smoothly between phone and browser shapes. Auto-rotates every 5 s, stops on touch, shows the first screen with no motion under reduced motion."
+  },
+  "t1": {
+   "x": 0,
+   "y": 57142,
+   "text": "1. Trust strip",
+   "kind": "title1",
+   "maxW": 1910
+  },
+  "n1": {
+   "x": 1960,
+   "y": 57252,
+   "w": 360,
+   "text": "Visual idea: a quiet strip of three commitments, each led by a tinted icon tile, plus the source link with the GitHub mark. It reads in one glance and does not compete with the hero. On the phone it becomes a stacked list with 48px rows.\nComponents: Icon-style tiles (DS tint tokens), text links. GitHub mark is drawn inline (not in the DS)."
+  },
+  "t2": {
+   "x": 0,
+   "y": 57662,
+   "text": "2. Connectors",
+   "kind": "title1",
+   "maxW": 1910
+  },
+  "n2": {
+   "x": 1960,
+   "y": 57772,
+   "w": 360,
+   "text": "Visual idea: the Toshi orchestration panel, shown as a real ledger table with one row per connector, so the page proves the claim instead of listing logos. Six connector chips sit under the text. They are laid out by container width (six across, or three by two) and drift a few pixels; the drift stops under reduced motion. The window dots are removed. On the phone each row becomes a stacked card.\nComponents: Table (ledger), Badge (approved = Live, info = Sync, pending = Queue), WhatsAppMark, SlackMark, GoogleDriveMark, Icon glyphs for Email, SMS, Calendar."
+  },
+  "t3": {
+   "x": 0,
+   "y": 59192,
+   "text": "3. Toshi",
+   "kind": "title1",
+   "maxW": 1910
+  },
+  "n3": {
+   "x": 1960,
+   "y": 59302,
+   "w": 360,
+   "text": "Visual idea: Toshi doing one real task as a short looped conversation (ask, confirm with Yes/No, done), which is the \"human in the loop\" promise made visible. Under reduced motion it shows the final frame and nothing moves. The seven points sit beside it as an icon-led list with divider rules, no cards.\nComponents: Button (Yes primary, No outline), Badge, Toshi avatar (K icon in a green ring), icon tiles. Lock icon is inline (not in the DS Icon set)."
+  },
+  "t4": {
+   "x": 0,
+   "y": 61152,
+   "text": "4. How it works",
+   "kind": "title1",
+   "maxW": 1910
+  },
+  "n4": {
+   "x": 1960,
+   "y": 61262,
+   "w": 360,
+   "text": "Visual idea: one tower. Roles on top, Toshi, the KlassApp core, then the six connectors feeding up from below, and the six models it runs on. It is the same vertical order on phone and desktop, so it reads in ten seconds on a narrow screen. Below it, three role stories each pair a live example with its points, alternating sides on desktop.\nComponents: Card, KpiCard, ListGroup/ListRow, Badge, Button, connector marks, Toshi avatar, bubbles built from DS tokens. Model names are text chips because the DS has no model marks."
+  },
+  "t5": {
+   "x": 0,
+   "y": 64362,
+   "text": "5. Trust (dark section)",
+   "kind": "title1",
+   "maxW": 1910
+  },
+  "n5": {
+   "x": 1960,
+   "y": 64472,
+   "w": 360,
+   "text": "Visual idea: four live primitives each get a small drawn visual (a lock with access rules, three growing boxes, a role-to-scope map, three connector marks on white tiles that pass 3:1 on the dark ground). The fifth, Provable, is set apart: dashed amber outline, a \"Coming\" badge, a dashed Term 3 block, and the line \"Stated direction. Not a live feature yet.\" so it cannot be mistaken for a live feature.\nComponents: Badge (pending = Coming), connector marks, icon tiles, dark tokens (#0F172A, #1E293B). The dashed amber outline is the one boxed exception the DS already allows."
+  },
+  "t6": {
+   "x": 0,
+   "y": 66672,
+   "text": "6. Compare",
+   "kind": "title1",
+   "maxW": 1910
+  },
+  "n6": {
+   "x": 1960,
+   "y": 66782,
+   "w": 360,
+   "text": "Visual idea: four before/after pairs. Every \"before\" gets a grey icon tile and muted text; every \"after\" gets a green tile and full-strength text, so the improvement is visible before reading. Table on desktop, stacked cards on the phone with a down arrow between the two halves.\nComponents: Table (ledger), Card, icon tiles. The \"Before\" and \"After\" column titles are my labels (see copy suggestions)."
+  },
+  "t7": {
+   "x": 0,
+   "y": 67912,
+   "text": "7. FAQ",
+   "kind": "title1",
+   "maxW": 1910
+  },
+  "n7": {
+   "x": 1960,
+   "y": 68022,
+   "w": 360,
+   "text": "Visual idea: a real accordion (each question is a button with aria-expanded, one open at a time, chevron rotates in 200 ms), set as a divider list with 56px minimum rows. A small WhatsApp thread beside it answers the first question visually: no app to download. With four questions the search box stays out, per the brief (it starts above eight).\nComponents: Icon chevron, WhatsAppMark, bubbles. The accordion itself is not in the DS (see gaps)."
+  },
+  "t8": {
+   "x": 0,
+   "y": 68872,
+   "text": "8. Protocol and community",
+   "kind": "title1",
+   "maxW": 1910
+  },
+  "n8": {
+   "x": 1960,
+   "y": 68982,
+   "w": 360,
+   "text": "Visual idea: three cards, each opening with a tiny drawing of its claim: code lines with an MIT tag, the model names that can plug in over MCP, and the three kinds of contribution the copy invites (connectors, translations, features).\nComponents: Card, icon tiles, local pill chips. Chips and the code sketch are drawn with DS colours; no new tokens."
+  },
+  "t9": {
+   "x": 0,
+   "y": 70252,
+   "text": "9. Book a demo",
+   "kind": "title1",
+   "maxW": 1910
+  },
+  "n9": {
+   "x": 1960,
+   "y": 70362,
+   "w": 360,
+   "text": "Visual idea: the three promised things listed with ticks, then a small real preview under them (two KPI cards, a Toshi question) so the form is not alone on the page. The form is live: submit empty and you get errors in words; fill it and you get the success message with \"Pick a time for a call\". A \"Preview state\" row (Empty, Errors, Success) lets a reviewer jump between the three states.\nComponents: FormGroup (including textarea), Button, StatusBanner (verified), KpiCard, Toshi avatar. \"District\" is renamed \"Region or district (optional)\"."
+  },
+  "t9b": {
+   "x": 0,
+   "y": 72312,
+   "text": "9b. Talk to sales (variant)",
+   "kind": "title1",
+   "maxW": 1910
+  },
+  "n9b": {
+   "x": 1960,
+   "y": 72422,
+   "w": 360,
+   "text": "Same form and the same three states, with the heading and text for sales leads. The button reads \"Talk to sales\" and the success line is a new sentence about pricing and next steps; both are flagged in the copy suggestions.\nComponents: as section 9."
+  },
+  "t10": {
+   "x": 0,
+   "y": 74372,
+   "text": "10. Footer",
+   "kind": "title1",
+   "maxW": 1910
+  },
+  "n10": {
+   "x": 1960,
+   "y": 74482,
+   "w": 360,
+   "text": "Visual idea: dark closing band with the reversed logo, the agreed tagline, four links, and three 44px icon buttons (X, GitHub, email) outlined so they pass 3:1 on the dark ground. The year is written out here (2026); on the live page it comes from the date.\nComponents: horizontal logo (transparent version), text links. X and GitHub marks are inline SVG (not in the DS)."
+  },
+  "tN": {
+   "x": 0,
+   "y": 75032,
+   "text": "Notes, design-system gaps and copy suggestions",
+   "kind": "title1",
+   "maxW": 1910
+  }
+ },
+ "designSystems": [
+  {
+   "title": "KlassApp Design System",
+   "namespace": "klassapp",
+   "artifact": "https://claude.ai/artifact/HCtWey4rYX7fgr7VBDWLgZ",
+   "version": "1795987638-d24d",
+   "copiedAt": "2026-11-30T11:10:00Z"
+  }
+ ]
+}

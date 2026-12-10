@@ -1,0 +1,32 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-10T17:30:00Z"
+ },
+ "title": "KlassApp approvals",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Approvals-1440.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 6056,
+   "title": "Approvals · 1440 · new, for approval"
+  },
+  "Approvals-Phone.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 390,
+   "h": 6143,
+   "title": "Approvals · Phone 390 · new, for approval"
+  }
+ },
+ "order": [
+  "Approvals-1440.dc.html",
+  "Approvals-Phone.dc.html"
+ ]
+}

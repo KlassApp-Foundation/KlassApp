@@ -1,0 +1,19 @@
+<!-- @dsCard group="Actions" height=212 subtitle="Primary is green; five live variants, three sizes, disabled and link forms" -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Button — preview</title>
+<style>*{box-sizing:border-box}body{margin:0;padding:16px 20px;background:var(--d-canvas);font-family:var(--d-font-body);color:var(--d-text)}.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:14px}.lbl{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--d-text-secondary);flex-shrink:0}.lbl{width:64px}</style></head>
+<body>
+<div id="root"></div>
+<script>
+  var K = window.KlassAppDesignSystem_df5836, h = React.createElement;
+  var B = K.Button;
+  function row(label, kids){ return h('div',{className:'row'}, h('span',{className:'lbl'},label), kids); }
+  ReactDOM.createRoot(document.getElementById('root')).render(h('div',null,
+    row('Variants',[h(B,{key:1},'Save Changes'),h(B,{key:2,variant:'danger'},'Delete'),h(B,{key:3,variant:'warning'},'Suspend'),h(B,{key:4,variant:'outline'},'Cancel'),h(B,{key:5,variant:'ghost'},'\u2190 Back')]),
+    row('Sizes',[h(B,{key:1,size:'sm'},'Small'),h(B,{key:2,size:'md'},'Medium (base)'),h(B,{key:3,size:'lg'},'Large')]),
+    row('States',[h(B,{key:1,disabled:true},'Disabled'),h(B,{key:2,variant:'outline',disabled:true},'Disabled outline'),h(B,{key:3,variant:'ghost',size:'sm',href:'#'},'Link button')])
+  ));
+</script>
+</body>
+</html>

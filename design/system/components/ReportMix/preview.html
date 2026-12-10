@@ -1,0 +1,32 @@
+<!-- @dsCard group="Marks" height=470 subtitle="End-of-term report mix: switch and weight per exam set, total and bar. Try the switches and weights" -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>ReportMix — preview</title>
+<style>*{box-sizing:border-box}body{margin:0;padding:16px 20px;background:var(--d-canvas);font-family:var(--d-font-body);color:var(--d-text)}.wrap{max-width:620px;display:flex;flex-direction:column;gap:12px}.quick{display:flex;flex-wrap:wrap;gap:8px}.q{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--d-text-secondary);background:var(--d-white);color:var(--d-text);font:600 .85rem var(--d-font-body);cursor:pointer}.q[aria-pressed="true"]{border-color:var(--d-dark);background:var(--d-dark);color:var(--d-white)}</style></head>
+<body>
+<div id="root"></div>
+<script>
+  var K = window.KlassAppDesignSystem_df5836, h = React.createElement;
+  function make(a, b, c) {
+    return [
+      { id: 'bot', name: 'Beginning of Term', short: 'Beginning', detail: 'Out of 100', on: a > 0, weight: a },
+      { id: 'mid', name: 'Mid Term', short: 'Mid Term', detail: 'Out of 100', on: b > 0, weight: b },
+      { id: 'eot', name: 'End of Term', short: 'End of Term', detail: 'Out of 100', on: c > 0, weight: c }
+    ];
+  }
+  var quick = [['End of Term only', [0, 0, 100]], ['Mid Term 30 · End of Term 70', [0, 30, 70]], ['All three equally', [33, 33, 34]]];
+  function key(sets) { return sets.map(function (s) { return s.on ? Number(s.weight) || 0 : 0; }).join(','); }
+  function Demo() {
+    var s = React.useState(make(0, 30, 70)), sets = s[0], setSets = s[1];
+    return h('div', { className: 'wrap' },
+      h('div', { className: 'quick', role: 'group', 'aria-label': 'Quick choices' }, quick.map(function (q) {
+        return h('button', { key: q[0], type: 'button', className: 'q', 'aria-pressed': key(sets) === q[1].join(',') ? 'true' : 'false',
+          onClick: function () { setSets(make(q[1][0], q[1][1], q[1][2])); } }, q[0]);
+      })),
+      h(K.ReportMix, { sets: sets, onChange: setSets }),
+      h(K.StatusBanner, { variant: 'info', title: 'This applies from the next release.' }, 'Reports already released keep the mix they were released with.'));
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

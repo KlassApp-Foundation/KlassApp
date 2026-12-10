@@ -1,0 +1,19 @@
+<!-- @dsCard group="Data display" height=252 subtitle="The sortable ledger: blue header rule, green hover rail" -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Table — preview</title>
+<style>*{box-sizing:border-box}body{margin:0;padding:16px 20px;background:var(--d-canvas);font-family:var(--d-font-body);color:var(--d-text)}</style></head>
+<body>
+<div id="root"></div>
+<script>
+  var K = window.KlassAppDesignSystem_df5836, h = React.createElement;
+  var Bd = K.Badge;
+  function r(n,name,amt,m,v,s){ return h('tr',{key:n}, h('td',{'data-label':'#'},n), h('td',{'data-label':'Student'},name), h('td',{className:'dt-cell-num','data-label':'Amount'},amt), h('td',{'data-label':'Method'},m), h('td',{className:'dt-cell-badge','data-label':'Status'}, h(Bd,{variant:v},s))); }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(K.Table,{headers:['#','Student','Amount','Method','Status'],sortable:true},
+    r(1,'Nakato Sarah','UGX 450,000','SchoolPay','paid','Paid'),
+    r(2,'Mukasa David','UGX 300,000','Mobile Money','warning','Part paid'),
+    r(3,'Namuli Grace','UGX 0','\u2014','unpaid','Unpaid')
+  ));
+</script>
+</body>
+</html>

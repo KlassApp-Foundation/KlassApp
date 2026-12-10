@@ -1,0 +1,60 @@
+{
+  "v": 3,
+  "assetGroups": {
+    "Other": {
+      "files": {},
+      "name": "Other",
+      "order": []
+    },
+    "brand": {
+      "files": {},
+      "name": "brand",
+      "order": []
+    },
+    "email": {
+      "files": {},
+      "name": "email",
+      "order": []
+    },
+    "notes": {
+      "files": {},
+      "name": "notes",
+      "order": []
+    }
+  },
+  "blobs": {},
+  "createdOnFiles": {
+    "at": "2026-12-01T12:41:00Z",
+    "v": 1
+  },
+  "docs": {
+    "readme": "project/README.md",
+    "sections": []
+  },
+  "groups": [
+    "Other",
+    "brand",
+    "email",
+    "notes"
+  ],
+  "lastChange": {
+    "at": "2026-12-10T17:27:00Z",
+    "by": "Mucu (Mucunguzi Moses)",
+    "note": "screens/: every current board copied byte for byte (dashboards, student-profile, toshi, account-access, exam-sets, release), plus admin-shell, approvals and parents for approval. README lists every screen folder.",
+    "via": "Claude (chat)"
+  },
+  "layout": "files",
+  "libraries": [
+    {
+      "name": "react",
+      "version": "18"
+    },
+    {
+      "name": "react-dom",
+      "version": "18"
+    }
+  ],
+  "namespace": "KlassAppDesignSystem_df5836",
+  "sections": {},
+  "title": "KlassApp Design System"
+}

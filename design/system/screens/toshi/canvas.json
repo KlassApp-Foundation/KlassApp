@@ -1,0 +1,80 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-10T17:30:00Z"
+ },
+ "title": "KlassApp Toshi strip and panel",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "T4-HT-1440.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 3924,
+   "title": "2D · Head teacher dashboard with Toshi · 1440"
+  },
+  "T4-HT-1024.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1024,
+   "h": 3984,
+   "title": "2D · Head teacher dashboard with Toshi · 1024"
+  },
+  "T4-CT-1440.dc.html": {
+   "x": 2624,
+   "y": 0,
+   "w": 1440,
+   "h": 3924,
+   "title": "2D · Class teacher dashboard with Toshi · 1440"
+  },
+  "T4-CT-1024.dc.html": {
+   "x": 4144,
+   "y": 0,
+   "w": 1024,
+   "h": 3984,
+   "title": "2D · Class teacher dashboard with Toshi · 1024"
+  },
+  "T4-Marks-1440.dc.html": {
+   "x": 0,
+   "y": 4384,
+   "w": 1440,
+   "h": 3924,
+   "title": "2D · Marks sheet with Toshi · 1440"
+  },
+  "T4-Marks-1024.dc.html": {
+   "x": 1520,
+   "y": 4384,
+   "w": 1024,
+   "h": 3972,
+   "title": "2D · Marks sheet with Toshi · 1024"
+  },
+  "T4-Persist-1440.dc.html": {
+   "x": 2624,
+   "y": 4384,
+   "w": 1440,
+   "h": 1964,
+   "title": "2D · Moving between pages · 1440"
+  },
+  "T4-Phone.dc.html": {
+   "x": 4144,
+   "y": 4384,
+   "w": 390,
+   "h": 3857,
+   "title": "2D · Toshi sheet · Phone 390"
+  }
+ },
+ "order": [
+  "T4-HT-1440.dc.html",
+  "T4-HT-1024.dc.html",
+  "T4-CT-1440.dc.html",
+  "T4-CT-1024.dc.html",
+  "T4-Marks-1440.dc.html",
+  "T4-Marks-1024.dc.html",
+  "T4-Persist-1440.dc.html",
+  "T4-Phone.dc.html"
+ ]
+}

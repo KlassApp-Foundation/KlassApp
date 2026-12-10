@@ -1,0 +1,20 @@
+<!-- @dsCard group="V2 (proposed)" height=420 subtitle="One heading with a count, not a pill on every row" -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ListGroup — preview</title>
+<style>*{box-sizing:border-box}body{margin:0;padding:16px 20px;background:var(--d-canvas);font-family:var(--d-font-body);color:var(--d-text)}.lbl{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--d-text-secondary);margin:0 0 8px}.panel{background:var(--d-white);border-radius:14px;box-shadow:var(--d-shadow-sm);padding:16px;margin-bottom:14px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}</style></head>
+<body>
+<div id="root"></div>
+<script>
+  var K = window.KlassAppDesignSystem_df5836, h = React.createElement;
+
+  ReactDOM.createRoot(document.getElementById('root')).render(h('div',null,
+    h(K.ListGroup,{title:'In progress',count:3},
+      h(K.ListRow,{href:'#',title:'Primary Four Social Studies',meta:'End of Term Examination \u00B7 6 of 6 entered'}),
+      h(K.ListRow,{href:'#',title:'Primary Six English',meta:'End of Term Examination \u00B7 10 of 10 entered'},'Due Fri'),
+      h(K.ListRow,{href:'#',title:'Senior One Mathematics',meta:'End of Term Examination \u00B7 5 of 5 entered'})),
+    h(K.ListGroup,{title:'Not started',count:1},
+      h(K.ListRow,{title:'Primary Two Science',meta:'Nothing entered yet'}))));
+</script>
+</body>
+</html>

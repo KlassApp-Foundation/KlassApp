@@ -1,0 +1,16 @@
+<!-- @dsCard group="Core" height=180 subtitle="Heroicons v1 outline, stroke 2, currentColor" -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Icon — preview</title>
+<style>*{box-sizing:border-box}body{margin:0;padding:16px 20px;background:var(--d-canvas);font-family:var(--d-font-body);color:var(--d-text)}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,84px),1fr));gap:12px}.cell{display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--d-icon)}.n{font-size:11px;color:var(--d-text-secondary);text-align:center}</style></head>
+<body>
+<div id="root"></div>
+<script>
+  var K = window.KlassAppDesignSystem_df5836, h = React.createElement;
+  var names = Object.keys(K.ICONS || {});
+  ReactDOM.createRoot(document.getElementById('root')).render(h('div',{className:'grid'},
+    names.map(function(n){ return h('div',{className:'cell',key:n}, h(K.Icon,{name:n,size:22}), h('span',{className:'n'},n)); })
+  ));
+</script>
+</body>
+</html>

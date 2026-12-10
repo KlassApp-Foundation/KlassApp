@@ -1,0 +1,116 @@
+/* KlassApp V2 layer (proposed 2026-11-29). Loaded last, after feedback-v2.css.
+   Overrides only what the 390 px test and the T-227 review found. The original
+   rules in classes.css and the other styles stay untouched, so a diff against the
+   app's stylesheet still reads cleanly. Each block names its finding. */
+
+/* M-1 · Muted text. --d-muted (#94A3B8) is 2.56:1 on white. It stays for icons and
+   borders. Text uses --d-text-secondary (#64748B, 4.76:1 on white, 4.55:1 on the cream page). */
+.dashboard-subtitle,
+.ds-kpi-label,
+.ds-form-help,
+.ds-empty-state-desc,
+.ds-section-subtitle,
+.ds-table-ledger th,
+.ds-table-ledger th .dt-sort-arrow,
+.dt-pagination,
+.dt-pagination-info,
+.ds-table-empty .ds-empty-state-desc,
+.dt-density-btn,
+.ds-table-card-mobile td::before,
+.ds-grid-marks th,
+.ds-grid-marks td:first-child,
+.ds-grid-marks .gm-subject-code,
+.ds-loading,
+.ds-toast-close { color: var(--d-text-secondary); }
+.ds-form-input::placeholder { color: var(--d-text-secondary); }
+
+/* M-2 · Badge text. Unpaid was 4.12:1, Overdue 3.00:1, Pending 4.10:1. */
+.ds-badge-rejected, .ds-badge-unpaid { color: #b91c1c; }
+.ds-badge-warning { color: var(--d-warning-dk); }
+.ds-badge-pending, .ds-badge-info { color: #475569; }
+.ds-badge-inactive { background: #e2e8f0; color: #475569; }
+
+/* M-3 · Warning button. White on #D97706 was 3.19:1. The AA fill is now the default;
+   the Button's v2 prop stays accepted and changes nothing. */
+.ds-btn-warning { background: var(--d-warning); border-color: var(--d-warning); color: var(--d-text-on-accent); }
+.ds-btn-warning:hover { background: var(--d-warning-dk); border-color: var(--d-warning-dk); }
+
+/* M-4 · Fields are at least 44 px tall (they were 35 to 38 px). */
+.ds-form-input, .ds-form-select, .ds-form-textarea { min-height: var(--d-touch-target-min, 44px); }
+
+/* M-5 · Table row checkboxes. The box stays 18 px; its label is the 44 px target. */
+.dt-check-hit {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: var(--d-touch-target-min, 44px); min-height: var(--d-touch-target-min, 44px);
+    cursor: pointer;
+}
+.dt-cell-check:has(.dt-check-hit) { padding: 0; }
+
+/* V2-1 · DisplayName: inherits everything; the class is a hook only. */
+.ds-displayname { font: inherit; color: inherit; }
+
+/* V2-6 · Unknown is not zero. Muted, upright, never in a tile (tiles use the em dash). */
+.ds-notrecorded { color: var(--d-text-secondary); font-style: normal; font-weight: 400; }
+
+/* V2-7 · Class and stream. The stream follows a middle dot in the same weight. */
+.ds-classlabel { font: inherit; color: inherit; }
+
+/* V2-2 · Row actions: one Actions button, every other action in its menu. */
+.ds-actionmenu, .ds-actionmenu *, .ds-listgroup, .ds-listgroup *, .dt-check-hit { box-sizing: border-box; }
+.ds-actionmenu { position: relative; display: inline-block; }
+.ds-actionmenu > summary { list-style: none; }
+.ds-actionmenu > summary::-webkit-details-marker { display: none; }
+.ds-actionmenu__btn {
+    display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+    min-height: var(--d-touch-target-min, 44px); padding: 8px 14px;
+    border: 1px solid var(--d-border-strong); border-radius: 8px; background: var(--d-white);
+    font-family: "DM Sans", sans-serif; font-size: 0.85rem; font-weight: 600; color: var(--d-text);
+    transition: border-color 0.15s ease;
+}
+.ds-actionmenu__btn:hover { border-color: var(--d-text-secondary); }
+.ds-actionmenu__btn:focus-visible { outline: 2px solid var(--d-blue); outline-offset: 2px; }
+.ds-actionmenu[open] > .ds-actionmenu__btn { border-color: var(--d-blue); }
+.ds-actionmenu__caret { font-size: 0.7rem; }
+.ds-actionmenu__items {
+    position: absolute; right: 0; top: calc(100% + 4px); z-index: 20;
+    min-width: 200px; max-width: calc(100vw - 32px); padding: 6px;
+    background: var(--d-white); border: 1px solid var(--d-border); border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+}
+.ds-actionmenu--start .ds-actionmenu__items { right: auto; left: 0; }
+.ds-actionmenu__item {
+    display: flex; align-items: center; width: 100%; text-align: left;
+    min-height: var(--d-touch-target-min, 44px); padding: 0 12px; border: 0; border-radius: 8px;
+    background: transparent; cursor: pointer; text-decoration: none;
+    font-family: "DM Sans", sans-serif; font-size: 0.85rem; color: var(--d-text);
+}
+.ds-actionmenu__item:hover { background: #f8fafc; }
+.ds-actionmenu__item:focus-visible { outline: 2px solid var(--d-blue); outline-offset: -2px; }
+.ds-actionmenu__item:disabled { color: var(--d-text-secondary); cursor: not-allowed; }
+.ds-actionmenu__item--danger { color: #b91c1c; }
+/* The table wrapper scrolls sideways, which would clip an open menu. */
+.ds-table-wrap:has(.ds-actionmenu[open]) { overflow: visible; }
+@media (max-width: 767px) {
+    .ds-table-card-mobile .ds-actionmenu { display: block; flex: 1 1 auto; width: auto; min-width: 0; }
+    .ds-table-card-mobile .ds-actionmenu__btn { width: 100%; justify-content: center; }
+    .ds-table-card-mobile .ds-actionmenu__items { position: static; margin-top: 6px; min-width: 0; width: 100%; max-width: none; box-shadow: none; }
+}
+
+/* V2-5 · Grouped lists: one heading with a count, no pill on every row. */
+.ds-listgroup { margin: 0 0 20px; }
+.ds-listgroup__title {
+    margin: 0 0 8px; font-family: "Sora", sans-serif; font-size: 1rem; font-weight: 600; color: var(--d-text);
+}
+.ds-listgroup__count { font-weight: 400; color: var(--d-text-secondary); }
+.ds-listgroup__rows { background: var(--d-white); border: 1px solid var(--d-border); border-radius: 14px; overflow: hidden; }
+.ds-listrow {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    min-height: 56px; padding: 10px 16px; border-top: 1px solid var(--d-border);
+}
+.ds-listrow:first-child { border-top: 0; }
+.ds-listrow__main { display: flex; flex-direction: column; min-width: 0; }
+.ds-listrow__title { font-size: 0.9rem; font-weight: 600; color: var(--d-text); text-decoration: none; overflow-wrap: anywhere; }
+a.ds-listrow__title { display: inline-flex; align-items: center; min-height: var(--d-touch-target-min, 44px); }
+a.ds-listrow__title:hover { text-decoration: underline; }
+.ds-listrow__meta { font-size: 0.78rem; color: var(--d-text-secondary); }
+.ds-listrow__side { flex-shrink: 0; font-size: 0.85rem; color: var(--d-text-secondary); }

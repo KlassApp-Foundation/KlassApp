@@ -1,0 +1,21 @@
+<!-- @dsCard group="Forms" height=300 subtitle="Text, select, textarea, required, error and help states" -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>FormGroup — preview</title>
+<style>*{box-sizing:border-box}body{margin:0;padding:16px 20px;background:var(--d-canvas);font-family:var(--d-font-body);color:var(--d-text)}.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}</style></head>
+<body>
+<div id="root"></div>
+<script>
+  var K = window.KlassAppDesignSystem_df5836, h = React.createElement;
+  var F = K.FormGroup;
+  ReactDOM.createRoot(document.getElementById('root')).render(h('div',{className:'grid'},
+    h(F,{label:'Student name',name:'student_name',required:true,placeholder:'e.g. Nakato Sarah'}),
+    h(F,{label:'Class',name:'class',type:'select',placeholder:'Choose a class',options:{s1:'Senior 1',s2:'Senior 2',p5:'Primary 5'}}),
+    h(F,{label:'Amount',name:'amount',type:'number',value:'450000',help:'Ugandan shillings, no separators.'}),
+    h(F,{label:'Parent phone',name:'phone',value:'0772 000',error:'Enter a full WhatsApp number, e.g. +256 772 123456'}),
+    h(F,{label:'Notice to parents',name:'notice',type:'textarea',placeholder:'Term 2 reports are ready for collection.'}),
+    h(F,{label:'Due date',name:'due',type:'date',value:'2026-09-30'})
+  ));
+</script>
+</body>
+</html>

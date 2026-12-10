@@ -1,0 +1,124 @@
+<!-- @dsCard group="07 · Component review" viewport="1200x1500" name="V2 patterns (proposed)" subtitle="Casing, row actions, phone cards, grouped lists, unknown values, stream labels. Proposed 2026-11-29, not yet approved" -->
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>V2 patterns (proposed)</title>
+<link rel="stylesheet" href="../styles.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:var(--d-canvas);font-family:var(--d-font-body);color:var(--d-text);padding:32px clamp(12px,4vw,48px) 64px}
+h1{font-family:var(--d-font-display);font-size:1.8rem;letter-spacing:-.02em;margin:0 0 6px}
+h2{font-family:var(--d-font-display);font-size:1.1rem;font-weight:600;margin:40px 0 4px}
+.sub{color:var(--d-text-secondary);font-size:.9rem;margin:0 0 16px;max-width:780px;text-wrap:pretty;line-height:1.5}
+.status{display:inline-block;font-size:.78rem;font-weight:600;padding:4px 10px;border-radius:999px;background:#FFFBEB;color:#92400E;border:1px solid #FDE68A;margin:0 0 14px}
+.panel{background:var(--d-white);border-radius:14px;box-shadow:var(--d-shadow-sm);padding:20px;min-width:0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}
+.lbl{font-size:.72rem;text-transform:uppercase;letter-spacing:.04em;color:var(--d-text-secondary);font-weight:600;margin:0 0 12px}
+.muted{color:var(--d-text-secondary)}
+table.t{border-collapse:collapse;width:100%}
+table.t th{font-size:.72rem;text-transform:uppercase;letter-spacing:.04em;color:var(--d-text-secondary);text-align:left;font-weight:600;padding:0 12px 10px 0;border-bottom:2px solid var(--d-blue)}
+table.t td{padding:12px 12px 12px 0;border-top:1px solid var(--d-border);font-size:.85rem;line-height:1.45;vertical-align:middle}
+table.t tr:first-child td{border-top:0}
+.sub2{display:block;font-size:.78rem;color:var(--d-text-secondary)}
+.badge{display:inline-block;font-size:.75rem;font-weight:600;padding:3px 10px;border-radius:999px;background:#F1F5F9;color:#475569}
+.badge.ok{background:#DCFCE7;color:#166534}
+details.menu{position:relative;display:inline-block}
+details.menu summary{list-style:none;cursor:pointer;border:1px solid var(--d-border);border-radius:8px;padding:8px 14px;font-size:.85rem;font-weight:600;background:var(--d-white);min-height:44px;display:inline-flex;align-items:center;gap:6px}
+details.menu summary::-webkit-details-marker{display:none}
+details.menu[open] summary{border-color:var(--d-blue)}
+details.menu .items{position:absolute;right:0;top:calc(100% + 4px);background:var(--d-white);border:1px solid var(--d-border);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.06);min-width:200px;padding:6px;z-index:2}
+details.menu .items a{display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:8px;font-size:.85rem;color:var(--d-text);text-decoration:none}
+details.menu .items a:hover{background:#F8FAFC}
+details.menu .items a.danger{color:#B91C1C}
+.old-actions{display:flex;gap:6px;flex-wrap:wrap}
+.old-actions span{font-size:.72rem;padding:6px 8px;border:1px solid var(--d-border);border-radius:6px;background:#fff}
+.list-row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--d-border);font-size:.85rem}
+.list-row:first-child{border-top:0}
+.group-h{font-family:var(--d-font-display);font-size:1rem;font-weight:600;margin:0 0 4px}
+.group-count{font-weight:400;color:var(--d-text-secondary)}
+.row-card{border:1px solid var(--d-border);border-radius:12px;padding:12px 14px;margin-top:10px;font-size:.85rem}
+.pill{display:inline-block;font-size:.72rem;font-weight:600;padding:2px 8px;border-radius:999px;background:#DBEAFE;color:#1E40AF;margin-right:8px}
+.phone{max-width:340px;border:1px solid var(--d-border);border-radius:16px;padding:12px;background:var(--d-canvas)}
+.card-m{background:var(--d-white);border:1px solid var(--d-border);border-radius:12px;padding:12px 14px;margin-bottom:10px;font-size:.85rem}
+.card-m .f{display:grid;grid-template-columns:96px 1fr;gap:8px;padding:5px 0;align-items:start}
+.card-m .f span:first-child{font-size:.72rem;text-transform:uppercase;letter-spacing:.04em;color:var(--d-text-secondary);font-weight:600;padding-top:2px}
+.card-m .f span:last-child{overflow-wrap:anywhere}
+.bad{color:#B91C1C}.good{color:#166534}
+.kpi-v{font:700 1.6rem var(--d-font-display);margin:0}
+.kpi-l{font-size:.78rem;color:var(--d-text-secondary);margin:0 0 6px}
+</style></head><body>
+
+<h1>V2 patterns</h1>
+<span class="status">Proposed 2026-11-29. Not approved. Do not build from this until it is logged in the README.</span>
+<p class="sub">Each block shows the current behaviour on the left (what the T-227 review found) and the proposed pattern on the right. Rules and the decisions still open are in <code>guidelines/handoff-2026-11-29-v2-rules.md</code>.</p>
+
+<h2>V2-1 Data casing</h2>
+<p class="sub">Convert only values entered entirely in capitals or entirely in lower case. Mixed-case values stay as stored.</p>
+<div class="grid2">
+<div class="panel"><p class="lbl">Stored, shown as is</p>
+<div class="list-row"><span>MATHEMATICS PAPER II</span></div>
+<div class="list-row"><span>ENGLISH LANGUAGE (EL)</span></div>
+<div class="list-row"><span>O'BRIEN</span></div>
+<div class="list-row"><span>TEACHER'S GUIDE</span></div>
+<div class="list-row"><span>DeShawn Brown</span></div></div>
+<div class="panel"><p class="lbl">Proposed display</p>
+<div class="list-row"><span>Mathematics Paper II</span></div>
+<div class="list-row"><span>English Language (EL)</span></div>
+<div class="list-row"><span>O'Brien</span></div>
+<div class="list-row"><span>Teacher's Guide</span></div>
+<div class="list-row"><span>DeShawn Brown</span> <span class="muted">left as stored</span></div></div>
+</div>
+
+<h2>V2-2 and V2-3 Row actions and table width</h2>
+<p class="sub">Nine columns and four inline actions per row become five columns and one Actions menu. Open the menu to see the rest of the actions.</p>
+<div class="grid2">
+<div class="panel"><p class="lbl">Before: 9 columns, 4 inline actions</p>
+<div style="overflow:auto"><table class="t" style="min-width:560px"><thead><tr><th>No</th><th>Term</th><th>Type</th><th>Status</th><th>Subject</th><th>Actions</th></tr></thead><tbody>
+<tr><td>1</td><td>Term II</td><td>EOT</td><td><span class="badge ok">Approved</span></td><td>HISTORY</td><td><div class="old-actions"><span>Marksheet</span><span>Import</span><span>Edit</span><span>Delete</span></div></td></tr>
+<tr><td>2</td><td>Term II</td><td>EOT</td><td><span class="badge">Not started</span></td><td>SCIENCE</td><td><div class="old-actions"><span>Marksheet</span><span>Import</span><span>Edit</span><span>Delete</span></div></td></tr></tbody></table></div></div>
+<div class="panel" style="overflow:visible"><p class="lbl">Proposed: 5 columns, one menu</p>
+<table class="t"><thead><tr><th>No</th><th>Exam</th><th>Class</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+<tr><td>1</td><td>History<span class="sub2">End of Term Examination · Term II</span></td><td>Senior Four</td><td><span class="badge ok">Approved</span></td><td><details class="menu"><summary>Actions <span aria-hidden="true">▾</span></summary><div class="items"><a href="#">Download marksheet</a><a href="#">Import from spreadsheet</a><a href="#">Edit exam</a><a href="#" class="danger">Delete exam</a></div></details></td></tr>
+<tr><td>2</td><td>Science<span class="sub2">End of Term Examination · Term II</span></td><td>Primary Four</td><td><span class="badge">Not started</span></td><td><details class="menu"><summary>Actions <span aria-hidden="true">▾</span></summary><div class="items"><a href="#">Download marksheet</a><a href="#">Import from spreadsheet</a><a href="#">Edit exam</a><a href="#" class="danger">Delete exam</a></div></details></td></tr></tbody></table>
+<p class="muted" style="font-size:.78rem;margin:14px 0 0">Menu items and the Actions button keep a 44 px touch target.</p></div>
+</div>
+
+<h2>V2-4 Tables on phones</h2>
+<p class="sub">No column header row above the cards. Labels sit beside values, long text wraps and is never clipped.</p>
+<div class="grid2">
+<div class="panel"><p class="lbl">Before: header row above cards, clipped text</p>
+<div class="phone"><div style="display:flex;gap:18px;font-size:.72rem;text-transform:uppercase;color:var(--d-text-secondary);font-weight:600;padding:0 4px 8px">NO <span>EXAM</span><span>CLASS</span><span>STATUS</span></div>
+<div class="card-m"><div class="f"><span>Exam</span><span style="white-space:nowrap;overflow:hidden;width:90px;display:block">Mathematics End of Te</span></div><div class="f"><span>Class</span><span>Senior One</span></div></div></div></div>
+<div class="panel"><p class="lbl">Proposed: labelled rows, wrapped text</p>
+<div class="phone">
+<div class="card-m"><div class="f"><span>No</span><span>1</span></div><div class="f"><span>Exam</span><span>Mathematics<span class="sub2">End of Term Examination · Term II</span></span></div><div class="f"><span>Class</span><span>Senior One</span></div><div class="f"><span>Status</span><span><span class="badge">Not started</span></span></div><div class="f"><span>Teacher</span><span>Peter Okello</span></div>
+<details class="menu" style="margin-top:8px;width:100%"><summary style="width:100%;justify-content:center">Actions <span aria-hidden="true">▾</span></summary><div class="items" style="left:0;right:0"><a href="#">Download marksheet</a><a href="#">Edit exam</a></div></details></div></div></div>
+</div>
+
+<h2>V2-5 Grouped lists</h2>
+<p class="sub">One heading with a count replaces a status pill on every row.</p>
+<div class="grid2">
+<div class="panel"><p class="lbl">Before</p>
+<div class="row-card"><span class="pill">In progress</span>Primary Four SOCIAL STUDIES · End of Term Examination</div>
+<div class="row-card"><span class="pill">In progress</span>Primary Six ENGLISH · End of Term Examination</div>
+<div class="row-card"><span class="pill">In progress</span>Senior One MATHEMATICS · End of Term Examination</div></div>
+<div class="panel"><p class="lbl">Proposed</p>
+<p class="group-h">In progress <span class="group-count">(9)</span></p>
+<div class="row-card">Primary Four Social Studies · End of Term Examination<span class="sub2">6 of 6 entered</span></div>
+<div class="row-card">Primary Six English · End of Term Examination<span class="sub2">10 of 10 entered</span></div>
+<div class="row-card">Senior One Mathematics · End of Term Examination<span class="sub2">5 of 5 entered</span></div></div>
+</div>
+
+<h2>V2-6 and V2-7 Unknown values and rows that differ</h2>
+<p class="sub">Never show 0 for something unknown. Streams carry their label. The em dash in tiles and the dash on marks stay as approved.</p>
+<div class="grid2">
+<div class="panel"><p class="lbl">Before</p>
+<div class="list-row"><span>Primary Six</span><strong>5</strong></div><div class="list-row"><span class="muted">Girls 0 · Boys 0</span></div>
+<div class="list-row"><span>Primary Six</span><strong>5</strong></div><div class="list-row"><span class="muted">Girls 0 · Boys 0</span></div></div>
+<div class="panel"><p class="lbl">Proposed</p>
+<div class="list-row"><span>Primary Six · A</span><strong>5</strong></div>
+<div class="list-row"><span>Primary Six · B</span><strong>5</strong></div>
+<div class="list-row"><span class="muted">Gender not recorded for these classes</span></div>
+<p class="kpi-l" style="margin-top:16px">In a KPI tile, unchanged</p><p class="kpi-v">—</p></div>
+</div>
+
+</body></html>

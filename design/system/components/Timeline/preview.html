@@ -1,0 +1,29 @@
+<!-- @dsCard group="Marks" height=520 subtitle="A class's marks history and one mark's history, with the five event kinds" -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Timeline — preview</title>
+<style>*{box-sizing:border-box}body{margin:0;padding:16px 20px;background:var(--d-canvas);font-family:var(--d-font-body);color:var(--d-text)}.cols{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}.card{flex:1 1 300px;min-width:0;background:var(--d-white);border:1px solid var(--d-border);border-radius:14px;padding:18px 20px}h2{margin:0 0 14px;font:600 .95rem var(--d-font-display)}.sub{margin:-10px 0 14px;font-size:.8rem;color:var(--kd-text-2)}</style></head>
+<body>
+<div id="root"></div>
+<script>
+  var K = window.KlassAppDesignSystem_df5836, h = React.createElement;
+  var klass = [
+    { kind: 'released', title: 'Released', who: 'Grace Achieng · Admin', when: '28 Oct, 16:12', detail: '103 learners. 134 parents were told on WhatsApp and 21 by email.' },
+    { kind: 'approved', title: 'Approved · Science', who: 'Daniel Otieno · Class teacher', when: '28 Oct, 15:40' },
+    { kind: 'changed', title: 'Resubmitted · Science', who: 'Ana Lima · Subject teacher', when: '28 Oct, 11:05', detail: '2 marks changed since the first submission.' },
+    { kind: 'returned', title: 'Sent back · Science', who: 'Daniel Otieno · Class teacher', when: '27 Oct, 17:20', note: 'Primary Four W averages 12 points below Primary Four E on the same paper. Please re-check section B.' },
+    { kind: 'entered', title: 'Submitted · Science', who: 'Ana Lima · Subject teacher', when: '26 Oct, 09:14', detail: '103 marks, 1 ABS.' }
+  ];
+  var mark = [
+    { kind: 'released', title: 'Released', who: 'Grace Achieng · Admin', when: '28 Oct, 16:12' },
+    { kind: 'approved', title: 'Approved', who: 'Daniel Otieno · Class teacher', when: '28 Oct, 15:40' },
+    { kind: 'changed', title: 'Changed', change: '57 → 75', who: 'Ana Lima · Subject teacher', when: '28 Oct, 10:58', detail: 'After the subject was sent back: section B re-marked.' },
+    { kind: 'entered', title: 'Entered', change: '57', who: 'Ana Lima · Subject teacher', when: '24 Oct, 14:31' }
+  ];
+  ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className: 'cols' },
+    h('div', { className: 'card' }, h('h2', null, 'Primary Four · Mid Term'), h(K.Timeline, { events: klass })),
+    h('div', { className: 'card' }, h('h2', null, 'Chloe Nakato · Science'), h('p', { className: 'sub' }, 'KLS0003950 · Primary Four W'), h(K.Timeline, { events: mark }))
+  ));
+</script>
+</body>
+</html>

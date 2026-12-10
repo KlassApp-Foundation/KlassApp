@@ -1,0 +1,23 @@
+<!-- @dsCard group="Forms" height=188 subtitle="Proposed checkbox and radio rows; the whole row is the 44px target" -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Checkbox — preview</title>
+<style>*{box-sizing:border-box}body{margin:0;padding:16px 20px;background:var(--d-canvas);font-family:var(--d-font-body);color:var(--d-text)}.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}.lbl{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--d-text-secondary);flex-shrink:0}.lbl{display:block;margin-bottom:6px}</style></head>
+<body>
+<div id="root"></div>
+<script>
+  var K = window.KlassAppDesignSystem_df5836, h = React.createElement;
+  var X = K.Checkbox;
+  ReactDOM.createRoot(document.getElementById('root')).render(h('div',{className:'grid'},
+    h('div',null, h('span',{className:'lbl'},'Checkbox'), h('div',{className:'ds-check-group'},
+      h(X,{label:'Send fee reminders by WhatsApp',name:'wa',defaultChecked:true}),
+      h(X,{label:'Copy the class teacher',name:'cc'}),
+      h(X,{label:'Archived classes',name:'arch',disabled:true}))),
+    h('div',null, h('span',{className:'lbl'},'Radio'), h('div',{className:'ds-check-group'},
+      h(X,{type:'radio',name:'term',value:'1',label:'Term 1'}),
+      h(X,{type:'radio',name:'term',value:'2',label:'Term 2',defaultChecked:true}),
+      h(X,{type:'radio',name:'term',value:'3',label:'Term 3'})))
+  ));
+</script>
+</body>
+</html>
