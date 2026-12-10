@@ -186,7 +186,7 @@ return [
                         ['label' => 'Approvals', 'icon' => 'tasks', 'url' => 'admin/approvals', 'paths' => ['admin/approvals*', 'admin/approval*'], 'count' => 'approvals'],
                         ['label' => 'Transport', 'icon' => 'transport', 'url' => 'admin/transport', 'paths' => ['admin/transport*']],
                         [
-                            'label' => 'Settings', 'icon' => 'settings', 'url' => 'admin/settings', 'condition' => 'school_admin',
+                            'label' => 'Settings', 'icon' => 'settings', 'url' => 'admin/settings', 'condition' => 'school_admin', 'paths' => ['admin/settings*'],
                             'children' => [
                                 ['label' => 'School details', 'url' => 'admin/schooldetails', 'paths' => ['admin/schooldetails*']],
                                 ['label' => 'Academic years and terms', 'url' => 'admin/academics', 'paths' => ['admin/academics*', 'admin/academic-term*', 'admin/academic/*']],

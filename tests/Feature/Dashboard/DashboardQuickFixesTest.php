@@ -124,7 +124,7 @@ class DashboardQuickFixesTest extends TestCase
     public function test_year_switch_is_the_ledger_select_the_height_of_the_search_box(): void
     {
         $vue = file_get_contents(resource_path('assets/js/components/Navigation.vue'));
-        $drawer = file_get_contents(resource_path('views/layouts/partials/sidebar-footer.blade.php'));
+        $drawer = file_get_contents(resource_path('views/layouts/partials/drawer-tools.blade.php'));
         $css = preg_replace('/\s*([{};:,>()])\s*/', '$1', file_get_contents(public_path('css/dashboard-refresh.css')));
 
         $this->assertMatchesRegularExpression('/<select[^>]*class="ds-input dashboard-ay-select"/', $vue);

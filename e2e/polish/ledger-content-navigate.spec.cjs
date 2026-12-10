@@ -19,14 +19,19 @@ const LINKS = [
   ['enter-marks', 'href="/teacher/exam/marks"', 'swap'],
   ['continue', 'href="/teacher/exam/12/marks?step=2"', 'swap'],
   ['nested', 'href="/teacher/classes"><span id="nested-inner">Open', 'swap'],
+  ['admin-page', 'href="/admin/teachers"', 'swap'],
+  ['subadmin-page', 'href="/subadmin/dashboard"', 'swap'],
   ['sidebar-own', 'href="/teacher/timetable" wire:navigate', 'browser'],
+  ['stateful-wizard', 'href="/admin/onboarding/wizard"', 'browser'],
+  ['stateful-marks', 'href="/teacher/exam/12/marks/enter"', 'browser'],
+  ['stateful-release', 'href="/admin/marks/releases"', 'browser'],
   ['new-tab', 'href="/teacher/events" target="_blank"', 'browser'],
   ['download-attr', 'href="/teacher/homeworks/file" download', 'browser'],
   ['opt-out', 'href="/teacher/notices" data-no-swap="uses a page-only widget"', 'browser'],
   ['mail', 'href="mailto:office@example.test"', 'browser'],
   ['external', 'href="https://example.org/teacher/x"', 'browser'],
   ['anchor', 'href="#top"', 'browser'],
-  ['outside-shell', 'href="/admin/teachers"', 'browser'],
+  ['outside-shell', 'href="/parent/dashboard"', 'browser'],
   ['class-pdf', 'href="/teacher/reports/cards/5/pdf"', 'browser'],
   ['student-preview', 'href="/teacher/reports/cards/5/student/9/preview"', 'browser'],
   ['export', 'href="/teacher/attendance/export/5"', 'browser'],
@@ -78,7 +83,7 @@ async function checkLinks(browser, name) {
     else assert(!swapped, `${name} ${id} swapped to ${after[after.length - 1]}`);
   }
   const swaps = await page.evaluate(() => window.__swaps);
-  assert(swaps.length === 3, `${name} expected 3 swaps (one binding), got ${swaps.length}: ${swaps.join(', ')}`);
+  assert(swaps.length === 5, `${name} expected 5 swaps (one binding), got ${swaps.length}: ${swaps.join(', ')}`);
   assert(swaps[1] === ORIGIN + '/teacher/exam/12/marks?step=2', `${name} query string kept: ${swaps[1]}`);
 
   // Modifier click (open in new tab) is left to the browser.

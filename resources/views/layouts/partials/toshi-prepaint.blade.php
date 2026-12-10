@@ -23,6 +23,9 @@
         <script>
         (function () {
             try {
+                // Hidden + transition-free until `load`: Toshi and the drawer must not paint
+                // and flash out while the persisted state settles (removed in toshi-embed).
+                document.documentElement.classList.add('ka-prepaint');
                 document.documentElement.style.setProperty('--toshi-w', '400px');
                 if (localStorage.getItem('toshi_split_collapsed') !== '0') {
                     document.documentElement.classList.add('toshi-collapsed');

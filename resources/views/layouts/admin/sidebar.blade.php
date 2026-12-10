@@ -12,8 +12,9 @@
   <div class="ka-drawer-head">
     <button type="button" id="drawer-close" class="ka-drawer-close" aria-label="Close menu"><span aria-hidden="true">✕</span></button>
   </div>
+  @include('layouts.partials.drawer-tools', ['showYear' => true])
   <div class="header-wrapper-b drawer-nav">
     @include('layouts.partials.sidebar-menu', ['role' => 'admin'])
   </div>
-  @include('layouts.partials.sidebar-footer', ['notifyMode' => 'admin', 'showYear' => true])
+  @include('layouts.partials.sidebar-footer', ['notifyMode' => 'admin'])
 </div>

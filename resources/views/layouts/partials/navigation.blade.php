@@ -30,6 +30,7 @@
     $brandLogo        = $brandLogo        ?? null;   // 'klassapp' => KlassApp mark (parent; may span schools)
     $familyMenu       = $familyMenu       ?? false;  // parent: children + schools menu in the header
     $chromeInSidebar  = $chromeInSidebar ?? false;  // admin: chrome lives in the sidebar footer
+    $ledger           = trim($__env->yieldContent('shell-class')) === 'ledger-shell'; // screens/admin-shell top bar
 
     // School identity: prefer the SCHOOL's own logo, fall back to the KlassApp mark.
     $navUser   = \Auth::user();
@@ -90,8 +91,8 @@
                     $schoolTerm = \App\Support\SchoolHeaderLine::term($navSchool?->id);
                     $schoolTitle = ucwords((string) ($navSchool->name ?? ''));
                 @endphp
-                <a class="nav-school-line" href="{{ route($brandRoute) }}">
-                    @if($schoolLogo)
+                <a class="nav-school-line{{ $ledger ? ' nav-school-line--ledger' : '' }}" href="{{ route($brandRoute) }}">
+                    @if($schoolLogo && ! $ledger)
                         <img src="{{ $schoolLogo }}" class="nav-school-logo" alt=""
                              onerror="this.onerror=null;this.remove();">
                     @endif
@@ -100,6 +101,11 @@
                         <span class="nav-school-term">{{ $schoolTerm }}</span>
                     @endif
                 </a>
+            @endif
+            @if($ledger)
+                {{-- Shell-Phone: the top bar is hamburger + current page title + account. The title is
+                     filled from the active sidebar item by the swap-safe script below. --}}
+                <span class="ledger-mtop-title" id="ledger-page-title" aria-hidden="true"></span>
             @endif
         @else
             @include('layouts.partials.logo')
@@ -125,7 +131,7 @@
                  cmd/ctrl+K; dispatching both modifiers would toggle twice). --}}
             @auth
                 <button type="button" id="command-palette-trigger"
-                        class="inline-flex items-center gap-2 mr-3 px-2.5 py-1.5 rounded-lg text-sm hover:opacity-90"
+                        class="inline-flex items-center gap-2 mr-3 px-2.5 py-1.5 rounded-lg text-sm hover:opacity-90{{ $ledger ? ' ledger-tb-search' : '' }}"
                         style="border: 1px solid var(--d-border); background: var(--d-white); color: var(--d-text-secondary);"
                         title="Search your pages" aria-label="Open the command palette"
                         onclick="(function () {
@@ -136,7 +142,11 @@
                             }));
                         })()">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
-                    <span class="hidden sm:inline">Search</span>
+                    @if($ledger)
+                        <span class="ledger-tb-search-label hidden sm:inline">Search students, staff and parents</span>
+                    @else
+                        <span class="hidden sm:inline">Search</span>
+                    @endif
                     <kbd class="hidden sm:inline" id="command-palette-kbd" style="font-family: 'DM Sans', sans-serif; font-size: 0.68rem; padding: 1px 5px; border: 1px solid var(--d-border); border-radius: 4px; color: #64748B;">⌘K</kbd>
                 </button>
                 <script>
@@ -187,6 +197,31 @@
         </div>
     </div>
 </nav>
+@if($ledger)
+    <script>
+    (function () {
+        // Shell-Phone: the top bar shows the current page's name. It is read from the sidebar's
+        // active item (falling back to the first page heading), so it stays right after a swap.
+        if (window.__kaLedgerTitleBound) { if (window.__kaLedgerTitle) window.__kaLedgerTitle(); return; }
+        window.__kaLedgerTitleBound = true;
+        function setTitle() {
+            var el = document.getElementById('ledger-page-title');
+            if (!el) return;
+            var name = '';
+            var cur = document.querySelector('#admin-sidebar [aria-current=page] span:last-child, #res_sidebar [aria-current=page] span:last-child');
+            if (cur) name = cur.textContent.trim();
+            if (!name) {
+                var h = document.querySelector('.dashboard-content-area h1, .dashboard-content-area [class*="title"]');
+                if (h) name = h.textContent.trim();
+            }
+            el.textContent = name;
+        }
+        window.__kaLedgerTitle = setTitle;
+        setTitle();
+        document.addEventListener('livewire:navigated', setTitle);
+    })();
+    </script>
+@endif
 @if($showToggle)
     @push('scripts')
     <script>

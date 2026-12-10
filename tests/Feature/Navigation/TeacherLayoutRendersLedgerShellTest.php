@@ -78,12 +78,19 @@ class TeacherLayoutRendersLedgerShellTest extends TestCase
         $this->assertMatchesRegularExpression('/<a [^>]*\swire:navigate[\s>]/', $html);
     }
 
-    public function test_the_admin_layout_has_no_ledger_markup(): void
+    public function test_the_admin_layout_renders_the_ledger_shell_with_no_flag(): void
     {
-        $this->assertNoLedgerMarkup($this->actingAs($this->admin)->get('/admin/dashboard')->assertOk()->getContent());
+        // The admin and head teacher pages share layouts/admin/layout.blade.php, which is the Ledger
+        // shell too (screens/admin-shell): one shell for every role that uses it, the old one deleted.
+        $html = $this->actingAs($this->admin)->get('/admin/dashboard')->assertOk()->getContent();
+
+        $this->assertMatchesRegularExpression('/<body[^>]*class="[^"]*\bledger-shell\b/', $html);
+        $this->assertStringContainsString('css/ledger-shell.css', $html);
+        $this->assertStringContainsString('data-ledger-shell', $html);
+        $this->assertMatchesRegularExpression('/<a [^>]*\swire:navigate[\s>]/', $html);
     }
 
-    public function test_only_the_teacher_layout_opts_into_the_shell(): void
+    public function test_only_the_teacher_and_admin_layouts_opt_into_the_shell(): void
     {
         $optIns = [];
         foreach (glob(resource_path('views/**/*.blade.php'), GLOB_BRACE) + glob(resource_path('views/*/*/*.blade.php')) as $file) {
@@ -91,17 +98,8 @@ class TeacherLayoutRendersLedgerShellTest extends TestCase
                 $optIns[] = str_replace(resource_path('views/'), '', $file);
             }
         }
-        $this->assertSame(['layouts/teacher/layout.blade.php'], array_values(array_unique($optIns)));
-    }
-
-    private function assertNoLedgerMarkup(string $html): void
-    {
-        $this->assertDoesNotMatchRegularExpression('/<body[^>]*\bledger-shell\b/', $html);
-        $this->assertStringNotContainsString('ledger-shell.css', $html);
-        $this->assertStringNotContainsString('data-ledger', $html);
-        $this->assertStringNotContainsString(' x-persist="', $html); // a plain search: a regex backtracks out on the long inline snapshots
-        $this->assertDoesNotMatchRegularExpression('/<a [^>]*\swire:navigate[\s>]/', $html);
-        // Livewire tags its own script with data-navigate-once; nothing of ours may carry it.
-        $this->assertDoesNotMatchRegularExpression('/<script(?![^>]*livewire\.min\.js)[^>]*data-navigate-once/', $html);
+        $optIns = array_values(array_unique($optIns));
+        sort($optIns);
+        $this->assertSame(['layouts/admin/layout.blade.php', 'layouts/teacher/layout.blade.php'], $optIns);
     }
 }

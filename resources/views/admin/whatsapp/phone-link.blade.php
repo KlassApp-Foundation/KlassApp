@@ -91,8 +91,10 @@
                                 .then(function (data) { if (data && data.linked) { window.location.reload(); } })
                                 .catch(function () {});
                         }
-                        setInterval(poll, 5000);
-                    })();
+                        var timer = setInterval(poll, 5000);
+                        // A wire:navigate swap removes this page; the poll must not keep firing
+                        // (and reload whatever page it lands on) after that.
+                        kaOnPageLeave(function () { clearInterval(timer); });
                 </script>
             @elseif(($link['message'] ?? '') !== '')
                 <div class="font-muller alert alert-danger" role="alert" data-testid="wa-link-error">{{ $link['message'] }}</div>

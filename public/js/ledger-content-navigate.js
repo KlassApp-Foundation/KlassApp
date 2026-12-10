@@ -14,6 +14,10 @@
     window.__kaContentNavigateBound = true;
 
     var FILE_PATH = /\/(download|pdf|export|print|template|preview)(\/|$)|\.(pdf|csv|xlsx?|zip|docx?)$/i;
+    // Pages that own their own state: a swap must not drop a wizard step, a live marks form, or
+    // fire a one-way release twice (same list the shelved #1389 used, extended to the admin paths).
+    var STATEFUL_PATH = /\/admin\/onboarding(\/|$)|\/marks\/enter|\/marks\/releases/i;
+    var SHELL_PATH = /^\/(teacher|admin|subadmin)(\/|$)/;
 
     var EXCLUSIONS = [
         { reason: 'opens in another tab or window', test: function (a) { var t = a.getAttribute('target'); return !!t && t !== '_self'; } },
@@ -22,7 +26,8 @@
         { reason: 'not a web link (mailto:, tel:, javascript:)', test: function (a, u) { return u.protocol !== 'http:' && u.protocol !== 'https:'; } },
         { reason: 'external site', test: function (a, u) { return u.origin !== window.location.origin; } },
         { reason: 'jump within the same page (#anchor)', test: function (a, u) { return a.getAttribute('href').charAt(0) === '#' || (u.pathname === location.pathname && u.search === location.search && u.hash !== ''); } },
-        { reason: 'outside the teacher shell (another layout loads other scripts)', test: function (a, u) { return u.pathname.indexOf('/teacher/') !== 0; } },
+        { reason: 'outside the Ledger shells (another layout loads other scripts)', test: function (a, u) { return ! SHELL_PATH.test(u.pathname); } },
+        { reason: 'the page owns its state (onboarding wizard, marks entry, marks release)', test: function (a, u) { return STATEFUL_PATH.test(u.pathname); } },
         { reason: 'file response (PDF, spreadsheet, export, print, mark template, report card preview)', test: function (a, u) { return FILE_PATH.test(u.pathname); } },
     ];
 

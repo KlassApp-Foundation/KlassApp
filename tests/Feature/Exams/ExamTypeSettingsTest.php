@@ -187,7 +187,7 @@ class ExamTypeSettingsTest extends TestCase
 
         $raw = $this->actingAs($this->admin)->get('/admin/settings/exam-types')->assertOk()->getContent();
         $scripts = strpos($raw, '<!-- Scripts -->');
-        $listener = strpos($raw, "document.addEventListener('DOMContentLoaded', function () {\n    var form = document.querySelector('[data-testid=\"report-composition-form\"]');");
+        $listener = strpos($raw, "kaOnPageReady(function () {\n    var form = document.querySelector('[data-testid=\"report-composition-form\"]');");
         $this->assertNotFalse($scripts);
         $this->assertNotFalse($listener);
         $this->assertGreaterThan($scripts, $listener);

@@ -257,6 +257,17 @@
                 });
             }
 
+            @if($ledgerShell ?? false)
+            // Lift the first-paint veil once everything is loaded (transitions only after load).
+            if (document.readyState === 'complete') {
+                document.documentElement.classList.remove('ka-prepaint');
+            } else {
+                window.addEventListener('load', function () {
+                    document.documentElement.classList.remove('ka-prepaint');
+                });
+            }
+            @endif
+
             // Livewire morphs can re-create the root; delegate-observe binding.
             document.addEventListener('DOMContentLoaded', function () { bindToggle(); bindResize(); });
             if (document.readyState !== 'loading') { bindToggle(); bindResize(); }

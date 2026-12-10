@@ -133,7 +133,7 @@
 
 {{-- JS --}}
 <script>
-document.addEventListener('DOMContentLoaded', function () {
+kaOnPageReady(function () {
 
     const select = document.getElementById('rule_type');
 

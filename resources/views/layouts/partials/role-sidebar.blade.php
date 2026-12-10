@@ -26,6 +26,7 @@
   <div class="ka-drawer-head">
     <button type="button" id="drawer-close" class="ka-drawer-close" aria-label="Close menu"><span aria-hidden="true">✕</span></button>
   </div>
+  @include('layouts.partials.drawer-tools')
   <div class="header-wrapper-b drawer-nav">
     @include('layouts.partials.sidebar-menu', ['role' => $role])
   </div>

@@ -235,7 +235,7 @@
         if (open && dlg && typeof dlg.showModal === 'function') { dlg.showModal(); return; }
         if (dlg && e.target === dlg) { dlg.close(); }
     });
-    window.addEventListener('load', function () {
+    kaOnPageReady(function () {
         var root = document.querySelector('[data-testid="report-cards-screen"]');
         if (root && root.hasAttribute('data-pending')) { setTimeout(function () { window.location.reload(); }, 5000); }
     });
