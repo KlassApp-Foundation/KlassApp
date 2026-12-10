@@ -360,7 +360,7 @@ Class teachers can also create exams for their own class (`teacher.php:430-434`;
 **Where the page comes from:** `/parent/dashboard` (`routes/parent.php:3`) → `Parent/DashboardController@index` (`app/Http/Controllers/Parent/DashboardController.php:13-39`) → `ParentPortalService::childDashboard` (`app/Services/Parent/ParentPortalService.php:222-238`) → view `resources/views/parent/dashboard.blade.php`, inside the layout `layouts/parent/layout.blade.php`.
 
 1. **Dashboard layout — DEMO.** Realign the page. The stat cards should look like the admin's cards. Show the child's information more clearly.
-   - **Stat cards today:** three `x-ds-kpi-card` cards, Fee Balance, Attendance (30 days) and Recent Marks (`parent/dashboard.blade.php:63-81`).
+   - **Stat cards today:** four `<x-ka-kpi>` cards from board D4-PA: the latest released sitting's total, aggregate and division, and reports released this term (`dashboards/_parent.blade.php`). Fees and attendance have their own pages.
    - **The child's name and class appear three times at the top:**
      - (a) the page-header subtitle, name · class · school (`parent/dashboard.blade.php:6-10`)
      - (b) the child selector chip (`parent/dashboard.blade.php:42-43`)

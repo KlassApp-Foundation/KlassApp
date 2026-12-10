@@ -12,12 +12,15 @@ function assert(cond, message) {
   }
 }
 
-async function testA13(page) {
+// A13: the sidebar account menu opens above its card and never runs past the sidebar.
+// It is the card's width, but never narrower than 224px ("Change password" on one line).
+// A menu wider than the card grows leftwards from the card's right edge.
+async function openA13(page, cardLeft, cardWidth) {
   await page.setViewportSize({ width: 1280, height: 680 });
   await page.setContent(`<!doctype html><style>.user-dtl{min-width:250px;transform:translateY(-4px) scale(1.02)}</style><body style="margin:0">
     <div id="admin-sidebar" style="position:fixed;left:0;top:64px;width:248px;height:616px;box-sizing:border-box;">
-      <div class="profile-click account-card" style="position:absolute;left:29px;bottom:8px;width:190px;">
-        <button type="button" data-account-trigger aria-controls="account-menu" aria-expanded="false" style="width:190px;height:56px;">Account</button>
+      <div class="profile-click account-card" style="position:absolute;left:${cardLeft}px;bottom:8px;width:${cardWidth}px;">
+        <button type="button" data-account-trigger aria-controls="account-menu" aria-expanded="false" style="width:${cardWidth}px;height:56px;">Account</button>
         <div id="account-menu" class="user-dtl" data-account-menu hidden role="menu">
           <button type="button" role="menuitem" style="white-space:nowrap">demojunior@klassapp.xyz</button>
         </div>
@@ -28,26 +31,41 @@ async function testA13(page) {
   await page.addScriptTag({ path: jquery });
   await page.addScriptTag({ path: custom });
   await page.click('[data-account-trigger]');
-  const box = await page.evaluate(() => {
+  return page.evaluate(() => {
     const menu = document.querySelector('[data-account-menu]');
     const side = document.getElementById('admin-sidebar').getBoundingClientRect();
     const card = document.querySelector('[data-account-trigger]').getBoundingClientRect();
     const m = menu.getBoundingClientRect();
     return {
-      menuRight: Math.round(m.right),
-      sideRight: Math.round(side.right),
       menuLeft: Math.round(m.left),
-      cardLeft: Math.round(card.left),
+      menuRight: Math.round(m.right),
       menuWidth: Math.round(m.width),
+      sideLeft: Math.round(side.left),
+      sideRight: Math.round(side.right),
+      cardLeft: Math.round(card.left),
+      cardRight: Math.round(card.right),
       cardWidth: Math.round(card.width),
       gap: Math.round(card.top - m.bottom),
     };
   });
-  assert(box.menuRight <= box.sideRight, 'A13 menu overhangs the sidebar: ' + JSON.stringify(box));
-  assert(Math.abs(box.menuLeft - box.cardLeft) <= 1, 'A13 menu is not on the card left edge: ' + JSON.stringify(box));
-  assert(Math.abs(box.menuWidth - box.cardWidth) <= 1, 'A13 menu width is not the card width: ' + JSON.stringify(box));
-  assert(box.gap === 8, 'A13 gap is not 8px: ' + JSON.stringify(box));
-  return box;
+}
+
+async function testA13(page) {
+  // A wide card: the menu sits exactly on it.
+  const wide = await openA13(page, 8, 232);
+  assert(wide.menuLeft === wide.cardLeft && wide.menuWidth === wide.cardWidth, 'A13 menu is not on the wide card: ' + JSON.stringify(wide));
+  assert(wide.gap === 8, 'A13 gap is not 8px: ' + JSON.stringify(wide));
+
+  // The real sidebar card (56 to 240, 184 wide): the menu is 224 wide, ends at the card's right edge.
+  const real = await openA13(page, 56, 184);
+  for (const box of [wide, real]) {
+    assert(box.menuRight <= box.sideRight, 'A13 menu overhangs the sidebar: ' + JSON.stringify(box));
+    assert(box.menuLeft >= box.sideLeft, 'A13 menu starts left of the sidebar: ' + JSON.stringify(box));
+  }
+  assert(real.menuWidth === 224, 'A13 menu is narrower than 224px: ' + JSON.stringify(real));
+  assert(real.menuRight === real.cardRight, 'A13 menu does not end at the card right edge: ' + JSON.stringify(real));
+  assert(real.gap === 8, 'A13 gap is not 8px: ' + JSON.stringify(real));
+  return real;
 }
 
 async function testK111(page) {

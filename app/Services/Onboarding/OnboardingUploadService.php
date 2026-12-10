@@ -270,7 +270,6 @@ class OnboardingUploadService
                 'users.name as student_name',
                 'sections.name as section_name',
                 'student_academics.school_student_id',
-                'student_academics.lin',
                 'student_academics.board_registration_number',
             ]);
 

@@ -9,7 +9,7 @@
  * Join chain:
  *   school_pay_code → schools.id
  *       ↓
- *   student_academics.std_school_pay_number → student_academics.user_id (student)
+ *   userprofiles.school_pay_number → the learner (LearnerNumbers::learnerBySchoolPay)
  *       ↓
  *   student_parent_links.student_id → student_parent_links.parent_id
  *       ↓
@@ -109,13 +109,11 @@ class SchoolPayWebhookController extends Controller
         // ── Find the student (and thus the school) by payment code ──
         // School Pay doesn't include a school identifier in the webhook.
         // We find the student by their unique payment code, which gives us the school.
-        $studentAcademic = DB::table('student_academics')
-            ->where('std_school_pay_number', $studentPaymentCode)
-            ->whereNull('deleted_at')
-            ->first();
+        // A code found in two schools finds no one (LearnerNumbers::learnerBySchoolPay).
+        $learner = \App\Services\Students\LearnerNumbers::learnerBySchoolPay((string) $studentPaymentCode);
 
-        $studentUserId = $studentAcademic?->user_id;
-        $schoolId      = $studentAcademic?->school_id;
+        $studentUserId = $learner?->id;
+        $schoolId      = $learner?->school_id;
 
         // ── Find the school (for signature verification and webhook check) ──
         $school = null;

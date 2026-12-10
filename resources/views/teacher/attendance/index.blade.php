@@ -63,7 +63,7 @@
                     <tbody class="divide-y divide-slate-100">
                         @foreach($records as $record)
                             <tr class="hover:bg-emerald-50/40">
-                                <td class="px-3 py-4 text-sm font-semibold text-slate-700">{{ $record->user?->studentAcademicLatest?->klassapp_student_id ?? '—' }}</td>
+                                <td class="px-3 py-4 text-sm font-semibold text-slate-700">{{ \App\Services\Students\LearnerNumbers::kls($record->user) ?? '—' }}</td>
                                 <td class="px-3 py-4 text-sm font-semibold text-slate-900">{{ $record->user?->name ?? 'Unknown student' }}</td>
                                 <td class="px-3 py-4 text-sm text-slate-600">{{ $record->standardLink?->section?->name ?? '—' }}</td>
                                 <td class="px-3 py-4 text-sm text-slate-600">{{ $record->standardLink?->section?->stream ?: '—' }}</td>

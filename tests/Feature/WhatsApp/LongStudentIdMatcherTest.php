@@ -49,10 +49,8 @@ class LongStudentIdMatcherTest extends TestCase
     private function storeId(string $which, int $index, string $kls): int
     {
         $studentId = (int) $this->fx[$which]['students'][$index]['user']->id;
-        DB::table('student_academics')
-            ->where('school_id', $this->fx[$which]['school']->id)
-            ->where('user_id', $studentId)
-            ->update(['klassapp_student_id' => $kls]);
+        DB::table('users')->where('registration_number', $kls)->update(['registration_number' => null]);
+        DB::table('users')->where('id', $studentId)->update(['registration_number' => $kls]);
 
         return $studentId;
     }

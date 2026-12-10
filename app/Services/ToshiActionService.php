@@ -1184,10 +1184,8 @@ class ToshiActionService
         if ($user) return $user;
 
         // Try KlassApp ID
-        $acad = StudentAcademic::where('school_id', $schoolId)
-            ->where('klassapp_student_id', $identifier)
-            ->first();
-        if ($acad) return User::where('id', $acad->user_id)->where('school_id', $schoolId)->first();
+        $user = \App\Services\Students\LearnerNumbers::learnerByKls((string) $identifier, $schoolId);
+        if ($user) return $user;
 
         // Try by name (partial match)
         $user = User::where('school_id', $schoolId)

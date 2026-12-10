@@ -8,7 +8,6 @@ use App\Models\AcademicYear;
 use App\Models\Academics\Exam;
 use App\Models\Academics\ExamMarksSubmission;
 use App\Models\Academics\ExamType;
-use App\Models\MarksRelease;
 use App\Models\Section;
 use App\Models\StandardLink;
 use App\Models\User;
@@ -322,7 +321,7 @@ final class CombinedSheetPage
             ->when($section !== null, fn ($query) => $query->where('section_id', $section->id))
             ->whereIn('exam_type_id', $typeIds)
             ->whereNull('deleted_at')
-            ->get(['id', 'exam_type_id', 'subject_id']);
+            ->get(['id', 'school_id', 'exam_type_id', 'academic_term_id', 'section_id', 'subject_id']);
 
         $examIds = $exams->map(fn ($exam) => (int) $exam->id)->all();
         $submissions = $examIds === []
@@ -333,7 +332,7 @@ final class CombinedSheetPage
                 ->orderBy('id')
                 ->get(['id', 'exam_id', 'subject_id', 'status', 'approval_status']);
 
-        $released = array_fill_keys($this->releasedExamIds($schoolId, $examIds, $section), true);
+        $released = array_fill_keys($this->releasedExamIds($exams, $section), true);
         $byType = [];
         foreach ($typeIds as $typeId) {
             $byType[$typeId] = ['exams' => [], 'subjects' => []];
@@ -439,45 +438,28 @@ final class CombinedSheetPage
     }
 
     /**
-     * Released exams for this class: a school-wide release, or a class
-     * release whose stream belongs to the section.
+     * Released exams for this class. SittingReleaseLock decides, as it does for the release gate
+     * and promotion: a release covers the sitting (exam type and term) for its class, whichever
+     * exam it is anchored on. With no class chosen, each exam is checked for its own class.
      *
-     * @param list<int> $examIds
+     * @param Collection<int, Exam> $exams
      * @return list<int>
      */
-    private function releasedExamIds(int $schoolId, array $examIds, ?Section $section): array
+    private function releasedExamIds(Collection $exams, ?Section $section): array
     {
-        if ($examIds === []) {
-            return [];
-        }
-
-        $releases = MarksRelease::query()
-            ->where('school_id', $schoolId)
-            ->where('status', MarksRelease::STATUS_RELEASED)
-            ->whereIn('exam_id', $examIds)
-            ->get(['exam_id', 'scope', 'standard_link_id']);
-
-        if ($section === null) {
-            return $releases->map(fn ($release) => (int) $release->exam_id)->unique()->values()->all();
-        }
-
-        $linkIds = array_fill_keys(
-            StandardLink::query()
-                ->where('school_id', $schoolId)
-                ->where('section_id', $section->id)
-                ->pluck('id')
-                ->map(fn ($id) => (int) $id)
-                ->all(),
-            true
-        );
-
-        return $releases->filter(function ($release) use ($linkIds) {
-            if ($release->scope === 'school') {
-                return true;
+        $lock = app(\App\Services\Marks\SittingReleaseLock::class);
+        $bySitting = [];
+        $released = [];
+        foreach ($exams as $exam) {
+            $classId = $section !== null ? (int) $section->id : (int) $exam->section_id;
+            $key = $exam->exam_type_id.'|'.$exam->academic_term_id.'|'.$classId;
+            $bySitting[$key] ??= $lock->released($exam, $classId) !== null;
+            if ($bySitting[$key]) {
+                $released[] = (int) $exam->id;
             }
+        }
 
-            return $release->scope === 'class' && isset($linkIds[(int) $release->standard_link_id]);
-        })->map(fn ($release) => (int) $release->exam_id)->unique()->values()->all();
+        return $released;
     }
 
     /**

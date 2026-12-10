@@ -9,14 +9,17 @@
 
 - **`main`**: #1428 to #1434 merged on 2026-12-03 (knowledge reset, CLAUDE.md and rule 51, hygiene 1 and 2, PR 0 design foundation, PR 0a no design flag, the platform:create-admin fix), then #1435 (repo PR 3, `906075ef`) and #1439 (PR 0b, swap-safe chrome, `a4d93722`); on 2026-12-04 #1440 (PR 0c, content links swap in place, `0fdd80aa`) and #1441 (PR 1, marks entry sheet, `c3d67fe5`) and #1442 (teacher Notices list and class filter, `3b624018`) and #1443 (PR 2, review marks, `f849952b`) and #1444 (PR 8, Excel round-trip tests and import fixes, `768dc32f`); on 2026-12-05 #1448 (manual holiday form saves, `37314eae`) and #1449 (remove unused imports, `62269944`). Earlier: #1368 (Laravel 13.44.1), #1422, #1423, #1424 and #1426 (Tailwind 4.3.5, Vite 8.4.0, Vue 3.5.46; see Verified Stack).
 - **Open PRs**: 92 on 2026-12-03 (81 from the maintainer account, 11 from one external contributor, which need genuine human review before merge under rule 25). Run the rule 28 scan at the start of each session rather than trusting this count.
+- **Ledger queue**: PR 3 (release, draft on `feat/release-redesign`) is built to the designer's R7 boards (`_inbox/design-2026-12-07/board-states/png-dec7b/R7-*`, eight states at 1440, 1024 and 390). It restyles the existing release (`MarksReleaseController`, `MarksReleaseService`, `marks-releases/*`) and adds what the boards show and the service lacks: cancel and change a scheduled release, no reopening of approved marks while a release is scheduled, and "Try again" for one failed WhatsApp message. PR 4 (parent report, R6) follows. PR 10 (exam sets) belongs to the landing session.
+
 - **Ledger queue**: PR 3 (release and preview) and PR 4 wait for the designer's release extras; PR 7 part one (account access screens) is next, as a draft.
+- **PR 5 (dashboards), started 2026-12-07 as a draft**: replaces the admin, teacher and parent dashboards and the KPI, profile, people-list and chart components outright, with no flag (D11, rule 51). The teacher dashboard splits into class teacher and subject teacher views. Every figure is read from `App\Services\Results\ResultSheet` (the marks sheet's own counts), never recounted in the view. The 1024 boards show only the Ready state; other states at 1024 follow the 1440 layout until the designer says otherwise.
 - **Follow-up (old promotion page)**: `admin/promotion/create` (linked from no menu, Vue `promotion/Create.vue`) now only downloads a class list; its import step went with the removed route. Deleting the rest of the page is an owner call. A click-through of real promotion (`admin/promotion`, `MarksController@promoteStudents`) before and after is left for Mucu: no seeded demo admin has a public login.
 - **Follow-up (owner, 2026-12-04): times in the school's own timezone.** Approval, submission and other times are stored and shown in the server's local time (`config('app.timezone')`, from `TIMEZONE`). A local run on a Kampala clock showed an approval at 20:44 in the review banner. KlassApp serves schools in any country, so these times should be shown in each school's own timezone. Not part of the Ledger PRs.
-- **Follow-ups (browser specs red on `main`, not caused by the Ledger PRs)**: `e2e/polish/register.spec.cjs` fails "A13 menu overhangs the sidebar" (menu right edge 253 vs sidebar 248), and `e2e/polish/toshi-pill.spec.cjs` fails "chromium preview 1280 handle". Both fail the same way on `a4d93722`. CI runs no browser specs, so nothing else reports them.
+- **Follow-up (browser spec red on `main`)**: `e2e/polish/toshi-pill.spec.cjs` fails "chromium preview 1280 handle" (the spec expects a 96px handle; the CSS has 188px since #1110). CI runs no browser specs, so nothing else reports it. The `register` A13 failure is fixed (Session Log, 2026-12-08).
 - **Flaky tests (for the flaky-test work)**: `EarlyAccessExistingAccountTest::test_new_and_existing_emails_get_the_same_response_body` failed once in a related-tests run on 2026-12-07 and passed 3 times out of 3 alone, so it is likely order- or timing-dependent. `ProgressiveHeadingsTest::test_two_counting_sets_keep_the_weighted_combined_total` failed once in a full run and passes alone (see the clock-faking entry in the Session Log).
-- **Stack**: PHP constraint `^8.4`; run on 8.4, not 8.5 (PhpSpreadsheet 1.30.8 still requires PHP below 8.5). Laravel 13.44.1. Details in Verified Stack below.
+- **Stack**: PHP `^8.5` (composer platform `8.5.0`), CI and the Dockerfile on 8.5, since 2026-12-10. Production (Laravel Cloud) is on PHP 8.5 since 2026-12-10 (Mucu). Laravel Excel 4.0.7, PhpSpreadsheet 5.12, Laravel 13.46.0. Details in Verified Stack below.
 - **Tests**: run the full suite with `bash scripts/test-guard.sh` (rule 31). A PHP CLI with the default 128 MB `memory_limit` crashes the suite part-way and the guard then reports "phpunit did not produce" a junit file. Set `memory_limit=1G` for the CLI before running it.
-- **Hosting and deploys**: Laravel Cloud (production and staging); the droplet is retired. See the Laravel Cloud and deployment sections below. Merging to `main` does not ship production.
+- **Hosting and deploys**: Laravel Cloud, **one** environment, Production (`klassapp.xyz`); there is no staging. Push-to-deploy is **off**: merging to `main` does not ship; deploys happen when Mucu triggers them. The droplet is retired. See the Laravel Cloud and deployment sections below.
 
 ## Decisions
 
@@ -24,6 +27,12 @@
 Decided by Mucu (owner). The top-bar year switch changes only what the person using it views. The school's current year is set only by an admin, in Settings. This unblocks adding next year's terms without moving the whole school (review finding P2).
 
 Newest first. One dated entry per decision: what was decided, by whom (role, not name), and what it unblocks. Do not rewrite an old entry; add a new one that supersedes it.
+
+### 2026-12-10 — One Laravel Cloud environment (owner)
+KlassApp has one Laravel Cloud environment, named Production, serving `klassapp.xyz`. There is no staging environment. Push-to-deploy is **off**; deploys happen when Mucu triggers them. Supersedes every earlier note in this file about a staging environment, its demo seed and its push-to-deploy. Unblocks: merges no longer wait on a staging deploy, and review is on a local copy (rule 47's local review build) until Mucu deploys.
+
+### 2026-12-09 — Learner numbers live on the learner (owner)
+Mucu: the KLS number, LIN and SchoolPay number belong to the learner, not to a year's class row: KLS on `users.registration_number` (unique across all schools), LIN on `userprofiles.LIN` (unique), SchoolPay on `userprofiles.school_pay_number` (unique within a school). The three `student_academics` columns are dropped. Unblocks promotion for every learner with a number.
 
 ### 2026-12-08 — Promotion runs only from the final sitting of the last term (owner)
 Mucu: promotion is offered and allowed only after the last sitting of the year's final term is released for that class (not from Mid Term III), and the server refuses it too. Replaces the earlier "any released sitting of the last term" rule from #1475.
@@ -115,6 +124,69 @@ One short dated entry per merged PR: what changed, why, and what the next agent 
 - `SiteHelper::getAcademicYear()` returns the person's viewed year when there is one, otherwise `SiteHelper::schoolCurrentYear()` (status = 1, cached per school).
 - The school's current year is still set only in Settings (`AcademicYearController::updateStatus`, full school admins), which also clears that admin's own viewed year.
 - Tests: `YearViewIsPerPersonTest::test_P2_*`. `SchoolScopedCacheKeysTest` now switches through the real route.
+
+### 2026-12-08 — Release form, list and failed sends: one WhatsApp count, Try again
+The release form, the release list and the release page use the shared `ka-card`, `ka-table` and `ds-btn` styles; the page-level release `_styles` partial and the unused `marks-releases/preview.blade.php` are deleted (rule 51) and the release layout lives in `public/css/ka-screen.css` (`ka-rel-*`). Release is disabled, with the reason beside it, until every subject is approved. The Preview step shows only when the release goes to chosen people. A failed WhatsApp message has its own Try again button (`POST /marks/releases/{release}/retry`), which resends that one message, only within the school, and for a teacher only for their own class. One count of people on WhatsApp is used by the release form, the dashboard and the send itself (`MarksReleaseService::recipients()`, `reachCount()`, `schoolReach()`): a demo school counts the numbers following a student, any other school its approved, linked parents with a number. Tests: `tests/Feature/Demo/MarksReleaseQueueTest.php`, `tests/Feature/Marks/MarksFollowUpTest.php`.
+
+### 2026-12-10 — knowledge.md says what Laravel Cloud has: one environment, no staging
+Per the owner: one Laravel Cloud environment, Production (`klassapp.xyz`); no staging and no preview environments; push-to-deploy **off**; Mucu triggers deploys. Current Status, the deployment section and the Staging & Preview Environments section now say so, with a dated decision; the old staging notes (demo seed, isolation, preview automation) and the "Staging Environment" section are removed (git history keeps them). Next agent: AGENTS.md rules 24, 36 and 47 and its environment check still mention staging; they are rules text and change only with Mucu.
+
+### 2026-12-10 — PHP 8.5
+`composer.json` requires `^8.5` with `config.platform.php` `8.5.0` (the lock changed only in its platform fields; no package moved). CI (test-guard, MySQL migrations, reference seed) and the Dockerfile use 8.5; README, CONTRIBUTING and the production runbook say 8.5. The PHP 8.5 full suite and the Excel, import, export and report-card tests pass. A run on 8.5 with deprecation logging found two from our code, both fixed: the admin dashboard set four undeclared properties on `StandardLink` resources (a per-class count block nothing read any more, removed with its four queries per class), and every CSV export called league/csv's deprecated `createFromFileObject()` and `output()` (now `from()` and `download()`, same bytes and headers). `tests/Feature/Stack/NoDeprecatedCsvWriterCallsTest` guards the second. **Deploy order:** Laravel Cloud had to be on PHP 8.5 before this commit was deployed (Composer's platform check stops the app booting on 8.4). Mucu switched production to PHP 8.5 on 2026-12-10 while it ran the commit before this one (#1504 and later run on both versions).
+
+### 2026-12-10 — Log-in header and labels match the account board
+At 1440 the live log in differed from board 1 (Log in, desktop) in two places: the header showed the square mark (`klassapp-logo-primary.svg`) where the board shows the horizontal lockup (`klassapp-horizontal-light.svg`, 26px, 30px on desktop), and every label carried a red required " *" that no account board shows. `layouts/account.blade.php` now uses the lockup, and the account shell's CSS (`.acct-main` in `resources/css/tailwind.css`) drops the marker; admin forms that use `x-form-group` keep it. `e2e/polish/account-access.spec.cjs` checks the lockup, its height and the labels. The foot line ("Request early access" or "Create an account") follows `klassapp.signup_enabled`; production shows the board's copy.
+
+### 2026-12-10 — Public CSS and JS are versioned by their content
+Some browsers kept the old design after a deploy. No service worker exists (none ever did), HTML is never cached (`no-cache`/`no-store, private`) and `/build` assets are content-hashed. The cause was the hand-linked files under `public/` (`css/*.css`, `js/*.js`): Laravel Cloud serves them `max-age=31536000, immutable` behind Cloudflare, and a Cloud build gives every file the same 1980 modification time, so `?v={{ filemtime(...) }}` never changed. `App\Support\PublicAsset::url('css/x.css')` now adds `?v=` plus 12 hex of the file's xxh128 hash; every view links public CSS and JS through it, and `PublicAssetVersionTest` fails on any `filemtime(` or unversioned `.css`/`.js` link in a view. Use it for any new public file.
+
+### 2026-12-10 — Laravel Excel 4 and PhpSpreadsheet 5; everything else updated within its major
+Laravel Excel 3.1.70 → 4.0.7 and PhpSpreadsheet 1.30.8 → 5.12.0 (now a direct requirement, since the app calls it directly), then `composer update` within each package's current major (Laravel 13.46.0; kreait/firebase-php 8.8 brings google/cloud-storage 2.x and beste/clock 4 as transitive majors, which the app does not call). Excel 4 is fully typed: `collection()` returns `void`, `styles()` returns `?array`, and a `WithMultipleSheets` export must also implement the `Export` marker, or `Excel::download()` throws a TypeError (MarksTemplateExport and CombinedMarksheetExport). PhpSpreadsheet 5's `getSheetByName()` is case-insensitive like Excel, so a test that a sheet title is absent must check `getSheetNames()`. Still PHP 8.4; the move to 8.5 is the next PR.
+
+### 2026-12-10 — Student profile header from boards C1 to C3
+The student profile's own header (`sp-top`: 132px photo, facts grid and a column of seven actions) is replaced by the profile page header of boards C1 to C3, drawn by the one person component: `<x-ka-person size="header">` (72px avatar, 56px on a phone; name as the page heading with the Learner badge; "KLS number · class"; the parent's phone or "No phone number on file"; status; two actions). The card size is unchanged; contact and status lines are shared in `components/ka-person-contact.blade.php`; the avatar can be a photo and a button that opens a dialog (the photo dialog here). Record a payment, Add marks and Record attendance sit on their cards; the facts, Resend setup link and Deactivate are in a Details card on the overview. The old header CSS in `student-profile.css` is deleted (rule 51). `.sp a` no longer colours link-buttons. Screen PR, approved by Mucu as built.
+
+### 2026-12-10 — The "No parent" count and filter use the same rule as the rows
+After #1505 the student list rows and the profile shared `LearnerParents`, but the "No parent" chip count and its filter still read any `student_parent_links` row with a parent. A learner whose only link had ended (status 0), or whose parent was inactive, said "No parent" in its row yet was left out of the filter and the count. Both now use `LearnerParents::studentIds()`, which also skips NULL student ids (a NULL in a `NOT IN` list matches nothing).
+
+### 2026-12-09 — "What's set up" lists only finished steps
+The dashboard setup bar's "What's set up" looped over every step's label (`$setup['labels']`), so "Setup 15 of 16 done" opened to 16 lines with the unfinished next step among them, and the closed summary had no visible marker, so it read as an empty heading. It now lists the finished steps of the same progress as the count (`DashboardV2DataService` `done_labels`: labels minus `incomplete`), its label carries the count ("What's set up (15)"), and a chevron shows it opens. Test: `SetupRoutingTest::test_whats_set_up_lists_only_finished_steps`.
+
+### 2026-12-09 — One rule for "has a parent": the student list agrees with the profile
+On a demo school the student profile said "WhatsApp linked to 1 parent" while the list said "No parent" for the same learner: the list row kept only parents whose `school_id` equals the school, so a parent created through WhatsApp (no school of their own) was dropped, while the profile kept them. The list also showed parents on ended links (status 0). `App\Services\Students\LearnerParents` is now the one rule (link in the school, status 1; parent active, usergroup 7, in this school or in none), read by the list rows, the profile and the teacher dashboard's "parents with no phone". Inactive (flagged) parents no longer show on the profile. The list's "No parent" count and filter move to the same rule in the next PR. Test: `PeopleListTest::test_list_row_and_profile_agree_on_whether_a_learner_has_a_parent`.
+
+### 2026-12-09 — Add Term's year picker reloads the form again
+#1489's year-reload script sat inside the Vue root (`#app`), which drops inline scripts when it mounts, so choosing another year did nothing and saving the first term of a new year failed with "The name field is required". The script now goes through `@push('scripts')` (after `#app` in `layouts/app.blade.php`) and listens on `document`, because Vue also re-renders the DOM inside `#app` on mount. Lesson: any inline `<script>` in a view rendered inside `#app` never runs; use the scripts stack. `e2e/polish/add-term-year.spec.cjs` now drives the real page (needs `KA_BASE`, `KA_EMAIL`, `KA_PASSWORD`); the old version ran the script on a page without Vue and passed while the page was broken.
+
+### 2026-12-09 — Learner numbers moved to the learner; promotion no longer crashes
+`ClassPromotion::placeInNextYear` copies the learner's `student_academics` row, and that row held the KLS number, LIN and SchoolPay number under unique keys, so promoting any learner with one returned a 500 (the tests' learners had none). The numbers now live on the learner (see the Decision of the same date) and every read and write goes through `App\Services\Students\LearnerNumbers` (forms, KLS generator, imports, WhatsApp parent linking, SchoolPay webhook, rosters, lists, ID cards, Toshi tools, commands, seeders, exports). Migration `2026_12_09_120000_move_learner_numbers_to_the_learner` copies the values, stops with counts (no names) on conflicting or shared numbers, and stores a blank number as NULL; on MySQL it gives `school_id` its own index before dropping a composite key the foreign key was using (both directions). Take a database backup before deploying it. Form field names (`lin`, `std_school_pay_number`) and CSV headers are unchanged. Follow-up: `WhatsAppUser` does not list `student_payment_code` or `verified_via_schoolpay` as fillable, so a SchoolPay-code link does not record them.
+
+### 2026-12-09 — The marks-entry spec expects what Chromium does on reload
+`e2e/polish/marks-entry.spec.cjs` failed on `main` ("after reload row 3 says: Saved"): Chromium drops a context's offline emulation on `page.reload()` (`navigator.onLine` is false before the reload, true after), so the reloaded page is online and correctly saves the mark it kept on the device. The spec now checks the mark is in the device queue and not on the server before the reload, then that the reloaded page saves it exactly once. Spec only; the app is unchanged.
+
+### 2026-12-09 — A released class shows released on its marks sheet
+The release form lists one exam per sitting (the sitting's first exam), so a class release could be stored on another class's exam (P.4's release on P.1's English). The release gate and `SittingReleaseLock` match by sitting and class, but `CombinedSheetPage::releasedExamIds` matched the exact exam id, so the sheet said "Marks coming in" and never offered promotion. The sheet now asks `SittingReleaseLock` (rule 40), and `MarksReleaseService::authorise` stores a class release on its own class's exam of the sitting. Releases already stored on another class's exam stay as they are; `ResultsService` (weighted sets), `ReportComposition` (blocked sets) and `ReportScoring` still read the exact anchor and are a follow-up. Tests: `ClassPromotionTest::test_a_class_release_anchored_on_another_classs_exam_shows_released_on_the_sheet`, `ClassReleaseAnchorTest`.
+
+### 2026-12-09 — The learner's dashboard keeps last year's results after promotion
+`Student\DashboardController` read released results for the school's current year only, so once the school started the new year a promoted learner's dashboard said "No released results yet". It now reads every year (`bundle(..., 'all')`), as the parent Home does after #1461; the newest released sitting shows until the new year has one. Test: `StudentDashboardAfterPromotionTest`.
+
+### 2026-12-08 — The account menu stays inside the sidebar (A13)
+The account menu under the sidebar's account card took the card's left edge and a minimum width of 224px. The real card is narrower (184px from 56px in a 248px sidebar), so the menu ran to 280px, past the sidebar into the page. A menu wider than its card now grows leftwards from the card's right edge and never passes the sidebar (`public/js/custom.js`). `e2e/polish/register.spec.cjs` A13 now opens the menu from a wide card and from a card of the real size, and fails without the fix.
+
+### 2026-12-08 — Parent Home follows board D4-PA; one KPI card everywhere
+`/parent/dashboard` renders `dashboards/_parent` from `App\Services\Dashboard\ParentDashboardFigures`: the latest released sitting's total (out of subjects × 100), aggregate, division with its release date, and reports released this term, then the learner card (`<x-ka-person>`, handoff section 11, card size) and Notices and events (school notices, the child's own class notices, active events without an exam or timetable slot). Fee and attendance cards left Home; they stay on their own pages. The release date comes from `ReleasedSitting::$releasedAt` (newest covering release). The child switcher shows only with more than one child. `x-ds-kpi-card`, its CSS (including the Toshi UI copy) and the fee sparkline series are gone: library, reception, accountant, alumni, superadmin, approvals inbox, combined sheet and both fee payments pages use `<x-ka-kpi>` (`partials/fee-kpis` for the payments strip). Try again on a dashboard figure reloads the page. Not done here: `x-person-profile` and `x-people-list` still render profile headers and list rows (boards C1-C3). Home reads released sittings across all years (`releasedResults(..., 'all')`) and shows the newest, so a learner promoted into next year's class keeps last year's released results after the school starts the new year (`ParentHomeAfterPromotionTest`; before, Home read only the current year and went empty). The learner's own dashboard reads every year too (#1498). On the subject teacher's dashboard, sheets from more than one sitting in the term name their sitting in Needs attention ("Submit English, P.1 · Mid Term"), because three sittings of one subject read as three identical rows.
+
+### 2026-12-08 — Teacher dashboards follow boards D2-CT and D3-ST
+`/teacher/dashboard` renders `dashboards/_teacher` from `App\Services\Dashboard\TeacherDashboardFigures`, which replaces `TeacherHomeBoard`. A teacher who heads a stream this year (stream or section class teacher, `ExamAuthorization::sectionIdsForClassTeacher`) sees the class teacher view: Learners, Subjects approved, To review (the Review marks list's own query), Parents with no phone, a grade spread for the first approved subject, Needs attention and the three lowest averages. Any other teacher sees the subject teacher view: Sheets to submit (counts from `MarkEntrySheet`, the sheet itself), Waiting for approval, Approved and Learners. Needs attention is one shared partial, `dashboards/_attention`. The release button, quick actions, attendance week and gender tiles left the teacher home; Release marks stays on the marks pages.
+
+### 2026-12-08 — Admin and head teacher dashboards follow board D1
+`/admin/dashboard` and `/subadmin/dashboard` now render one partial, `dashboards/_school`, from `App\Services\Dashboard\SchoolDashboardFigures`: four `<x-ka-kpi>` cards (Learners, Results approved, Waiting for approval, Streams without a class teacher), the results-progress bar, the below-55 chart and Needs attention. One subject result is one subject in one stream for the term's latest sitting, in exactly one group (approved, waiting, being entered, none). Waiting for approval uses `MarksSubmissionService::pendingCount`, the Approvals list's own count; the below-55 count averages approved subjects only, with a dash or a missing mark as 0. `<x-ka-kpi>` is the one KPI card (rule 51). Removed with the old page: greeting, quick actions, KPI tiles, gender, fee and performance charts, the activity list and `_whatsapp_stat`; waiting WhatsApp link requests are now a Needs attention item. More than three streams with no results, or with no class teacher, show as one grouped item. Tests: `SchoolDashboardFiguresTest` checks every figure against its records. Known: the Toshi panel CSS reserves 64px on the right of every admin page on phone.
+
+### 2026-12-08 — Parent chart labels stay inside the chart
+The parent Marks chart centred every axis label on its point, so the first and last labels ("2026 · Term II · Mid Term") ran past the chart's edges and were cut off. The first label now starts at the left edge and the last ends at the right edge. Browser spec: `e2e/polish/parent-chart-labels.spec.cjs` renders the real partial through PHP and measures each label's box in WebKit at 375 and 1280. Still open from the same finding (P5): earlier released sittings show only in a collapsed list without a table, which needs a screen decision.
+
+### 2026-12-08 — The teacher's exam list names the current term
+The "Your exams to mark" heading took its term from whichever exam came first (the newest), so it read "Term II" while Term III was current, and the cards did not name a term, so a class showed two "English · Mid Term" cards. The heading now names the school's current term (`StudentFeeResolver::currentTermId`: the term marked current, else the one containing today) and each card names its own term. Test: `MarksDashboardPhoneTest::test_P6_the_exam_list_names_the_current_term_and_each_card_its_term`.
 
 ### 2026-12-08 — P8: Add Holidays opens with one empty row; Replace class teacher fits a phone
 - Add Holidays (`resources/assets/js/components/academic/holiday/Create.vue`) used to open with five rows dated today, which could not be saved once today fell outside the academic year. It now opens with one empty row, and Add New adds another empty row.
@@ -619,7 +691,7 @@ The sections below are durable reference, not a log. AGENTS.md, docs and code co
 | **Redis** | 7.x | `docker-compose.yml` |
 | **Production host** | **Laravel Cloud** (`klassapp.xyz`, eu-central-1, via Composer Build + Valkey). The DigitalOcean droplet is **retired** — do not SSH it. | MCP (read) · Commands API · **Deploy POST** (see below) |
 
-> ⚠️ `composer.json` platform config says `8.3.6` but production runs **8.4.23** — verify via Cloud Commands, not SSH.
+> ⚠️ From 2026-12-10 `composer.json` requires PHP `^8.5` (platform `8.5.0`). Mucu switched production to PHP 8.5 on 2026-12-10, before the PHP 8.5 commit was deployed; the PHP row above is the last runtime an agent verified. Verify via Cloud Commands, not SSH.
 > 🆕 Cursor rules now live in `.cursor/rules/*.mdc` — `project-context.mdc`, `frontend.mdc`, `known-pitfalls.mdc`.
 
 ## Laravel Cloud MCP (read-only inspect; not a deploy trigger)
@@ -658,13 +730,13 @@ Once wired, agents can **inspect** Cloud state (including `list-deployments` / `
 
 POST to the commands endpoint of the target environment with a flat body `{"command":"php artisan …"}` (not JSON:API-wrapped). A top-level commands endpoint redirects and is not usable. Poll the command until it succeeds. Environment variables are set on that environment and apply only after a **real deployment**, not after `config:clear` alone. Prefer `curl` over Python `urllib` — Cloudflare may block some User-Agents.
 
-Production and staging environment identifiers are not in this repo. See the private repo KlassApp-Foundation/internal or the Cloud dashboard.
+The Production environment identifier is not in this repo. See the private repo KlassApp-Foundation/internal or the Cloud dashboard.
 
 This endpoint runs a one-off command. It does **not** build/release a new commit. For that, use the section below.
 
 ## Triggering a real deployment (distinct from the Commands API)
 
-Laravel Cloud's MCP server is **READ-ONLY** — it has no deploy-trigger tool. Push-to-deploy is **off** on production; merging to `main` alone does not ship. To actually start a deployment, POST to the deployments endpoint of the production environment (empty body). See the private repo KlassApp-Foundation/internal or the Cloud dashboard for the token and the environment.
+Laravel Cloud's MCP server is **READ-ONLY** — it has no deploy-trigger tool. Push-to-deploy is **off** on Production, the only environment: merging to `main` does not ship; deploys happen when Mucu triggers them. To actually start a deployment, POST to the deployments endpoint of the production environment (empty body). See the private repo KlassApp-Foundation/internal or the Cloud dashboard for the token and the environment.
 
 This is **different from the Commands API** (which runs a one-off command). The deployments endpoint starts a **real deployment** of the environment’s latest commit (typically current `main` tip).
 
@@ -674,107 +746,17 @@ This is **different from the Commands API** (which runs a one-off command). The 
 
 > 🔐 **Security**: `~/.cursor/mcp.json` is gitignored inside the repo (`.gitignore` line `.cursor/mcp.json`). `~/.cursor` and `~/.config/goose` live outside any repo entirely. Never paste the real token value into a PR description, commit message, or knowledge.md — retrieve it from the private repo KlassApp-Foundation/internal or the Cloud dashboard.
 
-## Staging & Preview Environments (contributor reference — provisioned 2026-09-11)
+## Staging & Preview Environments
 
-Application: **KlassApp** on Laravel Cloud (eu-central-1, repo `KlassApp-Foundation/KlassApp`). Application and environment identifiers are not in this repo. See the private repo KlassApp-Foundation/internal or the Cloud dashboard.
+**There is no staging environment** (owner, 2026-12-10). Laravel Cloud has one environment for KlassApp, **Production** (`klassapp.xyz`, branch `main`, real schools). Push-to-deploy is **off**; deploys happen when Mucu triggers them. There are no preview environments either.
 
-### What exists today
-
-| Environment | URL | Git branch | Data | Notes |
-|---|---|---|---|---|
-| **production** | `https://klassapp.xyz` | `main` | Real schools (live) | Push-to-deploy **off**; deploy via POST to the deployments endpoint of the production environment |
-| **staging** | see the private repo KlassApp-Foundation/internal or the Cloud dashboard | `main` | **Demo/seed only** — never production dumps | Push-to-deploy **on**; hibernates; scheduler enabled |
-
-**Before 2026-09-11:** Cloud had **only production** (confirmed via `list-environments` / API — 1 environment).
-
-### Staging isolation (verified)
-
-> **2026-09-16 hardening:** Staging was moved off the shared production database cluster after the shared database user could read production school rows. Staging now uses a **dedicated** MySQL cluster. Cluster and schema names are in the private repo KlassApp-Foundation/internal or the Cloud dashboard.
-
-- Post-cutover verify (Cloud Commands on staging): a query against the production schema from staging is rejected. The staging host is the staging-only cluster; the staging user is not the production user.
-- Staging cache uses a staging-specific key prefix. The prefix and the cache resource name are in the private repo KlassApp-Foundation/internal or the Cloud dashboard.
-- Staging filesystem: **local** (no production object storage). No production WhatsApp tokens (`mail=log`).
-- Demo passwords: rotated off the briefly public historical password. The pin is not stored in this file. Seeders no longer hardcode/echo that password.
-
-### Staging demo seed (test data only)
-
-```bash
-# Via the Cloud Commands API on the staging environment (see the private repo KlassApp-Foundation/internal or the Cloud dashboard):
-php artisan db:seed --class=UsergroupTableSeeder --force
-php artisan db:seed --class=RolesTableSeeder --force
-php artisan db:seed --class=CountriesTableSeeder --force
-php artisan db:seed --class=Phase4RosterDemoSeeder --force
-```
-
-Demo accounts (staging only — password not published):
-
-| Role | Email |
-|---|---|
-| School admin | `phase4.admin@klassapp.xyz` |
-| Subject teacher | `phase4.teacher@klassapp.xyz` |
-| Class teacher | `phase4.class-teacher@klassapp.xyz` |
-
-School: **Phase 4 Roster Demo School** (`phase4-roster-demo@klassapp.xyz`).
-
-**Rule:** never restore a production snapshot into staging; re-seed demo data if you wipe the schema.
-
-### Deploying staging
-
-POST to the deployments endpoint of the staging environment (empty body). See the private repo KlassApp-Foundation/internal or the Cloud dashboard for the token and the environment.
-
-Staging also has **push-to-deploy** enabled for `main` (production does not). Prefer the Commands and Deploy API for intentional releases when in doubt.
-
-### Preview Environments (per-PR) — status & how to finish enablement
-
-Laravel Cloud **Preview Environments** auto-create an isolated environment per pull request (unique `*.laravel.cloud` URL, posted as a PR comment), then destroy it when the PR merges/closes. Docs: https://cloud.laravel.com/docs/preview-environments
-
-**Status as of 2026-09-11 (agent-verified):**
-
-- **Not configured yet.** No preview automation exists on production or staging.
-- The **public Cloud API OpenAPI** and **`laravel/cloud-cli` v0.6** expose **zero** endpoints/commands to create or list preview automations (probed paths all 404; CLI has no `preview*` commands). Enabling requires the **Cloud dashboard UI** once.
-- Historical PRs (#520–#523) have **no** Laravel Cloud preview URL comments.
-
-**One-time dashboard setup (do this before external contributors rely on previews):**
-
-1. Open [Laravel Cloud](https://cloud.laravel.com) → application **KlassApp**.
-2. Prefer target **staging** (not production) → **Settings → Preview environments → New automation**.
-3. Recommended automation defaults for isolation:
-   - Auto-deploy on creation: **on**
-   - Delete on merge/close: **on**
-   - Database: **Create new and scale to zero** (or new schema) — **never “Share with target”** for contributor PRs
-   - Cache: new/scale-to-zero **or** share with prefix only
-   - Object storage: none or a new bucket (do **not** share the production bucket; see the private repo KlassApp-Foundation/internal or the Cloud dashboard)
-   - Environment variables: set a **fresh** set for previews (Cloud does **not** auto-copy target secrets — good). Include at least `APP_KEY` (Cloud prefills), `APP_ENV=preview`, `APP_DEBUG=true`, and any non-secret config the app needs. **Do not** paste production WhatsApp tokens.
-4. Save. Open a test PR against `main` and confirm:
-   - A new environment appears with `created_from_automation: true`
-   - Cloud posts a live preview URL on the PR
-   - That URL is **not** production or persistent staging
-   - Closing/merging the PR removes the preview environment
-
-**What a contributor should expect after automation is live:**
-
-1. Open a PR targeting `main` (or the branch configured on the automation’s target environment).
-2. Wait for Cloud to provision + deploy (minutes; scales to zero when idle).
-3. Find the preview URL in the PR timeline comment from Laravel Cloud.
-4. Test against **demo/seed data only** on that ephemeral environment — never against production.
-5. Persistent **staging** (see the private repo KlassApp-Foundation/internal or the Cloud dashboard) remains the long-lived shared sandbox for manual QA; previews are short-lived per PR.
-
-**Until the dashboard automation exists:** contributors use local Docker / CI + persistent **staging** for live checks; opening a PR will **not** spin a Cloud preview.
+- Review and browser checks run on a local copy: the PR branch with `npm run build` and the review data (rule 47), never against production data.
+- Demo schools on Production are `is_demo`; `DemoSchoolCommsGuard` blocks their outbound messages.
+- The staging notes kept here from 2026-09-11 (isolation, demo seed, preview automation) described an environment that no longer exists; they are in git history before this entry.
 
 ## Monthly Release Strategy (added 2026-09-11)
 
-Adopted cadence: continuous small fixes/improvements ship as normal (no batching needed). Real feature work lands on staging first via the normal PR/review workflow, gets tested there, then batches into a deliberate release once or twice a month — tagged (git tag or GitHub Release), deployed to production as one intentional event rather than a constant drip. Each release pairs with a changelog/announcement (email to school admins, in-app "What's New" banner, or a public changelog page) — this is what turns shipped code into something users and the market actually notice.
-
-## Staging Environment (added 2026-09-11)
-
-Product-facing compact notes (contributor detail remains in **Staging & Preview Environments** above):
-
-- URL: see the private repo KlassApp-Foundation/internal or the Cloud dashboard. The public product URL remains `https://klassapp.xyz`.
-- Environment id: see the private repo KlassApp-Foundation/internal or the Cloud dashboard.
-- Separate isolated database schema — NOT a production clone, seeded with demo data only. The schema name is in the private repo KlassApp-Foundation/internal or the Cloud dashboard.
-- Demo login: `phase4.admin@klassapp.xyz` (plus teacher accounts from Phase4RosterDemoSeeder). Password is not published; request access at `community@klassapp.xyz`.
-- Isolation confirmed: 1 school on staging vs 42 on production at time of setup.
-- Preview Environments (auto-provision per PR) NOT yet enabled — must be manually turned on once via the Cloud dashboard (staging → Settings → Preview environments → New automation); no API/CLI path exists for this step. Must isolate the database and NOT share production WhatsApp or object-storage credentials when configuring.
+Adopted cadence: continuous small fixes/improvements ship as normal (no batching needed). Real feature work is reviewed through the normal PR workflow and tested on a local copy (there is no staging environment, 2026-12-10), then batches into a deliberate release once or twice a month — tagged (git tag or GitHub Release), deployed to production as one intentional event rather than a constant drip. Each release pairs with a changelog/announcement (email to school admins, in-app "What's New" banner, or a public changelog page) — this is what turns shipped code into something users and the market actually notice.
 
 ## Known Bug Patterns & Lessons (reference — check before touching related code)
 

@@ -43,7 +43,7 @@ class MarksDashboardPhoneTest extends TestCase
         ]);
     }
 
-    public function test_teacher_dashboard_links_to_the_exams_to_mark_page_and_groups_exams(): void
+    public function test_teacher_dashboard_lists_returned_and_ready_sheets_with_links_to_each(): void
     {
         $school = $this->school('Fictional Marks Dash');
         $year = $this->year($school);
@@ -110,27 +110,46 @@ class MarksDashboardPhoneTest extends TestCase
         $html = $this->actingAs($teacher)->get('/teacher/dashboard')->assertOk()->getContent();
 
         $this->assertStringContainsString('href="'.route('teacher.exam.marks').'"', $html);
-        $this->assertStringContainsString('data-testid="teacher-marks-needing-you"', $html);
+        $this->assertMatchesRegularExpression('/data-testid="kpi-sheets-to-submit"[\s\S]*?<p class="ka-kpi__value">3<\/p>/', $html);
         $this->assertStringContainsString('Primary Five W marks look like they are out of 50.', $html);
-        $this->assertStringContainsString('data-testid="teacher-return-note"', $html);
-        $this->assertStringContainsString('1 of 1 entered', $html);
-        $this->assertStringContainsString('href="'.route('teacher.exam.marks.enter', $progress).'"', $html);
-        $this->assertMatchesRegularExpression('/data-testid="teacher-marks-continue"[^>]*>Continue</', $html);
-        $this->assertStringContainsString('data-testid="teacher-marks-enter"', $html);
-        $this->assertStringContainsString('>Enter marks</a>', $html);
-        $this->assertStringContainsString('Take attendance', $html);
-        $returnedAt = strpos($html, 'data-state="Returned"');
-        $progressAt = strpos($html, 'data-state="In progress"');
-        $freshAt = strpos($html, 'data-state="Not started"');
-        $this->assertNotFalse($returnedAt);
-        $this->assertNotFalse($progressAt);
-        $this->assertNotFalse($freshAt);
-        $this->assertLessThan($progressAt, $returnedAt);
-        $this->assertLessThan($freshAt, $progressAt);
+        $this->assertStringContainsString('href="'.route('teacher.exam.marks.enter', $returned).'">Fix in Marks, Mathematics · P.5', $html);
+        $this->assertStringContainsString('href="'.route('teacher.exam.marks.enter', $progress).'">Open in Marks, Mathematics · P.5', $html);
+        $this->assertStringContainsString('1 saved.', $html);
+        // Returned work comes before a sheet that is ready to submit.
+        $this->assertLessThan(strpos($html, 'Submit Mathematics, P.5'), strpos($html, 'Mathematics, P.5 was returned'));
 
         $school->refresh();
         $this->assertSame(0, (int) $school->toshi_enabled);
         $this->assertSame(ToshiMode::Preview, $school->toshi_mode);
+    }
+
+    public function test_P6_the_exam_list_names_the_current_term_and_each_card_its_term(): void
+    {
+        $school = $this->school('Fictional Term Heading');
+        $year = $this->year($school);
+        $current = $this->term($school, $year); // Term 3, current
+        $earlier = AcademicTerm::create([
+            'school_id' => $school->id, 'academic_year_id' => $year->id, 'name' => 'Term 2',
+            'status' => 'last', 'starts_on' => '2026-05-01', 'ends_on' => '2026-08-01',
+        ]);
+        $standard = Standard::create(['school_id' => $school->id, 'name' => 'primary', 'order' => 1, 'status' => 1]);
+        $section = Section::create(['school_id' => $school->id, 'name' => 'P.5', 'status' => 1]);
+        StandardLink::create([
+            'school_id' => $school->id, 'academic_year_id' => $year->id, 'standard_id' => $standard->id,
+            'section_id' => $section->id, 'status' => 1,
+        ]);
+        $teacher = $this->user($school, 5, 'Amina Okello');
+        $subject = $this->subject($school, $year, $standard, $section, 'English', 'ENG');
+        $mid = $this->examType('Mid Term', 'MID');
+        $this->exam($school, $year, $current, $standard, $section, $subject, $teacher, $mid);
+        $this->travel(1)->minutes();
+        $this->exam($school, $year, $earlier, $standard, $section, $subject, $teacher, $mid); // newest, so listed first
+
+        $html = $this->actingAs($teacher)->get(route('teacher.exam.marks'))->assertOk()->getContent();
+
+        $this->assertMatchesRegularExpression('/data-testid="teacher-exams-term">\s*Term 3 ·/', $html, 'the heading names the current term');
+        $this->assertMatchesRegularExpression('/data-testid="exam-card-meta">\s*P\.5 · Term 3 ·/', $html);
+        $this->assertMatchesRegularExpression('/data-testid="exam-card-meta">\s*P\.5 · Term 2 ·/', $html);
     }
 
     public function test_admin_waiting_count_is_only_this_schools_submissions(): void
@@ -157,11 +176,8 @@ class MarksDashboardPhoneTest extends TestCase
 
         $html = $this->actingAs($admin)->get('/admin/dashboard')->assertOk()->getContent();
 
-        $this->assertStringContainsString('href="'.url('/admin/exams').'"', $html);
         $this->assertStringContainsString('href="'.route('admin.marks.submissions').'"', $html);
-        $this->assertStringContainsString('href="'.route('admin.marks.releases.create').'"', $html);
-        $this->assertMatchesRegularExpression('/data-testid="admin-marks-waiting-count">\s*1\s*</', $html);
-        $this->assertMatchesRegularExpression('/data-testid="admin-marks-ready-count">\s*1\s*</', $html);
+        $this->assertMatchesRegularExpression('/data-testid="kpi-waiting"[\s\S]*?<p class="ka-kpi__value">1<\/p>/', $html);
         $this->assertStringNotContainsString('Other Waiting Subject', $html);
         $this->assertNotSame(0, $ready['section']->id);
 

@@ -4,7 +4,6 @@ namespace Tests\Feature\Teacher;
 
 use App\Models\AcademicTerm;
 use App\Models\AcademicYear;
-use App\Models\Attendance;
 use App\Models\Academics\Exam;
 use App\Models\Country;
 use App\Models\Homework;
@@ -16,7 +15,7 @@ use App\Models\StudentAcademic;
 use App\Models\Subject;
 use App\Models\User;
 use App\Models\Userprofile;
-use App\Services\Teacher\TeacherHomeBoard;
+use App\Services\Dashboard\TeacherDashboardFigures;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -97,33 +96,20 @@ class DashboardTest extends TestCase
         $response->assertSee('data-testid="dashboard-sidebar-footer"', false);
     }
 
-    public function test_dashboard_shows_greeting(): void
-    {
-        $response = $this->actingAs($this->teacher)->get('/teacher/dashboard');
 
-        $response->assertStatus(200);
-        $response->assertSee('dashboard-greeting');
-        $response->assertSee('Teacher', false);
+
+    public function test_a_teacher_with_no_classes_sees_the_empty_dashboard(): void
+    {
+        $html = $this->actingAs($this->teacher)->get('/teacher/dashboard')->assertOk()->getContent();
+
+        $this->assertSame(1, substr_count($html, '<h1'));
+        $this->assertStringContainsString('>Dashboard</h1>', $html);
+        $this->assertSame(4, substr_count($html, 'aria-label="No figure"'));
+        $this->assertStringContainsString('Nothing yet this term. Figures appear after the first results.', $html);
+        $this->assertStringContainsString('Nothing needs attention.', $html);
     }
 
-    public function test_dashboard_shows_quick_actions(): void
-    {
-        $response = $this->actingAs($this->teacher)->get('/teacher/dashboard');
-
-        $response->assertStatus(200);
-        $response->assertSee('No classes yet');
-    }
-
-    public function test_dashboard_shows_kpi_cards(): void
-    {
-        $response = $this->actingAs($this->teacher)->get('/teacher/dashboard');
-
-        $response->assertStatus(200);
-        $response->assertSee('No classes yet');
-        $response->assertSee('When the school assigns you a class or a subject');
-    }
-
-    public function test_upcoming_exams_counts_open_exams_this_person_can_mark(): void
+    public function test_sheets_to_submit_counts_open_sheets_this_person_marks(): void
     {
         $standard = Standard::create([
             'school_id' => $this->school->id, 'name' => 'primary', 'order' => 1, 'status' => 1,
@@ -175,110 +161,23 @@ class DashboardTest extends TestCase
         ]);
 
         $html = $this->actingAs($this->teacher)->get('/teacher/dashboard')->assertOk()->getContent();
-        $board = app(TeacherHomeBoard::class)->forTeacher($this->teacher);
+        $figures = app(TeacherDashboardFigures::class)->forTeacher($this->teacher);
 
-        $this->assertSame(1, (int) $board['upcoming_exams']);
-        $this->assertSame(1, (int) $board['to_mark']);
-        $this->assertMatchesRegularExpression('/data-testid="upcoming-exams-count">\s*1\s*</', $html);
-        $this->assertStringContainsString('Upcoming exams', $html);
-        $this->assertStringContainsString('Marks needing you', $html);
+        $this->assertCount(1, $figures['sheets']);
+        $this->assertMatchesRegularExpression('/data-testid="kpi-sheets-to-submit"[\s\S]*?<p class="ka-kpi__value">1<\/p>\s*<p class="ka-kpi__context">Mathematics, P.4<\/p>/', $html);
     }
 
-    public function test_dashboard_shows_marks_entry_banner(): void
-    {
-        $response = $this->actingAs($this->teacher)->get('/teacher/dashboard');
 
-        $response->assertStatus(200);
-        $response->assertSee('data-testid="teacher-empty"', false);
-    }
 
-    public function test_dashboard_shows_timetable_section(): void
-    {
-        $response = $this->actingAs($this->teacher)->get('/teacher/dashboard');
 
-        $response->assertStatus(200);
-        $response->assertSee('No classes yet');
-    }
 
-    public function test_dashboard_shows_noticeboard_section(): void
-    {
-        $response = $this->actingAs($this->teacher)->get('/teacher/dashboard');
 
-        $response->assertStatus(200);
-        $response->assertSee('No classes yet');
-    }
 
-    public function test_dashboard_shows_recent_activity_section(): void
-    {
-        $response = $this->actingAs($this->teacher)->get('/teacher/dashboard');
 
-        $response->assertStatus(200);
-        $response->assertSee('No classes yet');
-    }
 
-    public function test_dashboard_shows_pending_approvals_section(): void
-    {
-        $response = $this->actingAs($this->teacher)->get('/teacher/dashboard');
 
-        $response->assertStatus(200);
-        $response->assertSee('No classes yet');
-    }
 
-    public function test_dashboard_shows_upcoming_deadlines_section(): void
-    {
-        $response = $this->actingAs($this->teacher)->get('/teacher/dashboard');
 
-        $response->assertStatus(200);
-        $response->assertSee('No classes yet');
-    }
-
-    public function test_dashboard_shows_empty_state_when_no_classes(): void
-    {
-        $response = $this->actingAs($this->teacher)->get('/teacher/dashboard');
-
-        $response->assertStatus(200);
-        $response->assertSee('No classes yet');
-    }
-
-    public function test_dashboard_shows_no_classes_scheduled_for_today(): void
-    {
-        $response = $this->actingAs($this->teacher)->get('/teacher/dashboard');
-
-        $response->assertStatus(200);
-        $response->assertSee('No classes yet');
-    }
-
-    public function test_dashboard_shows_no_notices_published_yet(): void
-    {
-        $response = $this->actingAs($this->teacher)->get('/teacher/dashboard');
-
-        $response->assertStatus(200);
-        $response->assertSee('No classes yet');
-    }
-
-    public function test_dashboard_shows_no_recent_activity(): void
-    {
-        $response = $this->actingAs($this->teacher)->get('/teacher/dashboard');
-
-        $response->assertStatus(200);
-        $response->assertSee('No classes yet');
-    }
-
-    public function test_dashboard_shows_no_pending_approvals(): void
-    {
-        $response = $this->actingAs($this->teacher)->get('/teacher/dashboard');
-
-        $response->assertStatus(200);
-        $response->assertSee('No classes yet');
-    }
-
-    public function test_dashboard_shows_no_upcoming_deadlines(): void
-    {
-        $response = $this->actingAs($this->teacher)->get('/teacher/dashboard');
-
-        $response->assertStatus(200);
-        $response->assertSee('No classes yet');
-    }
 
     public function test_dashboard_scopes_data_by_school(): void
     {
@@ -360,74 +259,9 @@ class DashboardTest extends TestCase
         $response = $this->actingAs($this->teacher)->get('/teacher/dashboard');
 
         $response->assertStatus(200);
+        $response->assertSee('data-testid="kpi-subjects-approved"', false);
         $response->assertSee('P.3 Dash');
-        $response->assertSee('class head');
         $response->assertDontSee('Deadline window homework');
     }
 
-    public function test_week_attendance_counts_one_day_and_stays_in_this_school(): void
-    {
-        $standard = Standard::create([
-            'school_id' => $this->school->id,
-            'name' => 'primary',
-            'order' => 1,
-            'status' => '1',
-        ]);
-        $section = Section::create([
-            'school_id' => $this->school->id,
-            'name' => 'P.5 Home',
-            'status' => 1,
-        ]);
-        $link = StandardLink::create([
-            'school_id' => $this->school->id,
-            'academic_year_id' => $this->academicYear->id,
-            'standard_id' => $standard->id,
-            'section_id' => $section->id,
-            'class_teacher_id' => $this->teacher->id,
-            'status' => '1',
-        ]);
-        $student = User::create([
-            'school_id' => $this->school->id,
-            'usergroup_id' => 6,
-            'name' => 'Home Student',
-            'email' => 'home.student@teacher-dash.sch.ug',
-            'password' => bcrypt('password'),
-            'status' => 'active',
-            'email_verified' => 1,
-        ]);
-        StudentAcademic::create([
-            'school_id' => $this->school->id,
-            'academic_year_id' => $this->academicYear->id,
-            'user_id' => $student->id,
-            'standardLink_id' => $link->id,
-        ]);
-        $day = now()->startOfWeek()->toDateString();
-        foreach (['forenoon', 'afternoon'] as $session) {
-            Attendance::create([
-                'school_id' => $this->school->id,
-                'academic_year_id' => $this->academicYear->id,
-                'user_id' => $student->id,
-                'date' => $day,
-                'session' => $session,
-                'status' => 1,
-                'recorded_by' => $this->teacher->id,
-            ]);
-        }
-
-        $board = app(TeacherHomeBoard::class)->forTeacher($this->teacher);
-        $monday = collect($board['week'])->firstWhere('label', now()->startOfWeek()->format('D'));
-        $this->assertEquals(1.0, $monday['present']);
-        $this->assertSame('1', $monday['present_label']);
-
-        Attendance::query()->where('user_id', $student->id)->where('session', 'afternoon')->delete();
-        $half = app(TeacherHomeBoard::class)->forTeacher($this->teacher);
-        $halfMonday = collect($half['week'])->firstWhere('label', now()->startOfWeek()->format('D'));
-        $this->assertEquals(0.5, $halfMonday['present']);
-        $this->assertSame('½', $halfMonday['present_label']);
-
-        $this->actingAs($this->teacher)->get('/teacher/dashboard')
-            ->assertOk()
-            ->assertSee('P.5 Home')
-            ->assertSee('data-testid="teacher-week"', false);
-    }
 }

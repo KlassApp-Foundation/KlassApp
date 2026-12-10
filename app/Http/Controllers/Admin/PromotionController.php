@@ -106,7 +106,7 @@ class PromotionController extends Controller
                     $studentAcademic = StudentAcademic::where([['user_id',$user->id],['school_id',Auth::user()->school_id],['academic_year_id',$request->curr_academic_year_id]])->first();
                     $csv_file=[];
 
-                    $csv_file[] = $studentAcademic->std_school_pay_number;
+                    $csv_file[] = \App\Services\Students\LearnerNumbers::schoolPay($user);
                     $csv_file[] = $user->userprofile->firstname.' '.$user->userprofile->lastname;
                     $csv_file[] = 'P';
                     $csv_file[] = '';

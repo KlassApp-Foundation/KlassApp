@@ -61,13 +61,6 @@ class ImportEntryPointTest extends TestCase
             'status' => 'active',
         ]);
 
-        $dashboard = $this->actingAs($admin)->get('/admin/dashboard');
-        $dashboard->assertOk();
-        $dashboard->assertSee('data-testid="dashboard-v2-import-students"', false);
-        // #1269: the student import is the new Import students page.
-        $dashboard->assertSee('/admin/students/import"', false);
-        $dashboard->assertDontSee('/admin/student/import', false);
-
         $students = $this->actingAs($admin)->get('/admin/students');
         $students->assertOk();
         $students->assertSee('/admin/students/import', false);

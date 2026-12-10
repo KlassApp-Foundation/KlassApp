@@ -15,7 +15,7 @@
         'resources/assets/sass/app.scss',
         'resources/css/tailwind.css',
     ])
-    <link href="{{ asset('css/dashboard-refresh.css') }}?v={{ filemtime(public_path('css/dashboard-refresh.css')) }}" rel="stylesheet">
+    <link href="{{ \App\Support\PublicAsset::url('css/dashboard-refresh.css') }}" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     @stack('styles')
   </head>

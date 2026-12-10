@@ -84,14 +84,17 @@ class User extends Authenticatable implements HasMedia
     protected $dates = ['deleted_at' , 'email_verified_at'];
 
     /**
-     * Validate registration_number (dual store of KLS ID) format on save.
-     * Must match StudentIdGeneratorService::PATTERN or be null/empty. This
-     * mirrors the guard on StudentAcademic.klassapp_student_id since both
-     * fields hold the same value. IDs of 7 or 11 digits stay valid.
+     * Validate registration_number (the learner's KLS number, see LearnerNumbers) on save.
+     * Must match StudentIdGeneratorService::PATTERN or be null/empty. The KLS number is the sole
+     * parent-to-child linking identifier for WhatsApp. IDs of 7 or 11 digits stay valid.
      */
     protected static function booted(): void
     {
         static::saving(function (self $model) {
+            // The KLS number is unique across all schools: a blank one is stored as none (NULL).
+            if (is_string($model->registration_number) && trim($model->registration_number) === '') {
+                $model->registration_number = null;
+            }
             if ($model->registration_number !== null
                 && $model->registration_number !== ''
                 && ! \App\Services\StudentIdGeneratorService::isValid($model->registration_number)) {

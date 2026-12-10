@@ -145,34 +145,7 @@ class ProfileListAndShellPolishTest extends TestCase
         $this->assertStringContainsString('.people-bulk-more { display: block; }', $phone);
     }
 
-    public function test_F4_report_cards_tile_shows_generate_until_every_card_exists(): void
-    {
-        $amina = $this->student('Amina', 'female');
-        $this->student('Brian', 'male');
-        $type = $this->examType('End of term');
-        $exam = $this->exam('Mathematics', $type);
-        $this->mark($exam, $amina, 70);
 
-        $tile = $this->reportTile($this->actingAs($this->admin)->get('/admin/dashboard')->assertOk()->getContent());
-
-        $this->assertStringNotContainsString('>Generate</a>', $tile);
-        $this->assertStringNotContainsString('Send on WhatsApp', $tile);
-    }
-
-    public function test_F4_report_cards_tile_shows_send_on_whatsapp_once_all_exist(): void
-    {
-        $amina = $this->student('Amina', 'female');
-        $brian = $this->student('Brian', 'male');
-        $type = $this->examType('End of term');
-        $exam = $this->exam('Mathematics', $type);
-        $this->mark($exam, $amina, 70);
-        $this->mark($exam, $brian, 60);
-
-        $tile = $this->reportTile($this->actingAs($this->admin)->get('/admin/dashboard')->assertOk()->getContent());
-
-        $this->assertStringNotContainsString('>Send on WhatsApp</a>', $tile);
-        $this->assertStringNotContainsString('Generate', $tile);
-    }
 
     public function test_F5_latest_exam_shows_the_released_average_only(): void
     {
@@ -322,7 +295,7 @@ class ProfileListAndShellPolishTest extends TestCase
         $this->assertMatchesRegularExpression('/<h1 style="[^"]*letter-spacing:-0\.02em;[^"]*">/', $html);
 
         $this->actingAs($this->admin)->get('/admin/students/'.$amina->id)->assertOk()->assertSee('css/student-profile.css', false);
-        $this->assertMatchesRegularExpression('/\.sp h1 \{[^}]*letter-spacing:-\.02em;/', file_get_contents(public_path('css/student-profile.css')));
+        $this->assertMatchesRegularExpression('/\.ka-person--header \.ka-person__name\{[^}]*letter-spacing:-\.02em/', file_get_contents(public_path('css/ka-screen.css')));
     }
 
     // ── helpers ──────────────────────────────────────────────────────────────
@@ -341,8 +314,9 @@ class ProfileListAndShellPolishTest extends TestCase
         ], $profile));
         StudentAcademic::create([
             'school_id' => $this->school->id, 'academic_year_id' => $this->link->academic_year_id,
-            'user_id' => $user->id, 'standardLink_id' => $this->link->id, 'klassapp_student_id' => $kls,
+            'user_id' => $user->id, 'standardLink_id' => $this->link->id,
         ]);
+        $user->forceFill(['registration_number' => $kls])->save();
 
         return $user;
     }
@@ -399,14 +373,6 @@ class ProfileListAndShellPolishTest extends TestCase
         ]);
     }
 
-    private function reportTile(string $html): string
-    {
-        $start = strpos($html, 'data-testid="dashboard-v2-kpi-reports"');
-        $this->assertNotFalse($start, 'Report cards tile not rendered.');
-        $tile = substr($html, $start);
-
-        return substr($tile, 0, strpos($tile, '</div>'));
-    }
 
     private function between(string $html, string $start, string $end): string
     {

@@ -14,13 +14,13 @@
     /* Size scale (rem literals as they appear in the app CSS) */
     --d-text-dashboard-title: 1.8rem;  /* dashboard h1, Sora 700, -0.02em */
     --d-text-page-title: 1.4rem;       /* .ds-page-head-title, Sora 700, -0.02em */
-    --d-text-kpi-value: 1.6rem;        /* .ds-kpi-value, Sora 700 */
+    --d-text-kpi-value: 1.6rem;        /* Sora 700 KPI value */
     --d-text-section: 1.1rem;          /* .ds-section-title, Sora 600 */
     --d-text-card-title: 1rem;         /* .ds-card-title, Sora 600 */
     --d-text-subtitle: 0.9rem;         /* .dashboard-subtitle */
     --d-text-body: 0.85rem;            /* table cells, buttons, inputs */
     --d-text-small: 0.8rem;            /* pagination, save indicator */
-    --d-text-label: 0.78rem;           /* .ds-label, .ds-kpi-label, help text */
+    --d-text-label: 0.78rem;           /* .ds-label, help text */
     --d-text-micro: 0.72rem;           /* badges, ledger th, live badge */
 
     /* Tracking */

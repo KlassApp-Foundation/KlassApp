@@ -34,7 +34,7 @@ class TeacherImportExportController extends Controller
     public function export(Request $request)
     {
         $users = $this->TeacherFilter($request,Auth::user()->school_id,5,false);
-        $csv = Writer::createFromFileObject(new \SplTempFileObject());
+        $csv = Writer::from(new \SplTempFileObject());
 
         if(count($users) > 0)
         {
@@ -64,9 +64,9 @@ class TeacherImportExportController extends Controller
         else
         {
             $csv->insertOne(['No Records Found']);
-            $csv->output('SP Teacher Export'.date('_d-m-Y_H:i').'.csv');
+            $csv->download('SP Teacher Export'.date('_d-m-Y_H:i').'.csv');
         }
-        $csv->output('SP Teacher Export'.date('_d-m-Y_H:i').'.csv');
+        $csv->download('SP Teacher Export'.date('_d-m-Y_H:i').'.csv');
         $message=trans('messages.export_success_msg',['module' => 'Teacher']);
 
         $ip= $this->getRequestIP();
@@ -146,7 +146,7 @@ class TeacherImportExportController extends Controller
 
    public function downloadFormat(Request $request)
 {
-    $csv = Writer::createFromFileObject(new \SplTempFileObject());
+    $csv = Writer::from(new \SplTempFileObject());
 
     /*
     |--------------------------------------------------------------------------
@@ -169,7 +169,7 @@ class TeacherImportExportController extends Controller
     ]);
 
     $filename = 'klassapp_teacher_template' . date('d-m-Y_H:i') . '.csv';
-    $csv->output($filename);
+    $csv->download($filename);
 
     $message = 'Downloaded UG Teacher Sample Format Successfully';
 exit;
@@ -202,7 +202,7 @@ exit;
     $heads=array_values($headings);
     //dd($heads);
      $users = $this->TeacherFilter($request,Auth::user()->school_id,5,false);
-        $csv = Writer::createFromFileObject(new \SplTempFileObject());
+        $csv = Writer::from(new \SplTempFileObject());
      $default=array('employee_id','designation','name','email','mobile_no','gender','Joining_date','date_of_birth','address','region','district','country','pincode',);
      $result=[];
      $result = array_intersect($default, $heads);
@@ -275,9 +275,9 @@ exit;
         else
         {
            $csv->insertOne(['No Records Found']);
-           $csv->output('SP Student Export'.date('_d-m-Y_H:i').'.csv');
+           $csv->download('SP Student Export'.date('_d-m-Y_H:i').'.csv');
         }
-        $csv->output('SP Student Export'.date('_d-m-Y_H:i').'.csv');
+        $csv->download('SP Student Export'.date('_d-m-Y_H:i').'.csv');
         $message= trans('messages.export_success_msg',['module' => 'Student']);
 
         $ip= $this->getRequestIP();

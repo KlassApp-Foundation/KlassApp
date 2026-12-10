@@ -11,11 +11,11 @@
     @include('partials.message')
 
     {{-- KPI Cards --}}
-    <div class="dashboard-kpi-grid">
-        <x-ds-kpi-card icon="book" value="{{ $dashboard['bookCount'] ?? 0 }}" label="Total Books" color="blue" link="{{ url('/library/books/index') }}" />
-        <x-ds-kpi-card icon="check" value="{{ $dashboard['booklendingCount'] ?? 0 }}" label="Active Lendings" color="green" />
-        <x-ds-kpi-card icon="users" value="{{ $dashboard['cardHolderCount'] ?? 0 }}" label="Library Cards" color="purple" />
-        <x-ds-kpi-card icon="book" value="{{ $dashboard['categoryCount'] ?? 0 }}" label="Categories" color="amber" />
+    <div class="ka-kpis">
+        <x-ka-kpi label="Books" :value="$dashboard['bookCount'] ?? 0" context="in the library" :href="url('/library/books/index')" link="View books" />
+        <x-ka-kpi label="Active lendings" :value="$dashboard['booklendingCount'] ?? 0" context="books out now" />
+        <x-ka-kpi label="Library cards" :value="$dashboard['cardHolderCount'] ?? 0" context="card holders" />
+        <x-ka-kpi label="Categories" :value="$dashboard['categoryCount'] ?? 0" context="book categories" />
     </div>
 
     {{-- Main grid --}}

@@ -213,7 +213,7 @@ final class SchoolSnapshot
                 'stream' => $stream,
                 'school_student_id' => (string) ($academic->school_student_id ?? ''),
                 'board_registration_number' => (string) ($academic->board_registration_number ?? ''),
-                'lin' => (string) ($academic->lin ?? ''),
+                'lin' => (string) (\App\Services\Students\LearnerNumbers::lin($user) ?? ''),
                 'phone' => (string) ($user->mobile_no ?? ''),
             ];
         }

@@ -7,10 +7,36 @@
 .ka-h2{margin:0;font:600 1rem 'Sora',sans-serif;color:#1E293B}
 .ka-crumb{font-size:.8rem;color:#64748B;display:flex;gap:6px;flex-wrap:wrap}
 .ka-crumb a{color:#1D4ED8;text-decoration:none}
-.ka-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
-.ka-kpi{border:1px solid #E2E8F0;border-radius:14px;padding:16px;display:flex;gap:12px;align-items:center;background:#fff}
-.ka-kpi b{font:700 1.3rem 'Sora',sans-serif;display:block}
-.ka-kpi span{font-size:.78rem;color:#64748B}
+/* KPI card (Ledger handoff section 10): the one KPI card. Label, value, context, optional state and link. */
+.ka-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+.ka-kpis--three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ka-kpis--six{grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
+@media (max-width:1279px){.ka-kpis--six{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.ka-kpi{background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:20px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;color:#1E293B;font-family:'DM Sans',system-ui,sans-serif}
+.ka-kpi__label{margin:0;font:600 14px/20px 'DM Sans',system-ui,sans-serif;color:#475569}
+.ka-kpi__value{margin:4px 0 0;font:700 32px/36px 'Sora',system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#1E293B}
+.ka-kpi__context{margin:0;font-size:14px;line-height:20px;color:#475569;overflow-wrap:anywhere}
+.ka-kpi__state{margin:4px 0 0;display:inline-flex;align-items:flex-start;gap:6px;font:600 14px/20px 'DM Sans',system-ui,sans-serif}
+.ka-kpi__state svg,.ka-kpi__link svg{width:16px;height:16px;flex:none;margin-top:2px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ka-kpi__state.is-ok{color:#166534}
+.ka-kpi__state.is-warn{color:#92400E}
+.ka-kpi__state.is-err{color:#B91C1C}
+.ka-kpi__state.is-info{color:#1D4ED8}
+.ka-kpi__state.is-neutral{color:#475569}
+.ka-kpi__link{align-self:flex-start;margin-top:auto;padding-top:12px;display:inline-flex;align-items:center;gap:6px;min-height:24px;font:600 14px/20px 'DM Sans',system-ui,sans-serif;color:#1E293B;text-decoration:underline;text-underline-offset:3px}
+.ka-kpi__retry{margin-top:8px}
+.ka-skel{background:#F1F5F9;border-radius:6px}
+.ka-skel--value{width:96px;height:32px;margin:6px 0 4px}
+.ka-skel--line{width:100%;height:12px;margin-top:8px}
+.ka-skel--short{width:60%}
+@media (max-width:1279px){.ka-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}
+@media (max-width:767px){
+.ka-kpis{gap:12px}
+.ka-kpis--three,.ka-kpis--six{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ka-kpi{padding:16px;min-height:132px}
+.ka-kpi__value{font-size:28px;line-height:32px}
+.ka-kpi__link{min-height:44px}
+}
 .ka-card{border:1px solid #E2E8F0;border-radius:14px;background:#fff;overflow:hidden}
 .ka-card-pad{padding:18px 20px}
 .ka-pill{display:inline-block;padding:4px 10px;border-radius:999px;font-size:.75rem;font-weight:700;white-space:nowrap}
@@ -35,6 +61,7 @@
 .ka-table thead tr{border-bottom:2px solid #1E6FD9}
 .ka-life{margin:0;padding:12px;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;background:#FAFAF5;border:1px solid #E2E8F0;border-radius:14px}
 .ka-life li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;border:1px dashed #CBD5E1}
+.ka-life li[hidden]{display:none}
 .ka-life li.is-now{background:#fff;border:2px solid #1E293B}
 .ka-life li.is-done{background:#fff;border:1px solid #E2E8F0}
 .ka-tabs{display:flex;gap:4px;border-bottom:1px solid #E2E8F0;flex-wrap:wrap}
@@ -169,26 +196,6 @@
 .ka-mark{width:76px;height:48px;min-height:48px;border:1px solid #CBD5E1;border-radius:10px;text-align:center;font-weight:700;color:#1E293B;background:#FFFFFF;box-sizing:border-box}
 .ka-mark.is-blank{border:1px dashed #CBD5E1}
 .ka-mark.is-invalid{border:2px solid #B91C1C}
-/* Marks on the teacher and admin dashboards. Phone layout is the default. */
-.ka-marks-groups{display:flex;flex-direction:column;gap:10px;min-width:0;max-width:100%;overflow-x:hidden}
-.ka-marks-row{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:12px 14px;border:1px solid #E2E8F0;border-radius:14px;background:#FFFFFF;min-width:0;max-width:100%}
-.ka-marks-copy{min-width:0;flex:1 1 auto}
-.ka-marks-copy h3{margin:0;font-size:.95rem;color:#1E293B;overflow-wrap:anywhere}
-.ka-marks-detail{margin:4px 0 0;font-size:.8rem;color:#475569}
-.ka-marks-note{margin:4px 0 0;font-size:.8rem;color:#7F1D1D}
-.ka-marks-row a{min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:0 14px;border-radius:10px;text-decoration:none;font-weight:600;box-sizing:border-box;width:100%}
-.ka-marks-desk{display:flex;flex-direction:column;gap:10px;min-width:0;max-width:100%;overflow-x:hidden;margin:0 0 16px}
-.ka-marks-desk h2{margin:0;font:600 1rem 'Sora',system-ui,sans-serif;color:#1E293B}
-.ka-marks-desk-cards{display:flex;flex-direction:column;gap:10px;min-width:0}
-.ka-marks-desk-card{display:flex;flex-direction:column;justify-content:center;gap:4px;min-height:44px;padding:12px 14px;border:1px solid #E2E8F0;border-radius:14px;background:#FFFFFF;color:#1E293B;text-decoration:none;box-sizing:border-box;width:100%}
-.ka-marks-desk-card strong{font:700 1.3rem 'Sora',system-ui,sans-serif;color:#1E293B}
-.ka-marks-desk-card span{font-size:.8rem;color:#475569}
-@media (min-width:768px){
-  .ka-marks-row{flex-direction:row;flex-wrap:wrap;align-items:center}
-  .ka-marks-row a{width:auto}
-  .ka-marks-desk-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-}
-
 .ka-phone-cards{overflow-x:hidden}
 .ka-learner-meta{font-size:.78rem;color:#475569}
 .ka-learner-card{border:1px solid #E2E8F0;border-radius:14px;background:#fff;padding:12px 14px;display:flex;flex-direction:column;gap:8px;max-width:100%}
@@ -361,3 +368,208 @@
 .ka-own h2{margin:0 0 4px;font:600 .95rem 'Sora',sans-serif;color:#1E293B}
 .ka-own-row{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 0;border-bottom:1px solid #E2E8F0;font-size:.84rem;color:#1E293B}
 .ka-own-row strong{flex:1;min-width:0}
+/* Report card release page (R7): state banner, summary line, learner table and action footer. */
+.ka-release{display:flex;flex-direction:column;gap:14px;min-width:0;padding-bottom:32px;color:#1E293B}
+.ka-release-head{display:flex;flex-direction:column;gap:2px}
+.ka-release-banner{margin:0;border-radius:12px;padding:12px 16px;font-size:.88rem;line-height:1.45;border:1px solid}
+.ka-release-banner.is-info{background:#EFF6FF;border-color:#BFDBFE;color:#1E3A8A}
+.ka-release-banner.is-done{background:#F0FDF4;border-color:#BBF7D0;color:#14532D}
+.ka-release-banner.is-warn{background:#FFFBEB;border-color:#FDE68A;color:#78350F}
+.ka-release-banner.is-muted{background:#F8FAFC;border-color:#E2E8F0;color:#334155}
+.ka-release-banner.is-error{background:#FEF2F2;border-color:#FECACA;color:#7F1D1D}
+.ka-release-card{display:flex;flex-direction:column}
+.ka-release-line{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid #E2E8F0;font-size:.9rem}
+.ka-release-line p{margin:0;color:#334155}
+.ka-release-note{margin:0;padding:10px 16px;font-size:.85rem;color:#475569;border-bottom:1px solid #E2E8F0}
+.ka-release-failure{margin:12px 16px}
+.ka-release-failed-list{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.ka-release-failed-list li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.ka-release-failed-list .ds-btn{min-height:44px}
+.ka-release-table{border:0;border-radius:0}
+.ka-release-table .ka-table{min-width:0}
+.ka-release-class{display:block;font-size:.75rem;font-weight:400;color:#64748B}
+.ka-release-foot{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 16px;border-top:2px solid #1E293B;margin-top:auto}
+.ka-release-foot p{margin:0;flex:1 1 280px;font-size:.9rem}
+.ka-release-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start}
+.ka-release-actions .ds-btn,.ka-release-foot>.ds-btn{min-height:44px;display:inline-flex;align-items:center}
+.ka-release-change summary{list-style:none;cursor:pointer}
+.ka-release-change summary::-webkit-details-marker{display:none}
+.ka-release-change-form{display:flex;flex-direction:column;gap:8px;margin-top:8px;padding:12px;border:1px solid #E2E8F0;border-radius:12px;background:#fff;min-width:min(100%,280px)}
+.ka-release-change-form label{font-weight:600;font-size:.85rem}
+@media (max-width:767px){
+  .ka-release-foot .ds-btn,.ka-release-actions,.ka-release-actions form,.ka-release-change{width:100%}
+  .ka-release-actions .ds-btn{justify-content:center}
+  .ka-release .ka-phone-cards{padding:12px 16px}
+}
+
+/* Report card release form and list (R7). One definition: the old marks-releases/_styles.blade.php is gone. */
+.ka-rel-page{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,340px);grid-template-areas:"filters aside" "reason aside" "approvals aside" "sheet aside";gap:16px;align-items:start;width:100%;min-width:0}
+.ka-rel-filters{grid-area:filters;min-width:0}
+.ka-rel-reason{grid-area:reason;min-width:0}
+.ka-rel-approvals{grid-area:approvals;min-width:0;margin:0}
+.ka-rel-aside{grid-area:aside;min-width:0;background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.ka-rel-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;min-width:0}
+.ka-rel-when-at{flex:1 1 12.5rem;min-width:0;max-width:100%}
+@media (min-width:768px){.ka-rel-scope.ka-filter-panel{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;width:100%}}
+.ka-rel-control{display:flex;flex:1 1 8rem;flex-direction:column;gap:4px;margin:0;min-width:0}
+.ka-rel-control:has(select[name="exam_id"]){flex:2 1 12rem}
+.ka-rel-reason-box{display:flex;flex-direction:column;gap:8px;margin:0;padding:16px;background:#FFFBEB;border:2px solid #B45309;border-radius:14px}
+.ka-rel-reason-box span{color:#78350F}
+.ka-rel-reason-box textarea{width:100%;min-height:72px;border:1px solid #E2E8F0;border-radius:8px;padding:8px;background:#fff;color:#0F172A;font:inherit}
+.ka-rel-control span{font-size:12px;font-weight:700;color:#475569}
+.ka-rel-control select,.ka-rel-when-at input{width:100%;min-width:0;min-height:44px;border:1px solid #E2E8F0;border-radius:8px;background:#fff;padding:0 8px;color:#0F172A;font-size:14px;box-sizing:border-box}
+.ka-rel-seg{display:inline-flex;align-items:stretch;min-height:44px;border:1px solid #E2E8F0;border-radius:8px;overflow:hidden;background:#F8FAFC;align-self:flex-start}
+.ka-rel-seg label{position:relative;display:flex;align-items:center;padding:0 12px;font-size:13px;font-weight:700;color:#334155;cursor:pointer;white-space:nowrap}
+.ka-rel-seg input{position:absolute;opacity:0;inset:0;margin:0}
+.ka-rel-seg label:has(input:checked){background:#15803D;color:#fff}
+.ka-rel-when-at[hidden],[data-testid="release-pilot-list"][hidden]{display:none!important}
+.ka-rel-pilot{border:0;margin:0;padding:0;min-width:0;display:flex;flex-direction:column;gap:8px}
+.ka-rel-pilot legend{font-size:12px;font-weight:700;color:#475569}
+.ka-rel-pilot label,.ka-rel-pilot-learner label,.ka-rel-check{display:flex;gap:8px;align-items:flex-start;min-height:44px;font-size:14px;color:#0F172A}
+.ka-rel-pilot-learner{display:flex;flex-direction:column;gap:4px;padding-top:8px;border-top:1px solid #E2E8F0}
+.ka-rel-wa{background:#F0FDF4;border:1px solid #BBF7D0;border-radius:12px;padding:8px 10px}
+.ka-rel-wa summary{cursor:pointer;font-size:13px;font-weight:700;color:#14532D;min-height:44px;display:flex;align-items:center}
+.ka-rel-wa-body{font-size:12px;line-height:1.35;color:#0F172A;margin-top:6px;max-height:96px;overflow:auto}
+.ka-rel-when-label{margin:0;font-size:13px;font-weight:600}
+.ka-rel-error{color:#B91C1C;font-size:13px;margin:4px 0 0}
+.ka-rel-go .ds-btn{width:100%;min-height:48px;justify-content:center}
+.ka-rel-go .ds-btn[disabled]{opacity:.55;cursor:not-allowed}
+.ka-rel-blocked{margin:0;font-size:13px;color:#7F1D1D;background:#FEF2F2;border:1px solid #FECACA;border-radius:8px;padding:8px 10px}
+.ka-rel-sheet{grid-area:sheet;overflow:auto;max-height:70vh;max-width:100%;min-width:0;border:1px solid #E2E8F0;border-radius:12px;background:#fff}
+.ka-rel-sheet--wide .ka-rel-grid{min-width:1100px}
+.ka-rel-grid{width:100%;border-collapse:separate;border-spacing:0;font-size:15px;color:#0F172A}
+.ka-rel-grid th,.ka-rel-grid td{padding:8px 10px;border-bottom:1px solid #E2E8F0;text-align:left;background:#fff}
+.ka-rel-grid thead th{position:sticky;top:0;z-index:2;background:#F8FAFC;font-size:13px}
+.ka-rel-grid thead button{background:transparent;border:0;padding:0;font:inherit;font-weight:700;color:#0F172A;cursor:pointer;text-align:inherit;min-height:32px}
+.ka-rel-num{text-align:right;white-space:nowrap}
+.ka-rel-group th{background:#EEF6FF;font-size:15px;font-weight:700;position:sticky;top:36px;z-index:1}
+.ka-rel-mark{font-weight:700;font-variant-numeric:tabular-nums}
+.ka-rel-grade{display:block;font-size:12px;font-weight:600;color:#475569}
+.ka-release .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+.ka-rel-list-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px}
+@media (max-width:767px){
+  .ka-rel-page{grid-template-columns:minmax(0,1fr);grid-template-areas:"filters" "reason" "approvals" "sheet" "aside"}
+}
+/* Dashboards (Ledger handoff section 9) and the chart card (section 12). 1440: KPIs in a row of four,
+   then a 2:1 grid (charts left, Needs attention right). 1024: KPIs two by two, cards stacked. Phone:
+   Needs attention first, then the charts. */
+/* The content area already pads 16px each side, so these add up to the board's 32, 24 and 16px. */
+.ka-dash{display:flex;flex-direction:column;gap:24px;padding:16px;color:#1E293B;font-family:'DM Sans',system-ui,sans-serif}
+.ka-dash-head h1{margin:0;font:700 28px/34px 'Sora',system-ui,sans-serif;letter-spacing:-0.02em;color:#1E293B}
+.ka-dash-head p{margin:4px 0 0;font-size:14px;line-height:20px;color:#475569}
+.ka-dash-error{padding:12px 16px;border-radius:12px;background:#FFFBEB;border:1px solid #FDE68A;color:#92400E;font-size:14px}
+.ka-dash-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px;align-items:start}
+.ka-dash-grid--single{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+.ka-dash-side{display:flex;flex-direction:column;gap:24px;min-width:0}
+.ka-dash-main{display:flex;flex-direction:column;gap:24px;min-width:0}
+.ka-chart-card,.ka-attention{background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:20px;min-width:0}
+.ka-chart-card h3,.ka-attention h3{margin:0;font:600 16px/22px 'Sora',system-ui,sans-serif;color:#1E293B}
+.ka-chart-card__sub{margin:4px 0 16px;font-size:14px;line-height:20px;color:#475569}
+.ka-chart-card__note{margin:8px 0 0;font-size:13px;color:#475569}
+.ka-chart-card__empty{display:flex;flex-direction:column;align-items:center;gap:4px;padding:24px 8px;text-align:center;font-size:14px;color:#475569}
+.ka-chart-card__empty strong{color:#1E293B}
+.ka-seg{display:flex;height:16px;border-radius:4px;overflow:hidden;gap:2px}
+.ka-seg span{min-width:6px}
+.ka-seg-legend{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px 20px;font-size:13px}
+.ka-seg-legend li{display:inline-flex;align-items:center;gap:6px}
+.ka-seg-legend li span{color:#475569}
+.ka-seg-legend svg,.ka-attention svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ka-chart-table{margin-top:16px}
+.ka-chart-table summary{list-style:none;display:inline-flex;align-items:center;box-sizing:border-box;min-height:36px;cursor:pointer}
+.ka-chart-table summary::-webkit-details-marker{display:none}
+.ka-chart-table[open] summary{margin-bottom:12px}
+.ka-chart-table .ka-table{width:100%;min-width:0}
+.ka-hbars{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:13px}
+.ka-hbars li{display:grid;grid-template-columns:minmax(96px,180px) minmax(0,1fr) 32px;align-items:center;gap:10px}
+.ka-hbars__name{text-align:right;color:#1E293B;overflow-wrap:anywhere}
+.ka-hbars__track{height:14px;background:#F1F5F9;border-radius:3px;overflow:hidden}
+.ka-hbars__track span{display:block;height:100%;background:#1E6FD9;border-radius:3px}
+.ka-hbars b{font-variant-numeric:tabular-nums}
+.ka-attention ul{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column}
+.ka-attention li{display:flex;gap:10px;padding:14px 0;border-top:1px solid #E2E8F0}
+.ka-attention li:first-child{border-top:0;padding-top:4px}
+.ka-attention li>svg{margin-top:2px}
+.ka-attention li.is-err>svg{color:#B91C1C}
+.ka-attention li.is-warn>svg{color:#B45309}
+.ka-attention li.is-neutral>svg{color:#475569}
+.ka-attention li.is-pencil>svg{color:#1E6FD9}
+.ka-attention li.is-phone>svg{color:#B45309}
+/* Grade spread: one vertical bar per grade, value above, grade below. */
+.ka-vbars{display:flex;align-items:flex-end;gap:10px;height:180px;margin:16px 0 0;padding:0 0 0 4px;list-style:none;border-bottom:1px solid #CBD5E1}
+.ka-vbars li{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.ka-vbars b{font:600 13px/16px 'DM Sans',system-ui,sans-serif;color:#1E293B;margin-bottom:4px}
+.ka-vbars span.ka-vbars__bar{display:block;width:100%;max-width:40px;background:#1E6FD9;border-radius:4px 4px 0 0}
+.ka-vbars-labels{display:flex;gap:10px;margin:6px 0 0;padding:0 0 0 4px;list-style:none}
+.ka-vbars-labels li{flex:1 1 0;text-align:center;font-size:13px;color:#475569;min-width:0}
+/* Lowest averages: initials, name, average. */
+.ka-lowest ul{list-style:none;margin:8px 0 0;padding:0}
+.ka-lowest li{display:flex;gap:12px;align-items:flex-start;padding:10px 0}
+.ka-lowest__avatar{flex:none;width:36px;height:36px;border-radius:999px;background:#1E6FD9;color:#fff;display:grid;place-items:center;font:600 13px/1 'DM Sans',system-ui,sans-serif}
+.ka-lowest__name{margin:0;font-weight:600;color:#1E293B}
+.ka-lowest__detail{margin:2px 0 0;font-size:13px;line-height:18px;color:#475569}
+.ka-attention__title{margin:0;font-weight:600;font-size:14px;line-height:20px}
+.ka-attention__word{color:#475569;font-weight:600}
+.ka-attention__detail{margin:2px 0 6px;font-size:13px;line-height:18px;color:#475569}
+.ka-attention a{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;color:#1E293B;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.ka-attention a svg{width:14px;height:14px}
+.ka-attention__none{margin:8px 0 0;font-size:14px;color:#475569}
+/* Person card (section 11, card size): 48px avatar, Sora 16/600 name, role badge, ID, where, contact,
+   status, up to three small actions. Avatar colour comes from the person's id and carries no meaning. */
+.ka-person{background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:20px;min-width:0;color:#1E293B}
+.ka-person.is-archived{opacity:.85}
+.ka-person__top{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}
+.ka-person__avatar{flex:none;width:48px;height:48px;border-radius:999px;color:#fff;display:grid;place-items:center;font:600 16px/1 'DM Sans',system-ui,sans-serif}
+.ka-person__who{min-width:0}
+.ka-person__name{margin:0;font:600 16px/22px 'Sora',system-ui,sans-serif;color:#1E293B;overflow-wrap:anywhere}
+.ka-person__role{display:inline-flex;align-items:center;margin-top:4px;padding:2px 8px;border-radius:999px;background:#F1F5F9;color:#334155;font-size:12px;font-weight:600}
+.ka-person__line{margin:0 0 4px;font-size:13px;line-height:18px;color:#475569;overflow-wrap:anywhere}
+.ka-person__line.is-warn{display:flex;gap:6px;align-items:center;color:#92400E}
+.ka-person__status{display:flex;gap:6px;align-items:center;margin:8px 0 0;font-size:13px;font-weight:600;color:#166534}
+.ka-person__status.is-archived{color:#475569}
+.ka-person svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ka-person__actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.ka-person__actions .ds-btn{min-height:40px}
+.ka-person__avatar img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
+button.ka-person__avatar{padding:0;border:0;cursor:pointer;overflow:hidden}
+button.ka-person__avatar:focus-visible{outline:2px solid #1E6FD9;outline-offset:3px}
+/* Profile page header (boards C1 to C3): 72px avatar, Sora 24/700 name with the role badge beside it,
+   14px lines, the page's actions on the right; on a phone a 56px avatar and the actions below. */
+.ka-person--header{padding:24px}
+.ka-person--header .ka-person__top{align-items:center;gap:20px;margin:0}
+.ka-person--header .ka-person__avatar{width:72px;height:72px;font-size:24px}
+.ka-person--header .ka-person__who{flex:1 1 auto}
+.ka-person__title{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-bottom:4px}
+.ka-person--header .ka-person__name{font:700 24px/30px 'Sora',system-ui,sans-serif;letter-spacing:-.02em}
+.ka-person--header .ka-person__role{margin:0}
+.ka-person--header .ka-person__line{font-size:14px;line-height:20px;margin:0 0 2px}
+.ka-person--header .ka-person__status{font-size:14px;margin-top:2px}
+.ka-person--header .ka-person__actions{flex:none;margin:0;align-self:center}
+.ka-person--header .ka-person__actions .ds-btn{min-height:44px}
+@media (max-width:1279px){.ka-dash{padding:8px}.ka-dash-grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:767px){
+.ka-dash{padding:8px 0;gap:16px}
+.ka-dash-head h1{font-size:24px;line-height:30px}
+.ka-dash-grid{display:flex;flex-direction:column-reverse;align-items:stretch;gap:16px}
+.ka-dash-main{gap:16px}
+.ka-hbars li{grid-template-columns:minmax(0,1fr) 72px 28px}
+.ka-hbars__name{text-align:left}
+.ka-hbars__more{display:none!important}
+.ka-attention a,.ka-chart-table summary,.ka-person__actions .ds-btn{min-height:44px}
+.ka-person--header{padding:20px 16px}
+.ka-person--header .ka-person__top{flex-wrap:wrap;gap:16px}
+.ka-person--header .ka-person__avatar{width:56px;height:56px;font-size:20px}
+.ka-person--header .ka-person__who{flex:1 1 0}
+.ka-person--header .ka-person__name{font-size:22px;line-height:28px}
+.ka-person--header .ka-person__actions{flex:1 1 100%}
+}
+@media print{.ka-chart-table{display:block}.ka-chart-table>*{display:block}}
+/* Setup chip above the sidebar account trigger (layouts/partials/dashboard-v2-chip). */
+.dv2-chip{display:flex;flex-direction:column;gap:6px;padding:10px 12px;min-height:44px;border:1px solid var(--d-border,#E2E8F0);border-radius:12px;background:#fff;text-decoration:none;color:#0F172A;margin:0 0 10px}
+.dv2-chip:hover{border-color:var(--d-border-strong,#CBD5E1)}
+.dv2-chip-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.dv2-chip-row b{font-size:14px}
+.dv2-chip-pill{background:#DCFCE7;color:#14532D;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:700}
+.dv2-chip-next{color:#64748B;font-size:12.5px}
+.dv2-chip-bar{position:relative;height:4px;background:#DCFCE7;border-radius:999px;overflow:hidden;display:block}
+.dv2-chip-bar i{position:absolute;inset:0 auto 0 0;background:#14532D;border-radius:999px}
+body.sidebar-collapsed .dv2-chip{display:none}

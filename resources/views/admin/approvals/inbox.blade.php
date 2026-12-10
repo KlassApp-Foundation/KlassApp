@@ -13,10 +13,10 @@
     @include('partials.message')
 
     {{-- Summary KPI cards --}}
-    <div class="dashboard-kpi-grid mb-6" data-testid="approvals-kpi-grid">
-        <x-ds-kpi-card icon="calendar" :value="(string) $pendingCount" label="Pending" color="amber" />
-        <x-ds-kpi-card icon="check" :value="(string) $approvedCount" label="Approved" color="green" />
-        <x-ds-kpi-card icon="bell" :value="(string) $rejectedCount" label="Rejected" color="red" />
+    <div class="ka-kpis ka-kpis--three mb-6" data-testid="approvals-kpi-grid">
+        <x-ka-kpi label="Pending" :value="$pendingCount" context="waiting for you" />
+        <x-ka-kpi label="Approved" :value="$approvedCount" context="requests" />
+        <x-ka-kpi label="Rejected" :value="$rejectedCount" context="requests" />
     </div>
 
     {{-- Approval list --}}

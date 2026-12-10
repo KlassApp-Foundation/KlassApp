@@ -129,7 +129,7 @@ class ParentProfileService
                 'id' => $student->id,
                 'name' => $this->personName($student, $student->userprofile),
                 'class_name' => filled($standardLink?->section?->name) ? (string) $standardLink->section->name : 'No class yet',
-                'kls' => filled($academic?->klassapp_student_id) ? (string) $academic->klassapp_student_id : 'Not recorded',
+                'kls' => \App\Services\Students\LearnerNumbers::kls($student) ?? 'Not recorded',
                 'fees' => $this->moneyLine($fees, $currency),
                 'profile_url' => url('/admin/students/'.$student->id),
                 'report_url' => $standardLink

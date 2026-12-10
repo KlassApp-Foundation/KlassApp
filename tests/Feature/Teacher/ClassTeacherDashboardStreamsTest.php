@@ -135,11 +135,10 @@ class ClassTeacherDashboardStreamsTest extends TestCase
 
         $html = $this->actingAs($teacher)->get('/teacher/dashboard')->assertOk()->getContent();
 
-        $this->assertStringNotContainsString("You haven't been assigned any classes yet", $html);
-        $this->assertSame('1', $this->dashboardCount($html, 'students'), 'My students');
-        $this->assertSame('1', $this->dashboardCount($html, 'classes'), 'My classes');
-        $this->assertMatchesRegularExpression('/data-testid="upcoming-exams-count">\s*1\s*</', $html);
-        $this->assertStringContainsString('data-testid="release-marks-button"', $html);
+        // The stream's class teacher sees the class teacher view of their own stream only.
+        $this->assertStringContainsString('data-testid="kpi-subjects-approved"', $html);
+        $this->assertSame('1', $this->dashboardCount($html, 'learners'));
+        $this->assertMatchesRegularExpression('/data-testid="kpi-subjects-approved"[\s\S]*?<p class="ka-kpi__context">of 1, Mid<\/p>/', $html);
     }
 
     public function test_section_class_teacher_without_a_stream_teacher_is_counted(): void
@@ -163,9 +162,8 @@ class ClassTeacherDashboardStreamsTest extends TestCase
         $this->student('Section Pupil', $stream);
 
         $html = $this->actingAs($teacher)->get('/teacher/dashboard')->assertOk()->getContent();
-        $this->assertStringNotContainsString("You haven't been assigned any classes yet", $html);
-        $this->assertSame('1', $this->dashboardCount($html, 'students'));
-        $this->assertSame('1', $this->dashboardCount($html, 'classes'));
+        $this->assertStringContainsString('data-testid="kpi-subjects-approved"', $html);
+        $this->assertSame('1', $this->dashboardCount($html, 'learners'));
     }
 
     public function test_subject_allocation_still_counts(): void
@@ -203,17 +201,15 @@ class ClassTeacherDashboardStreamsTest extends TestCase
         $this->student('Maths Pupil', $stream);
 
         $html = $this->actingAs($teacher)->get('/teacher/dashboard')->assertOk()->getContent();
-        $this->assertSame('1', $this->dashboardCount($html, 'students'));
-        $this->assertSame('1', $this->dashboardCount($html, 'classes'));
+        $this->assertStringContainsString('data-testid="kpi-sheets-to-submit"', $html);
+        $this->assertSame('1', $this->dashboardCount($html, 'learners'));
+        $this->assertStringContainsString('you teach, in 1 stream', $html);
     }
 
-    /** The two counts on the teacher home board (#1283): "my classes" and "my students". */
+    /** The Learners card's figure on the teacher dashboard. */
     private function dashboardCount(string $html, string $which): string
     {
-        $pattern = $which === 'students'
-            ? '/data-testid="teacher-students">\s*(\d+)\s*</'
-            : '/<strong>\s*(\d+)\s*<\/strong><span>my classes/';
-        preg_match($pattern, $html, $match);
+        preg_match('/data-testid="kpi-'.$which.'"[\s\S]*?<p class="ka-kpi__value">(\d+)<\/p>/', $html, $match);
 
         return $match[1] ?? '';
     }

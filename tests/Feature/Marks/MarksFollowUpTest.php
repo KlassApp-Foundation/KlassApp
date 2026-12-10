@@ -331,7 +331,9 @@ class MarksFollowUpTest extends TestCase
 
         $this->assertStringContainsString('data-testid="release-steps"', $html);
         $this->assertStringContainsString('All subjects approved', $html);
-        $this->assertStringContainsString('>Preview<', $html);
+        // The Preview step shows only for a pilot to chosen people; a whole-class release has two steps.
+        $this->assertMatchesRegularExpression('/data-testid="release-step-preview"\s+hidden\s*>/', $html);
+        $this->assertMatchesRegularExpression('/data-testid="release-step-release-number">2</', $html);
         $this->assertStringContainsString('>Release<', $html);
         $this->assertStringContainsString('data-testid="release-audience"', $html);
         $this->assertStringContainsString('Who will be told', $html);
@@ -352,6 +354,28 @@ class MarksFollowUpTest extends TestCase
         $this->assertStringContainsString('data-testid="marks-phone-card"', $html);
         $this->assertStringContainsString('data-testid="marks-phone-position"', $html);
         $this->assertStringContainsString('of ', $html);
+    }
+
+    public function test_release_stays_disabled_with_its_reason_until_every_subject_is_approved(): void
+    {
+        app(ExamMarkWriter::class)->save($this->teacher, $this->exam, $this->amina->id, 70);
+        $page = fn () => $this->actingAs($this->admin)
+            ->get(route('admin.marks.releases.create', ['exam_id' => $this->exam->id]))
+            ->assertOk()
+            ->getContent();
+
+        $html = $page();
+        $this->assertMatchesRegularExpression('/<button type="submit"[^>]*\sdisabled aria-describedby="release-blocked-reason"[^>]*data-testid="release-marks-confirm"/', $html);
+        $this->assertMatchesRegularExpression('/id="release-blocked-reason" data-testid="release-blocked-reason">\s*(Nothing to release yet|1 subject is not approved yet)/', $html);
+
+        $submission = $this->submission($this->exam);
+        $this->actingAs($this->admin)
+            ->post(route('admin.marks.submissions.approve-selected'), ['submission_ids' => [$submission->id]])
+            ->assertRedirect();
+
+        $html = $page();
+        $this->assertStringNotContainsString('data-testid="release-blocked-reason"', $html);
+        $this->assertDoesNotMatchRegularExpression('/<button type="submit"[^>]*\sdisabled[^>]*data-testid="release-marks-confirm"/', $html);
     }
 
     public function test_selected_submissions_are_approved_one_by_one(): void

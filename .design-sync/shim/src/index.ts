@@ -25,8 +25,6 @@ export type { TableProps, TableDensity } from './Table';
 export { FormGroup } from './FormGroup';
 export type { FormGroupProps, FormGroupType } from './FormGroup';
 
-export { KpiCard } from './KpiCard';
-export type { KpiCardProps, KpiCardColor, KpiCardIcon } from './KpiCard';
 
 export { WhatsAppMark } from './WhatsAppMark';
 export type { WhatsAppMarkProps } from './WhatsAppMark';

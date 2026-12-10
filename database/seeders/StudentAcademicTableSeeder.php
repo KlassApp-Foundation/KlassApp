@@ -27,7 +27,7 @@ class StudentAcademicTableSeeder extends Seeder
             }
 
             // KLS number: reuse an existing one, otherwise assign through the generator.
-            $klsNumber = \App\Services\StudentIdGeneratorService::ensureForStudent($student);
+            \App\Services\StudentIdGeneratorService::ensureForStudent($student);
 
             // Only create if no record exists for this user
             StudentAcademic::firstOrCreate(
@@ -37,7 +37,6 @@ class StudentAcademicTableSeeder extends Seeder
                 ],
                 [
                     'academic_year_id' => $yearId,
-                    'klassapp_student_id' => $klsNumber,
                 ]
             );
 

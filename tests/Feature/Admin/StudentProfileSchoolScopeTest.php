@@ -534,8 +534,8 @@ class StudentProfileSchoolScopeTest extends TestCase
             'academic_year_id' => $year->id,
             'user_id' => $user->id,
             'standardLink_id' => $link->id,
-            'klassapp_student_id' => $kls,
         ]);
+        \App\Models\User::whereKey($user->id)->update(['registration_number' => $kls]);
 
         return ['user' => $user, 'link' => $link];
     }

@@ -882,59 +882,10 @@
    Do NOT edit these rules in Piece 2 / Toshi panel PRs.
    Canary (must remain in published public/vendor/toshi-ui/toshi-ui.css):
      .ds-table-ledger thead { backdrop-filter: blur(12px); }
-   Includes: .ds-kpi-card*, .ds-table*, .ds-table-ledger*, sidebar green pill.
+   Includes: .ds-table*, .ds-table-ledger*, sidebar green pill. (The KPI card is x-ka-kpi in ka-screen.css.)
    Checklist on every toshi-ui.css PR: confirm this section's Pulse canary
    still present after publish; diff must not alter Pulse selectors/values.
    ══════════════════════════════════════════════════════════════ */
-
-/* ── KPI Cards: Pulse treatment ── */
-.ds-kpi-card {
-    background: #FFFFFF;
-    border-radius: 14px;
-    padding: 20px;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 12px rgba(0,0,0,0.04);
-    transition: box-shadow 0.2s ease, transform 0.2s ease;
-    border: 1px solid #F1F5F9;
-}
-.ds-kpi-card:hover {
-    box-shadow: 0 4px 16px rgba(34,197,94,0.1), 0 8px 24px rgba(0,0,0,0.06);
-    transform: translateY(-2px);
-}
-.ds-kpi-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 10px;
-    background: rgba(34,197,94,0.1);
-    color: #22C55E;
-    font-size: 18px;
-}
-.ds-kpi-value {
-    font-family: 'Sora', sans-serif;
-    font-weight: 700;
-    font-size: 1.6rem;
-    color: #22C55E;
-    line-height: 1.2;
-}
-.ds-kpi-label {
-    font-family: 'DM Sans', sans-serif;
-    font-size: 0.85rem;
-    color: #64748B;
-    font-weight: 500;
-}
-@keyframes d-countUp {
-    from { opacity: 0; transform: translateY(8px); }
-    to   { opacity: 1; transform: translateY(0); }
-}
-.ds-kpi-card .ds-kpi-value {
-    animation: d-countUp 0.4s ease both;
-}
-.ds-kpi-card:nth-child(1) .ds-kpi-value { animation-delay: 0.05s; }
-.ds-kpi-card:nth-child(2) .ds-kpi-value { animation-delay: 0.10s; }
-.ds-kpi-card:nth-child(3) .ds-kpi-value { animation-delay: 0.15s; }
-.ds-kpi-card:nth-child(4) .ds-kpi-value { animation-delay: 0.20s; }
 
 /* ── Data Tables: Pulse treatment ── */
 .ds-table,

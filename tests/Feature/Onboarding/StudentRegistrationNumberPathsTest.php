@@ -19,7 +19,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
- * Ensures registration_number and klassapp_student_id are both populated
+ * Ensures the learner's KLS number (users.registration_number) is populated
  * on all three student-creation paths, using the shared KLS{school}{seq} format.
  */
 class StudentRegistrationNumberPathsTest extends TestCase
@@ -120,11 +120,11 @@ class StudentRegistrationNumberPathsTest extends TestCase
 
         $academic = StudentAcademic::where('user_id', $student->id)->first();
         $this->assertNotNull($academic, 'StudentAcademic row must exist');
-        $this->assertNotNull($academic->klassapp_student_id, 'klassapp_student_id must be set');
+        $this->assertNotNull(\App\Services\Students\LearnerNumbers::kls(\App\Models\User::find($academic->user_id)), 'the KLS number must be set');
         $this->assertSame(
             $student->registration_number,
-            $academic->klassapp_student_id,
-            'registration_number and klassapp_student_id must match'
+            \App\Services\Students\LearnerNumbers::kls(\App\Models\User::find($academic->user_id)),
+            'the KLS number reads back from the learner'
         );
 
         return $student->registration_number;

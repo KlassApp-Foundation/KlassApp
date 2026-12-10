@@ -20,11 +20,11 @@
     @include('partials.message')
 
     {{-- KPI Cards --}}
-    <div class="dashboard-kpi-grid">
-        <x-ds-kpi-card icon="dollar" value="{{ $dashboard['feeCategoryCount'] }}" label="Fee Categories" color="blue" />
-        <x-ds-kpi-card icon="dollar" value="{{ number_format($dashboard['totalFeesAmount'], 0) }}" label="{{ $totalFeesLabel }}" color="green" data-testid="bursar-total-fees" />
-        <x-ds-kpi-card icon="users" value="{{ $dashboard['totalStudents'] }}" label="Total Students" color="purple" />
-        <x-ds-kpi-card icon="check" value="{{ $dashboard['pendingTasks'] }}" label="Pending Tasks" color="amber" link="{{ url('/accountant/tasks') }}" />
+    <div class="ka-kpis">
+        <x-ka-kpi label="Fee categories" :value="$dashboard['feeCategoryCount']" context="set up" />
+        <x-ka-kpi :label="$totalFeesLabel" :value="$dashboard['totalFeesAmount']" context="across fee categories" testid="bursar-total-fees" />
+        <x-ka-kpi label="Learners" :value="$dashboard['totalStudents']" context="in the school" />
+        <x-ka-kpi label="Pending tasks" :value="$dashboard['pendingTasks']" context="assigned to you" :href="url('/accountant/tasks')" link="View tasks" />
     </div>
 
     {{-- Main grid: Fee Categories + Events --}}

@@ -285,13 +285,12 @@ class ParentStudentPortalFixesTest extends TestCase
         $this->assertSame('AMINA', $this->student->userprofile->fresh()->firstname);
     }
 
-    public function test_dashboard_stat_cards_link_to_marks_attendance_and_fees(): void
+    public function test_dashboard_stat_cards_link_to_the_report_and_marks(): void
     {
         $this->actingAs($this->parent)
             ->get(route('parent.dashboard', ['child' => $this->student->id]))
             ->assertOk()
-            ->assertSee(route('parent.children.fees', $this->student->id), false)
-            ->assertSee(route('parent.children.attendance', $this->student->id), false)
+            ->assertSee(route('parent.children.report', $this->student->id), false)
             ->assertSee(route('parent.children.grades', $this->student->id), false);
 
         $fees = $this->actingAs($this->parent)->get(route('parent.children.fees', $this->student->id));

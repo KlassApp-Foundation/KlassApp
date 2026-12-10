@@ -135,6 +135,7 @@ class TestSchoolOneDataSeeder extends Seeder
                     'email' => $email,
                     'password' => Hash::make('password123'),
                     'mobile_no' => '+2567' . rand(55, 78) . rand(100000, 999999),
+                    'registration_number' => 'KLS001' . str_pad((string)($i + 1), 4, '0', STR_PAD_LEFT),
                     'status' => 'active',
                     'created_at' => $now,
                     'updated_at' => $now,
@@ -152,19 +153,17 @@ class TestSchoolOneDataSeeder extends Seeder
                     'address' => 'Kampala, Uganda',
                     'city_id' => $cityId,
                     'country_id' => $countryId,
+                    'school_pay_number' => 'SPN00' . ($i + 1) . '0' . $schoolId,
                     'created_at' => $now,
                     'updated_at' => $now,
                 ]);
 
-                // Student academic
-                $klassappId = 'KLS001' . str_pad((string)($i + 1), 4, '0', STR_PAD_LEFT);
+                // Student academic (the KLS and SchoolPay numbers are on the learner, above)
                 DB::table('student_academics')->insert([
                     'school_id' => $schoolId,
                     'academic_year_id' => $academicYearId,
                     'user_id' => $userId,
                     'standardLink_id' => $s['standard_link_id'],
-                    'klassapp_student_id' => $klassappId,
-                    'std_school_pay_number' => 'SPN00' . ($i + 1) . '0' . $schoolId,
                     'created_at' => $now,
                     'updated_at' => $now,
                 ]);
