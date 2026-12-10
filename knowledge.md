@@ -17,11 +17,14 @@
 - **Flaky tests (for the flaky-test work)**: `EarlyAccessExistingAccountTest::test_new_and_existing_emails_get_the_same_response_body` failed once in a related-tests run on 2026-12-07 and passed 3 times out of 3 alone, so it is likely order- or timing-dependent. `ProgressiveHeadingsTest::test_two_counting_sets_keep_the_weighted_combined_total` failed once in a full run and passes alone (see the clock-faking entry in the Session Log).
 - **Stack**: PHP constraint `^8.4`; runs on 8.4. PhpSpreadsheet 5.12 and Laravel Excel 4.0.7 also run on 8.5; the PHP 8.5 move is its own PR. Laravel 13.46.0. Details in Verified Stack below.
 - **Tests**: run the full suite with `bash scripts/test-guard.sh` (rule 31). A PHP CLI with the default 128 MB `memory_limit` crashes the suite part-way and the guard then reports "phpunit did not produce" a junit file. Set `memory_limit=1G` for the CLI before running it.
-- **Hosting and deploys**: Laravel Cloud (production and staging); the droplet is retired. See the Laravel Cloud and deployment sections below. Merging to `main` does not ship production.
+- **Hosting and deploys**: Laravel Cloud, **one** environment, Production (`klassapp.xyz`); there is no staging. Push-to-deploy is **@@PTD@@**; deploys happen when Mucu triggers them. The droplet is retired. See the Laravel Cloud and deployment sections below.
 
 ## Decisions
 
 Newest first. One dated entry per decision: what was decided, by whom (role, not name), and what it unblocks. Do not rewrite an old entry; add a new one that supersedes it.
+
+### 2026-12-10 — One Laravel Cloud environment (owner)
+KlassApp has one Laravel Cloud environment, named Production, serving `klassapp.xyz`. There is no staging environment. Push-to-deploy is **@@PTD@@**; deploys happen when Mucu triggers them. Supersedes every earlier note in this file about a staging environment, its demo seed and its push-to-deploy. Unblocks: merges no longer wait on a staging deploy, and review is on a local copy (rule 47's local review build) until Mucu deploys.
 
 ### 2026-12-09 — Learner numbers live on the learner (owner)
 Mucu: the KLS number, LIN and SchoolPay number belong to the learner, not to a year's class row: KLS on `users.registration_number` (unique across all schools), LIN on `userprofiles.LIN` (unique), SchoolPay on `userprofiles.school_pay_number` (unique within a school). The three `student_academics` columns are dropped. Unblocks promotion for every learner with a number.
@@ -109,6 +112,9 @@ Keep the spike (teacher layout only) with the full-reload fallback.
 ## Session Log (last ~30 days)
 
 One short dated entry per merged PR: what changed, why, and what the next agent must know (rule 50). Entries older than ~30 days move to `docs/archive/knowledge/YYYY-MM.md` at the start of the next month.
+
+### 2026-12-10 — knowledge.md says what Laravel Cloud has: one environment, no staging
+Per the owner: one Laravel Cloud environment, Production (`klassapp.xyz`); no staging and no preview environments; push-to-deploy **@@PTD@@**; Mucu triggers deploys. Current Status, the deployment section and the Staging & Preview Environments section now say so, with a dated decision; the old staging notes (demo seed, isolation, preview automation) and the "Staging Environment" section are removed (git history keeps them). Next agent: AGENTS.md rules 24, 36 and 47 and its environment check still mention staging; they are rules text and change only with Mucu.
 
 ### 2026-12-10 — Log-in header and labels match the account board
 At 1440 the live log in differed from board 1 (Log in, desktop) in two places: the header showed the square mark (`klassapp-logo-primary.svg`) where the board shows the horizontal lockup (`klassapp-horizontal-light.svg`, 26px, 30px on desktop), and every label carried a red required " *" that no account board shows. `layouts/account.blade.php` now uses the lockup, and the account shell's CSS (`.acct-main` in `resources/css/tailwind.css`) drops the marker; admin forms that use `x-form-group` keep it. `e2e/polish/account-access.spec.cjs` checks the lockup, its height and the labels. The foot line ("Request early access" or "Create an account") follows `klassapp.signup_enabled`; production shows the board's copy.
@@ -703,13 +709,13 @@ Once wired, agents can **inspect** Cloud state (including `list-deployments` / `
 
 POST to the commands endpoint of the target environment with a flat body `{"command":"php artisan …"}` (not JSON:API-wrapped). A top-level commands endpoint redirects and is not usable. Poll the command until it succeeds. Environment variables are set on that environment and apply only after a **real deployment**, not after `config:clear` alone. Prefer `curl` over Python `urllib` — Cloudflare may block some User-Agents.
 
-Production and staging environment identifiers are not in this repo. See the private repo KlassApp-Foundation/internal or the Cloud dashboard.
+The Production environment identifier is not in this repo. See the private repo KlassApp-Foundation/internal or the Cloud dashboard.
 
 This endpoint runs a one-off command. It does **not** build/release a new commit. For that, use the section below.
 
 ## Triggering a real deployment (distinct from the Commands API)
 
-Laravel Cloud's MCP server is **READ-ONLY** — it has no deploy-trigger tool. Push-to-deploy is **off** on production; merging to `main` alone does not ship. To actually start a deployment, POST to the deployments endpoint of the production environment (empty body). See the private repo KlassApp-Foundation/internal or the Cloud dashboard for the token and the environment.
+Laravel Cloud's MCP server is **READ-ONLY** — it has no deploy-trigger tool. Push-to-deploy is **@@PTD@@** on Production, the only environment; deploys happen when Mucu triggers them. To actually start a deployment, POST to the deployments endpoint of the production environment (empty body). See the private repo KlassApp-Foundation/internal or the Cloud dashboard for the token and the environment.
 
 This is **different from the Commands API** (which runs a one-off command). The deployments endpoint starts a **real deployment** of the environment’s latest commit (typically current `main` tip).
 
@@ -719,107 +725,17 @@ This is **different from the Commands API** (which runs a one-off command). The 
 
 > 🔐 **Security**: `~/.cursor/mcp.json` is gitignored inside the repo (`.gitignore` line `.cursor/mcp.json`). `~/.cursor` and `~/.config/goose` live outside any repo entirely. Never paste the real token value into a PR description, commit message, or knowledge.md — retrieve it from the private repo KlassApp-Foundation/internal or the Cloud dashboard.
 
-## Staging & Preview Environments (contributor reference — provisioned 2026-09-11)
+## Staging & Preview Environments
 
-Application: **KlassApp** on Laravel Cloud (eu-central-1, repo `KlassApp-Foundation/KlassApp`). Application and environment identifiers are not in this repo. See the private repo KlassApp-Foundation/internal or the Cloud dashboard.
+**There is no staging environment** (owner, 2026-12-10). Laravel Cloud has one environment for KlassApp, **Production** (`klassapp.xyz`, branch `main`, real schools). Push-to-deploy is **@@PTD@@**; deploys happen when Mucu triggers them. There are no preview environments either.
 
-### What exists today
-
-| Environment | URL | Git branch | Data | Notes |
-|---|---|---|---|---|
-| **production** | `https://klassapp.xyz` | `main` | Real schools (live) | Push-to-deploy **off**; deploy via POST to the deployments endpoint of the production environment |
-| **staging** | see the private repo KlassApp-Foundation/internal or the Cloud dashboard | `main` | **Demo/seed only** — never production dumps | Push-to-deploy **on**; hibernates; scheduler enabled |
-
-**Before 2026-09-11:** Cloud had **only production** (confirmed via `list-environments` / API — 1 environment).
-
-### Staging isolation (verified)
-
-> **2026-09-16 hardening:** Staging was moved off the shared production database cluster after the shared database user could read production school rows. Staging now uses a **dedicated** MySQL cluster. Cluster and schema names are in the private repo KlassApp-Foundation/internal or the Cloud dashboard.
-
-- Post-cutover verify (Cloud Commands on staging): a query against the production schema from staging is rejected. The staging host is the staging-only cluster; the staging user is not the production user.
-- Staging cache uses a staging-specific key prefix. The prefix and the cache resource name are in the private repo KlassApp-Foundation/internal or the Cloud dashboard.
-- Staging filesystem: **local** (no production object storage). No production WhatsApp tokens (`mail=log`).
-- Demo passwords: rotated off the briefly public historical password. The pin is not stored in this file. Seeders no longer hardcode/echo that password.
-
-### Staging demo seed (test data only)
-
-```bash
-# Via the Cloud Commands API on the staging environment (see the private repo KlassApp-Foundation/internal or the Cloud dashboard):
-php artisan db:seed --class=UsergroupTableSeeder --force
-php artisan db:seed --class=RolesTableSeeder --force
-php artisan db:seed --class=CountriesTableSeeder --force
-php artisan db:seed --class=Phase4RosterDemoSeeder --force
-```
-
-Demo accounts (staging only — password not published):
-
-| Role | Email |
-|---|---|
-| School admin | `phase4.admin@klassapp.xyz` |
-| Subject teacher | `phase4.teacher@klassapp.xyz` |
-| Class teacher | `phase4.class-teacher@klassapp.xyz` |
-
-School: **Phase 4 Roster Demo School** (`phase4-roster-demo@klassapp.xyz`).
-
-**Rule:** never restore a production snapshot into staging; re-seed demo data if you wipe the schema.
-
-### Deploying staging
-
-POST to the deployments endpoint of the staging environment (empty body). See the private repo KlassApp-Foundation/internal or the Cloud dashboard for the token and the environment.
-
-Staging also has **push-to-deploy** enabled for `main` (production does not). Prefer the Commands and Deploy API for intentional releases when in doubt.
-
-### Preview Environments (per-PR) — status & how to finish enablement
-
-Laravel Cloud **Preview Environments** auto-create an isolated environment per pull request (unique `*.laravel.cloud` URL, posted as a PR comment), then destroy it when the PR merges/closes. Docs: https://cloud.laravel.com/docs/preview-environments
-
-**Status as of 2026-09-11 (agent-verified):**
-
-- **Not configured yet.** No preview automation exists on production or staging.
-- The **public Cloud API OpenAPI** and **`laravel/cloud-cli` v0.6** expose **zero** endpoints/commands to create or list preview automations (probed paths all 404; CLI has no `preview*` commands). Enabling requires the **Cloud dashboard UI** once.
-- Historical PRs (#520–#523) have **no** Laravel Cloud preview URL comments.
-
-**One-time dashboard setup (do this before external contributors rely on previews):**
-
-1. Open [Laravel Cloud](https://cloud.laravel.com) → application **KlassApp**.
-2. Prefer target **staging** (not production) → **Settings → Preview environments → New automation**.
-3. Recommended automation defaults for isolation:
-   - Auto-deploy on creation: **on**
-   - Delete on merge/close: **on**
-   - Database: **Create new and scale to zero** (or new schema) — **never “Share with target”** for contributor PRs
-   - Cache: new/scale-to-zero **or** share with prefix only
-   - Object storage: none or a new bucket (do **not** share the production bucket; see the private repo KlassApp-Foundation/internal or the Cloud dashboard)
-   - Environment variables: set a **fresh** set for previews (Cloud does **not** auto-copy target secrets — good). Include at least `APP_KEY` (Cloud prefills), `APP_ENV=preview`, `APP_DEBUG=true`, and any non-secret config the app needs. **Do not** paste production WhatsApp tokens.
-4. Save. Open a test PR against `main` and confirm:
-   - A new environment appears with `created_from_automation: true`
-   - Cloud posts a live preview URL on the PR
-   - That URL is **not** production or persistent staging
-   - Closing/merging the PR removes the preview environment
-
-**What a contributor should expect after automation is live:**
-
-1. Open a PR targeting `main` (or the branch configured on the automation’s target environment).
-2. Wait for Cloud to provision + deploy (minutes; scales to zero when idle).
-3. Find the preview URL in the PR timeline comment from Laravel Cloud.
-4. Test against **demo/seed data only** on that ephemeral environment — never against production.
-5. Persistent **staging** (see the private repo KlassApp-Foundation/internal or the Cloud dashboard) remains the long-lived shared sandbox for manual QA; previews are short-lived per PR.
-
-**Until the dashboard automation exists:** contributors use local Docker / CI + persistent **staging** for live checks; opening a PR will **not** spin a Cloud preview.
+- Review and browser checks run on a local copy: the PR branch with `npm run build` and the review data (rule 47), never against production data.
+- Demo schools on Production are `is_demo`; `DemoSchoolCommsGuard` blocks their outbound messages.
+- The staging notes kept here from 2026-09-11 (isolation, demo seed, preview automation) described an environment that no longer exists; they are in git history before this entry.
 
 ## Monthly Release Strategy (added 2026-09-11)
 
-Adopted cadence: continuous small fixes/improvements ship as normal (no batching needed). Real feature work lands on staging first via the normal PR/review workflow, gets tested there, then batches into a deliberate release once or twice a month — tagged (git tag or GitHub Release), deployed to production as one intentional event rather than a constant drip. Each release pairs with a changelog/announcement (email to school admins, in-app "What's New" banner, or a public changelog page) — this is what turns shipped code into something users and the market actually notice.
-
-## Staging Environment (added 2026-09-11)
-
-Product-facing compact notes (contributor detail remains in **Staging & Preview Environments** above):
-
-- URL: see the private repo KlassApp-Foundation/internal or the Cloud dashboard. The public product URL remains `https://klassapp.xyz`.
-- Environment id: see the private repo KlassApp-Foundation/internal or the Cloud dashboard.
-- Separate isolated database schema — NOT a production clone, seeded with demo data only. The schema name is in the private repo KlassApp-Foundation/internal or the Cloud dashboard.
-- Demo login: `phase4.admin@klassapp.xyz` (plus teacher accounts from Phase4RosterDemoSeeder). Password is not published; request access at `community@klassapp.xyz`.
-- Isolation confirmed: 1 school on staging vs 42 on production at time of setup.
-- Preview Environments (auto-provision per PR) NOT yet enabled — must be manually turned on once via the Cloud dashboard (staging → Settings → Preview environments → New automation); no API/CLI path exists for this step. Must isolate the database and NOT share production WhatsApp or object-storage credentials when configuring.
+Adopted cadence: continuous small fixes/improvements ship as normal (no batching needed). Real feature work is reviewed through the normal PR workflow and tested on a local copy (there is no staging environment, 2026-12-10), then batches into a deliberate release once or twice a month — tagged (git tag or GitHub Release), deployed to production as one intentional event rather than a constant drip. Each release pairs with a changelog/announcement (email to school admins, in-app "What's New" banner, or a public changelog page) — this is what turns shipped code into something users and the market actually notice.
 
 ## Known Bug Patterns & Lessons (reference — check before touching related code)
 
