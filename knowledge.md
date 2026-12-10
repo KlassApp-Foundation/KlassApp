@@ -145,6 +145,9 @@ Keep the spike (teacher layout only) with the full-reload fallback.
 
 One short dated entry per merged PR: what changed, why, and what the next agent must know (rule 50). Entries older than ~30 days move to `docs/archive/knowledge/YYYY-MM.md` at the start of the next month.
 
+### 2026-12-10 — People list empty state shows each action once (F2)
+The empty Parents (and Teachers) list repeated Add and Import under the page header's own buttons, in a blue (`.people-btn-primary`, now deleted) the Ledger system does not use. The empty state now shows only its copy; Add and Import live once in the page header as `ds-btn-primary` and `ds-btn-ghost`. Students keeps its board header (Add student only), so its empty state alone offers Import, as a `ds-btn-ghost`: the list sets `import_url` only for Students. Test: `PeopleListTest::test_F2_empty_lists_show_add_and_import_once_in_the_ledger_style`.
+
 ### 2026-12-10 — Parents list uses the one parent rule (F1)
 The Parents list and its chip counts filtered `users.school_id`, so a parent who joined through WhatsApp (no school of their own, tied only by a live `student_parent_links` row) was missing and the list read "0 parents" while Students showed parents. Both now read `LearnerParents::schoolParents()`, the same rule the Students list uses. The profile opens such a parent through `ParentProfileService::findForView()`; edit, deactivate, resend and login changes stay limited to the school's own accounts (`find()`), because a shared account may belong to more than one school, so those rows hide Edit and Link a child. Test: `PeopleListTest::test_F1_parents_list_counts_whatsapp_parents_linked_to_this_school`.
 

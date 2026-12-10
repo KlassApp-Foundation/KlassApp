@@ -102,11 +102,12 @@
     @if($list['empty'])
         <div class="people-empty">
             <b>No {{ strtolower($list['title']) }} yet</b>
+            {{-- Add (and Import, where the board puts it there) live once, in the page header. A list
+                 whose header has no Import offers it here, as the Ledger ghost button. --}}
             <p>{{ $list['empty_copy'] }}</p>
-            <div class="people-empty-actions">
-                <a class="people-btn people-btn-primary" href="{{ $list['add_url'] }}">{{ $list['add_label'] }}</a>
-                <a class="people-btn" href="{{ $list['import_url'] }}">Import a list</a>
-            </div>
+            @if(!empty($list['import_url']))
+                <a class="ds-btn ds-btn-ghost text-sm" href="{{ $list['import_url'] }}">Import list</a>
+            @endif
         </div>
     @elseif($list['no_match'])
         <div class="people-empty">
