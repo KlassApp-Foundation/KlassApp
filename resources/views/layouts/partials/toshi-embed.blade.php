@@ -25,65 +25,20 @@
         @if($ledgerShell ?? false)
         {{-- Ledger shell: the panel (and its launcher) live in the shell under @persist, so a wire:navigate
              page swap keeps the same DOM node and with it the conversation, scroll position, a waiting
-             approval card and the composer draft. A full reload rebuilds it from the server. --}}
+             approval card and the composer draft. A full reload rebuilds it from the server. The closed-state
+             launcher, Ask Toshi, is in layouts/partials/toshi-launcher.blade.php. --}}
         @persist('toshi')
         @endif
         @livewire('agent-toshi')
-        @php
-            $toshiMode = app(\App\Services\Toshi\ToshiUiSwitch::class)->mode()->value;
-            $toshiPillLabel = match ($toshiMode) {
-                'preview' => 'Meet Toshi',
-                'assistant' => 'Talk',
-                default => 'Setup guide',
-            };
-            $toshiSetupDone = 0;
-            $toshiSetupTotal = 0;
-            $toshiSchool = auth()->user()->school;
-            if ($toshiSchool) {
-                $toshiSetup = \App\Services\OnboardingStepsService::progress($toshiSchool, (int) auth()->id());
-                $toshiSetupDone = (int) $toshiSetup['done'];
-                $toshiSetupTotal = (int) $toshiSetup['total'];
-            }
-            // The launchers (side handle and entry pill) are for school admins and head
-            // teachers only (ToshiUiSwitch::LAUNCHER_USERGROUPS). The pill also shows on
-            // the dashboard and the onboarding screens only; elsewhere the handle alone
-            // is the launcher. Other roles keep the panel and its other entry points.
-            $toshiLauncher = app(\App\Services\Toshi\ToshiUiSwitch::class)->showsLauncher();
-            $toshiPillPage = $toshiLauncher && request()->is('dashboard', '*/dashboard', 'onboarding', 'onboarding/*', '*/onboarding', '*/onboarding/*');
-        @endphp
-        @if($toshiLauncher)
-        <div id="toshi-toggle-wrapper" class="toshi-toggle-wrapper" data-testid="toshi-toggle-wrapper"
-             data-toshi-mode="{{ $toshiMode }}" data-toshi-user="{{ auth()->id() }}"
-             data-setup-done="{{ $toshiSetupDone }}" data-setup-total="{{ $toshiSetupTotal }}"
-             data-pill-page="{{ $toshiPillPage ? '1' : '0' }}">
-            <button type="button" id="toshi-toggle" class="toshi-toggle" data-testid="toshi-toggle"
-                aria-label="Open Toshi"
-                title="{{ $toshiMode === 'preview' ? 'Toshi, coming soon' : 'Toshi' }}">
-                <span class="toshi-handle-mark" aria-hidden="true">K</span>
-            </button>
-            <button type="button" id="toshi-entry-pill" class="toshi-entry-pill" data-testid="toshi-entry-pill"
-                aria-label="Open Toshi">
-                <span class="toshi-entry-ring" aria-hidden="true"><span class="toshi-entry-mark">K</span></span>
-                <span class="toshi-entry-label">{{ $toshiPillLabel }}</span>
-                @if($toshiMode === 'onboarding' && $toshiSetupTotal > $toshiSetupDone)
-                    <span class="toshi-entry-chip" data-testid="toshi-entry-chip">{{ $toshiSetupDone }}/{{ $toshiSetupTotal }}</span>
-                @endif
-            </button>
-            @toshiAssistant
-            <span class="toshi-early-pill" aria-hidden="true">Early access</span>
-            @endtoshiAssistant
-        </div>
-        @endif
         @if($ledgerShell ?? false)
         @endpersist
         @endif
-        <script src="{{ \App\Support\PublicAsset::url('js/toshi-entry-pill.js') }}"@if($ledgerShell ?? false) data-navigate-once @endif></script>
         <script{{ ($ledgerShell ?? false) ? ' data-navigate-once' : '' }}>
         (function () {
             var W_KEY = 'toshi_split_w';
             var C_KEY = 'toshi_split_collapsed';
             var MIN_W = 300, MAX_W = 640, DEFAULT_W = 380;
-            var root, toggle;
+            var root, launcher;
 
             @if($ledgerShell ?? false)
             // Ledger shell (design handoff section 16, notes 2 and 3): the panel always opens at 400px and
@@ -112,10 +67,6 @@
             //    class survives Livewire's morph; the body class is mirrored
             //    below so ALL existing body.toshi-collapsed CSS keeps working).
 
-            function syncToggleGlyph() {
-                // The collapsed handle keeps its K mark and its server-rendered tooltip.
-            }
-
             function persist() {
                 try {
                     localStorage.setItem(C_KEY, document.body.classList.contains('toshi-collapsed') ? '1' : '0');
@@ -133,26 +84,28 @@
                     document.documentElement.style.removeProperty('--ka-split-h');
                 }
                 @endif
-                syncToggleGlyph();
                 persist();
-                if (window.toshiSyncLauncher) window.toshiSyncLauncher();
+                launcher = document.getElementById('toshi-launcher');
+                if (launcher) launcher.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
                 try {
                     window.dispatchEvent(new CustomEvent('toshi-collapsed-changed', { detail: { collapsed: !!collapsed } }));
                 } catch (e) {}
                 if (collapsed) {
-                    var which = window.toshiLauncherReturn === 'pill' ? 'toshi-entry-pill' : 'toshi-toggle';
-                    var back = document.getElementById(which);
-                    if (!back || back.tabIndex < 0 || getComputedStyle(back).display === 'none') {
-                        back = document.getElementById('toshi-toggle');
+                    // Closing returns focus to Ask Toshi (board T4).
+                    if (launcher && launcher.offsetParent !== null) launcher.focus();
+                } else {
+                    // Opening hides the launcher, so focus moves into the panel instead of being lost.
+                    var close = document.querySelector('[data-toshi-root] [data-testid="toshi-close"]');
+                    if (close && document.activeElement === launcher) {
+                        requestAnimationFrame(function () { if (close.offsetParent !== null) close.focus(); });
                     }
-                    if (back && getComputedStyle(back).display !== 'none') back.focus();
                 }
             }
             window.toshiSetCollapsed = setCollapsed; // inline handlers in the Livewire root call this
 
             function bindToggle() {
                 root = document.querySelector('[data-toshi-root]');
-                toggle = document.getElementById('toshi-toggle');
+                launcher = document.getElementById('toshi-launcher');
                 // Mirror the html-level class (set pre-paint, morph-safe) onto
                 // body so every existing body.toshi-collapsed rule applies.
                 if (document.documentElement.classList.contains('toshi-collapsed')) {
@@ -165,42 +118,29 @@
                     document.documentElement.classList.toggle('ka-toshi-docked', !document.documentElement.classList.contains('toshi-collapsed'));
                 }
                 @endif
-                syncToggleGlyph();
-                if (toggle && !toggle.dataset.splitBound) {
-                    toggle.dataset.splitBound = '1';
-                    toggle.addEventListener('click', function () {
-                        if (document.body.classList.contains('toshi-collapsed')) {
-                            window.toshiLauncherReturn = 'handle';
-                            if (window.toshiMarkPreviewSeen) window.toshiMarkPreviewSeen();
-                            setCollapsed(false);
-                        } else {
-                            setCollapsed(true);
-                        }
-                    });
-                }
-                var entryPill = document.getElementById('toshi-entry-pill');
-                if (entryPill && !entryPill.dataset.splitBound) {
-                    entryPill.dataset.splitBound = '1';
-                    entryPill.addEventListener('click', function () {
-                        window.toshiLauncherReturn = 'pill';
-                        if (window.toshiMarkPreviewSeen) window.toshiMarkPreviewSeen();
-                        setCollapsed(false);
-                    });
-                    entryPill.addEventListener('keydown', function (e) {
-                        if (e.key !== 'Enter') return;
-                        window.toshiLauncherReturn = 'pill';
-                        if (window.toshiMarkPreviewSeen) window.toshiMarkPreviewSeen();
-                        setCollapsed(false);
-                    });
-                }
-                if (window.toshiSyncLauncher) window.toshiSyncLauncher();
-                else if (window.toshiPlaceEntryPill) window.toshiPlaceEntryPill();
-                // Pill click expands (replaces the old delegated handler, same behavior)
-                document.addEventListener('click', function (e) {
-                    if (document.body.classList.contains('toshi-collapsed') && e.target.closest('.toshi-pill')) {
-                        e.preventDefault();
-                        setCollapsed(false);
+                if (launcher) {
+                    launcher.setAttribute('aria-expanded', document.body.classList.contains('toshi-collapsed') ? 'false' : 'true');
+                    if (!launcher.dataset.splitBound) {
+                        launcher.dataset.splitBound = '1';
+                        launcher.addEventListener('click', function () { setCollapsed(false); });
                     }
+                }
+            }
+
+            // Esc closes Toshi at every width. A dialog of the page that is open owns Esc first, unless
+            // focus is inside Toshi.
+            if (!window.toshiEscBound) {
+                window.toshiEscBound = true;
+                document.addEventListener('keydown', function (e) {
+                    if (e.key !== 'Escape' || e.defaultPrevented) return;
+                    if (document.body.classList.contains('toshi-collapsed')) return;
+                    var inToshi = e.target && e.target.closest && e.target.closest('[data-toshi-root]');
+                    // Only a dialog that is on screen counts: the phone menu keeps aria-modal while hidden by a class.
+                    var shown = Array.prototype.some.call(document.querySelectorAll('dialog[open], [aria-modal="true"]'), function (d) {
+                        return !d.closest('[data-toshi-root]') && d.getClientRects().length > 0 && getComputedStyle(d).visibility !== 'hidden';
+                    });
+                    if (!inToshi && shown) return;
+                    if (window.toshiSetCollapsed) window.toshiSetCollapsed(true);
                 });
             }
 

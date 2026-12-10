@@ -112,12 +112,6 @@ body.ledger-shell #res_sidebar .dashboard-menu-item > a:focus-visible {
 
 /* Phone drawer: 300px from the left, overlay shadow, 44px items minimum */
 @media (max-width: 767px) {
-    /* dashboard-refresh.css reserves 64px on the right for the old edge handle. The Ledger shell has no
-       handle (the launcher strip arrives in a later PR), so the page keeps its 16px margin on both sides. */
-    body.ledger-shell.toshi-collapsed .dashboard-content-area,
-    html.toshi-collapsed body.ledger-shell .dashboard-content-area {
-        padding-right: 16px;
-    }
     body.ledger-shell #res_sidebar.admin-sidebar {
         width: 300px;
         max-width: calc(100vw - 40px);
