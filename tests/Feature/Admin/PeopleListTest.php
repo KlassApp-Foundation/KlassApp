@@ -281,7 +281,35 @@ class PeopleListTest extends TestCase
         $empty = $this->actingAs($emptySchool)->get('/admin/students');
         $empty->assertSee('No students yet', false);
         $empty->assertSee('Add student', false);
-        $empty->assertSee('Import a list', false);
+        $empty->assertSee('Import list', false);
+    }
+
+    /**
+     * F2 (2026-12-10 live check): the Parents empty state repeated Add parent and Import under the
+     * page header's own buttons, in a blue the Ledger system does not use. Each action now shows
+     * once, as the Ledger primary or ghost button: in the header, or for Students' Import (the
+     * Students header has only Add student) in the empty state.
+     */
+    public function test_F2_empty_lists_show_add_and_import_once_in_the_ledger_style(): void
+    {
+        $emptySchool = $this->person($this->schoolB, 3, 'Bea Admin', 'bea.admin@people-b.test');
+
+        foreach ([
+            '/admin/parents' => ['Add parent', '/admin/parent/add', '/admin/import/parents'],
+            '/admin/teachers' => ['Add teacher', '/admin/teacher/add', '/admin/import/teacher'],
+            '/admin/students' => ['Add student', '/admin/student/add', '/admin/students/import'],
+        ] as $page => [$addLabel, $addUrl, $importUrl]) {
+            $html = $this->actingAs($emptySchool)->get($page)->assertOk()->getContent();
+            $this->assertStringContainsString('people-empty', $html, $page);
+
+            $this->assertSame(1, preg_match_all('#href="[^"]*'.preg_quote($addUrl, '#').'"#', $html), $page.' add link');
+            $this->assertSame(1, preg_match_all('#href="[^"]*'.preg_quote($importUrl, '#').'"#', $html), $page.' import link');
+            $this->assertMatchesRegularExpression('#<a(?=[^>]*href="[^"]*'.preg_quote($addUrl, '#').'")(?=[^>]*class="ds-btn ds-btn-primary)[^>]*>#', $html, $page);
+            $this->assertMatchesRegularExpression('#<a(?=[^>]*href="[^"]*'.preg_quote($importUrl, '#').'")(?=[^>]*class="ds-btn ds-btn-ghost)[^>]*>#', $html, $page);
+            $this->assertStringNotContainsString('people-btn-primary', $html, $page);
+        }
+
+        $this->assertStringNotContainsString('people-btn-primary', (string) file_get_contents(public_path('css/people-list.css')));
     }
 
     public function test_lists_are_scoped_to_the_signed_in_school(): void

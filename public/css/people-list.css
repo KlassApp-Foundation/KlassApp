@@ -83,9 +83,7 @@
 .people-empty { background: transparent; border: 0; border-radius: 0; padding: 8px 0 20px; }
 .people-empty b { display: block; font-size: 16px; }
 .people-empty p { color: #64748b; margin: 8px 0 16px; }
-.people-empty-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .people-btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid #e2e8f0; background: #fff; color: #0f172a; text-decoration: none; }
-.people-btn-primary { background: #1e6fd9; border-color: #1e6fd9; color: #fff; }
 .people-skel { height: 52px; margin: 8px 12px; border-radius: 10px; background: #f1f5f9; }
 .people-list, .people-table-wrap { max-width: 100%; }
 @media (max-width: 1180px) {
