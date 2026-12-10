@@ -157,8 +157,12 @@
         toast.append(heading, body);
         host.appendChild(toast);
    }
-   window.addEventListener('alert', klassShowToast);
-   window.addEventListener('registeralert', klassShowToast);
+   if (!window.__kaToastBound) {
+       // Swap-safe: this inline body script re-runs on a wire:navigate swap; bind once per document.
+       window.__kaToastBound = true;
+       window.addEventListener('alert', klassShowToast);
+       window.addEventListener('registeralert', klassShowToast);
+   }
 </script>
 
     </body>

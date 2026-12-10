@@ -2,7 +2,11 @@
 {{-- Admin sidebar v3. Section labels stay visible. A parent row opens its page;
      the chevron only toggles children. Open state is not stored (ka:sidebar:v3
      is a version marker). The group that contains the current page opens itself. --}}
-@php $navCounts = $navCounts ?? []; @endphp
+@php
+    $navCounts = $navCounts ?? [];
+    // Ledger shell: sidebar links swap the page without a full reload (Toshi keeps its place).
+    $ledger = trim($__env->yieldContent('shell-class')) === 'ledger-shell';
+@endphp
 @foreach($nav['sections'] as $section)
     @php
         $rows = array_values(array_filter($section['rows'], $showItem));
@@ -55,6 +59,7 @@
                        tabindex="0"
                        data-tip="{{ $row['label'] }}"
                        @if(count($children) > 0) aria-haspopup="true" x-bind:aria-expanded="(document.body.classList.contains('sidebar-collapsed') ? flyout : open) ? 'true' : 'false'" @endif
+                       @if($ledger && empty($row['external'])) wire:navigate @endif
                        @if($selfActive) aria-current="page" @endif>
                         @if(!empty($row['icon']))
                             <x-icons.sidebar name="{{ $row['icon'] }}"/>
@@ -89,6 +94,7 @@
                                    class="sidebar-v3-child {{ $isChild ? $activeClass : '' }}"
                                    aria-label="{{ $child['label'] }}"
                                    tabindex="0"
+                                   @if($ledger && empty($child['external'])) wire:navigate @endif
                                    @if($isChild) aria-current="page" @endif>
                                     <span>{{ $child['label'] }}</span>
                                     @if($childCount > 0)

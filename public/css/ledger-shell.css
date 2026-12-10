@@ -2,7 +2,8 @@
  * Ledger shell (design handoff 2026-12-02, sections 2 and 16).
  *
  * Loaded only by layouts that opt in with @section('shell-class', 'ledger-shell')
- * (layouts/app.blade.php). In PR 0 that is the teacher layout; every other role keeps
+ * (layouts/app.blade.php): the teacher shell, and the admin + head teacher shell
+ * (layouts/admin/layout.blade.php, board screens/admin-shell). Every other role keeps
  * dashboard-refresh.css and toshi-ui.css exactly as before. Every rule here is scoped to
  * body.ledger-shell, and the file loads AFTER dashboard-refresh.css and toshi-ui.css.
  *
@@ -40,6 +41,11 @@ body.ledger-shell .navbar {
     body.ledger-shell #admin-sidebar {
         width: var(--ledger-sidebar-w, 248px);
     }
+}
+/* Board paper, not the cream the markup carries inline. */
+body.ledger-shell #admin-sidebar,
+body.ledger-shell #res_sidebar {
+    background-color: var(--d-canvas, #FAFAF5) !important;
 }
 body.ledger-shell #admin-sidebar .dashboard-menu-item {
     min-height: 40px;
@@ -371,6 +377,134 @@ body.ledger-shell #res_sidebar .dashboard-menu-item > a:focus-visible {
         height: 0 !important;
         border: 0;
     }
+}
+
+/* ── Top bar, board Shell-1440: school name + term stacked on the left;
+   search field and the Ledger Year select on the right (40px controls) ──── */
+body.ledger-shell .navbar.dashboard-themed-header .nav-school-line--ledger {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+}
+body.ledger-shell .navbar.dashboard-themed-header .nav-school-line--ledger .nav-school-name,
+body.ledger-shell .navbar.dashboard-themed-header .nav-school-line--ledger .nav-school-name strong {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.3;
+}
+body.ledger-shell .navbar.dashboard-themed-header .nav-school-line--ledger .nav-school-term {
+    margin-left: 0;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.3;
+}
+body.ledger-shell #command-palette-trigger.ledger-tb-search {
+    justify-content: flex-start;
+    gap: 8px;
+    width: 320px;
+    max-width: 40vw;
+    height: 40px;
+    min-height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--d-border-strong, #CBD5E1);
+    border-radius: 8px;
+    background: var(--d-white, #FFFFFF);
+    color: var(--d-text-secondary, #475569);
+    font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+}
+body.ledger-shell #command-palette-trigger.ledger-tb-search svg {
+    flex: 0 0 auto;
+    width: 18px;
+    height: 18px;
+}
+body.ledger-shell #command-palette-trigger.ledger-tb-search .ledger-tb-search-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+body.ledger-shell #command-palette-trigger.ledger-tb-search kbd {
+    display: none;
+}
+body.ledger-shell .ledger-mtop-title {
+    display: none;
+}
+
+/* ── Phone top bar and drawer, board Shell-Phone: the bar is hamburger + page
+   title + account (each a 44px target); school line, search and Year move to
+   the top of the drawer (the `dnew` block). ─────────────────────────────── */
+@media (max-width: 767px) {
+    body.ledger-shell .navbar.dashboard-themed-header .nav-school-line--ledger,
+    body.ledger-shell #command-palette-trigger.ledger-tb-search {
+        display: none;
+    }
+    body.ledger-shell .ledger-mtop-title {
+        display: block;
+        flex: 1 1 auto;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-family: Sora, ui-sans-serif, system-ui, sans-serif;
+        font-size: 17px;
+        font-weight: 700;
+        line-height: 1.2;
+        color: var(--d-text, #1E293B);
+    }
+}
+body.ledger-shell .ledger-drawer-tools {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px 4px 14px;
+    margin: 0 0 8px;
+    border-bottom: 1px solid var(--d-border, #E2E8F0);
+}
+body.ledger-shell .ledger-drawer-school {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+body.ledger-shell .ledger-drawer-school b {
+    font: 600 15px/1.3 "DM Sans", ui-sans-serif, system-ui, sans-serif;
+    color: var(--d-text, #1E293B);
+}
+body.ledger-shell .ledger-drawer-school small {
+    font: 400 13px/1.3 "DM Sans", ui-sans-serif, system-ui, sans-serif;
+    color: var(--d-text-secondary, #475569);
+}
+body.ledger-shell .ledger-drawer-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--d-border-strong, #CBD5E1);
+    border-radius: 8px;
+    background: var(--d-white, #FFFFFF);
+    color: var(--d-text-secondary, #475569);
+    font: 400 14px/1 "DM Sans", ui-sans-serif, system-ui, sans-serif;
+    cursor: pointer;
+}
+body.ledger-shell .ledger-drawer-search svg {
+    flex: 0 0 auto;
+}
+body.ledger-shell .ledger-drawer-search:focus-visible {
+    outline: 2px solid var(--ledger-focus, #1E6FD9);
+    outline-offset: 2px;
+}
+body.ledger-shell .ledger-drawer-year {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+}
+body.ledger-shell .ledger-drawer-year .dashboard-ay-select {
+    flex: 1 1 auto;
+    min-height: 44px;
 }
 
 /* ── Resize-handle focus ring and reduced motion ───────────────────────── */

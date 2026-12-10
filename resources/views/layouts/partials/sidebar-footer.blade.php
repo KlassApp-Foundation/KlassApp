@@ -29,25 +29,8 @@
     @unless(app(\App\Services\Toshi\ToshiUiSwitch::class)->enabled())
         <p class="sidebar-toshi-soon" data-testid="sidebar-toshi-soon">Toshi · coming soon</p>
     @endunless
-    @if(!empty($showYear))
-        @php
-            $drawerSchoolId = auth()->user()->school_id;
-            $drawerYears = \App\Models\AcademicYear::query()
-                ->where('school_id', $drawerSchoolId)
-                ->orderBy('name')
-                ->get(['id', 'name', 'status']);
-            $drawerCurrent = \App\Helpers\SiteHelper::getAcademicYear($drawerSchoolId);
-            $drawerCurrentId = $drawerCurrent?->id;
-        @endphp
-        <div class="drawer-year" data-testid="drawer-academic-year">
-            <label for="academic_year_drawer" class="dashboard-ay-label">Academic year</label>
-            <select id="academic_year_drawer" class="ds-input dashboard-ay-select" data-testid="drawer-academic-year-select" aria-label="Academic year">
-                @foreach($drawerYears as $year)
-                    <option value="{{ $year->id }}" @selected((int) $year->id === (int) $drawerCurrentId)>{{ $year->name }}@if((int) $year->status === 1 && ! str_contains((string) $year->name, 'current')) (current)@endif</option>
-                @endforeach
-            </select>
-        </div>
-    @endif
+    {{-- The drawer's year select lives in layouts/partials/drawer-tools.blade.php (Shell-Phone:
+         search and Year sit at the top of the phone menu, not the foot of it). --}}
     <div class="sidebar-account-row">
         @if($notifyMode)
             <div class="dashboard-sidebar-footer-bell">
