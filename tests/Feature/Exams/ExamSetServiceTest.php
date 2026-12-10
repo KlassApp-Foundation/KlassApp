@@ -165,7 +165,7 @@ class ExamSetServiceTest extends TestCase
         $this->actingAs($this->admin)
             ->get('/admin/exams/sets/create')
             ->assertOk()
-            ->assertSee("Create this term's exam set", false)
+            ->assertSee('Add exam set', false)
             ->assertSee('Primary One', false)
             ->assertSee('checked data-testid="exam-set-whole-school', false);
     }
@@ -223,7 +223,7 @@ class ExamSetServiceTest extends TestCase
                 'standard_ids' => [$this->base->id],
                 'stream_ids' => [$this->streamE->id, $babyStream->id],
             ])
-            ->assertRedirect(route('teacher.exam-sets.show', ['batch' => \App\Models\Academics\ExamSet::query()->where('school_id', $this->school->id)->value('id')]));
+            ->assertRedirect(route('teacher.exam-sets.show', ['term' => $this->term->id, 'type' => $this->eot->id]));
 
         $exams = fn (Section $section) => Exam::where('school_id', $this->school->id)->where('section_id', $section->id)->count();
         $this->assertSame(2, $exams($this->base), 'their class: 2 subjects');

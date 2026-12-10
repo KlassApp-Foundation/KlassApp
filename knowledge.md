@@ -120,6 +120,9 @@ Keep the spike (teacher layout only) with the full-reload fallback.
 
 One short dated entry per merged PR: what changed, why, and what the next agent must know (rule 50). Entries older than ~30 days move to `docs/archive/knowledge/YYYY-MM.md` at the start of the next month.
 
+### 2026-12-08 — Exam sets redrawn from boards X1 and X2 (PR 10, draft)
+An exam set is now one exam type in one term (as on the combined sheet's tabs), not one run of the create form. `exam_sets` gains `exam_type_id`, `starts_on` and `ends_on` (migration safe to run twice; run it on MySQL staging before any production deploy, rule 35). Rows written before this have no type and are not listed; `/admin/exams/sets/{id}` redirects old links. Every figure on both pages comes from `App\Services\Academics\ExamSetOverview` (one counting rule per subject result: approved, waiting, being entered, not started; released from `SittingReleaseLock`). D18: Change dates refuses an overlap only with a set that shares a class. D19: Remove works only before any mark, ABS, submission or live release, and deletes the set's exams. Marks entry is not date-gated, so the copy says "Starts on", not "Opens on". Tests: `ExamSetOverviewTest`.
+
 ### 2026-12-08 — Parent Marks: each earlier released sitting opens to its full table (P5)
 - The parent and learner Marks page showed earlier released sittings as one "Earlier released results" list, with no table.
 - Each earlier sitting is now its own closed card, newest first, showing its name and average. Tapping it opens the same marks block as the latest sitting: division, aggregate, table, and phone rows.

@@ -4,11 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Academics\Exam;
-use App\Models\Academics\ExamMarksSubmission;
 use App\Models\Academics\ExamSet;
 use App\Models\Academics\ExamType;
-use App\Models\Academics\Marks;
-use App\Models\Teacherlink;
 use App\Models\AcademicTerm;
 use App\Models\AcademicYear;
 use App\Models\School;
@@ -16,6 +13,7 @@ use App\Models\Section;
 use App\Models\Standard;
 use App\Models\StandardLink;
 use App\Models\User;
+use App\Services\Academics\ExamSetOverview;
 use App\Services\Academics\ExamSetService;
 use App\Services\ExamAuthorization;
 use Illuminate\Http\Request;
@@ -34,6 +32,7 @@ class ExamSetController extends Controller
     public function __construct(
         private ExamSetService $sets,
         private ExamAuthorization $authorization,
+        private ExamSetOverview $overview,
     ) {
     }
 
@@ -117,240 +116,198 @@ class ExamSetController extends Controller
         $message .= ' for '.$term->name.'.';
 
         return redirect()
-            ->route($isTeacher ? 'teacher.exam-sets.show' : 'admin.exam-sets.show', ['batch' => $result['set_id']])
+            ->route($this->routeNames($isTeacher)['show'], ['term' => $term->id, 'type' => $typeIds[0]])
             ->with('successmessage', $message);
     }
 
-    public function index()
-    {
-        return $this->render(null);
-    }
-
-    public function show(int $batch)
-    {
-        [$user, $school, , $isTeacher] = $this->context();
-
-        return $this->render($this->visibleSet($school, $user, $isTeacher, $batch));
-    }
-
-    public function destroyExam(int $batch, int $exam)
-    {
-        [$user, $school, , $isTeacher] = $this->context();
-        if ($isTeacher) {
-            abort(403);
-        }
-
-        $set = $this->visibleSet($school, $user, false, $batch);
-        $row = Exam::query()
-            ->where('school_id', $school->id)
-            ->where('exam_set_id', $set->id)
-            ->whereKey($exam)
-            ->firstOrFail();
-
-        $hasMarks = Marks::query()
-            ->where('exam_id', $row->id)
-            ->where('school_id', $school->id)
-            ->whereNotNull('marks')
-            ->exists();
-
-        if ($hasMarks) {
-            abort(422, 'This exam has marks and cannot be removed.');
-        }
-
-        $row->delete();
-
-        return redirect()
-            ->route('admin.exam-sets.show', ['batch' => $set->id])
-            ->with('successmessage', 'Exam removed.');
-    }
-
-    private function render(?ExamSet $set)
+    /** Exam sets list (board X1): the sets of one term, chosen with ?term=. */
+    public function index(Request $request)
     {
         [$user, $school, $year, $isTeacher] = $this->context();
-        $sets = $this->setsFor($school, $user, $isTeacher, $year);
-        $selectedYear = request()->filled('year') ? (int) request('year') : (int) ($year->id ?? 0);
-        $listed = $selectedYear > 0
-            ? $sets->filter(fn (ExamSet $row) => (int) $row->academic_year_id === $selectedYear)->values()
-            : $sets;
-        $cards = $this->setCards($school, $listed);
-        $byTerm = $listed->groupBy(fn (ExamSet $row) => (string) ($row->term->name ?? 'Term'));
-        $detail = $set ? $this->presentSet($school, $set) : null;
+        $terms = $this->termOptions($school);
+        $chosen = (int) $request->query('term', $this->currentTermId($school));
+        $term = $terms->firstWhere('id', $chosen) ?? $terms->firstWhere('id', $this->currentTermId($school)) ?? $terms->first();
+        $sets = $term ? $this->overview->forTerm($school, $term, $this->teacherSectionIds($user, $school, $year, $isTeacher)) : [];
 
-        return view('admin.exams.exam-set-show', [
-            'set' => $set,
-            'detail' => $detail,
-            'examCount' => $detail['examCount'] ?? 0,
-            'cards' => $cards,
-            'byTerm' => $byTerm,
-            'years' => AcademicYear::query()->where('school_id', $school->id)->orderByDesc('name')->get(),
-            'selectedYear' => $selectedYear,
-            'currentTermName' => (string) (AcademicTerm::query()->where('school_id', $school->id)->where('status', 'current')->value('name') ?? ''),
-            'canRemove' => ! $isTeacher,
+        return view('admin.exams.exam-sets-index', [
+            'school' => $school,
+            'term' => $term,
+            'terms' => $terms,
+            'sets' => $sets,
+            'summary' => $this->listSummary($sets),
+            'footer' => $this->listFooter($sets, $term),
             'isTeacher' => $isTeacher,
             'layout' => $isTeacher ? 'layouts.teacher.layout' : 'layouts.admin.layout',
-            'showRoute' => $isTeacher ? 'teacher.exam-sets.show' : 'admin.exam-sets.show',
-            'indexRoute' => $isTeacher ? 'teacher.exam-sets.index' : 'admin.exam-sets.index',
-            'createRoute' => $isTeacher ? 'teacher.exam-sets.create' : 'admin.exam-sets.create',
-            'filterClass' => request()->filled('class') ? (int) request('class') : null,
-            'filterType' => request()->filled('type') ? (int) request('type') : null,
+            'routes' => $this->routeNames($isTeacher),
         ]);
     }
 
-    /**
-     * @param  \Illuminate\Support\Collection<int, ExamSet>  $sets
-     * @return array<int, array{classes:int, types:list<string>, exams:int, marked:int}>
-     */
-    private function setCards(School $school, $sets): array
+    /** One exam set (board X2): one exam type in one term, a row per class. */
+    public function show(int $term, int $type)
     {
-        if ($sets->isEmpty()) {
-            return [];
-        }
+        [$user, $school, $year, $isTeacher] = $this->context();
+        [$termRow, $typeRow] = $this->sitting($school, $term, $type);
+        $set = $this->overview->detail($school, $termRow, $typeRow, $this->teacherSectionIds($user, $school, $year, $isTeacher));
+        abort_if($set === null, 404);
 
-        $exams = Exam::query()
-            ->with('examType')
-            ->where('school_id', $school->id)
-            ->whereIn('exam_set_id', $sets->pluck('id'))
-            ->get(['id', 'exam_set_id', 'section_id', 'exam_type_id']);
-        $marked = Marks::query()
-            ->where('school_id', $school->id)
-            ->whereIn('exam_id', $exams->pluck('id'))
-            ->whereNotNull('marks')
-            ->pluck('exam_id')
-            ->map(fn ($id) => (int) $id)
-            ->all();
-
-        $cards = [];
-        foreach ($sets as $row) {
-            $mine = $exams->where('exam_set_id', $row->id);
-            $cards[$row->id] = [
-                'classes' => $mine->pluck('section_id')->unique()->count(),
-                'types' => $mine->map(fn ($exam) => (string) ($exam->examType->name ?? 'Exam'))->unique()->values()->all(),
-                'exams' => $mine->count(),
-                'marked' => $mine->filter(fn ($exam) => in_array((int) $exam->id, $marked, true))->count(),
-            ];
-        }
-
-        return $cards;
+        return view('admin.exams.exam-set-show', [
+            'school' => $school,
+            'set' => $set,
+            'canManage' => ! $isTeacher,
+            'blockers' => $isTeacher ? null : $this->overview->removalBlockers($school, $termRow, $typeRow),
+            'termLabel' => $this->termLabel($termRow),
+            'termSetCount' => $isTeacher ? 0 : count($this->overview->forTerm($school, $termRow)),
+            'isTeacher' => $isTeacher,
+            'layout' => $isTeacher ? 'layouts.teacher.layout' : 'layouts.admin.layout',
+            'routes' => $this->routeNames($isTeacher),
+        ]);
     }
 
-    /** @return array<string, mixed> */
-    private function presentSet(School $school, ExamSet $set): array
+    /** Links made before sets had their own page pointed at the old run id: send them on. */
+    public function legacyShow(int $batch)
     {
-        $exams = Exam::query()
-            ->with(['section', 'examType', 'subject', 'teacher'])
+        [, $school, , $isTeacher] = $this->context();
+        $set = ExamSet::query()->where('school_id', $school->id)->whereKey($batch)->firstOrFail();
+        $typeId = (int) ($set->exam_type_id ?: Exam::query()
             ->where('school_id', $school->id)
             ->where('exam_set_id', $set->id)
-            ->orderBy('section_id')
-            ->orderBy('subject_id')
             ->orderBy('exam_type_id')
-            ->get();
-        $marked = Marks::query()
+            ->value('exam_type_id'));
+        abort_if($typeId === 0, 404);
+
+        return redirect()->route($this->routeNames($isTeacher)['show'], ['term' => $set->academic_term_id, 'type' => $typeId]);
+    }
+
+    public function updateDates(Request $request, int $term, int $type)
+    {
+        [$user, $school, , $isTeacher] = $this->context();
+        abort_if($isTeacher, 403);
+        [$termRow, $typeRow] = $this->sitting($school, $term, $type);
+
+        $data = $request->validate([
+            'starts_on' => ['required', 'date'],
+            'ends_on' => ['required', 'date'],
+        ], [
+            'starts_on.required' => 'Choose a start date.',
+            'ends_on.required' => 'Choose an end date.',
+        ]);
+        $start = \Illuminate\Support\Carbon::parse($data['starts_on'])->startOfDay();
+        $end = \Illuminate\Support\Carbon::parse($data['ends_on'])->startOfDay();
+
+        $conflict = $this->overview->dateConflict($school, $termRow, $typeRow, $start, $end);
+        if ($conflict !== null) {
+            return back()->withInput()->withErrors(['ends_on' => $conflict], 'dates');
+        }
+
+        $record = $this->overview->record($school, $termRow, $typeRow, $user);
+        $record->forceFill(['starts_on' => $start->toDateString(), 'ends_on' => $end->toDateString()])->save();
+
+        return redirect()
+            ->route('admin.exam-sets.show', ['term' => $termRow->id, 'type' => $typeRow->id])
+            ->with('successmessage', $this->overview->name($school, $typeRow).' runs '.$this->overview->dateRange($start, $end).'.');
+    }
+
+    public function destroy(int $term, int $type)
+    {
+        [, $school, , $isTeacher] = $this->context();
+        abort_if($isTeacher, 403);
+        [$termRow, $typeRow] = $this->sitting($school, $term, $type);
+        $name = $this->overview->name($school, $typeRow);
+
+        $removed = $this->sets->remove($school, $termRow, $typeRow);
+        if ($removed === null) {
+            return redirect()
+                ->route('admin.exam-sets.show', ['term' => $termRow->id, 'type' => $typeRow->id])
+                ->with('failmessage', $name.' can\'t be removed: it already has marks. An exam set can be removed only before any mark is entered.');
+        }
+
+        $left = count($this->overview->forTerm($school, $termRow));
+
+        return redirect()
+            ->route('admin.exam-sets.index', ['term' => $termRow->id])
+            ->with('successmessage', $name.' removed. '.$this->termLabel($termRow).' has '.$left.' exam '.($left === 1 ? 'set' : 'sets').'.');
+    }
+
+    /** @return array{0: AcademicTerm, 1: ExamType} */
+    private function sitting(School $school, int $term, int $type): array
+    {
+        $termRow = AcademicTerm::query()->where('school_id', $school->id)->whereKey($term)->firstOrFail();
+        $typeRow = ExamType::visibleToSchool($school->id)->whereKey($type)->firstOrFail();
+
+        return [$termRow, $typeRow];
+    }
+
+    /** @return list<int>|null */
+    private function teacherSectionIds(User $user, School $school, ?AcademicYear $year, bool $isTeacher): ?array
+    {
+        if (! $isTeacher) {
+            return null;
+        }
+
+        return $year ? $this->authorization->sectionIdsForClassTeacher($user, (int) $school->id, (int) $year->id) : [];
+    }
+
+    /** @return Collection<int, AcademicTerm> every term of the school, newest year first */
+    private function termOptions(School $school): Collection
+    {
+        return AcademicTerm::query()
+            ->with('academicYear')
             ->where('school_id', $school->id)
-            ->whereIn('exam_id', $exams->pluck('id'))
-            ->whereNotNull('marks')
-            ->pluck('exam_id')
-            ->map(fn ($id) => (int) $id)
-            ->all();
-        $submissions = ExamMarksSubmission::query()
-            ->where('school_id', $school->id)
-            ->whereIn('exam_id', $exams->pluck('id'))
             ->get()
-            ->keyBy(fn (ExamMarksSubmission $row) => $row->exam_id.'|'.$row->class_id.'|'.$row->subject_id);
-        $linkedSubjects = Teacherlink::query()
-            ->where('school_id', $school->id)
-            ->whereIn('subject_id', $exams->pluck('subject_id'))
-            ->pluck('subject_id')
-            ->map(fn ($id) => (int) $id)
-            ->all();
-
-        $filterClass = request()->filled('class') ? (int) request('class') : null;
-        $filterType = request()->filled('type') ? (int) request('type') : null;
-        $types = [];
-        $classes = [];
-        $noTeacher = 0;
-        $seenNoTeacher = [];
-
-        foreach ($exams as $exam) {
-            $typeId = (int) $exam->exam_type_id;
-            $types[$typeId] = (string) ($exam->examType->name ?? 'Exam');
-            if ($filterClass !== null && (int) $exam->section_id !== $filterClass) {
-                continue;
-            }
-            if ($filterType !== null && $typeId !== $filterType) {
-                continue;
-            }
-            $classId = (int) $exam->section_id;
-            $subjectId = (int) $exam->subject_id;
-            $hasLink = in_array($subjectId, $linkedSubjects, true);
-            if (! $hasLink && ! isset($seenNoTeacher[$subjectId])) {
-                $seenNoTeacher[$subjectId] = true;
-                $noTeacher++;
-            }
-            $submission = $submissions->get($exam->id.'|'.$exam->section_id.'|'.$exam->subject_id);
-            $hasMarks = in_array((int) $exam->id, $marked, true);
-            $label = $submission ? $submission->reviewLabel() : ($hasMarks ? 'In progress' : 'No marks');
-            if ($label === 'Not started' && ! $hasMarks) {
-                $label = 'No marks';
-            }
-            $classes[$classId]['name'] = (string) ($exam->section->name ?? 'Class');
-            $classes[$classId]['count'] = ($classes[$classId]['count'] ?? 0) + 1;
-            $classes[$classId]['rows'][$subjectId]['subject'] = (string) ($exam->subject->name ?? 'Subject');
-            $classes[$classId]['rows'][$subjectId]['teacher'] = $hasLink ? (string) ($exam->teacher->name ?? 'Unassigned') : '';
-            $classes[$classId]['rows'][$subjectId]['cells'][$typeId] = [
-                'id' => (int) $exam->id,
-                'has_marks' => $hasMarks,
-                'label' => $label,
-                'teacher' => (string) ($exam->teacher->name ?? 'Unassigned'),
-            ];
-        }
-
-        return [
-            'examCount' => $exams->count(),
-            'markedCount' => count(array_unique($marked)),
-            'noTeacher' => $noTeacher,
-            'classCount' => $exams->pluck('section_id')->unique()->count(),
-            'types' => $types,
-            'classOptions' => $exams->mapWithKeys(fn (Exam $exam) => [(int) $exam->section_id => (string) ($exam->section->name ?? 'Class')])->all(),
-            'classes' => $classes,
-            'creator' => (string) ($set->creator?->name ?? ''),
-        ];
+            ->sortBy([
+                fn ($a, $b) => (string) ($b->academicYear->name ?? '') <=> (string) ($a->academicYear->name ?? ''),
+                fn ($a, $b) => [$a->starts_on === null, (string) $a->starts_on, $a->id] <=> [$b->starts_on === null, (string) $b->starts_on, $b->id],
+            ])
+            ->values();
     }
 
-    private function visibleSet(School $school, User $user, bool $isTeacher, int $batch): ExamSet
+    private function termLabel(AcademicTerm $term): string
     {
-        $year = AcademicYear::query()
-            ->where('school_id', $school->id)
-            ->where('status', 1)
-            ->first();
-        $visible = $this->setsFor($school, $user, $isTeacher, $year)->firstWhere('id', $batch);
-        if (! $visible) {
-            abort(404);
-        }
-
-        return $visible;
+        return trim($term->name.' '.($term->academicYear->name ?? ''));
     }
 
-    private function setsFor(School $school, User $user, bool $isTeacher, ?AcademicYear $year)
+    /** @param list<array<string, mixed>> $sets */
+    private function listSummary(array $sets): string
     {
-        $query = ExamSet::query()
-            ->with(['term', 'creator'])
-            ->withCount('exams')
-            ->where('school_id', $school->id)
-            ->orderByDesc('id');
-
-        if ($isTeacher) {
-            $sectionIds = $year
-                ? $this->authorization->sectionIdsForClassTeacher($user, (int) $school->id, (int) $year->id)
-                : [];
-            $query->where(function ($q) use ($user, $sectionIds) {
-                $q->where('created_by', $user->id);
-                if ($sectionIds !== []) {
-                    $q->orWhereHas('exams', fn ($exams) => $exams->where('school_id', $user->school_id)->whereIn('section_id', $sectionIds));
-                }
-            });
+        if ($sets === []) {
+            return 'No exam sets yet';
+        }
+        $parts = [count($sets).' exam '.(count($sets) === 1 ? 'set' : 'sets')];
+        foreach ([ExamSetOverview::STATUS_OPEN => 'open', ExamSetOverview::STATUS_RELEASED => 'released', ExamSetOverview::STATUS_NOT_STARTED => 'not started'] as $status => $word) {
+            $n = count(array_filter($sets, fn (array $set) => $set['status'] === $status));
+            if ($n > 0) {
+                $parts[] = $n.' '.$word;
+            }
         }
 
-        return $query->get();
+        return implode(' · ', $parts);
+    }
+
+    /** @param list<array<string, mixed>> $sets */
+    private function listFooter(array $sets, ?AcademicTerm $term): string
+    {
+        if ($term === null) {
+            return 'Add a term in Settings first.';
+        }
+        if ($sets === []) {
+            return 'Add the first exam set for '.$this->termLabel($term).'.';
+        }
+        $open = array_values(array_filter($sets, fn (array $set) => $set['status'] === ExamSetOverview::STATUS_OPEN));
+        $next = array_values(array_filter($sets, fn (array $set) => $set['status'] === ExamSetOverview::STATUS_NOT_STARTED && $set['starts_on'] !== null));
+        $line = $open !== [] ? 'Teachers enter marks in the open exam '.(count($open) === 1 ? 'set' : 'sets').'.' : 'No exam set is open.';
+        if ($next !== []) {
+            $line .= ' '.$next[0]['name'].' starts on '.$next[0]['starts_on']->format('j F').'.';
+        }
+
+        return $line;
+    }
+
+    /** @return array{index: string, show: string, create: string} */
+    private function routeNames(bool $isTeacher): array
+    {
+        return $isTeacher
+            ? ['index' => 'teacher.exam-sets.index', 'show' => 'teacher.exam-sets.show', 'create' => 'teacher.exam-sets.create']
+            : ['index' => 'admin.exam-sets.index', 'show' => 'admin.exam-sets.show', 'create' => 'admin.exam-sets.create'];
     }
 
     /** @return array{0: User, 1: School, 2: ?AcademicYear, 3: bool} */
