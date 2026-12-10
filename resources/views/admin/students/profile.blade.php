@@ -56,7 +56,7 @@
         </x-slot:actions>
     </x-ka-person>
 
-    <nav class="sp-tabs" aria-label="Profile sections" data-testid="person-profile-tabs">
+    <nav class="ka-tabs" aria-label="Profile sections" data-testid="person-profile-tabs">
         @foreach($tabs as $slug => $label)
             <a href="{{ $base }}?tab={{ $slug }}" @if($tab === $slug) aria-current="page" @endif>{{ $label }}</a>
         @endforeach

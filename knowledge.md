@@ -145,6 +145,9 @@ Keep the spike (teacher layout only) with the full-reload fallback.
 
 One short dated entry per merged PR: what changed, why, and what the next agent must know (rule 50). Entries older than ~30 days move to `docs/archive/knowledge/YYYY-MM.md` at the start of the next month.
 
+### 2026-12-10 — Student profile tabs: every tab on screen at 390 (F4)
+At 390 the profile's tab row (`.sp-tabs`, a second copy of the Ledger tab row that scrolled sideways with no cue) was cut at "F…", hiding Fees and Parents. The profile now uses the Ledger `.ka-tabs`, which wraps onto a second row on phones; the `.sp-tabs` rules are deleted (rule 51). Tests: `StudentProfileHeaderTest::test_F4_profile_tabs_are_the_ledger_tab_row_that_wraps` and `e2e/polish/student-profile-tabs.spec.cjs` (every tab inside the row and tappable at seven widths, the last tab tapped with the pointer).
+
 ### 2026-12-10 — Exam sets list keeps Dates and Status on one line (F3)
 At 1024 (sidebar open) the six-column exam sets table wrapped Dates onto three lines and Status onto two. The table now shows from Tailwind's `xl` breakpoint, with the Dates and Status cells `whitespace-nowrap`; narrower screens (1024, 768, phones) get the existing one-card-per-set layout. Tests: `ExamSetPageAndRosterTest::test_F3_exam_sets_table_starts_at_xl_and_keeps_dates_and_status_on_one_line` and the browser spec `e2e/polish/exam-sets-list-one-line.spec.cjs` (line counts at six widths, the Actions menu reached with the pointer).
 

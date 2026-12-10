@@ -72,6 +72,21 @@ class StudentProfileHeaderTest extends TestCase
         }
     }
 
+    /**
+     * F4 (2026-12-10 live check): at 390 the profile tab row was cut at "F…" with no sign that it
+     * scrolled. The profile now uses the Ledger tab row, which wraps, and its own copy is deleted.
+     * The browser proof is e2e/polish/student-profile-tabs.spec.cjs.
+     */
+    public function test_F4_profile_tabs_are_the_ledger_tab_row_that_wraps(): void
+    {
+        $html = $this->actingAs($this->admin)->get('/admin/students/'.$this->student->id)->assertOk()->getContent();
+
+        $this->assertStringContainsString('<nav class="ka-tabs" aria-label="Profile sections" data-testid="person-profile-tabs">', $html);
+        $this->assertStringNotContainsString('sp-tabs', $html);
+        $this->assertStringNotContainsString('.sp-tabs', (string) file_get_contents(public_path('css/student-profile.css')));
+        $this->assertMatchesRegularExpression('/\.ka-tabs\{[^}]*flex-wrap:wrap/', (string) file_get_contents(public_path('css/ka-screen.css')));
+    }
+
     public function test_a_learner_without_a_parent_phone_says_so(): void
     {
         $html = $this->actingAs($this->admin)->get('/admin/students/'.$this->student->id)->assertOk()->getContent();
