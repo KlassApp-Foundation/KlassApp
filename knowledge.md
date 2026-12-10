@@ -123,6 +123,12 @@ One short dated entry per merged PR: what changed, why, and what the next agent 
 ### 2026-12-08 — Exam sets redrawn from boards X1 and X2 (PR 10, draft)
 An exam set is now one exam type in one term (as on the combined sheet's tabs), not one run of the create form. `exam_sets` gains `exam_type_id`, `starts_on` and `ends_on` (migration safe to run twice; run it on MySQL staging before any production deploy, rule 35). Rows written before this have no type and are not listed; `/admin/exams/sets/{id}` redirects old links. Every figure on both pages comes from `App\Services\Academics\ExamSetOverview` (one counting rule per subject result: approved, waiting, being entered, not started; released from `SittingReleaseLock`). D18: Change dates refuses an overlap only with a set that shares a class. D19: Remove works only before any mark, ABS, submission or live release, and deletes the set's exams. Marks entry is not date-gated, so the copy says "Starts on", not "Opens on". Tests: `ExamSetOverviewTest`.
 
+### 2026-12-08 — Parent Marks: each earlier released sitting opens to its full table (P5)
+- The parent and learner Marks page showed earlier released sittings as one "Earlier released results" list, with no table.
+- Each earlier sitting is now its own closed card, newest first, showing its name and average. Tapping it opens the same marks block as the latest sitting: division, aggregate, table, and phone rows.
+- The marks block lives once, in `portal/partials/family-sitting-marks.blade.php`. Only the latest sitting carries the `family-division`, `family-aggregate` and `parent-marks-phone` test hooks.
+- Tests: `ParentEarlierSittingsTest::test_P5_*` and `e2e/polish/parent-earlier-sittings.spec.cjs` (Chromium and WebKit, 390 and 1280).
+
 ### 2026-12-08 — The top-bar year switch is per person (P2)
 - The top-bar academic year switch used to store a school-wide cache override (`academic_year_override_{school}`). One admin switching to 2027 to add a term moved every teacher, and the holiday form's date checks, to 2027 until someone switched back.
 - The switch now stores the viewed year in the signed-in person's session (`SiteHelper::viewingYearKey`). Choosing the school's own year clears it, and it ends with the session.
