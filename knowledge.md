@@ -145,17 +145,15 @@ Keep the spike (teacher layout only) with the full-reload fallback.
 
 One short dated entry per merged PR: what changed, why, and what the next agent must know (rule 50). Entries older than ~30 days move to `docs/archive/knowledge/YYYY-MM.md` at the start of the next month.
 
-<<<<<<< Updated upstream
+### 2026-12-10 — knowledge.md status brought up to `a827fa3`
+Current Status lists every PR shipped through `a827fa3` (the production deploy) with its merge commit, drops the stale Ledger queue lines (PR 3, 5 and 10 are on `main`), and records Mucu's six open items (a) to (f) under "Open items from Mucu". Next agent: pick open items from that list and move each to done with its PR number when it merges.
+
 ### 2026-12-10 — Ask Toshi strip on short pages, release approvals list, top-bar year switch
 - Ask Toshi strip (`toshi-ui.css`, TOSHI LAUNCHER): the content column is a flex column one screen tall below the top bar and the strip takes the space left over (`margin-top:auto`), so on a short page it sits on the bottom edge instead of under the content; nothing in the column shrinks, so long pages still scroll above it. Edit the package CSS and copy it to `public/vendor/toshi-ui/` (the test checks they match).
 - Release marks: the approved-subjects list is a `ka-card` of `ka-row`s inside the `.ka-rel-approvals` grid area; `.ka-card>.ka-row:last-child` drops the last line.
 - `<x-fold-list>` never folded anywhere: the page shell drops a `<style>` inside the content. Its rules now live in `public/css/ka-screen.css` (loaded by the app and super-admin layouts) and the limit is fixed at five (no caller passed another).
 - Top-bar year switch: restyled to the Ledger select (`.ds-input`), label "Year" inline, 40px like the search box (the search box's padding is set beside it because the legacy `button{padding:0}` reset removed it). Not from a board; a proper design is an open item. The phone drawer uses the same class.
 - Browser specs: `toshi-pill` gains a short-page case; new `topbar-year-release-list` (year switch, picking a year, the folded list).
-=======
-### 2026-12-10 — knowledge.md status brought up to `a827fa3`
-Current Status lists every PR shipped through `a827fa3` (the production deploy) with its merge commit, drops the stale Ledger queue lines (PR 3, 5 and 10 are on `main`), and records Mucu's six open items (a) to (f) under "Open items from Mucu". Next agent: pick open items from that list and move each to done with its PR number when it merges.
->>>>>>> Stashed changes
 
 ### 2026-12-10 — Request early access moves to the account layout, with the PhoneField
 `/early-access` (and `/register` while sign-up is closed) is now `resources/views/auth/early-access.blade.php` on `layouts.account`, from account access boards 14 and 15. New shared component `<x-phone-field>` (board 9): a country picker (a native select under a box that shows the name, or the 2-letter code at 420px and narrower) and the number with the dial code in front; the number waits for a country, is checked on blur and on submit, never while typing, and the server still stores E.164 through `PhoneCountry::normalise`. It replaces the separate country select. The request stores the same fields as before (role, number of students and the consent tick are kept although the board shows four fields), with the same admin notification, ops webhook, account email and honeypot. New (Mucu, 2026-12-10): each stored request is also emailed to connect@klassapp.xyz (`EarlyAccessRequestedMail`, queued, the platform list's columns, reply-to the requester), except spam-trap hits (nothing is stored) and demo-school addresses (`DemoSchoolCommsGuard`). Removed (rule 51): `early-access/show.blade.php`, the countdown and its `klassapp.launch_at` setting, the phone-hint script and `.ap-note`. The `ap-*` layout stays for the screens that still use it. Browser spec: `e2e/polish/early-access.spec.cjs` (390 and 1440).
