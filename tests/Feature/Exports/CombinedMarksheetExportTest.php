@@ -225,8 +225,10 @@ class CombinedMarksheetExportTest extends TestCase
         $book = IOFactory::load($tmp);
         @unlink($tmp);
 
-        $this->assertNull($book->getSheetByName('MONTHLY RESULTS'));
-        $this->assertNull($book->getSheetByName('END OF TERM'));
+        // PhpSpreadsheet 5 looks sheet names up case-insensitively, as Excel does,
+        // so the retired upper-case titles are checked against the exact names.
+        $this->assertNotContains('MONTHLY RESULTS', $book->getSheetNames());
+        $this->assertNotContains('END OF TERM', $book->getSheetNames());
         $this->assertSame(['Mid Term JUNE', 'Mid Term JULY', 'End Of Term'], $book->getSheetNames());
 
         [$june, $july, $eot] = $this->sheetsFromBinary($binary);

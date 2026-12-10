@@ -295,7 +295,7 @@ class ProfileListAndShellPolishTest extends TestCase
         $this->assertMatchesRegularExpression('/<h1 style="[^"]*letter-spacing:-0\.02em;[^"]*">/', $html);
 
         $this->actingAs($this->admin)->get('/admin/students/'.$amina->id)->assertOk()->assertSee('css/student-profile.css', false);
-        $this->assertMatchesRegularExpression('/\.sp h1 \{[^}]*letter-spacing:-\.02em;/', file_get_contents(public_path('css/student-profile.css')));
+        $this->assertMatchesRegularExpression('/\.ka-person--header \.ka-person__name\{[^}]*letter-spacing:-\.02em/', file_get_contents(public_path('css/ka-screen.css')));
     }
 
     // ── helpers ──────────────────────────────────────────────────────────────

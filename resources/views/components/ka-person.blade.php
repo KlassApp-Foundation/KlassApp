@@ -1,8 +1,14 @@
 {{-- SPDX-License-Identifier: MIT --}}
 {{--
-  Person card (Ledger handoff section 11): one pattern for learners, teachers, parents and admins.
-  Avatar (initials on a colour chosen from the person's id), name, role badge, ID line, where line,
-  contact line, status line, actions (slot, up to three small buttons).
+  Person (Ledger handoff section 11; profile boards C1 to C3): one pattern for learners, teachers, parents
+  and admins, in two sizes.
+  - card (default): 48px avatar, name and role badge, then the ID, where and contact lines, status, and up
+    to three small actions.
+  - header: the profile page header. 72px avatar (56px on a phone), the name as the page heading beside the
+    role badge, "ID · where" on one line, contact, status, and the page's actions on the right (below the
+    text on a phone).
+  Avatar: the photo when there is one, otherwise initials on one of four colours chosen from the person's id
+  (the colour carries no meaning). With avatar-dialog the avatar is a button that opens that dialog.
 
   <x-ka-person :person-id="$id" name="Ruben Ivanova" initials="RI" role="Learner"
                id-label="KLS number" :id-value="$kls" where="Primary Four · B · class teacher Nia Banda"
@@ -13,12 +19,17 @@
   A null contact shows "No phone number on file" with a phone-off icon. status: active | archived.
 --}}
 @props([
+    'size' => 'card',
     'personId' => 0,
     'name' => '',
     'initials' => '',
+    'photo' => null,
+    'avatarDialog' => null,
+    'avatarLabel' => null,
     'role' => null,
     'idLabel' => null,
     'idValue' => null,
+    'idTestid' => null,
     'where' => null,
     'contact' => null,
     'status' => 'active',
@@ -27,28 +38,41 @@
 ])
 @php
     $avatar = ['#1E6FD9', '#15803D', '#B45309', '#334155'][((int) $personId) % 4];
+    $header = $size === 'header';
 @endphp
-<article {{ $attributes->class(['ka-person', 'is-archived' => $status === 'archived']) }} @if($testid) data-testid="{{ $testid }}" @endif>
+<article {{ $attributes->class(['ka-person', 'ka-person--header' => $header, 'is-archived' => $status === 'archived']) }} @if($testid) data-testid="{{ $testid }}" @endif>
     <div class="ka-person__top">
-        <span class="ka-person__avatar" style="background:{{ $avatar }}" aria-hidden="true">{{ $initials }}</span>
+        @if($avatarDialog)
+            <button type="button" class="ka-person__avatar" style="background:{{ $avatar }}" data-open-dialog="{{ $avatarDialog }}" data-testid="person-avatar" aria-label="{{ $avatarLabel }}">
+                @if($photo)<img src="{{ $photo }}" alt="{{ $name }}">@else<span data-testid="person-initials" aria-hidden="true">{{ $initials }}</span>@endif
+            </button>
+        @elseif($photo)
+            <span class="ka-person__avatar" style="background:{{ $avatar }}"><img src="{{ $photo }}" alt="{{ $name }}"></span>
+        @else
+            <span class="ka-person__avatar" style="background:{{ $avatar }}" aria-hidden="true">{{ $initials }}</span>
+        @endif
         <div class="ka-person__who">
-            <h3 class="ka-person__name">{{ $name }}</h3>
-            @if(filled($role))<span class="ka-person__role">{{ $role }}</span>@endif
+            @if($header)
+                <div class="ka-person__title"><h1 class="ka-person__name">{{ $name }}</h1>@if(filled($role))<span class="ka-person__role">{{ $role }}</span>@endif</div>
+                @if(filled($idLabel) || filled($where))
+                    <p class="ka-person__line" data-person="id">@if(filled($idLabel)){{ $idLabel }} <span @if($idTestid) data-testid="{{ $idTestid }}" @endif>{{ $idValue ?: '—' }}</span>@endif @if(filled($idLabel) && filled($where))<span aria-hidden="true">·</span> @endif{{ $where }}</p>
+                @endif
+                @include('components.ka-person-contact')
+            @else
+                <h3 class="ka-person__name">{{ $name }}</h3>
+                @if(filled($role))<span class="ka-person__role">{{ $role }}</span>@endif
+            @endif
         </div>
+        @if($header && isset($actions))
+            <div class="ka-person__actions">{{ $actions }}</div>
+        @endif
     </div>
-    @if(filled($idLabel))<p class="ka-person__line" data-person="id">{{ $idLabel }} {{ $idValue ?: '—' }}</p>@endif
-    @if(filled($where))<p class="ka-person__line" data-person="where">{{ $where }}</p>@endif
-    @if(filled($contact))
-        <p class="ka-person__line" data-person="contact">{{ $contact }}</p>
-    @else
-        <p class="ka-person__line is-warn" data-person="contact"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M8.6 3.9 10 7.5 8 9.5a12 12 0 0 0 1.4 2M13 14.6l1.5-1.5 3.6 1.4a2 2 0 0 1 1.2 1.9v2.1a2 2 0 0 1-2.2 2A17 17 0 0 1 9 17.4M4.7 7.6A17 17 0 0 1 4 4.3a2 2 0 0 1 2-2.2"/></svg>No phone number on file</p>
-    @endif
-    @if($status === 'archived')
-        <p class="ka-person__status is-archived"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v4H3zM5 8v12h14V8M10 12h4"/></svg>{{ $statusText ?? 'Archived' }}</p>
-    @else
-        <p class="ka-person__status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>{{ $statusText ?? 'Active' }}</p>
-    @endif
-    @isset($actions)
-        <div class="ka-person__actions">{{ $actions }}</div>
-    @endisset
+    @unless($header)
+        @if(filled($idLabel))<p class="ka-person__line" data-person="id">{{ $idLabel }} <span @if($idTestid) data-testid="{{ $idTestid }}" @endif>{{ $idValue ?: '—' }}</span></p>@endif
+        @if(filled($where))<p class="ka-person__line" data-person="where">{{ $where }}</p>@endif
+        @include('components.ka-person-contact')
+        @isset($actions)
+            <div class="ka-person__actions">{{ $actions }}</div>
+        @endisset
+    @endunless
 </article>

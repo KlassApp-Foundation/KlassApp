@@ -79,17 +79,20 @@
         </form>
     </x-card>
 </div>
-@if ($new_term === null)
-<script>
-    // Choosing another year reloads the form with that year's free term names, so the top-bar year switch is not needed.
-    (function () {
-        var form = document.querySelector('[data-term-form]');
-        var year = form && form.querySelector('select[name="academic_year_id"]');
-        if (!year) { return; }
-        year.addEventListener('change', function () {
-            window.location.href = form.dataset.yearUrl + '?year=' + encodeURIComponent(year.value);
-        });
-    })();
-</script>
-@endif
 @endsection
+
+@if ($new_term === null)
+@push('scripts')
+<script>
+    // Choosing another year reloads the form with that year's free term names, so the top-bar year switch
+    // is not needed. The page content is a Vue root that drops inline scripts and re-renders its DOM when
+    // it mounts, so this lives in the layout's scripts stack and listens on the document.
+    document.addEventListener('change', function (e) {
+        var year = e.target;
+        if (!year.matches || !year.matches('[data-term-form] select[name="academic_year_id"]')) { return; }
+        var form = year.closest('[data-term-form]');
+        window.location.href = form.dataset.yearUrl + '?year=' + encodeURIComponent(year.value);
+    });
+</script>
+@endpush
+@endif

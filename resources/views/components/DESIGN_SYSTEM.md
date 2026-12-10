@@ -261,9 +261,9 @@ The one KPI card. Label, value, context line, an optional state line (icon plus 
 
 Rows: `.ka-kpis` (four), `.ka-kpis--three`, `.ka-kpis--six`.
 
-### `<x-ka-person />` (Ledger handoff section 11, card size)
+### `<x-ka-person />` (Ledger handoff section 11; profile boards C1 to C3)
 
-Avatar (initials on a colour from the person's id), name, role badge, ID line, where line, contact line (or "No phone number on file"), status line and up to three small actions in the `actions` slot.
+One person component in two sizes. `size="card"` (default): avatar (initials on a colour from the person's id, or the `photo`), name, role badge, ID line, where line, contact line (or "No phone number on file"), status line and up to three small actions in the `actions` slot. `size="header"`: the profile page header, with a 72px avatar (56px on a phone), the name as the page `h1` beside the role badge, "ID · where" on one line, contact and status, and the page's actions on the right (below on a phone). `avatar-dialog` makes the avatar a button that opens that dialog. Used by the parent dashboard (card) and the student profile (header).
 
 ---
 

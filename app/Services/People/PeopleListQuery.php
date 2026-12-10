@@ -8,6 +8,7 @@ use App\Models\StandardLink;
 use App\Models\StudentParentLink;
 use App\Models\TeacherInvite;
 use App\Services\ClassStructureService;
+use App\Services\Students\LearnerParents;
 use App\Services\TeacherAccountInviteService;
 use App\Models\Teacherlink;
 use App\Models\User;
@@ -37,7 +38,7 @@ class PeopleListQuery
 
         $query = $this->filteredStudents($admin, $request);
 
-        $paginator = $query->with(['parents.userParent.userprofile', 'userprofile'])
+        $paginator = $query->with(['userprofile'])
             ->orderBy(
                 \App\Models\Userprofile::query()->select('firstname')
                     ->whereColumn('user_id', 'users.id')
@@ -46,9 +47,14 @@ class PeopleListQuery
             ->paginate(self::PER_PAGE)
             ->withQueryString();
 
+        $parentsByStudent = LearnerParents::forStudents(
+            $schoolId,
+            collect($paginator->items())->map(fn (User $student) => (int) $student->id)->all()
+        );
+
         $rows = [];
         foreach ($paginator as $student) {
-            $parent = $this->firstParent($student, $schoolId);
+            $parent = $this->firstParent($parentsByStudent->get((int) $student->id));
             $classLabel = $this->classLabel($student->class_name ?? null, $student->class_stream ?? null);
             $kls = trim((string) ($student->kls_number ?? ''));
             $rows[] = [
@@ -533,10 +539,8 @@ class PeopleListQuery
             ->whereIn('status', ['active', 'inactive']);
 
         $withClass = $this->studentIdsWithClass($schoolId);
-        $withParent = StudentParentLink::query()
-            ->where('school_id', $schoolId)
-            ->whereNotNull('parent_id')
-            ->pluck('student_id');
+        // The same "has a parent" rule as the rows and the profile (LearnerParents).
+        $withParent = LearnerParents::studentIds($schoolId)->pluck('student_id');
 
         return [
             'all' => (clone $base)->count(),
@@ -620,10 +624,7 @@ class PeopleListQuery
         }
 
         if ($chip === 'noparent') {
-            $query->whereNotIn('users.id', StudentParentLink::query()
-                ->where('school_id', $schoolId)
-                ->whereNotNull('parent_id')
-                ->select('student_id'));
+            $query->whereNotIn('users.id', LearnerParents::studentIds($schoolId));
         }
     }
 
@@ -977,24 +978,20 @@ class PeopleListQuery
     }
 
     /**
+     * @param  \Illuminate\Support\Collection<int, User>|null  $parents  from LearnerParents
      * @return array{name: string, slug: string}|null
      */
-    private function firstParent(User $student, int $schoolId): ?array
+    private function firstParent($parents): ?array
     {
-        foreach ($student->parents as $link) {
-            if ((int) $link->school_id !== $schoolId) {
-                continue;
-            }
-            $parent = $link->userParent;
-            if ($parent && (int) $parent->school_id === $schoolId) {
-                return [
-                    'name' => $this->personName($parent),
-                    'slug' => $parent->name,
-                ];
-            }
+        $parent = $parents?->first();
+        if (! $parent) {
+            return null;
         }
 
-        return null;
+        return [
+            'name' => $this->personName($parent),
+            'slug' => $parent->name,
+        ];
     }
 
     /**

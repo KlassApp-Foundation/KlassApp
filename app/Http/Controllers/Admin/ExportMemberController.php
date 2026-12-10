@@ -40,7 +40,7 @@ class ExportMemberController extends Controller
     public function exportUsers(Request $request)
    {
         $users = $this->MemberFilter($request,Auth::user()->school_id,6,'active');    
-        $csv = Writer::createFromFileObject(new \SplTempFileObject());
+        $csv = Writer::from(new \SplTempFileObject());
 
         if(count($users) > 0)
         {
@@ -73,9 +73,9 @@ class ExportMemberController extends Controller
         else
         {
            $csv->insertOne(['No Records Found']);
-           $csv->output('SP Student Export'.date('_d-m-Y_H:i').'.csv');
+           $csv->download('SP Student Export'.date('_d-m-Y_H:i').'.csv');
         }
-        $csv->output('SP Student Export'.date('_d-m-Y_H:i').'.csv');
+        $csv->download('SP Student Export'.date('_d-m-Y_H:i').'.csv');
         $message= trans('messages.export_success_msg',['module' => 'Student']);
 
         $ip= $this->getRequestIP();
@@ -106,7 +106,7 @@ class ExportMemberController extends Controller
    {
     if ($request->query('list') === '1') {
         $rows = app(\App\Services\People\PeopleListQuery::class)->studentExportRows(Auth::user(), $request);
-        $csv = Writer::createFromFileObject(new \SplTempFileObject());
+        $csv = Writer::from(new \SplTempFileObject());
         $csv->insertOne(['Student', 'KLS number', 'Class', 'Stream', 'Status']);
         foreach ($rows as $row) {
             $csv->insertOne($row);
@@ -122,7 +122,7 @@ class ExportMemberController extends Controller
     $heads=array_values($headings);
     //dd($heads);
      $users = $this->MemberFilter($request,Auth::user()->school_id,6,'active');    
-        $csv = Writer::createFromFileObject(new \SplTempFileObject());
+        $csv = Writer::from(new \SplTempFileObject());
      $default=array('name','email','mobile_no','parent_name','standard','gender','admission_number','LIN','Joining_date','date_of_birth','address','city','state','country','pincode','notes');
      $result=[];
      $result = array_intersect($default, $heads);
@@ -208,9 +208,9 @@ class ExportMemberController extends Controller
         else
         {
            $csv->insertOne(['No Records Found']);
-           $csv->output('SP Student Export'.date('_d-m-Y_H:i').'.csv');
+           $csv->download('SP Student Export'.date('_d-m-Y_H:i').'.csv');
         }
-        $csv->output('SP Student Export'.date('_d-m-Y_H:i').'.csv');
+        $csv->download('SP Student Export'.date('_d-m-Y_H:i').'.csv');
         $message= trans('messages.export_success_msg',['module' => 'Student']);
 
         $ip= $this->getRequestIP();
@@ -238,7 +238,7 @@ class ExportMemberController extends Controller
     $heads=array_values($headings);
     //dd($heads);
        
-        $csv = Writer::createFromFileObject(new \SplTempFileObject());
+        $csv = Writer::from(new \SplTempFileObject());
      $default=array('name','email','mobile_no','parent_name','standard','gender','admission_number','LIN','Joining_date','date_of_birth','address','city','state','country','pincode','notes');
      $result=[];
      $result = array_intersect($default, $heads);

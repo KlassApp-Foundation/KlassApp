@@ -23,14 +23,14 @@
             'resources/assets/sass/app.scss',
             'resources/css/tailwind.css',
         ])
-        <link href="{{ asset('css/admin.css') }}?v={{ filemtime(public_path('css/admin.css')) }}" rel="stylesheet">
-        <link href="{{ asset('css/dashboard-refresh.css') }}?v={{ filemtime(public_path('css/dashboard-refresh.css')) }}" rel="stylesheet">
-        <link href="{{ asset('css/ka-screen.css') }}?v={{ filemtime(public_path('css/ka-screen.css')) }}" rel="stylesheet">
-        <link href="{{ asset('vendor/toshi-ui/toshi-ui.css') }}?v={{ filemtime(public_path('vendor/toshi-ui/toshi-ui.css')) }}" rel="stylesheet">
+        <link href="{{ \App\Support\PublicAsset::url('css/admin.css') }}" rel="stylesheet">
+        <link href="{{ \App\Support\PublicAsset::url('css/dashboard-refresh.css') }}" rel="stylesheet">
+        <link href="{{ \App\Support\PublicAsset::url('css/ka-screen.css') }}" rel="stylesheet">
+        <link href="{{ \App\Support\PublicAsset::url('vendor/toshi-ui/toshi-ui.css') }}" rel="stylesheet">
         @if($ledgerShell)
         {{-- Ledger shell (design handoff 2026-12-02). Opt-in per layout through @section('shell-class'); loads after
              dashboard-refresh.css and toshi-ui.css so its body.ledger-shell rules win. No other role loads it. --}}
-        <link href="{{ asset('css/ledger-shell.css') }}?v={{ filemtime(public_path('css/ledger-shell.css')) }}" rel="stylesheet">
+        <link href="{{ \App\Support\PublicAsset::url('css/ledger-shell.css') }}" rel="stylesheet">
         @endif
         <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700&display=swap" rel="stylesheet">
         {{-- Font Awesome removed — all icons migrated to inline SVGs (Jul 22, 2026) --}}
@@ -71,16 +71,16 @@
                 document.addEventListener('livewire:navigating', fn, { once: true });
             };
         </script>
-        <script src="{{ asset('js/sweetalert.min.js') }}"@if($ledgerShell) data-navigate-once @endif></script>
+        <script src="{{ \App\Support\PublicAsset::url('js/sweetalert.min.js') }}"@if($ledgerShell) data-navigate-once @endif></script>
         @if($ledgerShell)
         {{-- With wire:navigate, body scripts can be re-run on a swap (a second jQuery would orphan every delegated
              handler). Head scripts are merged by Livewire and never re-run, so jQuery and custom.js live here. --}}
-        <script src="{{ asset('js/jquery.min.js') }}"></script>
-        <script src="{{ asset('js/custom.js') }}?v={{ filemtime(public_path('js/custom.js')) }}" defer></script>
+        <script src="{{ \App\Support\PublicAsset::url('js/jquery.min.js') }}"></script>
+        <script src="{{ \App\Support\PublicAsset::url('js/custom.js') }}" defer></script>
         {{-- Every internal link in the shell swaps in place, with an explicit exclusion list (see the file). --}}
-        <script src="{{ asset('js/ledger-content-navigate.js') }}?v={{ filemtime(public_path('js/ledger-content-navigate.js')) }}" defer></script>
+        <script src="{{ \App\Support\PublicAsset::url('js/ledger-content-navigate.js') }}" defer></script>
         {{-- A swap replaces the <html> attributes; this puts the Toshi state classes and width back before paint. --}}
-        <script src="{{ asset('js/ledger-swap-state.js') }}?v={{ filemtime(public_path('js/ledger-swap-state.js')) }}" defer></script>
+        <script src="{{ \App\Support\PublicAsset::url('js/ledger-swap-state.js') }}" defer></script>
         @endif
 
     <!-- end -->
@@ -118,8 +118,8 @@
         <!-- Scripts -->
 
         @unless($ledgerShell)
-        <script src="{{ asset('js/jquery.min.js') }}"></script>
-        <script src="{{ asset('js/custom.js') }}?v={{ filemtime(public_path('js/custom.js')) }}" defer></script>
+        <script src="{{ \App\Support\PublicAsset::url('js/jquery.min.js') }}"></script>
+        <script src="{{ \App\Support\PublicAsset::url('js/custom.js') }}" defer></script>
         @endunless
         @stack('scripts')
 
