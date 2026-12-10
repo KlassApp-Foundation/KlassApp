@@ -103,6 +103,7 @@
                 </div>
                 <div class="bg-gray-200 dashboard-content-area flex-1 min-w-0 px-4{{ $ledgerShell ? ' ledger-page' : '' }}">
                     @yield('base-content')
+                    @include('layouts.partials.toshi-launcher')
                 </div>
             </main>
             @yield('base-footer')
