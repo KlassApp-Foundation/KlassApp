@@ -28,9 +28,9 @@ async function ensurePanel(page) {
             }
         }).catch(() => {});
         await page.waitForTimeout(800);
-        const pill = page.locator('[data-testid="toshi-pill"]');
-        if (await pill.isVisible().catch(() => false)) {
-            await pill.click({ timeout: 8000 }).catch(() => {});
+        const launcher = page.locator('[data-testid="toshi-launcher"]');
+        if (await launcher.isVisible().catch(() => false)) {
+            await launcher.click({ timeout: 8000 }).catch(() => {});
             await page.waitForTimeout(800);
         }
     }
@@ -46,13 +46,8 @@ async function ensurePanel(page) {
     }
 
     if (!(await page.locator(COMPOSER).first().isVisible().catch(() => false))) {
-        console.log('[toshi] ensurePanel: trying toggle / launcher');
-        const toggle = page.locator('#toshi-toggle, [data-testid="toshi-toggle"]').first();
-        if (await toggle.isVisible().catch(() => false)) {
-            await toggle.click({ timeout: 8000 }).catch(() => {});
-            await page.waitForTimeout(800);
-        }
-        const launcher = page.locator('[data-testid="toshi-pill"], [title*="Toshi" i]').first();
+        console.log('[toshi] ensurePanel: trying the Ask Toshi launcher');
+        const launcher = page.locator('[data-testid="toshi-launcher"]').first();
         if (await launcher.isVisible().catch(() => false)) {
             await launcher.click({ timeout: 8000 }).catch(() => {});
             await page.waitForTimeout(1000);

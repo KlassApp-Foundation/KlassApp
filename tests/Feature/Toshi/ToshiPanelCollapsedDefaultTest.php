@@ -76,13 +76,9 @@ class ToshiPanelCollapsedDefaultTest extends TestCase
                 'Collapsed dock must hide the mobile drawer (display:none !important)',
             );
             $this->assertStringContainsString('display: none !important', $css);
-            // Item 5 (demo): the collapsed edge tab stays visible below 1280
-            // after open/close; only the panel shell hides.
-            $this->assertMatchesRegularExpression(
-                '/@media \(max-width: 1279px\)[\s\S]*body\.toshi-collapsed #toshi-toggle\.toshi-toggle\s*\{[\s\S]*display:\s*flex !important/',
-                $css,
-                'Collapsed edge tab must stay visible below 1280',
-            );
+            // Board T4: closed, Toshi is the Ask Toshi strip at every width; the edge tab is gone.
+            $this->assertStringNotContainsString('#toshi-toggle', $css);
+            $this->assertStringContainsString('html:not(.toshi-collapsed) .toshi-launcher-strip', $css);
         }
     }
 

@@ -81,7 +81,7 @@ class ToshiPreviewModeTest extends TestCase
         $response->assertOk();
         $response->assertSee('Continue setup', false);
         $response->assertDontSee('Set up with Toshi', false);
-        $response->assertSee('data-testid="toshi-toggle"', false);
+        $response->assertSee('data-testid="toshi-launcher"', false);
         // Auto-open script on the dashboard must not ship in preview.
         $response->assertDontSee("dispatchEvent(new CustomEvent('toshi-maximize'))", false);
     }
