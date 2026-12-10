@@ -252,6 +252,9 @@
                             "label": "Settings",
                             "url": "admin/settings",
                             "condition": "school_admin",
+                            "paths": [
+                                "admin/settings*"
+                            ],
                             "children": [
                                 {
                                     "label": "School details",
