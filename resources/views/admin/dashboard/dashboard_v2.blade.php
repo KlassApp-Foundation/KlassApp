@@ -63,7 +63,8 @@
                     </button>
                     @endif
                 @endif
-                <form method="POST" action="{{ $dismissUrl }}" class="inline" onsubmit="return confirm('Hide the setup bar? Your progress stays in the sidebar.');">
+                {{-- The × sits in the bar's top-right corner at every width, never on a row of its own. --}}
+                <form method="POST" action="{{ $dismissUrl }}" class="dv2-setup-close" onsubmit="return confirm('Hide the setup bar? Your progress stays in the sidebar.');">
                     @csrf
                     <button type="submit" class="dv2-x" data-testid="dashboard-v2-setup-dismiss" aria-label="Hide setup bar. Progress stays in the sidebar.">✕</button>
                 </form>

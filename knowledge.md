@@ -145,6 +145,9 @@ Keep the spike (teacher layout only) with the full-reload fallback.
 
 One short dated entry per merged PR: what changed, why, and what the next agent must know (rule 50). Entries older than ~30 days move to `docs/archive/knowledge/YYYY-MM.md` at the start of the next month.
 
+### 2026-12-10 — Dashboard setup bar: the × sits in the top-right corner (F5)
+At 390 the setup bar's × wrapped onto a row of its own (at 375 it sat beside Continue setup). Its form (`.dv2-setup-close`) is now absolutely placed in the bar's top-right corner at every width, and the bar keeps 56px of right padding so nothing runs under it. Tests: `DashboardV2Test::test_F5_setup_bar_close_sits_in_the_top_right_corner` and `e2e/polish/setup-bar-close-corner.spec.cjs` (the × within 12px of the corner, 44px, uncovered, at seven widths; a pointer tap asks to confirm and cancelling keeps the bar). The spec needs a demo school with an open setup step.
+
 ### 2026-12-10 — Student profile tabs: every tab on screen at 390 (F4)
 At 390 the profile's tab row (`.sp-tabs`, a second copy of the Ledger tab row that scrolled sideways with no cue) was cut at "F…", hiding Fees and Parents. The profile now uses the Ledger `.ka-tabs`, which wraps onto a second row on phones; the `.sp-tabs` rules are deleted (rule 51). Tests: `StudentProfileHeaderTest::test_F4_profile_tabs_are_the_ledger_tab_row_that_wraps` and `e2e/polish/student-profile-tabs.spec.cjs` (every tab inside the row and tappable at seven widths, the last tab tapped with the pointer).
 

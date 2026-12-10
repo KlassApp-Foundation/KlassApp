@@ -122,6 +122,24 @@ class DashboardV2Test extends TestCase
     }
 
 
+    /**
+     * F5 (2026-12-10 live check): at 390 the setup bar's × wrapped onto a row of its own. Its form
+     * is now pinned to the bar's top-right corner at every width, and the bar keeps room for it.
+     * The browser proof is e2e/polish/setup-bar-close-corner.spec.cjs.
+     */
+    public function test_F5_setup_bar_close_sits_in_the_top_right_corner(): void
+    {
+        $school = $this->makeSchool(['name' => 'Corner School']);
+        $admin = $this->makeAdmin($school);
+
+        $html = $this->render($admin)->assertOk()->getContent();
+        $this->assertMatchesRegularExpression('#<form method="POST" action="[^"]*" class="dv2-setup-close"[^>]*>\s*<input[^>]*name="_token"[^>]*>\s*<button type="submit" class="dv2-x" data-testid="dashboard-v2-setup-dismiss"#', $html);
+
+        $css = (string) file_get_contents(public_path('css/dashboard-v2.css'));
+        $this->assertMatchesRegularExpression('/\.dv2-setup\{position:relative;[^}]*padding:10px 56px 10px 14px/', $css);
+        $this->assertMatchesRegularExpression('/\.dv2-setup-close\{position:absolute;top:5px;right:6px;/', $css);
+    }
+
     public function test_greeting_uses_the_school_country_timezone(): void
     {
         $countryId = DB::table('countries')->insertGetId([

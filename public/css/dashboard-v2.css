@@ -4,7 +4,8 @@
    staging environment; external assets are the app-wide pattern. */
 .dv2-shell{background:transparent;min-height:0;padding:0}
 
-.dv2-setup{display:flex;flex-wrap:wrap;align-items:center;gap:12px;min-height:56px;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:14px;padding:10px 14px;margin:18px 0 4px}
+.dv2-setup{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:12px;min-height:56px;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:14px;padding:10px 56px 10px 14px;margin:18px 0 4px}
+.dv2-setup-close{position:absolute;top:5px;right:6px;margin:0}
 .dv2-setup b{font-size:14.5px;color:#0F172A;white-space:nowrap}
 .dv2-setup-bar{position:relative;height:6px;background:#DCFCE7;border-radius:999px;flex:1 1 140px;overflow:hidden;min-width:120px}
 .dv2-setup-bar i{position:absolute;inset:0 auto 0 0;background:#14532D;border-radius:999px}
