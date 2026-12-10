@@ -17,7 +17,7 @@ class ParentProfileController extends Controller
     public function show(Request $request, string $name, ParentProfileService $profiles)
     {
         $schoolId = (int) Auth::user()->school_id;
-        $parent = $profiles->find($schoolId, $name);
+        $parent = $profiles->findForView($schoolId, $name);
         $tab = (string) $request->query('tab', 'overview');
         if (! in_array($tab, ParentProfileTabs::VISIBLE, true)) {
             $tab = 'overview';

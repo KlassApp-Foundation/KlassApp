@@ -224,11 +224,7 @@ class PeopleListQuery
         $search = trim((string) $request->input('search', ''));
         $chip = $this->allowedChip($request, ['all', 'whatsapp', 'not_opted', 'never'], 'all');
 
-        $query = User::query()
-            ->with(['userprofile'])
-            ->where('school_id', $schoolId)
-            ->where('usergroup_id', 7)
-            ->whereIn('status', ['active', 'inactive']);
+        $query = LearnerParents::schoolParents($schoolId)->with(['userprofile']);
 
         if ($search !== '') {
             $query->where(function (Builder $builder) use ($search) {
@@ -254,10 +250,14 @@ class PeopleListQuery
             $kids = $children[$parent->id] ?? [];
             $wa = $whatsapp[$parent->id] ?? 'Not opted in';
             $seen = $logins[$parent->id] ?? null;
+            $key = filled($parent->name) ? $parent->name : $parent->id;
+            // A parent with no school (joined through WhatsApp) is viewed here but edited nowhere:
+            // the account may be linked to learners in more than one school.
+            $ownAccount = (int) $parent->school_id === $schoolId;
             $rows[] = [
                 'id' => $parent->id,
                 'name' => $this->personName($parent),
-                'profile_url' => url('/admin/parent/show/'.$parent->name),
+                'profile_url' => url('/admin/parent/show/'.$key),
                 'user' => $parent,
                 'card' => [
                     $kids !== [] ? implode(', ', $kids) : '—',
@@ -272,12 +272,12 @@ class PeopleListQuery
                         'last_login' => $seen ? 'seen' : 'never',
                     ],
                 ],
-                'menu' => [
-                    ['label' => 'View profile', 'href' => url('/admin/parent/show/'.$parent->name)],
-                    ['label' => 'Edit', 'href' => url('/admin/parent/edit/'.$parent->name)],
-                    ['label' => 'Link a child', 'href' => url('/admin/parent/edit/'.$parent->name)],
+                'menu' => array_values(array_filter([
+                    ['label' => 'View profile', 'href' => url('/admin/parent/show/'.$key)],
+                    $ownAccount ? ['label' => 'Edit', 'href' => url('/admin/parent/edit/'.$key)] : null,
+                    $ownAccount ? ['label' => 'Link a child', 'href' => url('/admin/parent/edit/'.$key)] : null,
                     ['label' => 'Open WhatsApp links', 'href' => url('/admin/whatsapp/parents')],
-                ],
+                ])),
             ];
         }
 
@@ -755,7 +755,7 @@ class PeopleListQuery
      */
     private function parentCounts(int $schoolId): array
     {
-        $base = User::query()->where('school_id', $schoolId)->where('usergroup_id', 7)->whereIn('status', ['active', 'inactive']);
+        $base = LearnerParents::schoolParents($schoolId);
         $opted = WhatsAppUser::query()->where('school_id', $schoolId)->where('opted_in', true)->select('user_id');
 
         return [
