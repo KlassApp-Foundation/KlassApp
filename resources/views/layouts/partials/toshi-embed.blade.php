@@ -77,7 +77,7 @@
         @if($ledgerShell ?? false)
         @endpersist
         @endif
-        <script src="{{ asset('js/toshi-entry-pill.js') }}?v={{ filemtime(public_path('js/toshi-entry-pill.js')) }}"@if($ledgerShell ?? false) data-navigate-once @endif></script>
+        <script src="{{ \App\Support\PublicAsset::url('js/toshi-entry-pill.js') }}"@if($ledgerShell ?? false) data-navigate-once @endif></script>
         <script{{ ($ledgerShell ?? false) ? ' data-navigate-once' : '' }}>
         (function () {
             var W_KEY = 'toshi_split_w';

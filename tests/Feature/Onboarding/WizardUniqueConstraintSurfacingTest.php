@@ -213,9 +213,9 @@ class WizardUniqueConstraintSurfacingTest extends TestCase
             'academic_year_id' => $otherYear->id,
             'user_id' => $holder->id,
             'standardLink_id' => $otherLink->id,
-            'klassapp_student_id' => 'KLS8880001',
-            'lin' => 'LIN2501001001',
         ]);
+        \App\Models\User::whereKey($holder->id)->update(['registration_number' => 'KLS8880001']);
+        \App\Services\Students\LearnerNumbers::store(\App\Models\User::find($holder->id), ['lin' => 'LIN2501001001']);
 
         $this->actingAs($this->admin);
         $component = Livewire::test(ManualOnboardingWizard::class);

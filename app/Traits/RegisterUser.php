@@ -175,10 +175,7 @@ trait RegisterUser
             $academic->school_id                    = $school_id;
             $academic->academic_year_id             = $academic_year_id;
             $academic->user_id                      = $user->id;
-            $academic->klassapp_student_id          = $klsNumber;
             $academic->standardLink_id              = $data->standard;
-            $academic->std_school_pay_number                  = $data->std_school_pay_number;
-            $academic->lin = $data->lin;
             $academic->school_student_id             = $data->school_student_id;
             $academic->board_registration_number    = $data->board_registration_number;
             $academic->mode_of_transport            = $data->mode_of_transport;
@@ -209,6 +206,7 @@ trait RegisterUser
             }
 
             $academic->save();
+            \App\Services\Students\LearnerNumbers::store($user, ['lin' => $data->lin, 'school_pay' => $data->std_school_pay_number]);
 
         \DB::commit();
         return $user;
@@ -289,10 +287,6 @@ trait RegisterUser
 
             $userprofile->joining_date          = date('Y-m-d',strtotime($data->joining_date));
 
-            if(!is_null($data->lin))
-            {
-                $userprofile->lin = $data->lin;
-            }
             if(!is_null($data->notes))
             {
                 $userprofile->notes = $data->notes;
@@ -333,7 +327,6 @@ trait RegisterUser
             $academic->academic_year_id             = $academic_year_id;
             $academic->user_id                      = $user_id;
             $academic->standardLink_id              = $data->standard;
-            $academic->std_school_pay_number                  = $data->std_school_pay_number;
             $academic->school_student_id             = $data->school_student_id;
             $academic->board_registration_number    = $data->board_registration_number;
             $academic->mode_of_transport            = $data->mode_of_transport;
@@ -363,6 +356,7 @@ trait RegisterUser
             }
 
             $academic->save();
+            \App\Services\Students\LearnerNumbers::store(User::find($user_id), array_filter(['lin' => $data->lin], fn ($v) => $v !== null) + ['school_pay' => $data->std_school_pay_number]);
 
         \DB::commit();
         return $userprofile;

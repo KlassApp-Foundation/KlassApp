@@ -174,7 +174,6 @@ test.describe('manual self-serve onboarding', () => {
                 \\\\App\\\\Models\\\\StudentAcademic::create([
                     'school_id' => $sid, 'academic_year_id' => $ay->id,
                     'user_id' => $student->id, 'standardLink_id' => $slIds[0],
-                    'klassapp_student_id' => $kid,
                 ]);
                 $regNumbers[] = $kid;
             }

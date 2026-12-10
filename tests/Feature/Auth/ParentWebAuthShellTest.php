@@ -85,18 +85,25 @@ class ParentWebAuthShellTest extends TestCase
         $dashboard = $this->get(route('parent.dashboard'));
 
         $dashboard->assertOk();
-        $dashboard->assertSee('Parent Portal');
+        $dashboard->assertSee('<h1>Home</h1>', false);
         $dashboard->assertSee('Dashboard');
         $dashboard->assertSee('Children');
     }
 
-    /** The WhatsApp line promises only messages that are sent: there is no weekly attendance message. */
-    public function test_dashboard_whatsapp_line_promises_only_what_is_sent(): void
+    /** Home promises no message that is not sent: there is no weekly attendance message (board D4-PA has no WhatsApp line). */
+    public function test_dashboard_promises_no_weekly_attendance_message(): void
     {
         $this->actingAs($this->parent)->get(route('parent.dashboard'))
             ->assertOk()
-            ->assertSee('When your school sends them, released results and fee receipts come to')
-            ->assertDontSee('weekly attendance summary');
+            ->assertDontSee('weekly attendance');
+    }
+
+    public function test_the_parent_dashboard_has_exactly_one_h1(): void
+    {
+        $html = $this->actingAs($this->parent)->get(route('parent.dashboard'))->assertOk()->getContent();
+
+        $this->assertSame(1, preg_match_all('/<h1[\s>]/', $html), 'one page heading');
+        $this->assertMatchesRegularExpression('/<h1>Home<\/h1>/', $html);
     }
 
     public function test_teacher_cannot_access_parent_dashboard(): void

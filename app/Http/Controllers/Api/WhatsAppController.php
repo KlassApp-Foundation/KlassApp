@@ -1040,11 +1040,9 @@ class WhatsAppController extends Controller
         // StudentIdGeneratorService::PATTERN from #1252
         // (branch cursor/t060-widen-student-id-c495): KLS plus 7 or 11 digits.
         if (preg_match(StudentIdGeneratorService::PATTERN, $trimmed)) {
-            $academic = \App\Models\StudentAcademic::where('klassapp_student_id', strtoupper($trimmed))
-                ->with(['user.school', 'standardLink.standard', 'school'])
-                ->first();
-            if ($academic && $academic->user && $academic->user->school_id) {
-                $this->requestKlassAppNumberLink($phone, $academic->user, ParentLinkRequest::profileNameOrNull($senderName), $sendText);
+            $learner = \App\Services\Students\LearnerNumbers::learnerByKls($trimmed);
+            if ($learner && $learner->school_id) {
+                $this->requestKlassAppNumberLink($phone, $learner, ParentLinkRequest::profileNameOrNull($senderName), $sendText);
 
                 return;
             }
@@ -1214,9 +1212,7 @@ class WhatsAppController extends Controller
      */
     protected function processCodeVerificationForMeta(string $phone, string $code, callable $sendText, callable $sendButtons): void
     {
-        $studentAcademic = StudentAcademic::where('std_school_pay_number', $code)
-            ->whereNull('deleted_at')
-            ->first();
+        $studentAcademic = \App\Services\Students\LearnerNumbers::classRow(\App\Services\Students\LearnerNumbers::learnerBySchoolPay($code));
 
         if (!$studentAcademic) {
             $sendText(
@@ -1397,14 +1393,12 @@ class WhatsAppController extends Controller
         // Parent (ug7): a KlassApp number asks the school to link another child.
         if ($role === 7 && preg_match(StudentIdGeneratorService::PATTERN, $normalised)) {
             $kls = strtoupper($normalised);
-            $academic = \App\Models\StudentAcademic::where('klassapp_student_id', $kls)
-                ->with(['user.school', 'standardLink.standard', 'school'])
-                ->first();
+            $learner = \App\Services\Students\LearnerNumbers::learnerByKls($kls);
 
-            if ($academic && $academic->user && $academic->user->school_id) {
+            if ($learner && $learner->school_id) {
                 $this->requestKlassAppNumberLink(
                     $phone,
-                    $academic->user,
+                    $learner,
                     ParentLinkRequest::profileNameOrNull($senderName),
                     fn (string $message, ?string $flowType = null, ?int $userId = null) =>
                         $whatsAppService->sendText($phone, $message, $flowType, $userId ?? $user->user_id),

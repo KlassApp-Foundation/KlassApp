@@ -207,7 +207,12 @@ class SchoolExamSetTabsTest extends TestCase
             '.ka-exam-tabs{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;',
             $css,
         );
-        $this->assertStringNotContainsString('grid-template-columns:repeat(3,minmax(0,1fr))', $css);
+        // The exam tabs never fall back to a three-column grid (other components may use one).
+        preg_match_all('/\.ka-exam-tabs[^{]*\{[^}]*\}/', $css, $tabRules);
+        $this->assertNotEmpty($tabRules[0]);
+        foreach ($tabRules[0] as $rule) {
+            $this->assertStringNotContainsString('grid-template-columns', $rule);
+        }
         $this->assertStringContainsString('[data-testid="exams-marks"]{overflow-x:hidden}', $css);
         $this->assertStringNotContainsString('incomplete', strtolower($html));
         $this->assertStringNotContainsString('re-weight', strtolower($html));

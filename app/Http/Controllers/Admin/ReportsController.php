@@ -45,11 +45,11 @@ class ReportsController extends Controller
     public function holidayFormat()
     {
         //
-        $csv = Writer::createFromFileObject(new \SplTempFileObject());
+        $csv = Writer::from(new \SplTempFileObject());
 
         $csv->insertOne(['title','date']);
 
-        $csv->output('School Plus Add Holiday Format'.date('_d-m-Y_H:i').'.csv');
+        $csv->download('School Plus Add Holiday Format'.date('_d-m-Y_H:i').'.csv');
        
         $message=('Downloaded Sample Format File Successfully');
 
@@ -102,7 +102,7 @@ class ReportsController extends Controller
             $school_id = Auth::user()->school_id;
             $academic_year = SiteHelper::getAcademicYear($school_id);
             $holidays = Events::where([['school_id',$school_id],['academic_year_id',$academic_year->id],['category','holidays']])->orderBy('start_date','ASC')->get();   
-            $csv = Writer::createFromFileObject(new \SplTempFileObject());
+            $csv = Writer::from(new \SplTempFileObject());
 
             if(count($holidays) > 0)
             {   
@@ -119,10 +119,10 @@ class ReportsController extends Controller
             else
             {
                 $csv->insertOne(['No Records Found']);
-                $csv->output('SP Holiday Export'.date('_d-m-Y_H:i').'.csv');
+                $csv->download('SP Holiday Export'.date('_d-m-Y_H:i').'.csv');
             }
 
-            $csv->output('SP Holiday Export'.date('_d-m-Y_H:i').'.csv');
+            $csv->download('SP Holiday Export'.date('_d-m-Y_H:i').'.csv');
 
             $message=trans('messages.export_success_msg',['module' => 'Holiday']);
 
@@ -202,7 +202,7 @@ class ReportsController extends Controller
             {
                 $users = User::BySchool(Auth::user()->school_id)->ByRole(6)->ByStatus('active')->get();
             }    
-            $csv = Writer::createFromFileObject(new \SplTempFileObject());
+            $csv = Writer::from(new \SplTempFileObject());
 
             if(count($users) > 0)
             {   
@@ -213,7 +213,7 @@ class ReportsController extends Controller
                     foreach ($user->feePayment as $feePayment) 
                     {
                         $csv->insertOne([
-                            $user->studentAcademicLatest->std_school_pay_number,
+                            \App\Services\Students\LearnerNumbers::schoolPay($user),
                             $user->studentAcademicLatest->standardLink->StandardSection,
                             $user->userprofile->firstname,
                             $user->userprofile->lastname,
@@ -230,10 +230,10 @@ class ReportsController extends Controller
             else
             {
                 $csv->insertOne(['No Records Found']);
-                $csv->output('SP Student Export Fee Payment'.date('_d-m-Y_H:i').'.csv');
+                $csv->download('SP Student Export Fee Payment'.date('_d-m-Y_H:i').'.csv');
             }
 
-            $csv->output('SP Student Export Fee Payment'.date('_d-m-Y_H:i').'.csv');
+            $csv->download('SP Student Export Fee Payment'.date('_d-m-Y_H:i').'.csv');
 
             $message=trans('messages.export_success_msg',['module' => 'Fee Payment']);
 
@@ -253,7 +253,7 @@ class ReportsController extends Controller
             if($type == 'student')
             {
                 $users = User::with('userprofile')->where('school_id',Auth::user()->school_id)->ByRole(6)->get();    
-                $csv = Writer::createFromFileObject(new \SplTempFileObject());
+                $csv = Writer::from(new \SplTempFileObject());
 
                 if(count($users) > 0)
                 {   
@@ -262,7 +262,7 @@ class ReportsController extends Controller
                     foreach($users as $user)
                     { 
                         $csv->insertOne([
-                            $user->studentAcademicLatest->std_school_pay_number,
+                            \App\Services\Students\LearnerNumbers::schoolPay($user),
                             $user->studentAcademicLatest->standardLink->StandardSection,
                             $user->userprofile->firstname,
                             $user->userprofile->lastname,
@@ -273,10 +273,10 @@ class ReportsController extends Controller
                 else
                 {
                     $csv->insertOne(['No Records Found']);
-                    $csv->output('SP Student Export Birthday'.date('_d-m-Y_H:i').'.csv');
+                    $csv->download('SP Student Export Birthday'.date('_d-m-Y_H:i').'.csv');
                 }
 
-                $csv->output('SP Student Export Birthday'.date('_d-m-Y_H:i').'.csv');
+                $csv->download('SP Student Export Birthday'.date('_d-m-Y_H:i').'.csv');
 
                 $message=trans('messages.export_success_msg',['module' => 'Student Birthday']);
 
@@ -292,7 +292,7 @@ class ReportsController extends Controller
             elseif($type == 'teacher')
             {
                 $users = User::with('userprofile')->where('school_id',Auth::user()->school_id)->ByRole(5)->get();    
-                $csv = Writer::createFromFileObject(new \SplTempFileObject());
+                $csv = Writer::from(new \SplTempFileObject());
 
                 if(count($users) > 0)
                 {   
@@ -313,10 +313,10 @@ class ReportsController extends Controller
                 else
                 {
                     $csv->insertOne(['No Records Found']);
-                    $csv->output('SP Teacher Export Birthday'.date('_d-m-Y_H:i').'.csv');
+                    $csv->download('SP Teacher Export Birthday'.date('_d-m-Y_H:i').'.csv');
                 }
 
-                $csv->output('SP Teacher Export Birthday'.date('_d-m-Y_H:i').'.csv');
+                $csv->download('SP Teacher Export Birthday'.date('_d-m-Y_H:i').'.csv');
 
                 $message=trans('messages.export_success_msg',['module' => 'Teacher Birthday']);
 
@@ -342,7 +342,7 @@ class ReportsController extends Controller
             {
                 $users = User::BySchool(Auth::user()->school_id)->ByRole(6)->ByStatus('active')->get();
             }
-            $csv = Writer::createFromFileObject(new \SplTempFileObject());
+            $csv = Writer::from(new \SplTempFileObject());
 
             if(count($users) > 0)
             {   
@@ -368,10 +368,10 @@ class ReportsController extends Controller
             else
             {
                 $csv->insertOne(['No Records Found']);
-                $csv->output('SP Export Active Student'.date('_d-m-Y_H:i').'.csv');
+                $csv->download('SP Export Active Student'.date('_d-m-Y_H:i').'.csv');
             }
 
-            $csv->output('SP Export Active Student'.date('_d-m-Y_H:i').'.csv');
+            $csv->download('SP Export Active Student'.date('_d-m-Y_H:i').'.csv');
 
             $message=trans('messages.export_success_msg',['module' => 'Active Students']);
 
@@ -396,7 +396,7 @@ class ReportsController extends Controller
             {
                 $users = User::BySchool(Auth::user()->school_id)->ByRole(6)->ByStatus('exit')->get();
             }
-            $csv = Writer::createFromFileObject(new \SplTempFileObject());
+            $csv = Writer::from(new \SplTempFileObject());
 
             if(count($users) > 0)
             {   
@@ -423,10 +423,10 @@ class ReportsController extends Controller
             else
             {
                 $csv->insertOne(['No Records Found']);
-                $csv->output('SP Export Exit Student'.date('_d-m-Y_H:i').'.csv');
+                $csv->download('SP Export Exit Student'.date('_d-m-Y_H:i').'.csv');
             }
 
-            $csv->output('SP Export Exit Student'.date('_d-m-Y_H:i').'.csv');
+            $csv->download('SP Export Exit Student'.date('_d-m-Y_H:i').'.csv');
 
             $message=trans('messages.export_success_msg',['module' => 'Exit Student']);
 
@@ -451,7 +451,7 @@ class ReportsController extends Controller
             {
                 $users = User::BySchool(Auth::user()->school_id)->ByRole(6)->ByStatus('inactive')->get();
             }
-            $csv = Writer::createFromFileObject(new \SplTempFileObject());
+            $csv = Writer::from(new \SplTempFileObject());
 
             if(count($users) > 0)
             {   
@@ -478,10 +478,10 @@ class ReportsController extends Controller
             else
             {
                 $csv->insertOne(['No Records Found']);
-                $csv->output('SP Export Suspended Student'.date('_d-m-Y_H:i').'.csv');
+                $csv->download('SP Export Suspended Student'.date('_d-m-Y_H:i').'.csv');
             }
 
-            $csv->output('SP Export Suspended Student'.date('_d-m-Y_H:i').'.csv');
+            $csv->download('SP Export Suspended Student'.date('_d-m-Y_H:i').'.csv');
 
             $message=trans('messages.export_success_msg',['module' => 'Suspended Student']);
 
@@ -508,7 +508,7 @@ class ReportsController extends Controller
                     })->get();
                 $users = ParentDetailResource::collection($users);
             }
-            $csv = Writer::createFromFileObject(new \SplTempFileObject());
+            $csv = Writer::from(new \SplTempFileObject());
 
             if(count($users) > 0)
             {   
@@ -540,10 +540,10 @@ class ReportsController extends Controller
             else
             {
                 $csv->insertOne(['No Records Found']);
-                $csv->output('SP Parent Export'.date('_d-m-Y_H:i').'.csv');
+                $csv->download('SP Parent Export'.date('_d-m-Y_H:i').'.csv');
             }
 
-            $csv->output('SP Parent Export'.date('_d-m-Y_H:i').'.csv');
+            $csv->download('SP Parent Export'.date('_d-m-Y_H:i').'.csv');
 
             $message=trans('messages.export_success_msg',['module' => 'Parent']);
 
@@ -570,13 +570,13 @@ class ReportsController extends Controller
             }
             else
             {
-                $csv = Writer::createFromFileObject(new \SplTempFileObject());
+                $csv = Writer::from(new \SplTempFileObject());
                 $csv->insertOne(['Inventory module not available']);
-                $csv->output('SP Export Current Stock'.date('_d-m-Y_H:i').'.csv');
+                $csv->download('SP Export Current Stock'.date('_d-m-Y_H:i').'.csv');
                 return;
             }  
 
-            $csv = Writer::createFromFileObject(new \SplTempFileObject());
+            $csv = Writer::from(new \SplTempFileObject());
 
             if(count($products) > 0)
             {   
@@ -596,10 +596,10 @@ class ReportsController extends Controller
             else
             {
                 $csv->insertOne(['No Records Found']);
-                $csv->output('SP Export Current Stock'.date('_d-m-Y_H:i').'.csv');
+                $csv->download('SP Export Current Stock'.date('_d-m-Y_H:i').'.csv');
             }
 
-            $csv->output('SP Export Current Stock'.date('_d-m-Y_H:i').'.csv');
+            $csv->download('SP Export Current Stock'.date('_d-m-Y_H:i').'.csv');
 
             $message=trans('messages.export_success_msg',['module' => 'Current Stock']);
 
@@ -617,9 +617,9 @@ class ReportsController extends Controller
     {
         if (!class_exists('Gegok12\Inventory\Models\PurchaseOrder') && !class_exists('App\Models\PurchaseOrder'))
         {
-            $csv = Writer::createFromFileObject(new \SplTempFileObject());
+            $csv = Writer::from(new \SplTempFileObject());
             $csv->insertOne(['Inventory module not available']);
-            $csv->output('SP Export Monthly Purchase'.date('_d-m-Y_H:i').'.csv');
+            $csv->download('SP Export Monthly Purchase'.date('_d-m-Y_H:i').'.csv');
             return;
         }
 
@@ -652,7 +652,7 @@ class ReportsController extends Controller
                 }
             }
              
-            $csv = Writer::createFromFileObject(new \SplTempFileObject());
+            $csv = Writer::from(new \SplTempFileObject());
 
             if(count($purchases) > 0)
             {   
@@ -671,10 +671,10 @@ class ReportsController extends Controller
             else
             {
                 $csv->insertOne(['No Records Found']);
-                $csv->output('SP Export Monthly Purchase'.date('_d-m-Y_H:i').'.csv');
+                $csv->download('SP Export Monthly Purchase'.date('_d-m-Y_H:i').'.csv');
             }
 
-            $csv->output('SP Export Monthly Purchase'.date('_d-m-Y_H:i').'.csv');
+            $csv->download('SP Export Monthly Purchase'.date('_d-m-Y_H:i').'.csv');
 
             $message=trans('messages.export_success_msg',['module' => 'Monthly Purchase']);
 
@@ -692,9 +692,9 @@ class ReportsController extends Controller
     {
         if (!class_exists('Gegok12\Inventory\Models\SalesOrder') && !class_exists('App\Models\SalesOrder'))
         {
-            $csv = Writer::createFromFileObject(new \SplTempFileObject());
+            $csv = Writer::from(new \SplTempFileObject());
             $csv->insertOne(['Inventory module not available']);
-            $csv->output('SP Export Monthly Sales'.date('_d-m-Y_H:i').'.csv');
+            $csv->download('SP Export Monthly Sales'.date('_d-m-Y_H:i').'.csv');
             return;
         }
 
@@ -727,7 +727,7 @@ class ReportsController extends Controller
                 }
             }
 
-            $csv = Writer::createFromFileObject(new \SplTempFileObject());
+            $csv = Writer::from(new \SplTempFileObject());
 
             if(count($sales) > 0)
             {   
@@ -748,10 +748,10 @@ class ReportsController extends Controller
             else
             {
                 $csv->insertOne(['No Records Found']);
-                $csv->output('SP Export Monthly sales'.date('_d-m-Y_H:i').'.csv');
+                $csv->download('SP Export Monthly sales'.date('_d-m-Y_H:i').'.csv');
             }
 
-            $csv->output('SP Export Monthly sales'.date('_d-m-Y_H:i').'.csv');
+            $csv->download('SP Export Monthly sales'.date('_d-m-Y_H:i').'.csv');
 
             $message=trans('messages.export_success_msg',['module' => 'Monthly sales']);
 

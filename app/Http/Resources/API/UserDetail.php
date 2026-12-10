@@ -48,7 +48,7 @@ class UserDetail extends JsonResource
 
             'aadharNumber'              =>  $this->aadhar_number,
 
-            'lin'                =>  $this->lin,
+            'lin'                =>  \App\Services\Students\LearnerNumbers::lin($this->resource),
 
             'emailId'                   =>  $this->email,
 
@@ -68,7 +68,7 @@ class UserDetail extends JsonResource
 
             'academicYear'              =>  $this->studentAcademicLatest->academicYear->name,
 
-            'StdSchoolPayNumber'                =>  $this->studentAcademicLatest->std_school_pay_number,
+            'StdSchoolPayNumber'                =>  \App\Services\Students\LearnerNumbers::schoolPay($this->resource),
 
             'schoolStudentId'           =>  $this->studentAcademicLatest->school_student_id,
 

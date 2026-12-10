@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\Teacher;
 
-use App\Helpers\SiteHelper;
 use App\Models\AcademicTerm;
 use App\Models\AcademicYear;
 use App\Models\Academics\Exam;
@@ -10,7 +9,6 @@ use App\Models\Academics\ExamMarksSubmission;
 use App\Models\Academics\ExamType;
 use App\Models\Academics\Marks;
 use App\Models\School;
-use App\Models\SchoolDetail;
 use App\Models\Section;
 use App\Models\Standard;
 use App\Models\StandardLink;
@@ -121,50 +119,31 @@ class TeacherHomeMarksTilesTest extends TestCase
         $this->allocate($this->englishTeacher, $this->english);
     }
 
-    public function test_exams_to_mark_are_labelled_marks_needing_you_and_upcoming_exams_stay_on_the_board(): void
+    public function test_a_subject_teacher_sees_their_own_sheet_and_the_class_head_sees_every_subject(): void
     {
         $this->exam($this->maths, $this->mathsTeacher, 'undone', now()->addDays(3));
-        $past = $this->exam($this->english, $this->englishTeacher, 'undone', now()->subDay());
+        $this->exam($this->english, $this->englishTeacher, 'undone', now()->subDay());
 
         $html = $this->page($this->mathsTeacher);
-
         $this->assertStringContainsString('data-testid="teacher-dashboard"', $html);
-        $this->assertStringContainsString('data-testid="teacher-attention"', $html);
-        $this->assertStringContainsString('Marks needing attention', $html);
-        $this->assertMatchesRegularExpression('/data-testid="marks-needing-you-count">\s*1\s*</', $html);
-        $this->assertStringContainsString('Marks needing you', $html);
-        $this->assertStringContainsString('exams to mark', $html);
-        $this->assertMatchesRegularExpression('/data-testid="upcoming-exams-count">\s*1\s*</', $html);
-        $this->assertStringContainsString('Upcoming exams', $html);
-        $this->assertStringContainsString('Mathematics', $html);
+        $this->assertMatchesRegularExpression('/data-testid="kpi-sheets-to-submit"[\s\S]*?<p class="ka-kpi__value">1<\/p>\s*<p class="ka-kpi__context">Mathematics, P.5<\/p>/', $html);
         $this->assertStringNotContainsString('English', $html);
-        $this->assertStringNotContainsString('data-testid="release-marks-button"', $html);
-        $this->assertStringContainsString('data-testid="teacher-corrections-empty"', $html);
 
         $classHead = $this->page($this->classHead);
-        $this->assertMatchesRegularExpression('/data-testid="marks-needing-you-count">\s*2\s*</', $classHead);
-        $this->assertMatchesRegularExpression('/data-testid="upcoming-exams-count">\s*1\s*</', $classHead);
-        $this->assertStringContainsString('data-testid="release-marks-button"', $classHead);
-        $this->assertStringContainsString('Release marks', $classHead);
-        $this->assertStringContainsString(route('teacher.attendance.register'), $classHead);
-        $this->assertStringContainsString('Mathematics', $classHead);
-        $this->assertStringContainsString('English', $classHead);
-        $this->assertNotSame($past->id, 0);
+        $this->assertMatchesRegularExpression('/data-testid="kpi-subjects-approved"[\s\S]*?<p class="ka-kpi__context">of 2, Mid Term<\/p>[\s\S]*?English and Mathematics not yet/', $classHead);
     }
 
-    public function test_a_subject_teacher_does_not_see_another_teachers_exam_or_the_release_button(): void
+    public function test_a_subject_teacher_does_not_see_another_teachers_exam(): void
     {
         $this->exam($this->maths, $this->mathsTeacher, 'undone', now()->addDay());
 
         $html = $this->page($this->englishTeacher);
 
-        $this->assertMatchesRegularExpression('/data-testid="marks-needing-you-count">\s*0\s*</', $html);
-        $this->assertMatchesRegularExpression('/data-testid="upcoming-exams-count">\s*0\s*</', $html);
+        $this->assertMatchesRegularExpression('/data-testid="kpi-sheets-to-submit"[\s\S]*?<p class="ka-kpi__value">0<\/p>/', $html);
         $this->assertStringNotContainsString('Mathematics', $html);
-        $this->assertStringNotContainsString('data-testid="release-marks-button"', $html);
     }
 
-    public function test_returned_work_is_listed_for_the_subject_teacher_and_the_class_head_only(): void
+    public function test_returned_work_is_listed_for_the_subject_teacher_only(): void
     {
         $exam = $this->exam($this->maths, $this->mathsTeacher, 'submitted', now()->subDays(2));
         ExamMarksSubmission::create([
@@ -179,22 +158,14 @@ class TeacherHomeMarksTilesTest extends TestCase
         ]);
 
         $owner = $this->page($this->mathsTeacher);
-        $this->assertStringContainsString('Marks &amp; corrections', $owner);
-        $this->assertStringContainsString('data-testid="teacher-correction"', $owner);
+        $this->assertStringContainsString('Mathematics, P.5 was returned', $owner);
         $this->assertStringContainsString('Recheck the totals.', $owner);
-        $this->assertStringContainsString('data-testid="teacher-marks-entry-link"', $owner);
-        $this->assertStringContainsString('Fix and resubmit', $owner);
-        $this->assertMatchesRegularExpression('/data-testid="teacher-returned-count">\s*1\s*</', $owner);
-        $this->assertMatchesRegularExpression('/data-testid="marks-needing-you-count">\s*0\s*</', $owner);
-
-        $head = $this->page($this->classHead);
-        $this->assertStringContainsString('Recheck the totals.', $head);
-        $this->assertStringContainsString('data-testid="release-marks-button"', $head);
+        $this->assertStringContainsString('Fix in Marks, Mathematics · P.5', $owner);
+        $this->assertMatchesRegularExpression('/data-testid="kpi-sheets-to-submit"[\s\S]*?<p class="ka-kpi__value">1<\/p>/', $owner);
 
         $other = $this->page($this->englishTeacher);
         $this->assertStringNotContainsString('Recheck the totals.', $other);
         $this->assertStringNotContainsString('Mathematics', $other);
-        $this->assertStringContainsString('data-testid="teacher-corrections-empty"', $other);
     }
 
     public function test_another_schools_exams_stay_on_that_school(): void
@@ -255,45 +226,12 @@ class TeacherHomeMarksTilesTest extends TestCase
         ]));
 
         $home = $this->page($this->classHead);
-        $this->assertStringContainsString('Mathematics', $home);
-        $this->assertStringNotContainsString('Quarantine Subject', $home);
+        $this->assertStringContainsString('Mathematics not yet', $home);
+        $this->assertStringNotContainsString('Quarantine', $home);
 
         $away = $this->page($stranger);
-        $this->assertStringContainsString('Quarantine Subject', $away);
         $this->assertStringNotContainsString('Mathematics', $away);
         $this->assertStringNotContainsString('Recheck', $away);
-        $this->assertStringContainsString('data-testid="release-marks-button"', $away);
-    }
-
-    public function test_release_button_follows_class_headship_and_the_school_switch(): void
-    {
-        $this->section->forceFill(['class_teacher_id' => null])->save();
-        $this->link->forceFill(['class_teacher_id' => $this->mathsTeacher->id])->save();
-
-        $streamHead = $this->page($this->mathsTeacher);
-        $this->assertStringContainsString('data-testid="release-marks-button"', $streamHead);
-
-        $subjectOnly = $this->page($this->englishTeacher);
-        $this->assertStringNotContainsString('data-testid="release-marks-button"', $subjectOnly);
-
-        SchoolDetail::create([
-            'school_id' => $this->school->id,
-            'meta_key' => SiteHelper::TEACHERS_MAY_RELEASE_MARKS_KEY,
-            'meta_value' => '0',
-        ]);
-        SiteHelper::forgetTeachersMayReleaseMarks((int) $this->school->id);
-
-        $switchedOff = $this->page($this->mathsTeacher);
-        $this->assertStringNotContainsString('data-testid="release-marks-button"', $switchedOff);
-        $this->assertStringContainsString('data-testid="teacher-dashboard"', $switchedOff);
-    }
-
-    public function test_phone_layout_keeps_two_columns_and_full_width_actions(): void
-    {
-        $css = file_get_contents(public_path('css/dashboard-refresh.css'));
-        $this->assertStringContainsString('.teacher-kpis { grid-template-columns: 1fr 1fr; }', $css);
-        $this->assertStringContainsString('.teacher-actions > a { flex: 1 1 100%; min-height: 48px; }', $css);
-        $this->assertStringContainsString('.teacher-row a { min-height: 44px; }', $css);
     }
 
     public function test_expected_count_spans_all_streams_of_a_section_not_only_the_first_link(): void
@@ -343,13 +281,12 @@ class TeacherHomeMarksTilesTest extends TestCase
 
         $html = $this->page($this->mathsTeacher);
 
-        // Before the fix: detail would show "10 of 5 entered" (only stream A counted).
-        // After the fix: both streams are summed → "10 of 10 entered".
-        $this->assertStringContainsString('10 of 10 entered', $html);
-        $this->assertStringNotContainsString('10 of 5 entered', $html);
+        // The sheet counts every stream of the section: 10 of 10, never 10 of 5.
+        $this->assertStringContainsString('10 of 10 saved', $html);
+        $this->assertStringNotContainsString('10 of 5 saved', $html);
     }
 
-    public function test_subject_averages_tile_shows_proper_case_names_not_all_caps(): void
+    public function test_subject_names_show_in_proper_case_not_all_caps(): void
     {
         // Subject::getNameAttribute() always uppercases the stored value. The board's
         // subjectAverages() must apply DisplayName::proper() so the tile shows "Mathematics"

@@ -27,7 +27,7 @@
     ul { list-style: none; }
     #recordingslist audio { display: block; margin-bottom: 10px; }
   </style>
-   <link href="{{url('css/audio-style.css')}}" rel="stylesheet" type="text/css" />
-  <script src="{{url('audio/WebAudioRecorder.min.js')}}"></script>
-  <script src="{{url('audio/app.js')}}"></script>
+   <link href="{{ \App\Support\PublicAsset::url('css/audio-style.css') }}" rel="stylesheet" type="text/css" />
+  <script src="{{ \App\Support\PublicAsset::url('audio/WebAudioRecorder.min.js') }}"></script>
+  <script src="{{ \App\Support\PublicAsset::url('audio/app.js') }}"></script>
 @endpush

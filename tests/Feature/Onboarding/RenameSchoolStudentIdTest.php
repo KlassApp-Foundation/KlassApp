@@ -115,10 +115,10 @@ class RenameSchoolStudentIdTest extends TestCase
     }
 
     #[Test]
-    public function klassapp_student_id_still_stores_after_rename(): void
+    public function kls_number_still_stores_after_rename(): void
     {
         // Verify the platform ID field still works after the rename —
-        // the rename should not break the existing klassapp_student_id column.
+        // the rename should not break the learner's KLS number (users.registration_number).
         $student = $this->createStudent();
 
         $sa = StudentAcademic::create([
@@ -126,10 +126,10 @@ class RenameSchoolStudentIdTest extends TestCase
             'academic_year_id' => $this->standardLink->academic_year_id,
             'user_id' => $student->id,
             'standardLink_id' => $this->standardLink->id,
-            'klassapp_student_id' => 'KLS0010001',
         ]);
+        \App\Models\User::whereKey($student->id)->update(['registration_number' => 'KLS0010001']);
 
-        $this->assertEquals('KLS0010001', $sa->fresh()->klassapp_student_id);
+        $this->assertEquals('KLS0010001', \App\Services\Students\LearnerNumbers::kls(\App\Models\User::find($sa->user_id)));
     }
 
     #[Test]
@@ -137,7 +137,7 @@ class RenameSchoolStudentIdTest extends TestCase
     {
         // Verify the bug is gone: AdmissionUser::CreateStudent should NOT copy
         // registration_number into school_student_id (formerly id_card_number).
-        // The KLS platform ID is already stored in klassapp_student_id and
+        // The KLS platform ID is already stored in users.registration_number and
         // users.registration_number — copying it into school_student_id conflates
         // two different identity systems.
         $source = file(app_path('Traits/AdmissionUser.php'));

@@ -101,7 +101,7 @@
         }
     ],
     "require": {
-        "php": "^8.4",
+        "php": "^8.5",
         "aws/aws-sdk-php-laravel": "^3.11",
         "bacon/bacon-qr-code": "^3.0",
         "barryvdh/laravel-dompdf": "^3.1",
@@ -126,9 +126,10 @@
         "league/flysystem": "^3.36",
         "league/flysystem-aws-s3-v3": "^3.35.3",
         "livewire/livewire": "^3.4",
-        "maatwebsite/excel": "3.1.70",
+        "maatwebsite/excel": "^4.0",
         "mallardduck/blade-lucide-icons": "^2.0.47",
         "nckg/laravel-impersonate": "4.0.1",
+        "phpoffice/phpspreadsheet": "^5.12",
         "phpoffice/phpword": "^1.4",
         "predis/predis": "^3.7.1",
         "pusher/pusher-php-server": "^7.3",
@@ -173,6 +174,9 @@
         }
     },
     "config": {
+        "platform": {
+            "php": "8.5.0"
+        },
         "preferred-install": "dist",
         "sort-packages": true,
         "optimize-autoloader": true,

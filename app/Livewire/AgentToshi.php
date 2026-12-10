@@ -3025,7 +3025,7 @@ class AgentToshi extends Component
         $lines = $students->take(8)->map(function ($u) {
             $sa = $u->studentAcademicLatest;
             $class = $sa?->standardLink?->section?->name ?? '—';
-            $kid = $sa?->klassapp_student_id ?? '';
+            $kid = \App\Services\Students\LearnerNumbers::kls($u) ?? '';
             return "  • **".($u->displayName ?: $u->name)."** ({$class}) — {$kid}";
         })->implode("\n");
         $more = $students->count() > 8 ? "\n  … and " . ($students->count() - 8) . " more" : '';
@@ -3041,7 +3041,7 @@ class AgentToshi extends Component
         $sa = $student->studentAcademicLatest;
         $section = $sa?->standardLink?->section;
         $className = $section?->name ?? '—';
-        $klassappId = $sa?->klassapp_student_id ?? '—';
+        $klassappId = \App\Services\Students\LearnerNumbers::kls($student) ?? '—';
         $studentId = $student->id;
 
         // Fee summary
@@ -7213,7 +7213,7 @@ class AgentToshi extends Component
 
                 // ── Students: delegate to OnboardingEngine ──
                 // Fixes: random password per student, is_reset=1, Userprofile.alternate_no for phone,
-                // proper StandardLink resolution, klassapp_student_id via nextForStudent.
+                // proper StandardLink resolution, the KLS number via nextForStudent (LearnerNumbers).
                 // Gender + school_student_id + board_registration_number pass through to the engine.
                 if (!empty($this->studentList) || !empty($this->actionData['students'])) {
                     $studentRecords = !empty($this->actionData['students'])

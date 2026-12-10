@@ -185,7 +185,7 @@ final class DemoFollowAlong
             if (! $hasExam[$sectionId]) {
                 continue;
             }
-            $code = DemoStudentCode::fromKls($academic->user->registration_number ?: $academic->klassapp_student_id);
+            $code = DemoStudentCode::fromKls(\App\Services\Students\LearnerNumbers::kls($academic->user));
             if ($code === null) {
                 continue;
             }

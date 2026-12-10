@@ -515,10 +515,9 @@ class MarksReleaseTest extends TestCase
         $this->assertStringNotContainsString('256700000201', $logs->pluck('properties')->implode(' '));
     }
 
-    public function test_task9_release_marks_button_is_on_the_dashboard_and_marks_pages(): void
+    public function test_task9_release_marks_button_is_on_the_marks_pages(): void
     {
         $admin = $this->admin();
-        $this->actingAs($admin)->get('/admin/dashboard')->assertOk()->assertSee('data-testid="release-marks-button"', false);
         $this->actingAs($admin)->get('/admin/marks/classes')->assertOk()->assertSee('data-testid="release-marks-button"', false);
 
         $teacher = $this->teacher();

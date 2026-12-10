@@ -68,7 +68,7 @@ KlassApp is a Laravel 12 application. There is no one-line install script. Local
 
 ### Requirements
 
-- PHP 8.4+, Composer 2, Node.js 20+ (or current LTS), npm
+- PHP 8.5+, Composer 2, Node.js 20+ (or current LTS), npm
 - MySQL 8 and Redis 7 — or Docker Compose from this repo
 - Git
 
@@ -191,7 +191,7 @@ Staging is a separate Laravel Cloud environment with demo/seed data (not a produ
 
 | Layer | Notes |
 |---|---|
-| PHP / Laravel | 8.4 / Laravel 12 |
+| PHP / Laravel | 8.5 / Laravel 13 |
 | UI | Blade, Livewire 3, Vue 3.5 via `@vue/compat` (MODE 2), Vite 8 |
 | CSS | Tailwind CSS 4 (CSS-first; no `tailwind.config.js`) |
 | Data | MySQL 8, Redis 7 |

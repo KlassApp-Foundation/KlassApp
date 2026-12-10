@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Models\Userprofile;
 use App\Services\OnboardingEngine;
 use App\Services\StudentIdGeneratorService;
+use App\Services\Students\LearnerNumbers;
 use App\Support\PhoneCountry;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -49,9 +50,7 @@ final class SimpleRosterForm
     /** The student's KLS number: the year's record first, then the user (seeded learners carry it there). */
     public function klsNumber(User $student, ?StudentAcademic $academic = null): string
     {
-        $academic ??= $this->academic($student);
-
-        return trim((string) ($academic?->klassapp_student_id ?: $student->registration_number ?: ''));
+        return (string) LearnerNumbers::kls($student);
     }
 
     /**
@@ -301,12 +300,10 @@ final class SimpleRosterForm
         return isset($errors['registration_number']) ? null : $kls;
     }
 
-    /** The KLS number is stored on the user, the profile and the year's record, as everywhere else. */
+    /** The KLS number lives on the learner (LearnerNumbers), never on the year's record. */
     private function storeKls(User $student, StudentAcademic $academic, string $kls): void
     {
-        $student->forceFill(['registration_number' => $kls])->save();
-        $student->userprofile?->forceFill(['registration_number' => $kls])->save();
-        $academic->forceFill(['klassapp_student_id' => $kls])->save();
+        LearnerNumbers::replaceKls($student, $kls);
     }
 
     private function academic(User $student): ?StudentAcademic

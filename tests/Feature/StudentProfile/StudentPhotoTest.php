@@ -44,7 +44,7 @@ class StudentPhotoTest extends TestCase
         $this->actingAs($this->admin)->followingRedirects()->post($this->url(), ['photo' => UploadedFile::fake()->image('b.jpg')])->assertSee('Photo saved.');
 
         $html = $this->actingAs($this->admin)->get('/admin/students/'.$this->student->id)->getContent();
-        $this->assertStringContainsString('data-testid="student-photo"', $html);
+        $this->assertStringContainsString('data-testid="person-avatar"', $html);
         $this->assertStringContainsString('alt="Amara Okoro"', $html);
         $this->assertStringContainsString('Change photo', $html);
     }

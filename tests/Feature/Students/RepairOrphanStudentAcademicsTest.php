@@ -117,8 +117,8 @@ class RepairOrphanStudentAcademicsTest extends TestCase
             'academic_year_id' => $this->year->id,
             'user_id' => $mate->id,
             'standardLink_id' => $this->link->id,
-            'klassapp_student_id' => 'KLS0030001',
         ]);
+        \App\Models\User::whereKey($mate->id)->update(['registration_number' => 'KLS0030001']);
 
         $orphan = User::create([
             'name' => 'Grace Mbabazi',
@@ -142,7 +142,7 @@ class RepairOrphanStudentAcademicsTest extends TestCase
         $this->assertNotNull($academic);
         $this->assertSame((int) $this->link->id, (int) $academic->standardLink_id);
         $this->assertSame((int) $this->year->id, (int) $academic->academic_year_id);
-        $this->assertTrue(\App\Services\StudentIdGeneratorService::isValid((string) $academic->klassapp_student_id));
+        $this->assertTrue(\App\Services\StudentIdGeneratorService::isValid((string) \App\Services\Students\LearnerNumbers::kls(\App\Models\User::find($academic->user_id))));
         $this->assertNull(Cache::get('studentCount_'.$this->school->id));
     }
 
@@ -162,8 +162,8 @@ class RepairOrphanStudentAcademicsTest extends TestCase
             'academic_year_id' => $this->year->id,
             'user_id' => $student->id,
             'standardLink_id' => $this->link->id,
-            'klassapp_student_id' => 'KLS0030008',
         ]);
+        \App\Models\User::whereKey($student->id)->update(['registration_number' => 'KLS0030008']);
 
         $exit = Artisan::call('students:repair-orphan-academics', [
             '--school' => $this->school->id,

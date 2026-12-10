@@ -557,5 +557,5 @@ class ImportKabaleMarks extends Command
 
 class SheetsOnlyImport implements ToCollection
 {
-    public function collection(Collection $collection) {}
+    public function collection(Collection $collection): void {}
 }

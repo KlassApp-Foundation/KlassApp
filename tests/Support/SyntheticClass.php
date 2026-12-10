@@ -149,10 +149,15 @@ final class SyntheticClass
         }
 
         foreach (array_slice($self->fixture['learners'], 0, $count) as $row) {
+            // A KLS number is unique across all schools: a second class built in the same test keeps
+            // the fixture's key but stores a number of its own school, as real numbers are.
+            $number = User::query()->where('registration_number', $row['kls'])->exists()
+                ? sprintf('KLS%03d%s', $self->school->id % 1000, substr($row['kls'], -4))
+                : $row['kls'];
             $learner = User::factory()->create([
                 'usergroup_id' => 6, 'school_id' => $self->school->id, 'name' => $row['name'],
                 'email' => strtolower(str_replace(' ', '', $row['kls'])).'-'.$suffix.'@synthetic-learner.test',
-                'status' => 'active', 'registration_number' => $row['kls'],
+                'status' => 'active', 'registration_number' => $number,
             ]);
             StudentAcademic::create([
                 'school_id' => $self->school->id, 'academic_year_id' => $self->year->id,

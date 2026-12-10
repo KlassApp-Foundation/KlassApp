@@ -23,7 +23,7 @@ If you already have a feature branch, merge or rebase `origin/main` into it **be
 
 | Layer | What we use |
 |---|---|
-| Backend | PHP 8.4, Laravel 12 |
+| Backend | PHP 8.5, Laravel 13 |
 | UI | Blade, Livewire 3, Alpine.js, Tailwind CSS v4 |
 | App shell JS | Vue 3.5 via `@vue/compat` (MODE 2), Vite 8 |
 | Data | MySQL 8, Redis |

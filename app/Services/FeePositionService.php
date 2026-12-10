@@ -8,13 +8,11 @@ use App\Models\FeePayment;
 use App\Models\StudentAcademic;
 use App\Models\StudentParentLink;
 use App\Models\User;
-use Flowframe\Trend\Trend;
-use Flowframe\Trend\TrendValue;
 use Illuminate\Support\Facades\DB;
 
 /**
  * School fee position for the payments surfaces: collected this term,
- * outstanding, students in arrears, collection rate and the weekly sparkline.
+ * outstanding, students in arrears and collection rate.
  *
  * Shared by the admin payments kit and the bursar (accountant) payments page so
  * both report the same numbers from the same code.
@@ -22,7 +20,7 @@ use Illuminate\Support\Facades\DB;
 class FeePositionService
 {
     /**
-     * @return array{context: string, collected_label: string, collected_spark: array<int, float>, outstanding_label: string, arrears_label: string, rate_label: string, arrears_direction: ?string, arrears_delta_label: ?string, arrears_hint: ?string}
+     * @return array{context: string, collected_label: string, outstanding_label: string, arrears_label: string, rate_label: string, arrears_direction: ?string, arrears_delta_label: ?string, arrears_hint: ?string}
      */
     public function forSchool(int $schoolId): array
     {
@@ -125,20 +123,6 @@ class FeePositionService
             $arrearsHint = 'vs term start';
         }
 
-        // Real date-bucketed collections for the KPI sparkline (Laravel Trend,
-        // flowframe/laravel-trend). Same window as "Collected this term"; falls
-        // back to the last 8 weeks when there is no term window.
-        $sparkStart = $startsOn ? \Illuminate\Support\Carbon::parse($startsOn) : now()->subWeeks(7)->startOfWeek();
-        $sparkEnd = $endsOn ? \Illuminate\Support\Carbon::parse($endsOn) : now();
-
-        $collectedSpark = Trend::query(FeePayment::query()->where('school_id', $schoolId))
-            ->dateColumn('paid_on')   // bucket by when the money was actually paid
-            ->between(start: $sparkStart, end: $sparkEnd)
-            ->perWeek()
-            ->sum('amount')
-            ->map(fn (TrendValue $value) => (float) $value->aggregate)
-            ->values()
-            ->all();
 
         return [
             'context' => $termLabel ?: 'All classes',
@@ -149,7 +133,6 @@ class FeePositionService
             'outstanding_raw' => $outstanding,
             'rate' => $rate,
             'collected_label' => 'UGX '.$this->compactMoney($collected),
-            'collected_spark' => $collectedSpark,
             'outstanding_label' => 'UGX '.$this->compactMoney($outstanding),
             'arrears_label' => (string) $arrears,
             'rate_label' => $rate.'%',
