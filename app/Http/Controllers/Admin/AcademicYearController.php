@@ -300,6 +300,8 @@ class AcademicYearController extends Controller
             $new_current_academic_year->save();
 
             Cache::flush(); //reset cache to change all details of current academic year
+            // The admin who sets the school's year sees it straight away, not a year they were viewing.
+            $request->session()->forget(SiteHelper::viewingYearKey(Auth::user()->school_id));
 
             $message=trans('messages.update_status_success_msg',['module' => 'Academic Year']);
 

@@ -86,13 +86,15 @@ class ToshiPreviewEntryPointsTest extends TestCase
         ], 'id');
     }
 
-    public function test_preview_school_hides_the_pill_and_the_demo_toshi_slide(): void
+    public function test_preview_school_shows_ask_toshi_and_hides_the_demo_toshi_slide(): void
     {
         [$school, $admin] = $this->makeSchool('preview', false);
 
         $response = $this->actingAs($admin)->get('/admin/dashboard');
         $response->assertOk();
 
+        // Board T4: one Ask Toshi launcher in every mode; the floating pill is gone.
+        $response->assertSee('data-testid="toshi-launcher"', false);
         $response->assertDontSee('data-testid="toshi-pill"', false);
         $response->assertDontSee('es-demo-scene-toshi', false);
         $response->assertDontSee('es-demo-scene-whatsapp', false);
@@ -100,25 +102,28 @@ class ToshiPreviewEntryPointsTest extends TestCase
         $response->assertSee('data-testid="dashboard-v2-shell"', false);
     }
 
-    public function test_onboarding_school_also_hides_the_pill_and_demo_slide(): void
+    public function test_onboarding_school_shows_ask_toshi_and_hides_the_demo_slide(): void
     {
         [$school, $admin] = $this->makeSchool('onboarding', false);
 
         $response = $this->actingAs($admin)->get('/admin/dashboard');
         $response->assertOk();
 
+        // Board T4: one Ask Toshi launcher in every mode; the floating pill is gone.
+        $response->assertSee('data-testid="toshi-launcher"', false);
         $response->assertDontSee('data-testid="toshi-pill"', false);
         $response->assertDontSee('es-demo-scene-toshi', false);
     }
 
-    public function test_assistant_school_shows_the_pill_and_the_demo_toshi_slide(): void
+    public function test_assistant_school_shows_ask_toshi_and_no_floating_pill(): void
     {
         [$school, $admin] = $this->makeSchool('assistant', true);
 
         $response = $this->actingAs($admin)->get('/admin/dashboard');
         $response->assertOk();
 
-        $response->assertSee('data-testid="toshi-pill"', false);
+        $response->assertSee('data-testid="toshi-launcher"', false);
+        $response->assertDontSee('data-testid="toshi-pill"', false);
         $response->assertDontSee('es-demo-scene-toshi', false);
         $response->assertSee('data-testid="dashboard-v2-shell"', false);
     }

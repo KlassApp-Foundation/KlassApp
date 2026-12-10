@@ -104,7 +104,7 @@ class ToshiUiSwitchTest extends TestCase
         }
 
         $this->assertTrue($response->isSuccessful());
-        $response->assertSee('data-testid="toshi-toggle"', false);
+        $response->assertSee('data-testid="toshi-launcher"', false);
     }
 
     public function test_set_up_with_toshi_returns_when_onboarding_on(): void

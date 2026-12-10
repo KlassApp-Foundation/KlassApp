@@ -66,7 +66,7 @@ These ship and are safe to use directly on your own markup:
 | Empty state | `ds-empty-state` `ds-empty-state-icon` `ds-empty-state-title` `ds-empty-state-desc` |
 | Save indicator | `ds-save-indicator` + `--saving` `--saved` `--error` |
 | Table internals | `ds-table-wrap` `ds-table-ledger` `dt-comfortable` `dt-compact` `ds-table-striped` `ds-table-hover` `dt-cell-num` `dt-cell-check` `dt-cell-badge` `dt-pagination` |
-| Toshi (AI assistant) | `toshi-panel` `toshi-pill` `toshi-header` `toshi-composer` `toshi-chip` `toshi-plan-card` `toshi-confirm-card` `toshi-stat-card` `toshi-progress-dots` |
+| Toshi (AI assistant) | `toshi-panel` `toshi-launcher` `toshi-header` `toshi-composer` `toshi-chip` `toshi-plan-card` `toshi-confirm-card` `toshi-stat-card` `toshi-progress-dots` |
 
 `ds-table-striped` / `ds-table-hover` work on raw tables but the `Table`
 component does **not** emit them — see its doc.
