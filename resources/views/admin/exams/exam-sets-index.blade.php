@@ -53,9 +53,10 @@
                 @endif
             </div>
         @else
-            {{-- Wide screens: a table. Phones: one card per set. --}}
-            {{-- No overflow wrapper: it would clip the Actions menu. The six columns fit from 768px. --}}
-            <div class="hidden md:block">
+            {{-- From 1280px: a table, with Dates and Status on one line. Narrower (phones, tablets, 1024
+                 with the sidebar open): one card per set, because the six columns do not fit on one line.
+                 No overflow wrapper: it would clip the Actions menu. --}}
+            <div class="hidden xl:block">
                 <table class="ledger-table" data-testid="exam-sets-table">
                     <thead>
                         <tr><th scope="col">Exam set</th><th scope="col">Dates</th><th scope="col">Marks out of</th><th scope="col">Results</th><th scope="col">Status</th><th scope="col">Actions</th></tr>
@@ -64,17 +65,17 @@
                         @foreach($sets as $set)
                             <tr data-testid="exam-set-row">
                                 <th scope="row" class="py-4 text-left"><a class="ledger-table__name" href="{{ route($routes['show'], ['term' => $set['term']->id, 'type' => $set['type']->id]) }}">{{ $set['name'] }}</a></th>
-                                <td>{{ $set['dates'] }}</td>
+                                <td class="whitespace-nowrap">{{ $set['dates'] }}</td>
                                 <td>100</td>
                                 <td>{{ $set['results'] }}</td>
-                                <td><span class="ledger-badge" data-variant="{{ $badge($set['status']) }}">{{ $set['status'] }}</span></td>
+                                <td class="whitespace-nowrap"><span class="ledger-badge" data-variant="{{ $badge($set['status']) }}">{{ $set['status'] }}</span></td>
                                 <td>@include('admin.exams.partials.exam-set-actions', ['set' => $set])</td>
                             </tr>
                         @endforeach
                     </tbody>
                 </table>
             </div>
-            <ul class="md:hidden divide-y divide-slate-200" data-testid="exam-sets-cards">
+            <ul class="xl:hidden divide-y divide-slate-200" data-testid="exam-sets-cards">
                 @foreach($sets as $set)
                     <li class="px-4 py-4">
                         <div class="flex items-start justify-between gap-3">

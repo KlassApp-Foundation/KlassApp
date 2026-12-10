@@ -145,6 +145,9 @@ Keep the spike (teacher layout only) with the full-reload fallback.
 
 One short dated entry per merged PR: what changed, why, and what the next agent must know (rule 50). Entries older than ~30 days move to `docs/archive/knowledge/YYYY-MM.md` at the start of the next month.
 
+### 2026-12-10 — Exam sets list keeps Dates and Status on one line (F3)
+At 1024 (sidebar open) the six-column exam sets table wrapped Dates onto three lines and Status onto two. The table now shows from Tailwind's `xl` breakpoint, with the Dates and Status cells `whitespace-nowrap`; narrower screens (1024, 768, phones) get the existing one-card-per-set layout. Tests: `ExamSetPageAndRosterTest::test_F3_exam_sets_table_starts_at_xl_and_keeps_dates_and_status_on_one_line` and the browser spec `e2e/polish/exam-sets-list-one-line.spec.cjs` (line counts at six widths, the Actions menu reached with the pointer).
+
 ### 2026-12-10 — People list empty state shows each action once (F2)
 The empty Parents (and Teachers) list repeated Add and Import under the page header's own buttons, in a blue (`.people-btn-primary`, now deleted) the Ledger system does not use. The empty state now shows only its copy; Add and Import live once in the page header as `ds-btn-primary` and `ds-btn-ghost`. Students keeps its board header (Add student only), so its empty state alone offers Import, as a `ds-btn-ghost`: the list sets `import_url` only for Students. Test: `PeopleListTest::test_F2_empty_lists_show_add_and_import_once_in_the_ledger_style`.
 
