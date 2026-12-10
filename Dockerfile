@@ -1,8 +1,7 @@
-FROM php:8.4-fpm
+FROM php:8.5-fpm
 
-# PHP 8.4 migration completed 2026-07-14. See knowledge.md for the full
-# migration record including the 11 packages that were temporarily
-# downgraded to v7.4.x and restored to v8.1.x on PHP 8.4.
+# PHP 8.5 since 2026-12-10 (PhpSpreadsheet 5 and Laravel Excel 4 made it
+# possible). The PHP 8.4 move of 2026-07-14 is recorded in docs/archive/knowledge/2026-07.md.
 
 # Accept build arguments from docker-compose
 ARG USER_ID=1000

@@ -101,7 +101,7 @@ class ImportMemberController extends Controller
 
    public function downloadFormat()
 {
-    $csv = Writer::createFromFileObject(new \SplTempFileObject());
+    $csv = Writer::from(new \SplTempFileObject());
 
     // ✅ SIMPLE, SCHOOL-FRIENDLY HEADERS @Ugandan schools
     $csv->insertOne([
@@ -138,7 +138,7 @@ class ImportMemberController extends Controller
 
     $filename = 'klassapp_student_template' . date('d-m-Y_H:i') . '.csv';
 
-    $csv->output($filename);
+    $csv->download($filename);
 
     exit;
 }

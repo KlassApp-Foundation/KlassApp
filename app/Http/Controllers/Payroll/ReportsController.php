@@ -25,7 +25,7 @@ class ReportsController extends Controller
     public function exportUnpaidPayrolls()
    {
         $payrolls = Payroll::with('user')->where([['school_id',Auth::user()->school_id],['status','unpaid']])->get();  
-        $csv = Writer::createFromFileObject(new \SplTempFileObject());
+        $csv = Writer::from(new \SplTempFileObject());
 
         if(count($payrolls) > 0)
         {   
@@ -57,10 +57,10 @@ class ReportsController extends Controller
         else
         {
             $csv->insertOne(['No Records Found']);
-            $csv->output('Staff Export UnpaidPayrolls'.date('_d-m-Y_H:i').'.csv');
+            $csv->download('Staff Export UnpaidPayrolls'.date('_d-m-Y_H:i').'.csv');
         }
 
-        $csv->output('Staff Export UnpaidPayrolls'.date('_d-m-Y_H:i').'.csv');
+        $csv->download('Staff Export UnpaidPayrolls'.date('_d-m-Y_H:i').'.csv');
    }
 
    public function show()

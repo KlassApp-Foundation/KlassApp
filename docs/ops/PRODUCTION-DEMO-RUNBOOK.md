@@ -41,7 +41,7 @@ Set these on the production environment. Names and values only:
 
 | Setting | Value |
 |---|---|
-| PHP version | `8.4` |
+| PHP version | `8.5` (from 2026-12-10; was `8.4`) |
 | Node.js version | `24.15.0` |
 | Build command | `composer install --no-dev --optimize-autoloader && npm ci --include=dev --no-audit --no-fund && npm run build` |
 
