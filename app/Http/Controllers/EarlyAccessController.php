@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Mail\EarlyAccessAccountMail;
+use App\Mail\EarlyAccessRequestedMail;
 use App\Models\Country;
 use App\Models\EarlyAccessRequest;
 use App\Models\User;
@@ -105,7 +106,12 @@ class EarlyAccessController extends Controller
 
         // Same lookup on every submit. The page does not change either way.
         // Only an active account is emailed, and the demo mail guard still applies.
-        $this->queueActiveAccountEmail($validated['email'], $earlyAccess->id);
+        $demoAddress = $this->queueActiveAccountEmail($validated['email'], $earlyAccess->id);
+
+        // The team inbox gets the details the platform list shows; never for a demo-school address.
+        if (! $demoAddress) {
+            $this->queueTeamEmail($earlyAccess);
+        }
 
         return redirect()->route('early-access.show')
             ->with('early_access_submitted', true)
@@ -116,12 +122,13 @@ class EarlyAccessController extends Controller
      * Queue a sign-in email when this address is an active account.
      * A missing account, an inactive account, and a demo-school account
      * all leave the queue untouched. Failures stay off the HTTP response.
+     * Returns whether the address belongs to a demo school.
      */
-    private function queueActiveAccountEmail(string $email, int $requestId): void
+    private function queueActiveAccountEmail(string $email, int $requestId): bool
     {
         $normal = mb_strtolower(trim($email));
         if ($normal === '') {
-            return;
+            return false;
         }
 
         // Both checks run for every submit, so a new address and an existing
@@ -137,7 +144,7 @@ class EarlyAccessController extends Controller
         }
 
         if ($blocked || $user === null || ! is_string($user->email) || trim($user->email) === '') {
-            return;
+            return $blocked;
         }
 
         try {
@@ -148,6 +155,24 @@ class EarlyAccessController extends Controller
         } catch (\Throwable $e) {
             Log::warning('Early access account email could not be queued', [
                 'early_access_request_id' => $requestId,
+                'exception' => $e::class,
+            ]);
+        }
+
+        return false;
+    }
+
+    /**
+     * Queue the team inbox copy (connect@klassapp.xyz). Failures stay off the HTTP response.
+     */
+    private function queueTeamEmail(EarlyAccessRequest $earlyAccess): void
+    {
+        try {
+            $existing = EarlyAccessRequest::existingAccountEmails([$earlyAccess->email]) !== [];
+            Mail::to(EarlyAccessRequestedMail::TO)->queue(new EarlyAccessRequestedMail($earlyAccess, $existing));
+        } catch (\Throwable $e) {
+            Log::warning('Early access team email could not be queued', [
+                'early_access_request_id' => $earlyAccess->id,
                 'exception' => $e::class,
             ]);
         }
