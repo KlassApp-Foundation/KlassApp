@@ -168,5 +168,5 @@
 @endsection
 
 @push('scripts')
-<script src="{{ asset('js/exam-set-dialogs.js') }}?v={{ filemtime(public_path('js/exam-set-dialogs.js')) }}" defer></script>
+<script src="{{ \App\Support\PublicAsset::url('js/exam-set-dialogs.js') }}" defer></script>
 @endpush
