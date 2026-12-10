@@ -3,22 +3,47 @@
 > **What this file is.** The live, public record of the current state, the decisions and the last ~30 days of work. It is read first in every session (AGENTS.md rules 19 and 20). It is **not** a history dump: older months live in [`docs/archive/knowledge/`](docs/archive/knowledge/) (index at the bottom). If this file and AGENTS.md disagree on hosting or ops, this file wins.
 > **What never goes in this file.** Secrets, credentials or test passwords; real names, phone numbers, emails or school data; private audits, vulnerability catalogues or unfixed-bug details (AGENTS.md rules 29, 37, 38 and 50). Those go in the private repo `KlassApp-Foundation/internal`.
 > **Canonical copy.** `knowledge.md` at the repo root of the up-to-date `main` checkout. Worktrees and clones do not keep their own copy: fetch and fast-forward from `origin/main` (rule 19) instead of syncing files between paths.
-> **Last changed**: 2026-12-03 — reset into a live file plus monthly archives.
+> **Last changed**: 2026-12-10 — Current Status brought up to `a827fa3`, open items from Mucu.
 
-## Current Status (2026-12-04)
+## Current Status (2026-12-10)
 
-- **`main`**: #1428 to #1434 merged on 2026-12-03 (knowledge reset, CLAUDE.md and rule 51, hygiene 1 and 2, PR 0 design foundation, PR 0a no design flag, the platform:create-admin fix), then #1435 (repo PR 3, `906075ef`) and #1439 (PR 0b, swap-safe chrome, `a4d93722`); on 2026-12-04 #1440 (PR 0c, content links swap in place, `0fdd80aa`) and #1441 (PR 1, marks entry sheet, `c3d67fe5`) and #1442 (teacher Notices list and class filter, `3b624018`) and #1443 (PR 2, review marks, `f849952b`) and #1444 (PR 8, Excel round-trip tests and import fixes, `768dc32f`); on 2026-12-05 #1448 (manual holiday form saves, `37314eae`) and #1449 (remove unused imports, `62269944`). Earlier: #1368 (Laravel 13.44.1), #1422, #1423, #1424 and #1426 (Tailwind 4.3.5, Vite 8.4.0, Vue 3.5.46; see Verified Stack).
-- **Open PRs**: 92 on 2026-12-03 (81 from the maintainer account, 11 from one external contributor, which need genuine human review before merge under rule 25). Run the rule 28 scan at the start of each session rather than trusting this count.
-- **Ledger queue**: PR 3 (release, draft on `feat/release-redesign`) is built to the designer's R7 boards (`_inbox/design-2026-12-07/board-states/png-dec7b/R7-*`, eight states at 1440, 1024 and 390). It restyles the existing release (`MarksReleaseController`, `MarksReleaseService`, `marks-releases/*`) and adds what the boards show and the service lacks: cancel and change a scheduled release, no reopening of approved marks while a release is scheduled, and "Try again" for one failed WhatsApp message. PR 4 (parent report, R6) follows. PR 10 (exam sets) belongs to the landing session.
+- **Production** runs `a827fa3` (#1509), deployed by Mucu on PHP 8.5. Merging to `main` does not ship; Mucu deploys.
+- **Done, shipped through `a827fa3` (merged 2026-12-09 and 2026-12-10, each confirmed `merged: true`)**:
+  - #1504 Laravel Excel 4 and PhpSpreadsheet 5 (`ac94f612`)
+  - #1505 one rule for whether a learner has a parent (`85f5e3fd`)
+  - #1506 "What's set up" lists only finished steps (`7e4f1e08`)
+  - #1507 log-in header and labels match the account board (`ad6bc01a`)
+  - #1508 PHP 8.5: platform, CI, Dockerfile, deprecations (`31c2a1d2`)
+  - #1509 request early access on the account layout, with the PhoneField; each request emailed to the team (`a827fa3b`)
+  - #1510 design coverage inventory, 9 December (`62bf1bc7`)
+  - #1511 "No parent" count and filter use the rows' rule (`56c01273`)
+  - #1512 public CSS and JS versioned by content (`593c7ba8`)
+  - #1513 student profile header from boards C1 to C3 (`5e2d77c2`)
+  - #1514 one Laravel Cloud environment, no staging (`80188687`)
+  - #1468 report card release redesign, Ledger PR 3 (`1373bcc4`)
+  - #1493 parent Marks: each earlier sitting opens to its full table (`34f15b34`)
+  - #1494 exam sets from boards X1 and X2, Ledger PR 10 (`c5b268c3`)
+  - #1495 the top-bar year switch changes only what that person views (`35041dba`)
+  - #1502 Toshi closed state, board T4: one Ask Toshi launcher (`fa61ea89`)
+  - Earlier in the same run: #1461 dashboards (PR 5), #1450 account access screens (PR 7 part one), #1475 to #1503 (promotion, released sittings, KLS numbers, terms).
+- **Merged after `a827fa3`, waiting for Mucu's deploy**: #1515 Ask Toshi strip on short pages, release approvals list spacing, Ledger year select (`a81f1775`).
+- **Open PRs**: 95 on 2026-12-10 (11 from one external contributor, which need genuine human review before merge under rule 25). Run the rule 28 scan at the start of each session rather than trusting this count.
+- **Ledger queue**: PR 4 (parent report, R6) is not on `main` yet.
 
-- **Ledger queue**: PR 3 (release and preview) and PR 4 wait for the designer's release extras; PR 7 part one (account access screens) is next, as a draft.
-- **PR 5 (dashboards), started 2026-12-07 as a draft**: replaces the admin, teacher and parent dashboards and the KPI, profile, people-list and chart components outright, with no flag (D11, rule 51). The teacher dashboard splits into class teacher and subject teacher views. Every figure is read from `App\Services\Results\ResultSheet` (the marks sheet's own counts), never recounted in the view. The 1024 boards show only the Ready state; other states at 1024 follow the 1440 layout until the designer says otherwise.
 - **Follow-up (old promotion page)**: `admin/promotion/create` (linked from no menu, Vue `promotion/Create.vue`) now only downloads a class list; its import step went with the removed route. Deleting the rest of the page is an owner call. A click-through of real promotion (`admin/promotion`, `MarksController@promoteStudents`) before and after is left for Mucu: no seeded demo admin has a public login.
 - **Follow-up (owner, 2026-12-04): times in the school's own timezone.** Approval, submission and other times are stored and shown in the server's local time (`config('app.timezone')`, from `TIMEZONE`). A local run on a Kampala clock showed an approval at 20:44 in the review banner. KlassApp serves schools in any country, so these times should be shown in each school's own timezone. Not part of the Ledger PRs.
 - **Flaky tests (for the flaky-test work)**: `EarlyAccessExistingAccountTest::test_new_and_existing_emails_get_the_same_response_body` failed once in a related-tests run on 2026-12-07 and passed 3 times out of 3 alone, so it is likely order- or timing-dependent. `ProgressiveHeadingsTest::test_two_counting_sets_keep_the_weighted_combined_total` failed once in a full run and passes alone (see the clock-faking entry in the Session Log).
 - **Stack**: PHP `^8.5` (composer platform `8.5.0`), CI and the Dockerfile on 8.5, since 2026-12-10. Production (Laravel Cloud) is on PHP 8.5 since 2026-12-10 (Mucu). Laravel Excel 4.0.7, PhpSpreadsheet 5.12, Laravel 13.46.0. Details in Verified Stack below.
 - **Tests**: run the full suite with `bash scripts/test-guard.sh` (rule 31). A PHP CLI with the default 128 MB `memory_limit` crashes the suite part-way and the guard then reports "phpunit did not produce" a junit file. Set `memory_limit=1G` for the CLI before running it.
 - **Hosting and deploys**: Laravel Cloud, **one** environment, Production (`klassapp.xyz`); there is no staging. Push-to-deploy is **off**: merging to `main` does not ship; deploys happen when Mucu triggers them. The droplet is retired. See the Laravel Cloud and deployment sections below.
+
+### Open items from Mucu (2026-12-10)
+- **(a) Page swaps in the admin and head teacher shells.** The admin sidebar still does full page loads between pages: `wire:navigate` is only on the teacher shell. Extend it to the admin and head teacher shells, with Toshi and the sidebar swap-safe.
+- **(b) Toshi as a side panel.** When the Toshi panel is opened or resized, the page content should move and resize with it, like a side panel, instead of leaving empty space behind it.
+- **(c) Top-bar year switch design.** It is restyled to the Ledger select for now (not from a board); it needs a proper design.
+- **(d) Super admin area** is still in the old design.
+- **(e) Parents list count.** The Parents list shows "0 parents" when the only parents joined through WhatsApp with no school set.
+- **(f) A Demo Senior Secondary School on production.**
 
 ## Decisions
 
@@ -119,6 +144,9 @@ Keep the spike (teacher layout only) with the full-reload fallback.
 ## Session Log (last ~30 days)
 
 One short dated entry per merged PR: what changed, why, and what the next agent must know (rule 50). Entries older than ~30 days move to `docs/archive/knowledge/YYYY-MM.md` at the start of the next month.
+
+### 2026-12-10 — knowledge.md status brought up to `a827fa3`
+Current Status lists every PR shipped through `a827fa3` (the production deploy) with its merge commit, drops the stale Ledger queue lines (PR 3, 5 and 10 are on `main`), and records Mucu's six open items (a) to (f) under "Open items from Mucu". Next agent: pick open items from that list and move each to done with its PR number when it merges.
 
 ### 2026-12-10 — Ask Toshi strip on short pages, release approvals list, top-bar year switch
 - Ask Toshi strip (`toshi-ui.css`, TOSHI LAUNCHER): the content column is a flex column one screen tall below the top bar and the strip takes the space left over (`margin-top:auto`), so on a short page it sits on the bottom edge instead of under the content; nothing in the column shrinks, so long pages still scroll above it. Edit the package CSS and copy it to `public/vendor/toshi-ui/` (the test checks they match).
