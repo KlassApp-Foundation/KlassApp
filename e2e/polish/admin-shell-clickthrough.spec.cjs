@@ -28,9 +28,14 @@ async function login(page) {
 }
 
 function watch(page, bag) {
-  page.on('console', (m) => { if (m.type() === 'error') bag.errors.push(m.text()); });
+  // /storage/… 404s are seeded demo avatars that do not exist on this machine — not a shell bug.
+  page.on('console', (m) => {
+    if (m.type() !== 'error') return;
+    if (/storage|favicon/.test(m.location().url || '')) return;
+    bag.errors.push(m.text());
+  });
   page.on('pageerror', (e) => bag.errors.push(`pageerror: ${e.message}`));
-  page.on('requestfailed', (r) => { if (!/favicon/.test(r.url())) bag.errors.push(`reqfail: ${r.url()}`); });
+  page.on('response', (r) => { if (r.status() >= 400 && !/storage|favicon/.test(r.url())) bag.errors.push(`${r.status()}: ${r.url()}`); });
 }
 function unwatch(page) {
   page.removeAllListeners('console'); page.removeAllListeners('pageerror'); page.removeAllListeners('requestfailed');
@@ -63,26 +68,29 @@ async function shellHealth(page, label) {
 }
 
 // A real person opens the collapsed section first; this clicks the chevron of the row containing
-// the (hidden) target, then the account card when the link lives in the account menu.
-async function ensureVisible(page, linkSel) {
+// the (hidden) target, then the account card trigger when the link lives in the account menu.
+async function ensureVisible(page, linkSel, sidebarSel) {
   if (await page.locator(linkSel).first().isVisible().catch(() => false)) return;
-  // Sidebar-v3 group: expand the li that contains the link.
-  const expanded = await page.evaluate((sel) => {
+  const what = await page.evaluate((sel) => {
     const a = document.querySelector(sel);
     if (!a) return 'missing';
     const li = a.closest('li[x-data]');
-    const chev = li ? li.querySelector('.sidebar-v3-chevron') : null;
-    if (chev && !a.offsetParent) { chev.click(); return 'chevron'; }
-    const card = a.closest('.account-card, .sidebar-account-row, [class*="account"]');
-    if (card) { const t = card.querySelector('button, [data-testid*="account"]'); if (t) { t.click(); return 'account'; } }
+    if (li && li.querySelector('.sidebar-v3-chevron') && !a.offsetParent) return 'chevron';
+    if (a.closest('[data-account-menu], .account-card, .profile-click')) return 'account';
     return 'none';
   }, linkSel);
-  if (expanded === 'chevron' || expanded === 'account') await page.waitForTimeout(350);
+  if (what === 'chevron') {
+    await page.evaluate((sel) => { document.querySelector(sel).closest('li[x-data]').querySelector('.sidebar-v3-chevron').click(); }, linkSel);
+    await page.waitForTimeout(350);
+  } else if (what === 'account') {
+    await page.locator(`${sidebarSel} [data-account-trigger]`).first().click({ timeout: 5000 }).catch(() => {});
+    await page.waitForTimeout(350);
+  }
+  return what;
 }
 
 async function clickThroughAt(page, width) {
-  await page.setViewportSize({ width, height: Math.round(width * 0.66) });
-  await page.goto(`${BASE}/admin/dashboard`, { waitUntil: 'networkidle' });
+  await gotoDash(page, width);
 
   const sel = width < 768 ? '#res_sidebar a[href]' : '#admin-sidebar a[href]';
   if (width < 768) {
@@ -91,7 +99,8 @@ async function clickThroughAt(page, width) {
   }
   const links = await page.$$eval(sel, (as) => {
     const seen = new Set();
-    return as.map((a) => ({ href: a.getAttribute('href'), label: (a.getAttribute('aria-label') || a.textContent || '').trim().replace(/\s+/g, ' ') }))
+    return as.filter((a) => !a.hasAttribute('data-account-trigger'))
+      .map((a) => ({ href: a.getAttribute('href'), label: (a.getAttribute('aria-label') || a.textContent || '').trim().replace(/\s+/g, ' ') }))
       .filter((l) => l.href && l.href.startsWith('http') && !seen.has(l.href) && seen.add(l.href));
   });
   if (width < 768) await page.keyboard.press('Escape').catch(() => {});
@@ -101,29 +110,93 @@ async function clickThroughAt(page, width) {
     const bag = { errors: [] };
     watch(page, bag);
     try {
-      const linkSel = `${width < 768 ? '#res_sidebar' : '#admin-sidebar'} a[href="${link.href}"]`;
+      // Account-menu links are portaled to <body> when the menu opens; they stop matching a
+      // sidebar-scoped selector, so those get the unscoped selector after the trigger is clicked.
+      const sidebarSel = width < 768 ? '#res_sidebar' : '#admin-sidebar';
+      // Some account pages (change password) leave the admin shell; step back first.
+      if (!(await page.locator(`${sidebarSel} a[href]`).first().count().catch(() => 0))) {
+        await gotoDash(page, width);
+      }
+      let linkSel = `${sidebarSel} a[href="${link.href}"]`;
+      const inCard = await page.evaluate((sel) => { const a = document.querySelector(sel); return !!(a && a.closest('[data-account-menu], .account-card, .profile-click')); }, linkSel);
       if (width < 768) {
         await page.click('#mobile-menu-trigger');
         await page.waitForSelector('#res_sidebar:not(.hidden)', { timeout: 5000 });
       }
-      await ensureVisible(page, linkSel);
+      if (inCard) {
+        // Account links live in the card: the who-photo (in the card) and menu items (portaled
+        // to <body> once the card opens). Open the card, then aim at the portaled menu item when
+        // one matches — the who-photo gets covered by its own open menu.
+        if (!(await page.locator(`${sidebarSel} [data-account-trigger]`).first().isVisible().catch(() => false))) {
+          await gotoDash(page, width);
+          if (width < 768) {
+            await page.click('#mobile-menu-trigger');
+            await page.waitForSelector('#res_sidebar:not(.hidden)', { timeout: 5000 });
+          }
+        }
+        await page.locator(`${sidebarSel} [data-account-trigger]`).first().click({ timeout: 5000 }).catch(() => {});
+        const portaled = await page.waitForSelector(`[data-account-menu].is-portaled`, { state: 'visible', timeout: 3000 }).catch(() => null);
+        if (!portaled) {
+          // On phone the drawer copy may not own the opening card; try the other visible trigger.
+          await page.locator(`[data-account-trigger]:visible`).first().click({ timeout: 5000 }).catch(() => {});
+          await page.waitForSelector(`[data-account-menu].is-portaled`, { state: 'visible', timeout: 5000 });
+        }
+        const menuSel = `[data-account-menu].is-portaled a[href="${link.href}"]`;
+        linkSel = (await page.locator(menuSel).count()) ? menuSel : linkSel;
+      } else {
+        await ensureVisible(page, linkSel, sidebarSel);
+      }
+      const beforeUrl = page.url();
       await page.click(linkSel, { timeout: 8000 });
+      // A wire:navigate swap fires no load event; wait for the URL (or, for links that
+      // land on the same URL, just settle) before reading state.
+      await page.waitForURL(link.href, { timeout: 8000 }).catch(async () => {
+        await page.waitForFunction((u) => location.href !== u, beforeUrl, { timeout: 4000 }).catch(() => {});
+      });
       await page.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {});
-      await page.waitForTimeout(400);
-      const h = await shellHealth(page, `${width}px ${link.label || link.href}`);
+      await page.waitForTimeout(300);
+      // /account/* pages intentionally render outside the admin shell (auth layout shared by
+      // every role) so the Ledger shell checks only apply to /admin and /subadmin pages.
+      const h = /\/(admin|subadmin)\//.test(page.url())
+        ? await shellHealth(page, `${width}px ${link.label || link.href}`)
+        : { activeItems: 0 };
       if (bag.errors.length) note(`${width}px ${link.label}`, `console: ${bag.errors.slice(0, 3).join(' | ')}`);
       console.log(`   ${link.label || link.href} -> ${page.url()} (active=${h.activeItems})`);
     } catch (e) {
       note(`${width}px ${link.label || link.href}`, `click failed: ${e.message.split('\n')[0]}`);
+      const state = await page.evaluate(() => ({
+        url: location.href,
+        drawerOpen: !!document.querySelector('#res_sidebar:not(.hidden)'),
+        triggers: document.querySelectorAll('[data-account-trigger]').length,
+        visTriggers: Array.from(document.querySelectorAll('[data-account-trigger]')).filter((t) => t.offsetWidth > 0).length,
+        portaled: document.querySelectorAll('[data-account-menu].is-portaled').length,
+        openCards: document.querySelectorAll('.account-card.open').length,
+      })).catch(() => null);
+      if (state) console.log(`      state: ${JSON.stringify(state)}`);
+      await page.screenshot({ path: `e2e/polish/fail-${width}-${(link.label || link.href).replace(/[^a-z0-9]+/gi, '_')}.png` }).catch(() => {});
       await page.goto(`${BASE}/admin/dashboard`, { waitUntil: 'networkidle' }).catch(() => {});
     }
     unwatch(page);
   }
 }
 
-async function phoneChecks(page) {
-  await page.setViewportSize({ width: 390, height: 844 });
+async function gotoDash(page, width) {
+  // Phones are tall (390x844 is the smallest real device in the design boards); the 0.66 ratio
+  // only approximates landscape-ish desktop heights.
+  await page.setViewportSize({ width, height: width < 768 ? 844 : Math.round(width * 0.66) });
+  for (let i = 0; i < 3; i++) {
+    try {
+      await page.goto(`${BASE}/admin/dashboard`, { waitUntil: 'networkidle', timeout: 20000 });
+      return;
+    } catch (e) {
+      await page.waitForTimeout(1500); // a pending self-reload (year switch) aborts the goto once
+    }
+  }
   await page.goto(`${BASE}/admin/dashboard`, { waitUntil: 'networkidle' });
+}
+
+async function phoneChecks(page) {
+  await gotoDash(page, 390);
   const small = await page.evaluate(() => {
     const bad = [];
     document.querySelectorAll('nav button, nav a, nav select, nav input, header button, header select').forEach((el) => {
@@ -184,15 +257,19 @@ async function yearSwitchCheck(page) {
   if (opts.length < 2) { note('year switch', 'only one year option — cannot test the per-person switch'); return; }
   const before = await sel.inputValue();
   const other = await sel.locator('option').evaluateAll((os, cur) => (os.find((o) => o.value !== cur) || {}).value, before);
-  await sel.selectOption(other);
-  await page.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {});
+  await Promise.all([
+    page.waitForNavigation({ waitUntil: 'networkidle', timeout: 15000 }).catch(() => {}),
+    sel.selectOption(other),
+  ]);
   const now = await page.locator('#academic_year').inputValue().catch(() => null);
   if (now !== other) note('year switch', `selected ${other} but after reload the select shows ${now}`);
   // Switch back so the run leaves the school as found. The component reloads the page itself;
   // wait for that reload to finish before the caller navigates again (ERR_ABORTED otherwise).
-  await page.locator('#academic_year').selectOption(before).catch(() => {});
-  await page.waitForLoadState('load', { timeout: 15000 }).catch(() => {});
-  await page.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {});
+  await Promise.all([
+    page.waitForNavigation({ waitUntil: 'networkidle', timeout: 15000 }).catch(() => {}),
+    page.locator('#academic_year').selectOption(before).catch(() => {}),
+  ]);
+  await page.waitForTimeout(500);
 }
 
 (async () => {
@@ -202,9 +279,8 @@ async function yearSwitchCheck(page) {
   await login(page);
   console.log('logged in:', page.url());
 
-  await clickThroughAt(page, 1440);
-  await clickThroughAt(page, 1024);
-  await clickThroughAt(page, 390);
+  const only = (process.env.KA_WIDTHS || '1440,1024,390').split(',').map(Number);
+  for (const w of only) await clickThroughAt(page, w);
   await collapseCheck(page);
   await yearSwitchCheck(page);
   await phoneChecks(page);

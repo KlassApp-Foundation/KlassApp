@@ -18,10 +18,10 @@ $(document).ready(function(){
     var box = trigger.getBoundingClientRect();
     var phone = window.innerWidth < 768;
     // A trigger in the upper half of the screen (a top-bar avatar) opens its menu DOWNWARD like
-    // the phone layout. The sidebar-footer trigger sits at the bottom and opens upward. Opening
-    // a top-bar menu upward ran it off the top of the screen and clamped it to 120px, which
-    // scrolled every item below the first out of view (the teacher's "Log out" disappeared).
-    var opensDown = phone || box.top < window.innerHeight / 2;
+    // the phone layout. A trigger in the lower half — the desktop sidebar footer or the phone
+    // drawer's footer — opens upward. Forcing "down" on every phone menu ran the drawer-footer
+    // menu off the bottom of the screen where nothing could reach it.
+    var opensDown = box.top < window.innerHeight / 2;
     var width = phone ? Math.min(280, window.innerWidth - 16) : 224;
     var style = {
       position: 'fixed',
@@ -42,6 +42,11 @@ $(document).ready(function(){
       style.top = Math.round(box.bottom + 8) + 'px';
       style.bottom = 'auto';
       style.right = phone ? '8px' : Math.max(8, Math.round(window.innerWidth - box.right)) + 'px';
+      style.left = 'auto';
+    } else if (phone) {
+      style.bottom = Math.round(window.innerHeight - box.top + 8) + 'px';
+      style.top = 'auto';
+      style.right = '8px';
       style.left = 'auto';
     } else if (collapsed) {
       var rail = document.getElementById('admin-sidebar');
@@ -173,7 +178,13 @@ $(document).ready(function(){
   }, true);
 
   window.addEventListener('pagehide', closeEveryAccount);
-  document.addEventListener('livewire:navigating', closeEveryAccount);
+  document.addEventListener('livewire:navigating', function () {
+    closeEveryAccount();
+    // Portaled menus live in <body> and a wire:navigate swap keeps the detached node: it would
+    // sit there (or worse, visible) on the next page forever. The rebuilt sidebar renders a fresh
+    // menu inside each card, so the orphans are safe to drop.
+    $('[data-account-menu].is-portaled').remove();
+  });
   document.addEventListener('ka-sidebar-changed', closeEveryAccount);
 
   $(document).on('click', '#sidebar-collapse-toggle, #mobile-menu-trigger', function () {
