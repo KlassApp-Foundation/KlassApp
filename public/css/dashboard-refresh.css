@@ -4921,8 +4921,10 @@ td a.btn-danger:hover {
 .family-fee-list { list-style: none; margin: 0; padding: 0; }
 .family-fee-list li, .family-fee-line { display: flex; justify-content: space-between; gap: 12px; font-size: 0.88rem; padding: 8px 0; border-bottom: 1px solid #E2E8F0; margin: 0; }
 .family-missed { margin: 0; font-size: 0.88rem; padding: 10px 0; border-bottom: 1px solid #E2E8F0; }
-.family-earlier { font-size: 0.9rem; }
-.family-earlier summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; }
+.family-earlier summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 600; }
+.family-earlier { display: block; }
+.family-earlier[open] > summary { margin-bottom: 8px; }
+.family-earlier__meta { font-weight: 500; color: #475569; font-size: 0.86rem; }
 .family-empty { border: 1px dashed #CBD5E1; border-radius: 14px; padding: 32px 20px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .family-empty p { margin: 0; font-size: 0.86rem; color: #475569; line-height: 1.5; max-width: 380px; }
 .family-state { display: flex; flex-direction: column; gap: 12px; }

@@ -120,6 +120,12 @@ Keep the spike (teacher layout only) with the full-reload fallback.
 
 One short dated entry per merged PR: what changed, why, and what the next agent must know (rule 50). Entries older than ~30 days move to `docs/archive/knowledge/YYYY-MM.md` at the start of the next month.
 
+### 2026-12-08 — Parent Marks: each earlier released sitting opens to its full table (P5)
+- The parent and learner Marks page showed earlier released sittings as one "Earlier released results" list, with no table.
+- Each earlier sitting is now its own closed card, newest first, showing its name and average. Tapping it opens the same marks block as the latest sitting: division, aggregate, table, and phone rows.
+- The marks block lives once, in `portal/partials/family-sitting-marks.blade.php`. Only the latest sitting carries the `family-division`, `family-aggregate` and `parent-marks-phone` test hooks.
+- Tests: `ParentEarlierSittingsTest::test_P5_*` and `e2e/polish/parent-earlier-sittings.spec.cjs` (Chromium and WebKit, 390 and 1280).
+
 ### 2026-12-08 — The top-bar year switch is per person (P2)
 - The top-bar academic year switch used to store a school-wide cache override (`academic_year_override_{school}`). One admin switching to 2027 to add a term moved every teacher, and the holiday form's date checks, to 2027 until someone switched back.
 - The switch now stores the viewed year in the signed-in person's session (`SiteHelper::viewingYearKey`). Choosing the school's own year clears it, and it ends with the session.
