@@ -22,6 +22,9 @@
 
 ## Decisions
 
+### 2026-12-08 — The academic year switch is per person; only an admin sets the school's year
+Decided by Mucu (owner). The top-bar year switch changes only what the person using it views. The school's current year is set only by an admin, in Settings. This unblocks adding next year's terms without moving the whole school (review finding P2).
+
 Newest first. One dated entry per decision: what was decided, by whom (role, not name), and what it unblocks. Do not rewrite an old entry; add a new one that supersedes it.
 
 ### 2026-12-09 — Toshi closed state is board T4 (owner)
@@ -116,6 +119,13 @@ Keep the spike (teacher layout only) with the full-reload fallback.
 ## Session Log (last ~30 days)
 
 One short dated entry per merged PR: what changed, why, and what the next agent must know (rule 50). Entries older than ~30 days move to `docs/archive/knowledge/YYYY-MM.md` at the start of the next month.
+
+### 2026-12-08 — The top-bar year switch is per person (P2)
+- The top-bar academic year switch used to store a school-wide cache override (`academic_year_override_{school}`). One admin switching to 2027 to add a term moved every teacher, and the holiday form's date checks, to 2027 until someone switched back.
+- The switch now stores the viewed year in the signed-in person's session (`SiteHelper::viewingYearKey`). Choosing the school's own year clears it, and it ends with the session.
+- `SiteHelper::getAcademicYear()` returns the person's viewed year when there is one, otherwise `SiteHelper::schoolCurrentYear()` (status = 1, cached per school).
+- The school's current year is still set only in Settings (`AcademicYearController::updateStatus`, full school admins), which also clears that admin's own viewed year.
+- Tests: `YearViewIsPerPersonTest::test_P2_*`. `SchoolScopedCacheKeysTest` now switches through the real route.
 
 ### 2026-12-09 — Toshi closed state follows board T4
 `layouts/partials/toshi-launcher.blade.php` is the only closed-state launcher: the last child of `.dashboard-content-area` in `layouts/app.blade.php`, sticky to the bottom of whatever scrolls, shown to usergroups in `ToshiUiSwitch::LAUNCHER_USERGROUPS` (3, 4). Deleted: `#toshi-toggle` and its wrapper, `public/js/toshi-entry-pill.js`, the floating `#toshi-pill`, every handle and pill rule in the Toshi package CSS and `dashboard-refresh.css`, the phone's 64px right padding and the Ledger override for it, `--d-toshi-pill-zone`. The Esc handler in `toshi-embed` ignores a page dialog only when it is on screen (the phone menu keeps `aria-modal` while hidden by a class). Toasts sit above the strip. Tests: `ToshiLauncherTest` (was `ToshiEntryPillTest`) and `e2e/polish/toshi-pill.spec.cjs`, which now drives the real app (needs `KA_BASE`, `KA_EMAIL`, `KA_PASSWORD`) in Chromium and WebKit at 1440, 1280, 1024 and 390. The Slack wording in the intro card is changed by #1470, not here.
