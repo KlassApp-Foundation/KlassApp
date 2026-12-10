@@ -25,25 +25,6 @@
      x-on:toshi-maximize.window="if ($wire.mode !== 'preview') $wire.maximize()"
      data-toshi-root
      class="toshi-root{{ $maximized ? ' toshi-root--maximized' : '' }}{{ $mode === 'preview' ? ' toshi-root--preview' : '' }}">
-    {{-- The floating "Toshi Agent · Talk" pill is a promo surface: it shows only
-         when the school is in assistant mode. Everywhere else the dock stays
-         reachable through the edge toggle, and the panel itself switches to its
-         preview / onboarding treatment. --}}
-    @toshiAssistantMode
-    <div id="toshi-pill"
-         wire:click="show"
-         onclick="window.toshiSetCollapsed && window.toshiSetCollapsed(false);"
-         class="toshi-pill"
-         data-testid="toshi-pill">
-        <div class="toshi-pill-avatar">
-            <img src="{{ asset('images/klassapp-logo.svg') }}" class="toshi-pill-logo" alt="KlassApp">
-        </div>
-        <span class="toshi-pill-text">Toshi Agent</span>
-        <div class="toshi-pill-badge">
-            <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><rect x="1" y="4" width="3" height="6" rx="1"/><rect x="5.5" y="1" width="3" height="12" rx="1"/><rect x="10" y="3" width="3" height="8" rx="1"/></svg> Talk
-        </div>
-    </div>
-    @endtoshiAssistantMode
 
     <div id="toshi-resize-handle"
          data-toshi-resize-handle
@@ -79,7 +60,7 @@
                 @endunless
                 <button type="button"
                         onclick="window.toshiSetCollapsed && window.toshiSetCollapsed(true);"
-                        class="toshi-header-btn" title="Close" data-testid="toshi-close">
+                        class="toshi-header-btn" title="Close" aria-label="Close Toshi" data-testid="toshi-close">
                     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>
                 </button>
             </div>

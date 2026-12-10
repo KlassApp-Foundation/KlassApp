@@ -1,183 +1,174 @@
-const fs = require('fs');
+// Toshi closed state, design board T4: one "Ask Toshi" launcher at the bottom right of every admin and
+// head teacher page, in its own 64px strip. No K edge handle, no Meet Toshi pill, no 64px right padding
+// on the phone. Opening hides the strip; Esc closes Toshi at every width; closing puts focus back on
+// Ask Toshi; the close button is labelled "Close Toshi".
+//
+// Drives the real app (the panel script is Blade, so a copied harness would test a copy) in Chromium
+// and WebKit at 1440, 1280, 1024 and 390. Red on main before T4, green after.
+// Run: KA_BASE=http://127.0.0.1:8121 KA_EMAIL=<admin email> KA_PASSWORD=<password> node e2e/polish/toshi-pill.spec.cjs
+// The login is read from the environment only; never write one into this file.
 const path = require('path');
 const { createRequire } = require('module');
-const requireFromApp = createRequire(require('path').resolve(__dirname, '../../package.json'));
+const requireFromApp = createRequire(path.resolve(__dirname, '../../package.json'));
 const { chromium, webkit } = requireFromApp('playwright');
 
-const root = path.resolve(__dirname, '../..');
-const css = fs.readFileSync(path.join(root, 'packages/toshi-ui/resources/css/toshi-ui.css'), 'utf8');
-const placeJs = path.join(root, 'public/js/toshi-entry-pill.js');
+const BASE = (process.env.KA_BASE || 'http://127.0.0.1:8100').replace(/\/$/, '');
+const EMAIL = process.env.KA_EMAIL;
+const PASSWORD = process.env.KA_PASSWORD;
+const PAGES = ['/admin/dashboard', '/admin/students'];
+const WIDTHS = [1440, 1280, 1024, 390];
 
 function assert(cond, message) {
   if (!cond) throw new Error(message);
 }
 
-function overlaps(a, b) {
-  return !(a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom);
-}
-
-function pageHtml(mode, label, chip) {
-  return `<!doctype html>
-    <style>${css} :root { --ka-topbar-h: 64px; }</style>
-    <body class="toshi-collapsed" style="margin:0">
-      <script>
-        (function () {
-          var store = {};
-          var memory = {
-            getItem: function (k) { return Object.prototype.hasOwnProperty.call(store, k) ? store[k] : null; },
-            setItem: function (k, v) { store[k] = String(v); },
-            removeItem: function (k) { delete store[k]; }
-          };
-          try { window.localStorage.getItem('toshi_probe'); }
-          catch (e) { Object.defineProperty(window, 'localStorage', { value: memory }); }
-        })();
-      </script>
-      <div class="dashboard-content-area" style="min-height:400px">
-        <a id="corner-action" href="#go" style="position:fixed;left:16px;bottom:8px;display:inline-block;height:44px;padding:0 12px;background:#fff">Record payment</a>
-      </div>
-      <div data-sticky-bar id="select-bar" style="position:fixed;left:16px;right:16px;top:80px;height:48px;background:#0f172a">Select</div>
-      <div data-sticky-bar id="form-bar" hidden style="position:fixed;left:0;right:0;bottom:0;height:56px;background:#fff;z-index:15">
-        <button type="button" id="save" style="height:44px">Save</button>
-      </div>
-      <div id="toshi-toggle-wrapper" data-toshi-mode="${mode}" data-toshi-user="42" data-setup-done="2" data-setup-total="8" data-pill-page="1">
-        <button type="button" id="toshi-toggle" class="toshi-toggle" aria-label="Open Toshi"><span class="toshi-handle-mark">K</span></button>
-        <button type="button" id="toshi-entry-pill" class="toshi-entry-pill" data-testid="toshi-entry-pill" aria-label="Open Toshi">
-          <span class="toshi-entry-ring"><span class="toshi-entry-mark">K</span></span>
-          <span class="toshi-entry-label">${label}</span>
-          ${chip}
-        </button>
-      </div>
-    </body>`;
-}
-
-async function boot(page, width, height, mode, label, chip) {
-  await page.setViewportSize({ width, height });
-  await page.setContent(pageHtml(mode, label, chip || ''));
-  await page.addScriptTag({ path: placeJs });
-  await page.evaluate(() => {
-    document.getElementById('toshi-entry-pill').addEventListener('click', () => {
-      document.body.classList.remove('toshi-collapsed');
-      if (window.toshiSyncLauncher) window.toshiSyncLauncher();
-    });
-    document.getElementById('toshi-toggle').addEventListener('click', () => {
-      document.body.classList.remove('toshi-collapsed');
-      if (window.toshiSyncLauncher) window.toshiSyncLauncher();
-    });
-  });
-}
-
 async function box(page, selector) {
-  return page.locator(selector).evaluate((el) => {
+  return page.locator(selector).first().evaluate((el) => {
     const r = el.getBoundingClientRect();
-    const s = getComputedStyle(el);
-    return {
-      left: Math.round(r.left), right: Math.round(r.right), top: Math.round(r.top), bottom: Math.round(r.bottom),
-      width: Math.round(r.width), height: Math.round(r.height), display: s.display,
-    };
+    return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height };
   });
 }
 
-async function measure(page, name) {
-  const pill = await box(page, '#toshi-entry-pill');
-  const handle = await box(page, '#toshi-toggle');
-  const mark = await page.locator('.toshi-entry-mark').evaluate((el) => getComputedStyle(el).color);
-  const label = await page.locator('.toshi-entry-label').evaluate((el) => {
-    const s = getComputedStyle(el);
-    return { text: el.textContent.trim(), color: s.color, size: s.fontSize, weight: s.fontWeight };
+const isCollapsed = (page) => page.evaluate(() => document.body.classList.contains('toshi-collapsed'));
+const focusedId = (page) => page.evaluate(() => (document.activeElement && document.activeElement.id) || '');
+
+async function closedState(page, label, width) {
+  const vw = width;
+  const vh = await page.evaluate(() => window.innerHeight);
+  assert(await isCollapsed(page), `${label}: Toshi starts closed`);
+  for (const old of ['#toshi-toggle', '#toshi-toggle-wrapper', '#toshi-entry-pill', '#toshi-early-pill', '[data-testid="toshi-pill"]']) {
+    assert(await page.locator(old).count() === 0, `${label}: ${old} is gone`);
+  }
+  const launchers = page.locator('[data-testid="toshi-launcher"]');
+  assert(await launchers.count() === 1, `${label}: exactly one launcher`);
+  const launcher = launchers.first();
+  assert(await launcher.isVisible(), `${label}: Ask Toshi is visible`);
+  assert((await launcher.innerText()).replace(/\s+/g, ' ').trim() === 'K Ask Toshi', `${label}: reads "K Ask Toshi"`);
+  assert(await launcher.getAttribute('aria-expanded') === 'false', `${label}: aria-expanded is false while closed`);
+
+  const strip = await box(page, '[data-testid="toshi-launcher-strip"]');
+  const btn = await box(page, '#toshi-launcher');
+  const mark = await box(page, '.toshi-launcher-mark');
+  assert(Math.abs(strip.height - 65) <= 1, `${label}: strip is 64px plus its 1px top border (got ${strip.height})`);
+  assert(Math.abs(strip.bottom - vh) <= 1, `${label}: strip sits on the bottom edge (bottom ${strip.bottom}, viewport ${vh})`);
+  assert(strip.right >= vw - 20, `${label}: strip reaches the right side (right ${strip.right})`);
+  assert(Math.abs(strip.right - 24 - btn.right) <= 1, `${label}: button is 24px from the strip's right edge`);
+  assert(btn.height >= 48, `${label}: button is at least 48px tall (got ${btn.height})`);
+  assert(mark.width === 28 && mark.height === 28, `${label}: K mark is 28x28`);
+  const colours = await page.evaluate(() => {
+    const b = getComputedStyle(document.getElementById('toshi-launcher'));
+    const m = getComputedStyle(document.querySelector('.toshi-launcher-mark'));
+    const s = getComputedStyle(document.querySelector('[data-testid="toshi-launcher-strip"]'));
+    return { border: b.borderTopColor, radius: b.borderTopLeftRadius, mark: m.backgroundColor, strip: s.backgroundColor, line: s.borderTopColor };
   });
-  const tab = await page.locator('#toshi-toggle').evaluate((el) => el.tabIndex);
-  const pad = await page.locator('.dashboard-content-area').evaluate((el) => getComputedStyle(el).paddingBottom);
-  assert(pill.display !== 'none' && pill.height === 44, name + ' pill ' + JSON.stringify(pill));
-  assert(handle.width === 36 && handle.height === 96, name + ' handle ' + JSON.stringify(handle));
-  assert(mark === 'rgb(21, 128, 61)', name + ' K colour ' + mark);
-  assert(label.size === '14px' && label.weight === '700' && label.color === 'rgb(15, 23, 42)', name + ' label ' + JSON.stringify(label));
-  assert(tab === -1, name + ' handle is in the tab order while the pill shows');
-  assert(pad === '100px', name + ' page padding ' + pad);
-  const mid = (handle.top + handle.bottom) / 2;
-  const expected = 64 + (page.viewportSize().height - 64) / 2;
-  assert(Math.abs(mid - expected) <= 2, name + ' handle centre ' + mid + ' expected ' + expected);
-  const colors = await page.evaluate(() => {
-    const bad = [];
-    document.querySelectorAll('#toshi-entry-pill, #toshi-entry-pill *, #toshi-toggle, #toshi-toggle *').forEach((el) => {
-      const s = getComputedStyle(el);
-      if (s.display === 'none') return;
-      ['color', 'backgroundColor', 'borderTopColor'].forEach((key) => {
-        const value = s[key] || '';
-        if (value.includes('201, 100, 66') || value.includes('197, 84, 56')) bad.push(key + ':' + value);
-      });
+  assert(colours.border === 'rgb(30, 41, 59)', `${label}: button border is #1E293B (got ${colours.border})`);
+  assert(colours.mark === 'rgb(21, 128, 61)', `${label}: K mark is #15803D (got ${colours.mark})`);
+  assert(colours.strip === 'rgb(250, 250, 245)', `${label}: strip is #FAFAF5 (got ${colours.strip})`);
+  assert(colours.line === 'rgb(226, 232, 240)', `${label}: strip line is #E2E8F0 (got ${colours.line})`);
+
+  // A toast shows above the strip, not over Ask Toshi.
+  await page.evaluate(() => window.dispatchEvent(Object.assign(new Event('alert'), { detail: { type: 'success', title: 'Saved', message: 'Toast check' } })));
+  await page.waitForTimeout(150);
+  const toastSel = '#klass-toasts, #toast-container';
+  assert(await page.locator(toastSel).count() > 0, `${label}: a toast was shown`);
+  const t = await box(page, toastSel);
+  assert(t.bottom <= strip.top + 1, `${label}: the toast sits above the strip (toast bottom ${t.bottom}, strip top ${strip.top})`);
+  await page.evaluate((sel) => document.querySelectorAll(sel).forEach((el) => el.remove()), toastSel);
+
+  const padRight = await page.evaluate(() => getComputedStyle(document.querySelector('.dashboard-content-area')).paddingRight);
+  assert(padRight !== '64px', `${label}: no 64px right padding on the content (got ${padRight})`);
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `${label}: no sideways scroll`);
+
+  // Nothing on the page sits under the strip once scrolled to the end.
+  await page.evaluate(() => {
+    const area = document.querySelector('.dashboard-content-area');
+    if (area) area.scrollTop = area.scrollHeight;
+    window.scrollTo(0, document.documentElement.scrollHeight);
+  });
+  await page.waitForTimeout(150);
+  const covered = await page.evaluate(() => {
+    const strip = document.querySelector('[data-testid="toshi-launcher-strip"]').getBoundingClientRect();
+    const hits = [];
+    document.querySelectorAll('.dashboard-content-area a, .dashboard-content-area button, .dashboard-content-area input').forEach((el) => {
+      if (el.closest('[data-testid="toshi-launcher-strip"]') || !el.offsetParent) return;
+      const r = el.getBoundingClientRect();
+      if (r.width && r.bottom > strip.top + 1 && r.top < strip.bottom && r.right > strip.left && r.left < strip.right) hits.push((el.textContent || el.name || el.tagName).trim().slice(0, 30));
     });
-    return bad;
+    return hits;
   });
-  assert(colors.length === 0, name + ' orange ' + colors.join(','));
-  assert(!overlaps(pill, await box(page, '#corner-action')), name + ' pill covers a link');
-  assert(!overlaps(pill, await box(page, '#select-bar')), name + ' pill covers the Select bar');
-  return { pill, handle, label };
+  assert(covered.length === 0, `${label}: the strip covers ${covered.join(', ')}`);
 }
 
-async function run(browser, name) {
-  const notes = {};
-  const page = await browser.newPage();
-  await boot(page, 1280, 680, 'preview', 'Meet Toshi');
-  notes.preview = await measure(page, name + ' preview 1280');
-  assert(notes.preview.label.text === 'Meet Toshi', name + ' preview label');
+async function openAndClose(page, label) {
+  // Click opens; the strip hides while Toshi is open; Esc closes and focus returns to Ask Toshi.
+  await page.locator('#toshi-launcher').click();
+  await page.waitForTimeout(400);
+  assert(!(await isCollapsed(page)), `${label}: click opens Toshi`);
+  assert(!(await page.locator('[data-testid="toshi-launcher-strip"]').isVisible()), `${label}: the strip hides while Toshi is open`);
+  assert(await page.locator('#toshi-launcher').getAttribute('aria-expanded') === 'true', `${label}: aria-expanded is true while open`);
+  // Esc must close Toshi wherever focus is (WebKit leaves it on the page after a click), not only inside the panel.
+  await page.evaluate(() => { if (document.activeElement) document.activeElement.blur(); });
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(400);
+  assert(await isCollapsed(page), `${label}: Esc closes Toshi`);
+  assert(await page.locator('[data-testid="toshi-launcher-strip"]').isVisible(), `${label}: the strip is back after closing`);
+  assert(await focusedId(page) === 'toshi-launcher', `${label}: closing with Esc puts focus back on Ask Toshi (got "${await focusedId(page)}")`);
 
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.evaluate(() => window.toshiSyncLauncher());
-  notes.wide = await measure(page, name + ' preview 1440');
+  // Keyboard: Enter opens and focus moves to Close Toshi; the close button closes and focus returns.
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(400);
+  assert(!(await isCollapsed(page)), `${label}: Enter on Ask Toshi opens Toshi`);
+  const close = page.locator('[data-toshi-root] [data-testid="toshi-close"]').first();
+  assert(await close.getAttribute('aria-label') === 'Close Toshi', `${label}: the close button is labelled "Close Toshi"`);
+  assert(await close.evaluate((el) => el === document.activeElement), `${label}: focus moves to Close Toshi on open`);
+  await close.click();
+  await page.waitForTimeout(400);
+  assert(await isCollapsed(page), `${label}: Close Toshi closes`);
+  assert(await focusedId(page) === 'toshi-launcher', `${label}: closing puts focus back on Ask Toshi (got "${await focusedId(page)}")`);
+}
 
-  await page.evaluate(() => { document.getElementById('form-bar').hidden = false; window.toshiSyncLauncher(); });
-  const lifted = await box(page, '#toshi-entry-pill');
-  const bar = await box(page, '#form-bar');
-  assert(!overlaps(lifted, bar), name + ' pill intersects the sticky bar');
-  assert(!overlaps(lifted, await box(page, '#save')), name + ' pill intersects a bar button');
-  assert(lifted.bottom <= bar.top - 16, name + ' pill is not 16px above the bar');
-  notes.lifted = { bottom: lifted.bottom, barTop: bar.top };
-
-  await page.setViewportSize({ width: 1279, height: 800 });
-  await page.evaluate(() => window.toshiSyncLauncher());
-  const phonePill = await box(page, '#toshi-entry-pill');
-  const phoneHandle = await box(page, '#toshi-toggle');
-  assert(phonePill.display === 'none' || phonePill.width === 0, name + ' pill below 1280');
-  assert(phoneHandle.display === 'none' || phoneHandle.width === 0, name + ' handle below 1280');
-
-  await page.setViewportSize({ width: 1280, height: 680 });
-  await page.evaluate(() => { document.getElementById('form-bar').hidden = true; window.toshiSyncLauncher(); });
-  await page.locator('#toshi-entry-pill').click();
-  assert(await page.evaluate(() => !document.body.classList.contains('toshi-collapsed')), name + ' click did not open');
-  const open = await box(page, '#toshi-entry-pill');
-  assert(open.display === 'none' || open.width === 0, name + ' pill visible while open');
-
-  await boot(page, 1280, 680, 'preview', 'Meet Toshi');
-  await page.locator('#toshi-entry-pill').press('Enter');
-  assert(await page.evaluate(() => !document.body.classList.contains('toshi-collapsed')), name + ' Enter did not open');
-
-  await boot(page, 1280, 680, 'onboarding', 'Setup guide', '<span class="toshi-entry-chip">2/8</span>');
-  const setup = await measure(page, name + ' setup');
-  const chip = await page.locator('.toshi-entry-chip').innerText();
-  assert(setup.label.text === 'Setup guide' && chip === '2/8', name + ' setup chip ' + chip);
-
-  await boot(page, 1280, 680, 'assistant', 'Talk');
-  const talk = await measure(page, name + ' talk');
-  assert(talk.label.text === 'Talk', name + ' talk label');
-
-  await boot(page, 1280, 680, 'preview', 'Meet Toshi');
-  await page.evaluate(() => { localStorage.setItem('toshi_opened_42', '1'); window.toshiSyncLauncher(); });
-  const after = await box(page, '#toshi-entry-pill');
-  const handle = await box(page, '#toshi-toggle');
-  assert(after.display === 'none' || after.width === 0, name + ' preview pill stays after the first open');
-  assert(handle.width === 36, name + ' handle remains after the pill hides');
+async function login(context) {
+  const page = await context.newPage();
+  await page.goto(`${BASE}/login`, { waitUntil: 'networkidle' });
+  await page.fill('input[name="email"]', EMAIL);
+  await page.fill('input[name="password"]', PASSWORD);
+  await Promise.all([page.waitForURL((u) => !u.pathname.startsWith('/login'), { timeout: 30000 }), page.locator('[data-testid="account-submit"], button[type="submit"]').first().click()]);
   await page.close();
-  return notes;
 }
 
 (async () => {
-  const chrome = await chromium.launch({ channel: 'chrome', headless: true });
-  const webkitBrowser = await webkit.launch({ headless: true });
-  const report = {
-    chromium: await run(chrome, 'chromium'),
-    webkit: await run(webkitBrowser, 'webkit'),
-  };
-  await chrome.close();
-  await webkitBrowser.close();
-  console.log(JSON.stringify(report));
-})();
+  assert(EMAIL && PASSWORD, 'set KA_EMAIL and KA_PASSWORD to an admin or head teacher login on KA_BASE');
+  const failures = [];
+  let passed = 0;
+  for (const [name, type] of [['chromium', chromium], ['webkit', webkit]]) {
+    const browser = await type.launch();
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    // Start every page with Toshi closed, as a returning admin who closed it would.
+    await context.addInitScript(() => { try { localStorage.setItem('toshi_split_collapsed', '1'); } catch (e) {} });
+    await login(context);
+    for (const width of WIDTHS) {
+      for (const p of PAGES) {
+        const label = `${name} ${width} ${p}`;
+        const page = await context.newPage();
+        await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+        try {
+          await page.goto(`${BASE}${p}`, { waitUntil: 'networkidle' });
+          await closedState(page, label, width);
+          await openAndClose(page, label);
+          passed += 1;
+          console.log(`ok   ${label}`);
+        } catch (e) {
+          failures.push(`${e.message.split('\n')[0]}`);
+          console.log(`FAIL ${e.message.split('\n')[0]}`);
+        }
+        await page.close();
+      }
+    }
+    await browser.close();
+  }
+  console.log(`\n${passed} passed, ${failures.length} failed`);
+  if (failures.length) process.exit(1);
+})().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});
