@@ -145,15 +145,19 @@ class DemoBindApprovalTest extends TestCase
     {
         $this->requestBind();
 
+        // The board renders the number readable (+256 700 000 941), not raw.
+        $readable = \App\Helpers\WhatsAppPhoneHelper::readable('+'.self::SENDER);
+
         $this->actingAs($this->admin())->get('/admin/approvals')
             ->assertOk()
-            ->assertSee('+' . self::SENDER)
+            ->assertSee($readable)
             ->assertSee('Amina Nakato');
 
         // Another school's admin does not see it.
         $this->actingAs($this->admin('real'))->get('/admin/approvals')
             ->assertOk()
-            ->assertDontSee('+' . self::SENDER);
+            ->assertDontSee($readable)
+            ->assertDontSee('Amina Nakato');
     }
 
     public function test_demo_local_approval_binds_the_number_and_confirms_to_that_number_only(): void

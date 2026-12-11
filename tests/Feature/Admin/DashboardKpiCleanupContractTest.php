@@ -10,8 +10,12 @@ class DashboardKpiCleanupContractTest extends TestCase
     {
         $blade = file_get_contents(resource_path('views/admin/approvals/inbox.blade.php'));
 
-        $this->assertStringContainsString('approvals-kpi-grid', $blade);
-        $this->assertStringContainsString('<x-ka-kpi', $blade);
+        // The screens/approvals board has no KPI grid: a Show filter, the
+        // status line and the Ledger table carry the counts instead.
+        $this->assertStringContainsString('approvals-status', $blade);
+        $this->assertStringContainsString('approvals-filter', $blade);
+        $this->assertStringNotContainsString('approvals-kpi-grid', $blade);
+        $this->assertStringNotContainsString('<x-ka-kpi', $blade);
         $this->assertStringNotContainsString('dashboard-kpi-card', $blade);
     }
 
