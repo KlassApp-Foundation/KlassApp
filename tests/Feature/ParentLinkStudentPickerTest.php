@@ -130,7 +130,7 @@ class ParentLinkStudentPickerTest extends TestCase
             'status' => 'pending',
         ]);
 
-        Approval::create([
+        $approval = Approval::create([
             'approvable_type' => ParentLinkRequest::class,
             'approvable_id' => $linkRequest->id,
             'state' => Pending::class,
@@ -138,7 +138,8 @@ class ParentLinkStudentPickerTest extends TestCase
             'comments' => $linkRequest->summaryLine(),
         ]);
 
-        $response = $this->actingAs($this->admin)->get(route('admin.approvals.inbox'));
+        // The picker sits in the opened-request dialog, not the list.
+        $response = $this->actingAs($this->admin)->get(route('admin.approvals.inbox', ['approval' => $approval->id]));
 
         $response->assertOk();
         $response->assertSee('Search student name', false);
@@ -160,7 +161,7 @@ class ParentLinkStudentPickerTest extends TestCase
             'status' => 'pending',
         ]);
 
-        Approval::create([
+        $approval = Approval::create([
             'approvable_type' => ParentLinkRequest::class,
             'approvable_id' => $linkRequest->id,
             'state' => Pending::class,
@@ -168,7 +169,7 @@ class ParentLinkStudentPickerTest extends TestCase
             'comments' => $linkRequest->summaryLine(),
         ]);
 
-        $response = $this->actingAs($this->admin)->get(route('admin.approvals.inbox'));
+        $response = $this->actingAs($this->admin)->get(route('admin.approvals.inbox', ['approval' => $approval->id]));
 
         $response->assertOk();
         $response->assertSee('name="matched_student_id"', false);
