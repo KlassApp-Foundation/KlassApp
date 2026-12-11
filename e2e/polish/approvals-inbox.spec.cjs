@@ -56,9 +56,14 @@ async function pass(page, w) {
   await expectVisible(page, '[data-testid="approvals-filter"]', 'list');
   await expectVisible(page, '[data-testid="approvals-status"]', 'list');
   const optionTexts = await page.locator('[data-testid="approvals-filter"] option').allTextContents();
-  for (const want of ['All requests', 'Parent links', 'Changes', 'Leave', 'Lesson plans', 'Tasks']) {
+  // Kinds with nothing waiting are hidden — Changes has no approvable type yet, so it never appears.
+  for (const want of ['All requests']) {
     if (!optionTexts.some((t) => t.includes(want))) note(`list @${w}: filter option "${want}" missing (got: ${optionTexts.join(' | ')})`);
   }
+  for (const want of ['Parent links', 'Leave', 'Lesson plans', 'Tasks']) {
+    if (!optionTexts.some((t) => t.includes(want))) console.log(`  note @${w}: filter option "${want}" hidden (no pending of that kind)`);
+  }
+  if (optionTexts.some((t) => t.includes('Changes'))) note(`list @${w}: dead "Changes" filter shown`);
   const rows = await page.locator('[data-testid^="approvals-open-"]').count();
   const empty = await page.locator('[data-testid="approvals-empty-state"]').count();
   if (!rows && !empty) note(`list @${w}: neither rows nor the empty state rendered`);
@@ -102,7 +107,7 @@ async function pass(page, w) {
     }
   }
 
-  // Filter to a kind with no rows (Changes has no approvable type yet) → board empty state.
+  // A kind with no rows still resolves to the board empty state.
   await page.goto(`${BASE}/admin/approvals?show=change`, { waitUntil: 'networkidle' });
   await expectVisible(page, '[data-testid="approvals-empty-state"]', 'empty');
   await shot(page, `approvals-empty-${w}`);

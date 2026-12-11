@@ -126,8 +126,12 @@ class ApprovalInbox
     {
         $options = ['all' => 'All requests ('.$counts['all'].')'];
         foreach (self::KINDS as $kind) {
-            $label = self::SHOW_LABELS[$kind];
-            $options[$kind] = $label.' ('.$counts[$kind].')';
+            // A kind with nothing waiting is a dead filter — hide it until a
+            // request of that type exists (Changes has no approvable type yet).
+            if ($counts[$kind] === 0) {
+                continue;
+            }
+            $options[$kind] = self::SHOW_LABELS[$kind].' ('.$counts[$kind].')';
         }
 
         return $options;

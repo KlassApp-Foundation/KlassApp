@@ -116,6 +116,11 @@ class ApprovalsInboxDesignSystemTest extends TestCase
         // One waiting request; the resolved one is not counted.
         $this->assertStringContainsString('1 waiting', $html);
         $this->assertStringContainsString('1 link request', $html);
+        // A kind with nothing waiting is a dead filter — Changes (no approvable
+        // type yet) is not offered, and neither are the empty staff kinds.
+        $this->assertStringNotContainsString('Changes (', $html);
+        $this->assertStringNotContainsString('Leave (', $html);
+        $this->assertStringContainsString('Parent links (', $html);
         // Link rows read like the board: badge, parent, learner, check line, Open.
         $this->assertStringContainsString('>Link<', $html);
         $this->assertStringContainsString('Inbox Parent', $html);
