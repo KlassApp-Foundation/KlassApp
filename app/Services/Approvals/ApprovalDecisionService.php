@@ -14,6 +14,7 @@ use App\Services\WhatsApp\ParentLinkRequestService;
 use App\States\Approval\Approved;
 use App\States\Approval\Rejected;
 use App\Traits\LogActivity;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 /**
@@ -29,7 +30,8 @@ use Illuminate\Support\Facades\Gate;
  *   - a WhatsApp Flow parent link request creates the parent link for the
  *     chosen student and sends the approval notice (reject: the rejection
  *     notice);
- *   - any other approvable type only changes state.
+ *   - leave decisions also update the teacher-visible leave record;
+ *     other approvable types only change state.
  *
  * Extracted unchanged from ApprovalController (approve, reject,
  * approveParentLinkRequest, authorizeApproval). Request validation stays
@@ -76,11 +78,14 @@ class ApprovalDecisionService
             }
         }
 
-        $approval->state->transitionTo(Approved::class);
-        $approval->approved_by = $admin->id;
-        $approval->comments = $comments ?? $approval->comments;
-        $approval->resolved_at = now();
-        $approval->save();
+        DB::transaction(function () use ($approval, $admin, $comments) {
+            $approval->state->transitionTo(Approved::class);
+            $approval->approved_by = $admin->id;
+            $approval->comments = $comments ?? $approval->comments;
+            $approval->resolved_at = now();
+            $approval->save();
+            $this->syncLeaveDecision($approval, 'approved');
+        });
 
         if ($linkRequest !== null) {
             $fresh = $linkRequest->fresh(['school']);
@@ -125,11 +130,14 @@ class ApprovalDecisionService
             $linkRequest->update(['status' => 'rejected']);
         }
 
-        $approval->state->transitionTo(Rejected::class);
-        $approval->approved_by = $admin->id;
-        $approval->comments = $comments;
-        $approval->resolved_at = now();
-        $approval->save();
+        DB::transaction(function () use ($approval, $admin, $comments) {
+            $approval->state->transitionTo(Rejected::class);
+            $approval->approved_by = $admin->id;
+            $approval->comments = $comments;
+            $approval->resolved_at = now();
+            $approval->save();
+            $this->syncLeaveDecision($approval, 'cancelled');
+        });
 
         if ($linkRequest !== null) {
             $this->parentLinkRequests->notifyRejected($linkRequest->fresh(['school']), $comments);
@@ -144,6 +152,18 @@ class ApprovalDecisionService
         );
 
         return ApprovalDecision::ok('Request rejected.');
+    }
+
+    private function syncLeaveDecision(Approval $approval, string $status): void
+    {
+        if ($approval->approvable instanceof TeacherLeaveApplication) {
+            $approval->approvable->update([
+                'status' => $status,
+                'approved_by' => $approval->approved_by,
+                'approved_on' => $approval->resolved_at->toDateString(),
+                'comments' => $approval->comments,
+            ]);
+        }
     }
 
     /**
