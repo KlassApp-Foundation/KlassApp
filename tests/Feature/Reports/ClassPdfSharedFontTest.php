@@ -48,6 +48,36 @@ class ClassPdfSharedFontTest extends TestCase
         }
     }
 
+    public function test_report_fonts_rebuild_from_an_empty_local_cache(): void
+    {
+        $directory = sys_get_temp_dir().'/klassapp-fonts-'.bin2hex(random_bytes(8));
+        \Illuminate\Support\Facades\File::makeDirectory($directory);
+        config(['dompdf.options.font_dir' => $directory, 'dompdf.options.font_cache' => $directory]);
+
+        try {
+            foreach (['formal', 'warm', 'progressive'] as $template) {
+                $class = SyntheticClass::build([
+                    'learners' => 1,
+                    'counting_sets' => [1],
+                    'template' => $template,
+                    'suffix' => 'cold-'.$template,
+                ]);
+                $pdf = app(StudentReportCardService::class)->pdfForStudent(
+                    (int) $class->school->id,
+                    $class->link,
+                    collect(array_values($class->learners))->first(),
+                );
+                $parser = new Parser;
+                $this->assertCount(1, $parser->parseContent($pdf)->getPages());
+                $this->assertNotSame('', trim($parser->parseContent($pdf)->getText()));
+                $this->assertGreaterThan(0, $this->embeddedFonts($pdf));
+            }
+            $this->assertSame("*\n!.gitignore\n", file_get_contents(storage_path('fonts/.gitignore')));
+        } finally {
+            \Illuminate\Support\Facades\File::deleteDirectory($directory);
+        }
+    }
+
     private function embeddedFonts(string $pdf): int
     {
         return (int) preg_match_all('/\/FontFile[23]\b/', $pdf);

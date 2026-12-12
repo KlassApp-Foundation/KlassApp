@@ -131,6 +131,40 @@ class ApprovalsInboxDesignSystemTest extends TestCase
         $this->assertStringNotContainsString('approvals.approve', str_replace('approvals.approve\'', '', $html));
     }
 
+    public function test_leave_inbox_decisions_update_the_teacher_visible_record(): void
+    {
+        foreach (['approve' => 'approved', 'reject' => 'cancelled'] as $action => $status) {
+            $teacher = User::factory()->create(['school_id' => $this->school->id, 'usergroup_id' => 5]);
+            $leave = TeacherLeaveApplication::create([
+                'school_id' => $this->school->id,
+                'academic_year_id' => 1,
+                'user_id' => $teacher->id,
+                'from_date' => '2026-12-18',
+                'to_date' => '2026-12-18',
+                'remarks' => 'Clinic appointment',
+                'status' => 'pending',
+            ]);
+            $approval = $leave->approvals()->create(['state' => Pending::class, 'requested_by' => $teacher->id]);
+
+            $this->actingAs($this->admin)
+                ->post(route('admin.approvals.'.$action, $approval), ['comments' => 'Reviewed by the school'])
+                ->assertRedirect();
+
+            $leave->refresh();
+            $approval->refresh();
+            $this->assertSame($status, $leave->status);
+            $this->assertSame($this->admin->id, $leave->approved_by);
+            $this->assertSame('Reviewed by the school', $leave->comments);
+            $this->assertSame(now()->toDateString(), substr((string) $leave->approved_on, 0, 10));
+            $this->assertInstanceOf($action === 'approve' ? Approved::class : \App\States\Approval\Rejected::class, $approval->state);
+
+            $this->actingAs($this->admin)
+                ->post(route('admin.approvals.'.$action, $approval), ['comments' => 'Repeated decision'])
+                ->assertRedirect();
+            $this->assertSame('Reviewed by the school', $leave->fresh()->comments);
+        }
+    }
+
     public function test_filter_limits_the_list_to_the_kind(): void
     {
         $student = User::factory()->create(['school_id' => $this->school->id, 'usergroup_id' => 6, 'name' => 'Link Child']);

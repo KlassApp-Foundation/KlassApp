@@ -3,7 +3,7 @@
 > **What this file is.** The live, public record of the current state, the decisions and the last ~30 days of work. It is read first in every session (AGENTS.md rules 19 and 20). It is **not** a history dump: older months live in [`docs/archive/knowledge/`](docs/archive/knowledge/) (index at the bottom). If this file and AGENTS.md disagree on hosting or ops, this file wins.
 > **What never goes in this file.** Secrets, credentials or test passwords; real names, phone numbers, emails or school data; private audits, vulnerability catalogues or unfixed-bug details (AGENTS.md rules 29, 37, 38 and 50). Those go in the private repo `KlassApp-Foundation/internal`.
 > **Canonical copy.** `knowledge.md` at the repo root of the up-to-date `main` checkout. Worktrees and clones do not keep their own copy: fetch and fast-forward from `origin/main` (rule 19) instead of syncing files between paths.
-> **Last changed**: 2026-12-11 — Current Status through #1523 (admin/head-teacher Ledger shell merged `6575c7fb`), draft #1524 Approvals board open.
+> **Last changed**: 2026-12-12 — Current Status through #1524 (Approvals inbox merged `2aa27741`).
 
 ## Current Status (2026-12-10)
 
@@ -26,9 +26,9 @@
   - #1495 the top-bar year switch changes only what that person views (`35041dba`)
   - #1502 Toshi closed state, board T4: one Ask Toshi launcher (`fa61ea89`)
   - Earlier in the same run: #1461 dashboards (PR 5), #1450 account access screens (PR 7 part one), #1475 to #1503 (promotion, released sittings, KLS numbers, terms).
-- **Merged after `a827fa3`, waiting for Mucu's deploy** (each confirmed `merged: true`): #1515 Ask Toshi strip, release approvals spacing, Ledger year select (`a81f1775`); #1516 knowledge.md status (`07b02cf9`); #1517 parents list counts WhatsApp parents (`afaa9ee7`); #1518 empty people lists, Ledger style (`3992a9eb`); #1519 exam sets Dates/Status one line (`6314dd3c`); #1520 student profile tabs at 390 (`a10b072e`); #1521 dashboard setup bar keeps its × (`e005b330`); #1522 design/system refreshed to the 10 December pack and coverage repointed to `screens/` (`25ea0aea`); #1523 admin and head-teacher pages in the Ledger shell with `wire:navigate` (`6575c7fb`).
+- **Merged after `a827fa3`, waiting for Mucu's deploy** (each confirmed `merged: true`): #1515 Ask Toshi strip, release approvals spacing, Ledger year select (`a81f1775`); #1516 knowledge.md status (`07b02cf9`); #1517 parents list counts WhatsApp parents (`afaa9ee7`); #1518 empty people lists, Ledger style (`3992a9eb`); #1519 exam sets Dates/Status one line (`6314dd3c`); #1520 student profile tabs at 390 (`a10b072e`); #1521 dashboard setup bar keeps its × (`e005b330`); #1522 design/system refreshed to the 10 December pack and coverage repointed to `screens/` (`25ea0aea`); #1523 admin and head-teacher pages in the Ledger shell with `wire:navigate` (`6575c7fb`); #1524 Approvals inbox from the board (`2aa27741`).
 - **Open PRs**: 95 on 2026-12-10 (11 from one external contributor, which need genuine human review before merge under rule 25). Run the rule 28 scan at the start of each session rather than trusting this count.
-- **Ledger queue**: all six draft screen PRs from 9 December merged, and #1523 merged (`6575c7fb`) — every admin and head-teacher (subadmin) page now runs in the Ledger shell with `wire:navigate`; the 1440/1024/390 click-through covers all 32 sidebar destinations and is clean. In flight on `main`: draft #1524 Approvals inbox (`screens/approvals/`, `28c66d25`) — list, Show filter, opened-request dialog, decline with WhatsApp preview, empty state; full suite 4201 tests 0 failures, clean click-through at 1440/1024/390. Still to build after it: Parents (`screens/parents/`), one-step avatar upload, and per-person notification markers.
+- **Ledger queue**: all six draft screen PRs from 9 December merged, and #1523 merged (`6575c7fb`) — every admin and head-teacher (subadmin) page now runs in the Ledger shell with `wire:navigate`; the 1440/1024/390 click-through covers all 32 sidebar destinations and is clean. #1524 Approvals inbox merged (`2aa27741`): list, Show filter, opened-request dialog, decline with WhatsApp preview, empty state. Filter kinds with no waiting requests are hidden. Leave decisions now synchronise the teacher-visible status and reviewer fields transactionally; generated PDF font caches are rebuilt locally, not committed. Next: Parents (`screens/parents/`), one-step avatar upload, and per-person notification markers.
 - **Design system**: `design/system/` refreshed to the 10 December pack (screens/, reorganised components/); `docs/design-coverage-2026-12-09.md` points each page at its board folder.
 
 - **Follow-up (old promotion page)**: `admin/promotion/create` (linked from no menu, Vue `promotion/Create.vue`) now only downloads a class list; its import step went with the removed route. Deleting the rest of the page is an owner call. A click-through of real promotion (`admin/promotion`, `MarksController@promoteStudents`) before and after is left for Mucu: no seeded demo admin has a public login.
@@ -143,6 +143,10 @@ The handoff's docking plus icon rail replaces the October launcher design (36x96
 Keep the spike (teacher layout only) with the full-reload fallback.
 
 ## Session Log (last ~30 days)
+
+### 2026-12-12: Approvals board (#1524)
+- API confirmed merged as `2aa2774158351e9b6730a3ad56145d8c49927491`. Pending requests use the board list and dialogs; empty filter kinds are hidden. Mucu deploys separately.
+- Follow-up verification covers teacher-visible leave decision fields and rebuilding PDF fonts from an empty local cache. Browser approve and decline passed at 1440 and 390.
 
 One short dated entry per merged PR: what changed, why, and what the next agent must know (rule 50). Entries older than ~30 days move to `docs/archive/knowledge/YYYY-MM.md` at the start of the next month.
 
